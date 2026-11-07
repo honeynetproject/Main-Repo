@@ -20,7 +20,9 @@ import torch
 from transformers import DistilBertConfig, DistilBertModel, DistilBertTokenizer
 
 from .contract import HIDDEN_SIZE, LABELS, MAX_LENGTH, PREPROCESSING_VERSION, THRESHOLD
-from .errors import InvalidInputError, InvalidOutputError, ModelArtifactError
+from .errors import (
+    InferenceError, InvalidInputError, InvalidOutputError, ModelArtifactError, TokenizationError,
+)
 
 log = logging.getLogger("ai_core.classifier")
 
@@ -174,11 +176,19 @@ class SessionClassifier:
         t0 = time.perf_counter()
         # Training tokenised without padding, then padded per batch to the longest row (right side,
         # pad id 0) with an attention mask; padding=True reproduces that.
-        full = self._tokenizer(list(texts), truncation=False, verbose=False)["input_ids"]
-        enc = self._tokenizer(list(texts), truncation=True, max_length=MAX_LENGTH,
-                              padding=True, return_tensors="pt")
-        with torch.inference_mode():
-            logits = self._model(enc["input_ids"], enc["attention_mask"])
+        # Phase 9: tokenizer and forward-pass exceptions are re-raised as typed errors so the router can
+        # route them; the message carries only the exception class because the original may echo input.
+        try:
+            full = self._tokenizer(list(texts), truncation=False, verbose=False)["input_ids"]
+            enc = self._tokenizer(list(texts), truncation=True, max_length=MAX_LENGTH,
+                                  padding=True, return_tensors="pt")
+        except Exception as exc:  # noqa: BLE001
+            raise TokenizationError(f"tokenizer failed: {type(exc).__name__}") from exc
+        try:
+            with torch.inference_mode():
+                logits = self._model(enc["input_ids"], enc["attention_mask"])
+        except Exception as exc:  # noqa: BLE001
+            raise InferenceError(f"forward pass failed: {type(exc).__name__}") from exc
         if tuple(logits.shape) != (len(texts), len(LABELS)):
             raise InvalidOutputError(f"unexpected logits shape {tuple(logits.shape)}")
         if not bool(torch.isfinite(logits).all()):

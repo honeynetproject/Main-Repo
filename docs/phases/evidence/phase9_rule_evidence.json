@@ -1,0 +1,1206 @@
+{
+ "generated": "2026-11-08",
+ "script": "scripts/phase9/rule_evidence.py",
+ "dataset": {
+  "path": "models/data/processed/ssh_attacks_decoded.parquet",
+  "sha256": "954b7a87ed5b5932e7c60271648f45b0e346623bfe8422c32ace0b1d64379ebf",
+  "rows": 233035,
+  "non_test_rows": 186428,
+  "test_rows": 46607,
+  "split": "sklearn train_test_split(test_size=0.2, random_state=42) as in the training notebook"
+ },
+ "selection_bar": {
+  "min_precision": 0.95,
+  "min_support": 50,
+  "applied_to": "non_test rows",
+  "plus": "documented behavioural plausibility"
+ },
+ "label_base_rates_non_test": {
+  "Defense Evasion": 0.0817420130023387,
+  "Discovery": 0.99615937520115,
+  "Execution": 0.3991621430257257,
+  "Harmless": 0.009376273950264982,
+  "Impact": 0.0001341000278928058,
+  "Other": 0.0013946402900851804,
+  "Persistence": 0.9065912845709871
+ },
+ "candidates": [
+  {
+   "rule_id": "R-PER-001",
+   "version": 1,
+   "label": "Persistence",
+   "kind": "token",
+   "patterns": [
+    "crontab"
+   ],
+   "description": "Reads or edits the cron table.",
+   "technique": "T1053.003 Scheduled Task/Job: Cron",
+   "non_test": {
+    "support": 170932,
+    "precision": 0.9877670652657197,
+    "lift": 1.0895395555596437
+   },
+   "test": {
+    "support": 42778,
+    "precision": 0.9873065594464444
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-PER-002",
+   "version": 1,
+   "label": "Persistence",
+   "kind": "substring",
+   "patterns": [
+    ".ssh"
+   ],
+   "description": "References an .ssh directory (SSH key planting).",
+   "technique": "T1098.004 Account Manipulation: SSH Authorized Keys",
+   "non_test": {
+    "support": 71955,
+    "precision": 0.9976096171218123,
+    "lift": 1.100396213927753
+   },
+   "test": {
+    "support": 17919,
+    "precision": 0.9973770857748758
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-PER-003",
+   "version": 1,
+   "label": "Persistence",
+   "kind": "substring",
+   "patterns": [
+    "authorizedkeys"
+   ],
+   "description": "References authorized_keys (cleaned form 'authorizedkeys').",
+   "technique": "T1098.004 Account Manipulation: SSH Authorized Keys",
+   "non_test": {
+    "support": 4901,
+    "precision": 0.9673536013058559,
+    "lift": 1.0670228335182181
+   },
+   "test": {
+    "support": 1194,
+    "precision": 0.964824120603015
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-PER-004",
+   "version": 1,
+   "label": "Persistence",
+   "kind": "token",
+   "patterns": [
+    "chpasswd"
+   ],
+   "description": "Changes account passwords in batch.",
+   "technique": "T1098 Account Manipulation",
+   "non_test": {
+    "support": 73195,
+    "precision": 0.9999863378646082,
+    "lift": 1.1030178150651615
+   },
+   "test": {
+    "support": 18182,
+    "precision": 0.999890001099989
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-PER-005",
+   "version": 1,
+   "label": "Persistence",
+   "kind": "token",
+   "patterns": [
+    "passwd"
+   ],
+   "description": "Runs passwd (account password change).",
+   "technique": "T1098 Account Manipulation",
+   "non_test": {
+    "support": 96174,
+    "precision": 0.9967350843263252,
+    "lift": 1.0994315754954511
+   },
+   "test": {
+    "support": 24203,
+    "precision": 0.996570673057059
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-PER-006",
+   "version": 1,
+   "label": "Persistence",
+   "kind": "token",
+   "patterns": [
+    "useradd",
+    "adduser"
+   ],
+   "description": "Creates a local account.",
+   "technique": "T1136.001 Create Account: Local Account",
+   "non_test": {
+    "support": 30,
+    "precision": 0.43333333333333335,
+    "lift": 0.47798091676823623
+   },
+   "test": {
+    "support": 3,
+    "precision": 0.3333333333333333
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-PER-007",
+   "version": 1,
+   "label": "Persistence",
+   "kind": "token",
+   "patterns": [
+    "usermod"
+   ],
+   "description": "Modifies a local account.",
+   "technique": "T1098 Account Manipulation",
+   "non_test": {
+    "support": 1,
+    "precision": 1.0,
+    "lift": 1.103032884849776
+   },
+   "test": {
+    "support": 0,
+    "precision": null
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-PER-008",
+   "version": 1,
+   "label": "Persistence",
+   "kind": "substring",
+   "patterns": [
+    "/etc/rc.local"
+   ],
+   "description": "References the rc.local boot script.",
+   "technique": "T1037.004 Boot or Logon Initialization Scripts: RC Scripts",
+   "non_test": {
+    "support": 308,
+    "precision": 0.9383116883116883,
+    "lift": 1.0349886484467052
+   },
+   "test": {
+    "support": 70,
+    "precision": 0.9428571428571428
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-PER-009",
+   "version": 1,
+   "label": "Persistence",
+   "kind": "sequence",
+   "patterns": [
+    "systemctl enable"
+   ],
+   "description": "Enables a systemd unit.",
+   "technique": "T1543.002 Create or Modify System Process: Systemd Service",
+   "non_test": {
+    "support": 0,
+    "precision": null,
+    "lift": null
+   },
+   "test": {
+    "support": 0,
+    "precision": null
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-DIS-001",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "uname"
+   ],
+   "description": "Queries kernel/OS information.",
+   "technique": "T1082 System Information Discovery",
+   "non_test": {
+    "support": 170458,
+    "precision": 0.9999706672611435,
+    "lift": 1.0038259862376178
+   },
+   "test": {
+    "support": 42669,
+    "precision": 0.9999765637816682
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DIS-002",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "lscpu"
+   ],
+   "description": "Queries CPU information.",
+   "technique": "T1082 System Information Discovery",
+   "non_test": {
+    "support": 170327,
+    "precision": 1.0,
+    "lift": 1.0038554320668562
+   },
+   "test": {
+    "support": 42642,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DIS-003",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "substring",
+   "patterns": [
+    "/proc/cpuinfo"
+   ],
+   "description": "Reads /proc/cpuinfo.",
+   "technique": "T1082 System Information Discovery",
+   "non_test": {
+    "support": 170629,
+    "precision": 1.0,
+    "lift": 1.0038554320668562
+   },
+   "test": {
+    "support": 42717,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DIS-004",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "free"
+   ],
+   "description": "Queries memory information.",
+   "technique": "T1082 System Information Discovery",
+   "non_test": {
+    "support": 170487,
+    "precision": 1.0,
+    "lift": 1.0038554320668562
+   },
+   "test": {
+    "support": 42668,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DIS-005",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "nproc"
+   ],
+   "description": "Queries the CPU count.",
+   "technique": "T1082 System Information Discovery",
+   "non_test": {
+    "support": 719,
+    "precision": 1.0,
+    "lift": 1.0038554320668562
+   },
+   "test": {
+    "support": 142,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DIS-006",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "whoami"
+   ],
+   "description": "Queries the current user.",
+   "technique": "T1033 System Owner/User Discovery",
+   "non_test": {
+    "support": 72,
+    "precision": 1.0,
+    "lift": 1.0038554320668562
+   },
+   "test": {
+    "support": 26,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DIS-007",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "w"
+   ],
+   "description": "Runs w (logged-in users).",
+   "technique": "T1033 System Owner/User Discovery",
+   "non_test": {
+    "support": 170504,
+    "precision": 0.9999765401398207,
+    "lift": 1.0038318817587797
+   },
+   "test": {
+    "support": 42684,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DIS-008",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "id"
+   ],
+   "description": "Runs id (user and groups).",
+   "technique": "T1033 System Owner/User Discovery",
+   "non_test": {
+    "support": 59,
+    "precision": 0.3559322033898305,
+    "lift": 0.3573044758204064
+   },
+   "test": {
+    "support": 10,
+    "precision": 0.5
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-DIS-009",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "ifconfig",
+    "netstat"
+   ],
+   "description": "Queries network configuration/connections.",
+   "technique": "T1016 / T1049 Network Configuration / Connections Discovery",
+   "non_test": {
+    "support": 498,
+    "precision": 0.9979919678714859,
+    "lift": 1.0018396581068825
+   },
+   "test": {
+    "support": 116,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DIS-010",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "ps"
+   ],
+   "description": "Lists processes.",
+   "technique": "T1057 Process Discovery",
+   "non_test": {
+    "support": 50,
+    "precision": 0.96,
+    "lift": 0.9637012147841819
+   },
+   "test": {
+    "support": 12,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DIS-011",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "top"
+   ],
+   "description": "Lists processes interactively.",
+   "technique": "T1057 Process Discovery",
+   "non_test": {
+    "support": 170848,
+    "precision": 0.9999941468439782,
+    "lift": 1.003849556344389
+   },
+   "test": {
+    "support": 42761,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DIS-012",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "ls"
+   ],
+   "description": "Lists files and directories.",
+   "technique": "T1083 File and Directory Discovery",
+   "non_test": {
+    "support": 170681,
+    "precision": 0.9994082528225169,
+    "lift": 1.0032614034483296
+   },
+   "test": {
+    "support": 42716,
+    "precision": 0.9995552017979211
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DIS-013",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "pwd"
+   ],
+   "description": "Prints the working directory.",
+   "technique": "T1083 File and Directory Discovery",
+   "non_test": {
+    "support": 9,
+    "precision": 1.0,
+    "lift": 1.0038554320668562
+   },
+   "test": {
+    "support": 3,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-DIS-014",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "substring",
+   "patterns": [
+    "/proc/mounts"
+   ],
+   "description": "Reads the mount table.",
+   "technique": "T1082 System Information Discovery",
+   "non_test": {
+    "support": 14099,
+    "precision": 0.9997872189516988,
+    "lift": 1.003641830655678
+   },
+   "test": {
+    "support": 3474,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DIS-015",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "which"
+   ],
+   "description": "Checks whether a tool is installed.",
+   "technique": "T1518 Software Discovery",
+   "non_test": {
+    "support": 170447,
+    "precision": 1.0,
+    "lift": 1.0038554320668562
+   },
+   "test": {
+    "support": 42661,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DIS-016",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "substring",
+   "patterns": [
+    "/etc/os-release",
+    "/etc/issue"
+   ],
+   "description": "Reads the OS release file.",
+   "technique": "T1082 System Information Discovery",
+   "non_test": {
+    "support": 17,
+    "precision": 0.9411764705882353,
+    "lift": 0.9448051125335117
+   },
+   "test": {
+    "support": 4,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-DIS-017",
+   "version": 1,
+   "label": "Discovery",
+   "kind": "token",
+   "patterns": [
+    "hostname"
+   ],
+   "description": "Queries the host name.",
+   "technique": "T1082 System Information Discovery",
+   "non_test": {
+    "support": 8,
+    "precision": 1.0,
+    "lift": 1.0038554320668562
+   },
+   "test": {
+    "support": 5,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-EXE-001",
+   "version": 1,
+   "label": "Execution",
+   "kind": "token",
+   "patterns": [
+    "chmod"
+   ],
+   "description": "Changes file mode (in this data: making a dropped file executable).",
+   "technique": "Dataset labelling: Execution. ATT&CK also lists chmod under T1222.002 (Defense Evasion)",
+   "non_test": {
+    "support": 5711,
+    "precision": 0.9991244965855367,
+    "lift": 2.503054245104461
+   },
+   "test": {
+    "support": 1384,
+    "precision": 0.9992774566473989
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-EXE-002",
+   "version": 1,
+   "label": "Execution",
+   "kind": "token",
+   "patterns": [
+    "nohup"
+   ],
+   "description": "Starts a process detached from the session.",
+   "technique": "T1059.004 Command and Scripting Interpreter: Unix Shell",
+   "non_test": {
+    "support": 71191,
+    "precision": 1.0,
+    "lift": 2.505247597930525
+   },
+   "test": {
+    "support": 17728,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-EXE-003",
+   "version": 1,
+   "label": "Execution",
+   "kind": "prefix",
+   "patterns": [
+    "./"
+   ],
+   "description": "Runs a file from the current directory.",
+   "technique": "T1059.004 / T1204 Execution of a local file",
+   "non_test": {
+    "support": 513,
+    "precision": 0.9766081871345029,
+    "lift": 2.446645314937998
+   },
+   "test": {
+    "support": 116,
+    "precision": 0.9913793103448276
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-EXE-004",
+   "version": 1,
+   "label": "Execution",
+   "kind": "token",
+   "patterns": [
+    "perl"
+   ],
+   "description": "Runs the Perl interpreter.",
+   "technique": "T1059 Command and Scripting Interpreter",
+   "non_test": {
+    "support": 115,
+    "precision": 0.8782608695652174,
+    "lift": 2.200260933834635
+   },
+   "test": {
+    "support": 20,
+    "precision": 0.8
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-EXE-005",
+   "version": 1,
+   "label": "Execution",
+   "kind": "token",
+   "patterns": [
+    "python"
+   ],
+   "description": "Runs the Python interpreter (cleaned 'python3' -> 'python').",
+   "technique": "T1059.006 Command and Scripting Interpreter: Python",
+   "non_test": {
+    "support": 14,
+    "precision": 0.5714285714285714,
+    "lift": 1.4315700559603
+   },
+   "test": {
+    "support": 2,
+    "precision": 0.5
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-EXE-006",
+   "version": 1,
+   "label": "Execution",
+   "kind": "token",
+   "patterns": [
+    "sh"
+   ],
+   "description": "Starts sh.",
+   "technique": "T1059.004 Command and Scripting Interpreter: Unix Shell",
+   "non_test": {
+    "support": 14369,
+    "precision": 0.01732897209269956,
+    "lift": 0.043413365709840675
+   },
+   "test": {
+    "support": 3535,
+    "precision": 0.015841584158415842
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-EXE-007",
+   "version": 1,
+   "label": "Execution",
+   "kind": "token",
+   "patterns": [
+    "bash"
+   ],
+   "description": "Starts bash.",
+   "technique": "T1059.004 Command and Scripting Interpreter: Unix Shell",
+   "non_test": {
+    "support": 168866,
+    "precision": 0.43334359788234456,
+    "lift": 1.085633007673315
+   },
+   "test": {
+    "support": 42254,
+    "precision": 0.4314384436976381
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-EXE-008",
+   "version": 1,
+   "label": "Execution",
+   "kind": "token",
+   "patterns": [
+    "curl"
+   ],
+   "description": "Downloads with curl.",
+   "technique": "T1105 Ingress Tool Transfer (Command and Control)",
+   "non_test": {
+    "support": 529,
+    "precision": 0.996219281663516,
+    "lift": 2.4957759623995965
+   },
+   "test": {
+    "support": 116,
+    "precision": 1.0
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": "Downloading is Ingress Tool Transfer (T1105, Command and Control), not execution; the equivalent wget candidate has low precision, so the curl figure reflects one campaign, not the behaviour.",
+   "selected": false
+  },
+  {
+   "rule_id": "R-EXE-009",
+   "version": 1,
+   "label": "Execution",
+   "kind": "token",
+   "patterns": [
+    "wget"
+   ],
+   "description": "Downloads with wget.",
+   "technique": "T1105 Ingress Tool Transfer (Command and Control)",
+   "non_test": {
+    "support": 14904,
+    "precision": 0.0524020397208803,
+    "lift": 0.1312800841373953
+   },
+   "test": {
+    "support": 3661,
+    "precision": 0.04834744605299099
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-EXE-010",
+   "version": 1,
+   "label": "Execution",
+   "kind": "token",
+   "patterns": [
+    "tftp"
+   ],
+   "description": "Downloads with tftp.",
+   "technique": "T1105 Ingress Tool Transfer (Command and Control)",
+   "non_test": {
+    "support": 14236,
+    "precision": 0.010185445349817364,
+    "lift": 0.025517062496482584
+   },
+   "test": {
+    "support": 3509,
+    "precision": 0.009974351667141636
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-DEF-001",
+   "version": 1,
+   "label": "Defense Evasion",
+   "kind": "token",
+   "patterns": [
+    "chattr"
+   ],
+   "description": "Changes file attributes (e.g. immutable flag).",
+   "technique": "T1222.002 File and Directory Permissions Modification: Linux",
+   "non_test": {
+    "support": 538,
+    "precision": 0.9925650557620818,
+    "lift": 12.142654912764183
+   },
+   "test": {
+    "support": 129,
+    "precision": 0.9844961240310077
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DEF-002",
+   "version": 1,
+   "label": "Defense Evasion",
+   "kind": "substring",
+   "patterns": [
+    "/dev/shm"
+   ],
+   "description": "Works in the memory-backed /dev/shm directory.",
+   "technique": "T1564.001 Hide Artifacts (staging outside persistent storage)",
+   "non_test": {
+    "support": 15034,
+    "precision": 0.9702008780098443,
+    "lift": 11.86906025891589
+   },
+   "test": {
+    "support": 3709,
+    "precision": 0.9695335669991911
+   },
+   "passes_numeric_bar": true,
+   "domain_rejection": null,
+   "selected": true
+  },
+  {
+   "rule_id": "R-DEF-003",
+   "version": 1,
+   "label": "Defense Evasion",
+   "kind": "sequence",
+   "patterns": [
+    "history -c"
+   ],
+   "description": "Clears shell history.",
+   "technique": "T1070.003 Indicator Removal: Clear Command History",
+   "non_test": {
+    "support": 44,
+    "precision": 0.6590909090909091,
+    "lift": 8.063061880700833
+   },
+   "test": {
+    "support": 15,
+    "precision": 0.6666666666666666
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-DEF-004",
+   "version": 1,
+   "label": "Defense Evasion",
+   "kind": "token",
+   "patterns": [
+    "HISTFILE"
+   ],
+   "description": "Touches HISTFILE (e.g. unset HISTFILE).",
+   "technique": "T1070.003 / T1562.003 Impair Command History Logging",
+   "non_test": {
+    "support": 32,
+    "precision": 0.59375,
+    "lift": 7.263706608045148
+   },
+   "test": {
+    "support": 10,
+    "precision": 0.6
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-DEF-005",
+   "version": 1,
+   "label": "Defense Evasion",
+   "kind": "substring",
+   "patterns": [
+    "/var/log"
+   ],
+   "description": "References system log files.",
+   "technique": "T1070.002 Indicator Removal: Clear Linux Logs",
+   "non_test": {
+    "support": 18,
+    "precision": 0.3888888888888889,
+    "lift": 4.757515439187465
+   },
+   "test": {
+    "support": 1,
+    "precision": 0.0
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-DEF-006",
+   "version": 1,
+   "label": "Defense Evasion",
+   "kind": "token",
+   "patterns": [
+    "pkill",
+    "kill",
+    "killall"
+   ],
+   "description": "Kills processes.",
+   "technique": "T1562.001 Impair Defenses: Disable or Modify Tools",
+   "non_test": {
+    "support": 304,
+    "precision": 0.19736842105263158,
+    "lift": 2.414528512369578
+   },
+   "test": {
+    "support": 77,
+    "precision": 0.19480519480519481
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-DEF-007",
+   "version": 1,
+   "label": "Defense Evasion",
+   "kind": "token",
+   "patterns": [
+    "setenforce"
+   ],
+   "description": "Changes SELinux enforcement.",
+   "technique": "T1562.001 Impair Defenses",
+   "non_test": {
+    "support": 0,
+    "precision": null,
+    "lift": null
+   },
+   "test": {
+    "support": 0,
+    "precision": null
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-IMP-001",
+   "version": 1,
+   "label": "Impact",
+   "kind": "token",
+   "patterns": [
+    "iptables",
+    "SuSEfirewall"
+   ],
+   "description": "Stops or changes the host firewall.",
+   "technique": "T1562.004 (ATT&CK: Defense Evasion); dataset labels some of these Impact",
+   "non_test": {
+    "support": 21,
+    "precision": 0.19047619047619047,
+    "lift": 1420.4038095238095
+   },
+   "test": {
+    "support": 0,
+    "precision": null
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-IMP-002",
+   "version": 1,
+   "label": "Impact",
+   "kind": "token",
+   "patterns": [
+    "reboot",
+    "shutdown",
+    "halt"
+   ],
+   "description": "Reboots or halts the system.",
+   "technique": "T1529 System Shutdown/Reboot",
+   "non_test": {
+    "support": 22,
+    "precision": 0.0,
+    "lift": 0.0
+   },
+   "test": {
+    "support": 7,
+    "precision": 0.14285714285714285
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-OTH-001",
+   "version": 1,
+   "label": "Other",
+   "kind": "substring",
+   "patterns": [
+    "/dev/udp/"
+   ],
+   "description": "Writes to a /dev/udp pseudo-device.",
+   "technique": "Dataset 'Other' examples",
+   "non_test": {
+    "support": 1,
+    "precision": 1.0,
+    "lift": 717.0307692307692
+   },
+   "test": {
+    "support": 0,
+    "precision": null
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  },
+  {
+   "rule_id": "R-OTH-002",
+   "version": 1,
+   "label": "Other",
+   "kind": "token",
+   "patterns": [
+    "UDPTESTDATA"
+   ],
+   "description": "UDP test marker string.",
+   "technique": "Dataset 'Other' examples",
+   "non_test": {
+    "support": 1,
+    "precision": 1.0,
+    "lift": 717.0307692307692
+   },
+   "test": {
+    "support": 0,
+    "precision": null
+   },
+   "passes_numeric_bar": false,
+   "domain_rejection": null,
+   "selected": false
+  }
+ ],
+ "selected_rule_ids": [
+  "R-PER-001",
+  "R-PER-002",
+  "R-PER-003",
+  "R-PER-004",
+  "R-PER-005",
+  "R-DIS-001",
+  "R-DIS-002",
+  "R-DIS-003",
+  "R-DIS-004",
+  "R-DIS-005",
+  "R-DIS-006",
+  "R-DIS-007",
+  "R-DIS-009",
+  "R-DIS-010",
+  "R-DIS-011",
+  "R-DIS-012",
+  "R-DIS-014",
+  "R-DIS-015",
+  "R-EXE-001",
+  "R-EXE-002",
+  "R-EXE-003",
+  "R-DEF-001",
+  "R-DEF-002"
+ ],
+ "production_ruleset_version": "cdp-rules-v1@sha256:430728c98e35d325",
+ "selected_ruleset_version": "cdp-rules-v1@sha256:430728c98e35d325",
+ "production_matches_selected": true,
+ "fallback_on_test_split": {
+  "per_label": {
+   "Defense Evasion": {
+    "tp": 3606,
+    "fp": 114,
+    "fn": 154,
+    "precision": 0.9693548387096774,
+    "recall": 0.9590425531914893
+   },
+   "Discovery": {
+    "tp": 46352,
+    "fp": 20,
+    "fn": 81,
+    "precision": 0.99956870525317,
+    "recall": 0.9982555510089807
+   },
+   "Execution": {
+    "tp": 18044,
+    "fp": 2,
+    "fn": 468,
+    "precision": 0.9998891721157043,
+    "recall": 0.9747191011235955
+   },
+   "Harmless": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 458,
+    "precision": null,
+    "recall": 0.0
+   },
+   "Impact": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 2,
+    "precision": null,
+    "recall": 0.0
+   },
+   "Other": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 67,
+    "precision": null,
+    "recall": 0.0
+   },
+   "Persistence": {
+    "tp": 42281,
+    "fp": 570,
+    "fn": 0,
+    "precision": 0.9866980933933864,
+    "recall": 1.0
+   }
+  },
+  "sessions": 46607,
+  "no_rule_match_fraction": 0.0024888965176904755
+ },
+ "caveats": [
+  "Discovery is present in >99% of sessions, so its precision is close to the base rate (lift ~1).",
+  "About 91% of sessions come from a few repeated bot campaigns, which inflates support and precision.",
+  "Precision is session-level label agreement with the dataset's labelling scheme, not proof of attacker intent."
+ ]
+}

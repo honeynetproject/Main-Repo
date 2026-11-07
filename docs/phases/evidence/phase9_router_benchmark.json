@@ -1,0 +1,88 @@
+{
+  "script": "scripts/phase9/router_benchmark.py",
+  "input_set": "300 random TEST-split training texts (seed 2024), same as phase8_benchmark.json",
+  "model_version": "RESCUED_checkpoint.pth@sha256:d2087f59d336150a",
+  "rule_set_version": "cdp-rules-v1@sha256:430728c98e35d325",
+  "timeout_ms": 2000.0,
+  "startup_s": {
+    "with_model_sha256_load_smoke": 4.979,
+    "fallback_only": 0.0017
+  },
+  "model_route_ms": {
+    "router_classify": {
+      "p50": 92.806,
+      "p95": 100.715,
+      "mean": 91.419,
+      "min": 33.135,
+      "max": 177.152,
+      "n": 300
+    },
+    "phase8_adapter_direct": {
+      "p50": 90.991,
+      "p95": 121.802,
+      "mean": 92.122,
+      "min": 21.082,
+      "max": 152.326,
+      "n": 300
+    },
+    "router_overhead_paired": {
+      "p50": 1.786,
+      "p95": 18.157,
+      "mean": -0.703,
+      "min": -60.582,
+      "max": 95.357,
+      "n": 300
+    }
+  },
+  "model_route_outcomes": {
+    "method": {
+      "distilbert": 300
+    },
+    "status": {
+      "ok": 300
+    }
+  },
+  "fallback_route_ms": {
+    "p50": 0.292,
+    "p95": 0.506,
+    "mean": 0.283,
+    "min": 0.067,
+    "max": 0.778,
+    "n": 300
+  },
+  "fallback_route_outcomes": {
+    "status": {
+      "degraded": 298,
+      "uncertain": 2
+    },
+    "labels": {
+      "Discovery": 296,
+      "Execution": 127,
+      "Persistence": 269,
+      "Defense Evasion": 29
+    }
+  },
+  "invalid_input_rejection_ms": {
+    "p50": 0.034,
+    "p95": 0.065,
+    "mean": 0.041,
+    "min": 0.03,
+    "max": 0.197,
+    "n": 300
+  },
+  "memory_mib": {
+    "rss_at_process_start": 18.2,
+    "rss_after_router_init": 711.6,
+    "rss_end": 729.4,
+    "peak_rss": 953.3
+  },
+  "environment": {
+    "cpu": "Intel(R) Core(TM) i7-10850H CPU @ 2.70GHz",
+    "python": "3.14.4",
+    "torch": "2.14.0+cpu",
+    "torch_threads": 6,
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+    "load_average_1m": 4.26
+  },
+  "notes": "Single run on a shared machine; the playbook sets no latency target, so no pass/fail is claimed."
+}

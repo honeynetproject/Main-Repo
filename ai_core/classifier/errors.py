@@ -12,3 +12,11 @@ class InvalidInputError(ClassifierError):
 
 class InvalidOutputError(ClassifierError):
     """The model produced non-finite or wrongly shaped output."""
+
+
+class TokenizationError(ClassifierError):
+    """The tokenizer raised. The message names only the exception class (never the input text)."""
+
+
+class InferenceError(ClassifierError):
+    """The model forward pass raised. The message names only the exception class (never the input text)."""

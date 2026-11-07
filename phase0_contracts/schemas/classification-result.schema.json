@@ -2,37 +2,172 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/schemas/classification-result.schema.json",
   "title": "Session classification result",
+  "description": "Version 1.1 (Phase 9, decision D-064). Produced by ai_core.classifier.router.ClassifierRouter.classify(). Field semantics: docs/CLASSIFIER_ROUTER.md. Scores are keyed by label NAME; 'model_probability' scores are the Phase 8 sigmoid outputs, 'rule_score' values are heuristic rule indicators (1 = a rule matched, 0 = no rule evidence) and are never probabilities.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "session_id", "classification_id", "command_count_total", "method", "status", "scores", "predicted_labels", "latency_ms"],
+  "required": [
+    "schema_version", "session_id", "classification_id", "command_count_total",
+    "commands_since_previous_classification", "input_policy", "method", "status",
+    "score_type", "scores", "predicted_labels", "threshold", "input_truncated",
+    "model_version", "preprocessing_version", "fallback_reason", "failure_category",
+    "failure_detail", "rule_evidence", "rule_set_version", "latency_ms"
+  ],
   "properties": {
-    "schema_version": {"type": "string", "const": "1.0"},
-    "session_id": {"type": "string", "minLength": 1},
+    "schema_version": {"type": "string", "const": "1.1"},
+    "session_id": {"type": ["string", "null"], "minLength": 1, "description": "Cowrie session id; null only for a request rejected because the session id itself was invalid."},
     "classification_id": {"type": "string", "format": "uuid"},
-    "command_count_total": {"type": "integer", "minimum": 0},
-    "commands_since_previous_classification": {"type": "integer", "minimum": 0},
+    "command_count_total": {"type": ["integer", "null"], "minimum": 0, "description": "Phase 7 sessions.command_count supplied by the caller; null only for a rejected request whose metadata was invalid."},
+    "commands_since_previous_classification": {"type": ["integer", "null"], "minimum": 0},
     "input_policy": {"type": "string", "enum": ["cumulative_prefix", "rolling_window"]},
-    "method": {"type": "string", "enum": ["distilbert", "rule_fallback"]},
-    "status": {"type": "string", "enum": ["ok", "uncertain", "failed"]},
-    "score_type": {"type": "string", "enum": ["model_probability", "rule_score"]},
+    "method": {"type": "string", "enum": ["distilbert", "distilbert_with_rule_evidence", "rule_fallback", "none"]},
+    "status": {"type": "string", "enum": ["ok", "uncertain", "degraded", "failed"]},
+    "score_type": {"enum": ["model_probability", "rule_score", null]},
     "scores": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["Persistence", "Discovery", "Defense Evasion", "Execution", "Impact", "Other", "Harmless"],
-      "properties": {
-        "Persistence": {"type": "number", "minimum": 0, "maximum": 1},
-        "Discovery": {"type": "number", "minimum": 0, "maximum": 1},
-        "Defense Evasion": {"type": "number", "minimum": 0, "maximum": 1},
-        "Execution": {"type": "number", "minimum": 0, "maximum": 1},
-        "Impact": {"type": "number", "minimum": 0, "maximum": 1},
-        "Other": {"type": "number", "minimum": 0, "maximum": 1},
-        "Harmless": {"type": "number", "minimum": 0, "maximum": 1}
-      }
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["Persistence", "Discovery", "Defense Evasion", "Execution", "Impact", "Other", "Harmless"],
+          "properties": {
+            "Persistence": {"type": "number", "minimum": 0, "maximum": 1},
+            "Discovery": {"type": "number", "minimum": 0, "maximum": 1},
+            "Defense Evasion": {"type": "number", "minimum": 0, "maximum": 1},
+            "Execution": {"type": "number", "minimum": 0, "maximum": 1},
+            "Impact": {"type": "number", "minimum": 0, "maximum": 1},
+            "Other": {"type": "number", "minimum": 0, "maximum": 1},
+            "Harmless": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        }
+      ]
     },
     "predicted_labels": {"type": "array", "items": {"type": "string", "enum": ["Persistence", "Discovery", "Defense Evasion", "Execution", "Impact", "Other", "Harmless"]}, "uniqueItems": true},
-    "model_version": {"type": ["string", "null"]},
-    "preprocessing_version": {"type": ["string", "null"]},
-    "fallback_reason": {"type": ["string", "null"]},
+    "threshold": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "input_truncated": {"type": ["boolean", "null"]},
+    "model_version": {"type": ["string", "null"], "minLength": 1},
+    "preprocessing_version": {"type": ["string", "null"], "minLength": 1},
+    "fallback_reason": {
+      "description": "Why the trained model's output was not used (set whenever the rule fallback was invoked or attempted).",
+      "enum": [
+        null, "model_runtime_missing", "model_artifact_missing", "model_artifact_invalid", "model_load_error",
+        "model_smoke_check_failed", "tokenization_error", "inference_error", "inference_timeout", "model_busy",
+        "invalid_output"
+      ]
+    },
+    "failure_category": {
+      "description": "Why no classification was produced (status 'failed').",
+      "enum": [null, "invalid_input", "fallback_unavailable", "fallback_error", "router_error"]
+    },
+    "failure_detail": {"type": ["string", "null"], "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$", "description": "Fixed code or exception class name; never free text or input content."},
+    "rule_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rule_id", "rule_version", "label", "matched"],
+        "properties": {
+          "rule_id": {"type": "string", "pattern": "^R-[A-Z]{2,4}-[0-9]{3}$"},
+          "rule_version": {"type": "integer", "minimum": 1},
+          "label": {"type": "string", "enum": ["Persistence", "Discovery", "Defense Evasion", "Execution", "Impact", "Other"]},
+          "matched": {"type": "string", "minLength": 1, "maxLength": 64, "description": "The rule's own pattern that matched (from the rule catalogue), not raw input."}
+        }
+      }
+    },
+    "rule_set_version": {"type": ["string", "null"], "minLength": 1},
     "latency_ms": {"type": "number", "minimum": 0}
-  }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"session_id": {"type": "null"}}},
+      "then": {"properties": {"status": {"const": "failed"}, "failure_category": {"const": "invalid_input"}}}
+    },
+    {
+      "if": {"properties": {"command_count_total": {"type": "null"}}},
+      "then": {"properties": {"status": {"const": "failed"}, "failure_category": {"const": "invalid_input"}}}
+    },
+    {
+      "if": {"properties": {"scores": {"type": "null"}}},
+      "then": {"properties": {"score_type": {"const": null}}},
+      "else": {"properties": {"score_type": {"enum": ["model_probability", "rule_score"]}}}
+    },
+    {
+      "if": {"properties": {"method": {"enum": ["distilbert", "distilbert_with_rule_evidence"]}}},
+      "then": {
+        "properties": {
+          "status": {"enum": ["ok", "uncertain"]},
+          "score_type": {"const": "model_probability"},
+          "scores": {"type": "object"},
+          "threshold": {"type": "number"},
+          "input_truncated": {"type": "boolean"},
+          "model_version": {"type": "string"},
+          "preprocessing_version": {"type": "string"},
+          "fallback_reason": {"const": null},
+          "failure_category": {"const": null}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"method": {"const": "distilbert"}}},
+      "then": {"properties": {"rule_evidence": {"maxItems": 0}}}
+    },
+    {
+      "if": {"properties": {"method": {"const": "distilbert_with_rule_evidence"}}},
+      "then": {"properties": {"status": {"const": "uncertain"}, "rule_evidence": {"minItems": 1}}}
+    },
+    {
+      "if": {"properties": {"method": {"const": "rule_fallback"}}},
+      "then": {
+        "properties": {
+          "status": {"enum": ["degraded", "uncertain"]},
+          "score_type": {"enum": ["rule_score", null]},
+          "scores": {"oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": {"enum": [0, 1]}}]},
+          "predicted_labels": {"not": {"contains": {"const": "Harmless"}}},
+          "threshold": {"const": null},
+          "input_truncated": {"const": null},
+          "model_version": {"const": null},
+          "fallback_reason": {"type": "string"},
+          "failure_category": {"const": null}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"method": {"const": "none"}}},
+      "then": {
+        "properties": {
+          "status": {"const": "failed"},
+          "scores": {"type": "null"},
+          "predicted_labels": {"maxItems": 0},
+          "threshold": {"const": null},
+          "input_truncated": {"const": null},
+          "model_version": {"const": null},
+          "rule_evidence": {"maxItems": 0},
+          "failure_category": {"type": "string"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "ok"}}},
+      "then": {"properties": {"method": {"const": "distilbert"}, "predicted_labels": {"minItems": 1}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "degraded"}}},
+      "then": {"properties": {"method": {"const": "rule_fallback"}, "predicted_labels": {"minItems": 1}, "score_type": {"const": "rule_score"}, "rule_evidence": {"minItems": 1}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "uncertain"}}},
+      "then": {"properties": {"predicted_labels": {"maxItems": 0}}}
+    },
+    {
+      "if": {"properties": {"method": {"const": "rule_fallback"}, "status": {"const": "uncertain"}}},
+      "then": {"properties": {"scores": {"type": "null"}, "rule_evidence": {"maxItems": 0}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "failed"}}},
+      "then": {"properties": {"method": {"const": "none"}}}
+    },
+    {
+      "if": {"properties": {"failure_category": {"const": "invalid_input"}}},
+      "then": {"properties": {"fallback_reason": {"const": null}}}
+    }
+  ]
 }

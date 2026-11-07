@@ -47,6 +47,7 @@ Nothing below is inferred from the proposal text alone; each row cites the train
 | Threshold | Global `0.5`, rule `probability >= threshold` (section4 `test_model`, and the notebook's live-inference cells). Per-label thresholds: **not established** — the notebook's per-class sweeps (cells 41–43) were tuned on the TEST data and are not adopted. D-024's `0.7` is a separate, still-undefined "confidence" concept and is not applied here. |
 | Prediction object | `scores{label→p}`, `predicted_labels`, `threshold`, `token_count`, `truncated`, `model_version` (`RESCUED_checkpoint.pth@sha256:d2087f59d336150a`), `preprocessing_version` (`section0-v1`), `latency_ms`. Maps onto Phase 0 `classification-result` (`scores`, `predicted_labels`, `model_version`, `preprocessing_version`, `latency_ms`); `method`, `status`, ids and fallback are Phase 9. |
 | Invalid output | NaN/Inf logits, wrong shape, or probability outside [0,1] → `InvalidOutputError`; never converted to a prediction. |
+| Tokenizer / forward exceptions | Re-raised as `TokenizationError` / `InferenceError` with only the exception class name in the message (added in Phase 9, D-069; behaviour for valid input unchanged). The Phase 9 `ClassifierRouter` routes all of these to the rule fallback (`docs/CLASSIFIER_ROUTER.md`). |
 
 ## 5. Validation
 
