@@ -1,0 +1,219 @@
+{
+ "basis": "training split only; one count per session; behaviour seen in a raw command or in a statement of the Base64 payload the training preprocessing decodes; share = sessions carrying the label / sessions showing the behaviour (session-level co-occurrence, not command-level truth)",
+ "cited": {
+  "EXE-07 curl all": "383/385",
+  "EXE-07 curl isolated": "4/5",
+  "HAR-01 all": "108/507",
+  "HAR-01 multi": "0/398",
+  "HAR-01 multi with scp first": "163",
+  "HAR-01 single": "108/109",
+  "PER-01 edits": "259/361",
+  "PER-01 listing only": "126,318/127,776",
+  "PER-01 listing only, no other persistence indicator": "9/1,402",
+  "PER-02 delete": "50,250/50,252",
+  "PER-02 key write": "3,495/3,499",
+  "PER-03 prepare": "44/147",
+  "SSH inspect only": "0/2",
+  "SSH modifications without another persistence indicator": "1 of 53,898",
+  "SSH remote path only": "0/8",
+  "ftpget all": "57/57",
+  "ftpget isolated": "0 sessions without other execution behaviour",
+  "tftp all": "100/10,741",
+  "tftp isolated": "3/10,644",
+  "wget all": "563/11,228",
+  "wget isolated": "17/10,674"
+ },
+ "crontab": {
+  "edits_or_other": {
+   "sessions": 361,
+   "share": 0.7175,
+   "with_label": 259,
+   "without_other_persistence_indicator": {
+    "sessions": 1,
+    "share": 0.0,
+    "with_label": 0
+   }
+  },
+  "listing_only": {
+   "sessions": 127776,
+   "share": 0.9886,
+   "with_label": 126318,
+   "without_other_persistence_indicator": {
+    "sessions": 1402,
+    "share": 0.0064,
+    "with_label": 9
+   }
+  }
+ },
+ "downloads_execution": {
+  "curl": {
+   "all": {
+    "sessions": 385,
+    "share": 0.9948,
+    "with_label": 383
+   },
+   "not_piped": {
+    "sessions": 379,
+    "share": 0.9947,
+    "with_label": 377
+   },
+   "not_piped_no_other_execution": {
+    "sessions": 5,
+    "share": 0.8,
+    "with_label": 4
+   },
+   "piped_to_shell": {
+    "sessions": 6,
+    "share": 1.0,
+    "with_label": 6
+   }
+  },
+  "ftpget": {
+   "all": {
+    "sessions": 57,
+    "share": 1.0,
+    "with_label": 57
+   },
+   "not_piped": {
+    "sessions": 57,
+    "share": 1.0,
+    "with_label": 57
+   },
+   "not_piped_no_other_execution": {
+    "sessions": 0,
+    "share": null,
+    "with_label": 0
+   },
+   "piped_to_shell": {
+    "sessions": 0,
+    "share": null,
+    "with_label": 0
+   }
+  },
+  "tftp": {
+   "all": {
+    "sessions": 10741,
+    "share": 0.0093,
+    "with_label": 100
+   },
+   "not_piped": {
+    "sessions": 10741,
+    "share": 0.0093,
+    "with_label": 100
+   },
+   "not_piped_no_other_execution": {
+    "sessions": 10644,
+    "share": 0.0003,
+    "with_label": 3
+   },
+   "piped_to_shell": {
+    "sessions": 0,
+    "share": null,
+    "with_label": 0
+   }
+  },
+  "wget": {
+   "all": {
+    "sessions": 11228,
+    "share": 0.0501,
+    "with_label": 563
+   },
+   "not_piped": {
+    "sessions": 11222,
+    "share": 0.0496,
+    "with_label": 557
+   },
+   "not_piped_no_other_execution": {
+    "sessions": 10674,
+    "share": 0.0016,
+    "with_label": 17
+   },
+   "piped_to_shell": {
+    "sessions": 6,
+    "share": 1.0,
+    "with_label": 6
+   }
+  }
+ },
+ "scp_sink_harmless": {
+  "all": {
+   "sessions": 507,
+   "share": 0.213,
+   "with_label": 108
+  },
+  "multi_command": {
+   "sessions": 398,
+   "share": 0.0,
+   "with_label": 0
+  },
+  "multi_command_with_scp_as_command_1": 163,
+  "single_command": {
+   "sessions": 109,
+   "share": 0.9908,
+   "with_label": 108
+  }
+ },
+ "ssh_key_store_by_strongest_form": {
+  "delete": {
+   "sessions": 50252,
+   "share": 1.0,
+   "with_label": 50250,
+   "without_other_persistence_indicator": {
+    "sessions": 1,
+    "share": 0.0,
+    "with_label": 0
+   }
+  },
+  "inspect": {
+   "sessions": 2,
+   "share": 0.0,
+   "with_label": 0,
+   "without_other_persistence_indicator": {
+    "sessions": 1,
+    "share": 0.0,
+    "with_label": 0
+   }
+  },
+  "key_write": {
+   "sessions": 3499,
+   "share": 0.9989,
+   "with_label": 3495,
+   "without_other_persistence_indicator": {
+    "sessions": 0,
+    "share": null,
+    "with_label": 0
+   }
+  },
+  "other": {
+   "sessions": 0,
+   "share": null,
+   "with_label": 0,
+   "without_other_persistence_indicator": {
+    "sessions": 0,
+    "share": null,
+    "with_label": 0
+   }
+  },
+  "prepare": {
+   "sessions": 147,
+   "share": 0.2993,
+   "with_label": 44,
+   "without_other_persistence_indicator": {
+    "sessions": 0,
+    "share": null,
+    "with_label": 0
+   }
+  },
+  "remote_path": {
+   "sessions": 8,
+   "share": 0.0,
+   "with_label": 0,
+   "without_other_persistence_indicator": {
+    "sessions": 8,
+    "share": 0.0,
+    "with_label": 0
+   }
+  }
+ },
+ "training_sessions": 139821
+}

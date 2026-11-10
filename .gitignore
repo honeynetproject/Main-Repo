@@ -38,3 +38,8 @@ graphify-out/
 # Trained models, datasets and notebooks (large; provided via read-only volume)
 /models/*
 !/models/.gitkeep
+
+# Prefix ground-truth annotation: raw attacker commands, decoded payloads, blinded work files and
+# full annotation tables, pass outputs and review sheets stay local (D4-B = D-077, 2026-11-09).
+# Regenerate with scripts/prefix_gt/cli.py prepare.
+/data/annotations/*/private/

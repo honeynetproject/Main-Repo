@@ -1,0 +1,187 @@
+{
+ "ambiguous_boundary_sessions_in_primary_sample": 0,
+ "annotation_authorized": false,
+ "annotation_passes_started": false,
+ "checkpoints": [
+  1,
+  2,
+  3,
+  5,
+  10,
+  15
+ ],
+ "committed_files_sha256": {
+  "ANNOTATION_GUIDELINES.md": "6c30a3ffcceb5c6a9a3a1ea6e0da4b4ab52ef4f4bd40f938b13dc37f1f3023cb",
+  "SAMPLING_REPORT.md": "2400bbf6af5446caa2cbab9287f147d4867a570c100b2f70641670bae8e9ea38",
+  "guideline_evidence.json": "c26adf7aaf07562330371752ef5b52a5aeae37abb0625da65c561396642166b4",
+  "prefixes.csv": "daff16f1e4d894ac022bd384868ca9b716c57fa83a74dd901aff9afcf5c61fbb",
+  "sessions.csv": "ad53b9df672e2869db7cc198f3627fd27f59503e796676d0792df14229b92893",
+  "supplementary_sessions.csv": "24d7a80c54aec969b69aece5874664af59733cc42c03c543fc9d1d25e3bc10fc"
+ },
+ "counts": {
+  "distinct_judgements": {
+   "test": 334,
+   "val": 311
+  },
+  "prefix_records": {
+   "test": 350,
+   "val": 330
+  },
+  "sessions": {
+   "test": 60,
+   "val": 60
+  },
+  "work_items": 120
+ },
+ "dataset_sha256": {
+  "decoded": "954b7a87ed5b5932e7c60271648f45b0e346623bfe8422c32ace0b1d64379ebf",
+  "raw": "3cea8b43b9c856fbf5a8d34f807c77e467eae1c97dd1abf50b81d031d8dd8699"
+ },
+ "excluded_from_sampling": {
+  "test": {
+   "ambiguous_boundaries": 43,
+   "eligible": 46560,
+   "too_long": 4
+  },
+  "val": {
+   "ambiguous_boundaries": 30,
+   "eligible": 46571,
+   "too_long": 6
+  }
+ },
+ "generated_utc": "2026-11-09T10:14:07.911466+00:00",
+ "generator": "scripts/prefix_gt/cli.py prepare",
+ "guideline": {
+  "approval": {
+   "approved_by": "project owner (chat)",
+   "date": "2026-11-09",
+   "guideline_sha256": "6c30a3ffcceb5c6a9a3a1ea6e0da4b4ab52ef4f4bd40f938b13dc37f1f3023cb",
+   "guideline_version": "1.0",
+   "record": "docs/DECISIONS.md D-078",
+   "sampling_report_sha256": "2400bbf6af5446caa2cbab9287f147d4867a570c100b2f70641670bae8e9ea38",
+   "scope": "annotation guideline v1.0 and the sampling plan/report only; annotation passes are NOT authorized by it",
+   "status": "approved"
+  },
+  "sha256": "6c30a3ffcceb5c6a9a3a1ea6e0da4b4ab52ef4f4bd40f938b13dc37f1f3023cb",
+  "version": "1.0"
+ },
+ "impact_sessions_in_primary_sample": {
+  "test": 1,
+  "val": 5
+ },
+ "labels": [
+  "Defense Evasion",
+  "Discovery",
+  "Execution",
+  "Harmless",
+  "Impact",
+  "Other",
+  "Persistence"
+ ],
+ "limitations": [
+  "Impact: 5 validation and 1 TEST sessions in the primary sample (every eligible one); no reliable Impact precision, recall or F1 can be claimed from this sample.",
+  "Other (7 / 6) and Harmless (22 / 22) session support is small; figures for them are indicative.",
+  "The three Impact sessions with ambiguous command boundaries are a supplementary list only: no work item, never in primary metrics.",
+  "Labels are AI-proposed until a human accepts or corrects them; 'confirmed' strength means dataset-convention support, not verified ground truth.",
+  "Mapping evidence is session-level co-occurrence in the training split; several contested mappings (EXE-07, HAR-01, PER-01 listing, PER-03) rest on campaign-driven or mixed evidence.",
+  "A prefix whose only Persistence evidence is a cron listing (PER-01) is SUSPICIOUS_ONLY and needs mandatory human review (D-078); unreviewed it is not ground truth."
+ ],
+ "model_predictions_used": false,
+ "private_files_sha256": {
+  "blobs_full.jsonl": "8cdb7b32a4a8a222ce89525a176bf55aa358e6a9b899339742fbc2bd6813f35b",
+  "commands.jsonl": "79c09aaa87305615f0e65a6da46f226ae79ceeeed0cb159e610f04657b58ec1f",
+  "key_map.json": "9bfd921751e5f615cdf8758af65cbdc8813ec68cfe256a0e06e3d62786774772",
+  "payloads.jsonl": "df235c9ecec46353f9aacd2da75eda7cafe529609944738723f06c2056d8d5c3",
+  "prefixes_full.jsonl": "94e8cda65ca6cc91bdb70ad3e7522c529c289c272b4362b659c1a04e5556563e",
+  "work_items.jsonl": "fbf38e5850fe3dba358ccf333b0b605cadf3f78c0ae09c414746545c3441d153"
+ },
+ "rare_label_selection": {
+  "test:Harmless": {
+   "ambiguous_boundaries": 2,
+   "campaigns": 21,
+   "eligible_not_selected (quota / campaign cap / duplicate text)": 434,
+   "in_split": 458,
+   "selected": 22
+  },
+  "test:Impact": {
+   "ambiguous_boundaries": 1,
+   "campaigns": 2,
+   "in_split": 2,
+   "selected": 1
+  },
+  "test:Other": {
+   "campaigns": 4,
+   "eligible_not_selected (quota / campaign cap / duplicate text)": 61,
+   "in_split": 67,
+   "selected": 6
+  },
+  "val:Harmless": {
+   "ambiguous_boundaries": 3,
+   "campaigns": 24,
+   "eligible_not_selected (quota / campaign cap / duplicate text)": 443,
+   "in_split": 468,
+   "selected": 22
+  },
+  "val:Impact": {
+   "ambiguous_boundaries": 2,
+   "campaigns": 7,
+   "in_split": 7,
+   "selected": 5
+  },
+  "val:Other": {
+   "ambiguous_boundaries": 2,
+   "campaigns": 8,
+   "eligible_not_selected (quota / campaign cap / duplicate text)": 44,
+   "in_split": 53,
+   "selected": 7
+  }
+ },
+ "sampling": {
+  "campaign_cap": 2,
+  "exclusions": [
+   "ambiguous command boundaries (a ';' inside a ' ; '-separated command)",
+   "more than 200 commands (full session cannot be annotated reliably)",
+   "empty training text",
+   "duplicate full text"
+  ],
+  "max_commands": 200,
+  "per_split": 60,
+  "quotas": {
+   "harmless_only": 6,
+   "harmless_with_attack": 6,
+   "impact": "all eligible",
+   "min_long_26_200": 8,
+   "min_short_1_4": 8,
+   "min_unseen_campaign": 10,
+   "other": 8
+  },
+  "seed": 20261109,
+  "supplementary": {
+   "exclusion_reason": "ambiguous_boundaries",
+   "labels": [
+    "Impact"
+   ],
+   "primary_metrics": false,
+   "rule": "val/TEST sessions carrying Impact that the ambiguous-boundary rule excluded",
+   "work_items": false
+  }
+ },
+ "split": {
+  "grouping_key": "dataset session_id (unique per row, so the row split is a session split)",
+  "method": "training-notebook row split (models/section4_language_model_exploration.ipynb cell 12)",
+  "random_state": 42,
+  "test_size": 0.2,
+  "val_size_of_remaining": 0.25
+ },
+ "split_matches_saved_labels": {
+  "test": true,
+  "train": true,
+  "val": true
+ },
+ "stage": "prepared - NOT annotated; guideline v1.0 and the sampling report approved (D-078); annotation not authorized",
+ "supplementary_sessions": [
+  "217558",
+  "11383",
+  "194111"
+ ]
+}

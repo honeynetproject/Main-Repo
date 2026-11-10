@@ -1,0 +1,45 @@
+{
+  "config_version": 1,
+  "model": {
+    "dir": "models/models",
+    "sha256": "d2087f59d336150ac07d4a10903862a0467d53f56b6699d21d4199a261bb9ee1"
+  },
+  "prefix_lengths": [1, 3, 5, 10, 15, 20, 25],
+  "required_prefix_lengths": [1, 3, 5, 10, 15],
+  "include_full_session": true,
+  "split": {
+    "method": "training-notebook row split (models/section4_language_model_exploration.ipynb cell 12)",
+    "test_size": 0.2,
+    "val_size_of_remaining": 0.25,
+    "random_state": 42,
+    "grouping_key": "dataset session_id (unique per row, so the row split is a session split)"
+  },
+  "sample": {
+    "seed": 20261108,
+    "uniform_random": 2000,
+    "per_sequence_cap": 20,
+    "rare_labels": ["Impact", "Other", "Harmless"],
+    "include_unseen_sequences": true
+  },
+  "threshold": 0.5,
+  "policies": {
+    "A": {"start": 5, "step": 5},
+    "B": {"start": 10, "step": 5},
+    "C": {"start": 15, "step": 5}
+  },
+  "selection_rule": {
+    "decided_on": "val",
+    "candidates": [5, 10, 15],
+    "min_exact_set_agreement_campaign_weighted": 0.90,
+    "min_per_label_agreement": 0.95,
+    "min_label_positives": 30,
+    "max_p95_latency_ms": 2000
+  },
+  "latency": {
+    "seed": 7,
+    "sessions": 60,
+    "min_commands": 25,
+    "warmup_calls": 10,
+    "repetitions": 3
+  }
+}

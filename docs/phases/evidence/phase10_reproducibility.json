@@ -1,0 +1,41 @@
+{
+ "compared": "reports/phase10 (run 1) vs reports/phase10_rerun (run 2, same command and config)",
+ "splits": {
+  "val": {
+   "records_run1": 22117,
+   "records_run2": 22117,
+   "same_record_keys": true,
+   "non_latency_field_mismatches": {},
+   "max_abs_score_difference": 0.0,
+   "predicted_label_set_differences": 0,
+   "sessions_files_identical": true,
+   "sample_and_split_identical": true,
+   "config_hash": [
+    "1b8149306d0e61ea",
+    "1b8149306d0e61ea"
+   ],
+   "inference_wall_s": [
+    1422.4,
+    1349.9
+   ]
+  },
+  "test": {
+   "records_run1": 21873,
+   "records_run2": 21873,
+   "same_record_keys": true,
+   "non_latency_field_mismatches": {},
+   "max_abs_score_difference": 0.0,
+   "predicted_label_set_differences": 0,
+   "sessions_files_identical": true,
+   "sample_and_split_identical": true,
+   "config_hash": [
+    "1b8149306d0e61ea",
+    "1b8149306d0e61ea"
+   ],
+   "inference_wall_s": [
+    1472.6,
+    1104.1
+   ]
+  }
+ }
+}

@@ -18,7 +18,7 @@ Each phase spec requires three things:
 2. Keep strictly to the phase's scope.
 3. Finish with a verification report ending in exactly one of READY / NOT READY / BLOCKED, backed by tests that were actually run.
 
-If the playbook, a spec, `DECISIONS.md` and the code disagree, record the conflict and ask; don't silently pick one. Changing an approved decision needs a dated entry in `DECISIONS.md` (format in its §9). Implemented so far: Phase 7 (ingestion and sessions), Phase 8 (model contract and loader), Phase 9 (ClassifierRouter and fallback).
+If the playbook, a spec, `DECISIONS.md` and the code disagree, record the conflict and ask; don't silently pick one. Changing an approved decision needs a dated entry in `DECISIONS.md` (format in its §9). Implemented so far: Phase 7 (ingestion and sessions), Phase 8 (model contract and loader), Phase 9 (ClassifierRouter and fallback), Phase 10 (offline prefix-policy evaluation; checkpoint policy provisional, D-072).
 
 ## Environments and commands
 
@@ -47,6 +47,8 @@ Evidence scripts regenerate the JSON in `docs/phases/evidence/`. They need the d
 - `scripts/phase8/{build_reference,parity_report,benchmark}.py`
 - `scripts/phase9/rule_evidence.py` — exits 1 if the rules in the code differ from the evidence.
 - `scripts/phase9/router_benchmark.py`
+- `scripts/phase10/run_eval.py {infer --split val|test, lab, latency, summarize}` — Phase 10 prefix evaluation (about 25 min per split). Per-prefix records go to the git-ignored `reports/phase10/`; aggregates go to `docs/phases/evidence/phase10_*.json`.
+- `scripts/prefix_gt/cli.py {prepare, validate-prep, guideline-evidence}` — prefix ground-truth annotation set in `data/annotations/phase10_prefix_ground_truth/` (60 val + 60 TEST, D-074–D-078). Raw commands go only to its git-ignored `private/`; `validate-prep` re-derives everything from the dataset (exit 1 on failure). Guideline v1.0 and the sampling report are approved (`gt.GUIDELINE_APPROVAL` pins their SHA-256; validate-prep fails if they change). Annotation is NOT authorized: no pass may start and `assemble` refuses until the owner separately says so (`gt.ANNOTATION_AUTHORIZED`).
 
 Docker. Only Cowrie is meant to run. The `application` profile (ai-core, controller, dashboard) exists to freeze boundaries; the controller and dashboard images don't exist yet.
 
@@ -97,8 +99,13 @@ Cowrie JSONL ─► normalizer/follower.py LogFollower ─► normalizer/normali
 - The result schema is `phase0_contracts/schemas/classification-result.schema.json` v1.1. The dataclass in `result.py` enforces the same invariants.
 - Changing a rule means bumping its version, re-running `scripts/phase9/rule_evidence.py`, and updating `docs/CLASSIFICATION_RULES.md`. Tests check that the code, the evidence JSON and the catalogue agree.
 
+**Prefix behaviour (Phase 10).**
+- The model reads only the first 128 tokens, which is about the first 15 commands for most sessions. Re-classifying after that cannot change the result, and later commands are never seen.
+- Short prefixes are usually labelled `Harmless`, which later disappears.
+- Full-session labels are never ground truth for prefixes. The library enforces this (`GroundTruthError`).
+
 **Not wired yet.**
-- `ai_core.ingest` doesn't call the router. When to classify is decided in Phase 10, and the Observation Builder is Phase 11.
+- `ai_core.ingest` doesn't call the router. Phase 10 evaluated when to classify, but the policy is provisional and not activated (D-072). The Observation Builder is Phase 11.
 - `controller/`, `dashboard/` and `deploy/` are empty placeholders.
 - There is no predictions table.
 

@@ -1,0 +1,304 @@
+{
+  "script": "scripts/phase10/run_eval.py latency",
+  "config_hash": "1b8149306d0e61ea",
+  "generated_utc": "2026-11-08T09:14:12.332714+00:00",
+  "method": "fresh process; router (SHA-256 check + load + smoke inference) timed as cold start; 10 warm-up classify calls; then 3 repetitions x 60 validation sessions with >= 25 commands x each prefix length; per call: preprocessing (build_full_session), Phase 8 adapter predict (tokenisation + forward + sigmoid), and router.classify end to end (validation, worker thread, output checks, result); model and router calls alternate order; batch size 1; logging at default (WARNING).",
+  "inference_path": "Phase 9 ClassifierRouter (router_end_to_end_ms) and the Phase 8 adapter directly (model_ms)",
+  "sessions": 60,
+  "rows": [
+    13554,
+    19088,
+    20147,
+    21261,
+    27672,
+    29173,
+    30776,
+    32369,
+    37219,
+    37355,
+    40968,
+    43972,
+    44115,
+    45186,
+    46462,
+    50356,
+    51298,
+    61403,
+    62617,
+    62973,
+    63592,
+    64467,
+    65035,
+    65318,
+    65893,
+    67498,
+    68573,
+    70386,
+    70450,
+    72412,
+    72693,
+    75184,
+    77142,
+    79141,
+    79273,
+    84438,
+    85063,
+    92828,
+    93671,
+    100557,
+    104926,
+    107192,
+    107850,
+    108030,
+    108316,
+    108775,
+    110942,
+    112205,
+    112251,
+    112605,
+    113759,
+    115427,
+    122154,
+    125062,
+    134437,
+    142352,
+    144955,
+    145026,
+    148702,
+    150470
+  ],
+  "cold_start_s": 5.989,
+  "warmup_calls": 10,
+  "warm": {
+    "1": {
+      "preprocessing_ms": {
+        "n": 180,
+        "p50": 0.067,
+        "p95": 0.116,
+        "mean": 0.087,
+        "min": 0.043,
+        "max": 2.403
+      },
+      "model_ms": {
+        "n": 180,
+        "p50": 34.516,
+        "p95": 66.464,
+        "mean": 38.584,
+        "min": 19.476,
+        "max": 221.788
+      },
+      "router_end_to_end_ms": {
+        "n": 180,
+        "p50": 50.144,
+        "p95": 56.734,
+        "mean": 51.118,
+        "min": 44.725,
+        "max": 101.308
+      }
+    },
+    "3": {
+      "preprocessing_ms": {
+        "n": 180,
+        "p50": 0.116,
+        "p95": 0.178,
+        "mean": 0.122,
+        "min": 0.069,
+        "max": 0.657
+      },
+      "model_ms": {
+        "n": 180,
+        "p50": 49.349,
+        "p95": 66.913,
+        "mean": 48.981,
+        "min": 31.153,
+        "max": 146.809
+      },
+      "router_end_to_end_ms": {
+        "n": 180,
+        "p50": 63.705,
+        "p95": 72.075,
+        "mean": 64.415,
+        "min": 55.382,
+        "max": 112.674
+      }
+    },
+    "5": {
+      "preprocessing_ms": {
+        "n": 180,
+        "p50": 0.156,
+        "p95": 0.201,
+        "mean": 0.152,
+        "min": 0.079,
+        "max": 0.344
+      },
+      "model_ms": {
+        "n": 180,
+        "p50": 74.148,
+        "p95": 112.211,
+        "mean": 76.438,
+        "min": 44.741,
+        "max": 334.258
+      },
+      "router_end_to_end_ms": {
+        "n": 180,
+        "p50": 100.261,
+        "p95": 114.476,
+        "mean": 100.672,
+        "min": 85.563,
+        "max": 153.1
+      }
+    },
+    "10": {
+      "preprocessing_ms": {
+        "n": 180,
+        "p50": 0.295,
+        "p95": 0.361,
+        "mean": 0.287,
+        "min": 0.123,
+        "max": 1.319
+      },
+      "model_ms": {
+        "n": 180,
+        "p50": 107.41,
+        "p95": 141.33,
+        "mean": 107.105,
+        "min": 69.337,
+        "max": 267.545
+      },
+      "router_end_to_end_ms": {
+        "n": 180,
+        "p50": 128.934,
+        "p95": 145.774,
+        "mean": 128.463,
+        "min": 110.962,
+        "max": 163.008
+      }
+    },
+    "15": {
+      "preprocessing_ms": {
+        "n": 180,
+        "p50": 0.365,
+        "p95": 0.429,
+        "mean": 0.346,
+        "min": 0.162,
+        "max": 0.87
+      },
+      "model_ms": {
+        "n": 180,
+        "p50": 123.771,
+        "p95": 168.575,
+        "mean": 126.389,
+        "min": 83.385,
+        "max": 435.904
+      },
+      "router_end_to_end_ms": {
+        "n": 180,
+        "p50": 144.247,
+        "p95": 157.025,
+        "mean": 143.226,
+        "min": 124.394,
+        "max": 188.009
+      }
+    },
+    "20": {
+      "preprocessing_ms": {
+        "n": 180,
+        "p50": 0.429,
+        "p95": 0.529,
+        "mean": 0.412,
+        "min": 0.239,
+        "max": 0.754
+      },
+      "model_ms": {
+        "n": 180,
+        "p50": 124.489,
+        "p95": 161.526,
+        "mean": 121.658,
+        "min": 83.216,
+        "max": 261.396
+      },
+      "router_end_to_end_ms": {
+        "n": 180,
+        "p50": 145.015,
+        "p95": 159.865,
+        "mean": 143.607,
+        "min": 124.731,
+        "max": 188.928
+      }
+    },
+    "25": {
+      "preprocessing_ms": {
+        "n": 180,
+        "p50": 0.867,
+        "p95": 1.011,
+        "mean": 0.826,
+        "min": 0.355,
+        "max": 1.752
+      },
+      "model_ms": {
+        "n": 180,
+        "p50": 123.949,
+        "p95": 161.416,
+        "mean": 120.739,
+        "min": 82.085,
+        "max": 226.412
+      },
+      "router_end_to_end_ms": {
+        "n": 180,
+        "p50": 146.782,
+        "p95": 159.323,
+        "mean": 145.133,
+        "min": 124.546,
+        "max": 178.2
+      }
+    },
+    "full": {
+      "preprocessing_ms": {
+        "n": 180,
+        "p50": 0.884,
+        "p95": 1.267,
+        "mean": 0.873,
+        "min": 0.48,
+        "max": 2.601
+      },
+      "model_ms": {
+        "n": 180,
+        "p50": 124.915,
+        "p95": 173.031,
+        "mean": 128.949,
+        "min": 84.165,
+        "max": 581.812
+      },
+      "router_end_to_end_ms": {
+        "n": 180,
+        "p50": 148.847,
+        "p95": 160.826,
+        "mean": 146.481,
+        "min": 121.039,
+        "max": 175.018
+      }
+    }
+  },
+  "failures": [],
+  "failure_count": 0,
+  "memory_mib": {
+    "rss_process_start": 39.1,
+    "rss_after_dataset_and_imports": 1342.7,
+    "rss_after_router_init": 1573.0,
+    "rss_end": 1603.8,
+    "peak_rss": 2415.7,
+    "method": "/proc/self/status VmRSS (current) and VmHWM (peak resident); the dataset is loaded in this process to build prefixes, so these include ~dataset memory"
+  },
+  "environment": {
+    "cpu": "Intel(R) Core(TM) i7-10850H CPU @ 2.70GHz",
+    "logical_cpus": 6,
+    "ram_total_mib": 11396,
+    "os": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+    "python": "3.14.4",
+    "device": "cpu",
+    "load_average_1m": 6.49,
+    "torch": "2.14.0+cpu",
+    "transformers": "5.16.1",
+    "torch_threads": 6
+  }
+}

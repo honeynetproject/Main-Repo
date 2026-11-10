@@ -1,0 +1,121 @@
+session_id,split,n_commands,length_bucket,campaign_key,campaign_seen_in_train,selection_reason,other_reasons,original_session_labels
+1183,test,1,short_1_4,5c0be87ed7434d69,True,rare_label:Other,length:short_1_4,Execution|Other
+3561,test,16,medium_5_25,0af4fb45608897e4,True,label_combination:Defense Evasion+Execution,length:medium_5_25,Defense Evasion|Execution
+4824,test,18,medium_5_25,0d14fbcf06bd7e1e,True,label_combination:Defense Evasion+Discovery,length:medium_5_25,Defense Evasion|Discovery
+6051,test,22,medium_5_25,68b3f74e3550a80a,True,label_combination:Defense Evasion+Discovery+Execution+Harmless+Persistence,has_Harmless|length:medium_5_25,Defense Evasion|Discovery|Execution|Harmless|Persistence
+6450,test,2,short_1_4,9a0325f5d5435a91,False,short_session,length:short_1_4|unseen_campaign,Execution
+7195,test,2,short_1_4,06dd3becab311626,False,short_session,length:short_1_4|unseen_campaign,Execution
+7442,test,26,long_26_200,565870ea9618e2dc,True,label_combination:Defense Evasion+Discovery+Execution+Harmless+Persistence,has_Harmless|length:long_26_200,Defense Evasion|Discovery|Execution|Harmless|Persistence
+7972,test,20,medium_5_25,a5483bc113af3286,False,rare_label:Other,length:medium_5_25|unseen_campaign,Discovery|Execution|Other|Persistence
+8216,test,23,medium_5_25,21d8d1d64a48eca7,True,rare_label:Other,length:medium_5_25,Discovery|Execution|Other|Persistence
+9502,test,25,medium_5_25,9d9a32074c898487,True,rare_label:Other,has_Harmless|length:medium_5_25,Discovery|Execution|Harmless|Other|Persistence
+9568,test,25,medium_5_25,9d9a32074c898487,True,rare_label:Other,has_Harmless|length:medium_5_25,Discovery|Execution|Harmless|Other|Persistence
+10264,test,26,long_26_200,b22395e402ad6f63,True,label_combination:Discovery+Execution+Harmless+Persistence,has_Harmless|length:long_26_200,Discovery|Execution|Harmless|Persistence
+10303,test,1,short_1_4,a4a6172074384f94,True,harmless_only,has_Harmless|length:short_1_4,Harmless
+10818,test,18,medium_5_25,889f90def1756858,True,label_combination:Defense Evasion+Discovery+Execution,length:medium_5_25,Defense Evasion|Discovery|Execution
+10937,test,23,medium_5_25,21d8d1d64a48eca7,True,rare_label:Other,length:medium_5_25,Discovery|Execution|Other|Persistence
+12633,test,4,short_1_4,6d5a9e62c63d13e8,True,label_combination:Discovery+Execution,length:short_1_4,Discovery|Execution
+12762,test,120,long_26_200,233baf98642808fc,False,label_combination:Execution,length:long_26_200|unseen_campaign,Execution
+12992,test,2,short_1_4,0a2d3aaf49b91935,False,short_session,length:short_1_4|unseen_campaign,Execution
+13689,test,27,long_26_200,06b68be56392c3a9,True,label_combination:Discovery+Execution+Harmless+Persistence,has_Harmless|length:long_26_200,Discovery|Execution|Harmless|Persistence
+14901,test,3,short_1_4,16299213029c011d,False,label_combination:Execution+Harmless,has_Harmless|length:short_1_4|unseen_campaign,Execution|Harmless
+15851,test,15,medium_5_25,1fbe56bb39cd4e77,True,label_combination:Discovery+Persistence,length:medium_5_25,Discovery|Persistence
+16018,test,18,medium_5_25,0d14fbcf06bd7e1e,True,label_combination:Defense Evasion+Discovery,length:medium_5_25,Defense Evasion|Discovery
+16763,test,1,short_1_4,a4a6172074384f94,True,harmless_only,has_Harmless|length:short_1_4,Harmless
+23071,test,7,medium_5_25,591e51b724f73281,False,unseen_campaign,length:medium_5_25,Execution
+26716,test,27,long_26_200,06b68be56392c3a9,True,harmless_with_attack,has_Harmless|length:long_26_200,Discovery|Execution|Harmless|Persistence
+26986,test,9,medium_5_25,39628c923e4dc22f,False,unseen_campaign,length:medium_5_25,Discovery
+27167,test,4,short_1_4,8faae945222065aa,False,label_combination:Discovery+Execution+Harmless,has_Harmless|length:short_1_4|unseen_campaign,Discovery|Execution|Harmless
+27940,test,47,long_26_200,189f34d99858b5da,True,label_combination:Defense Evasion+Discovery+Execution,length:long_26_200,Defense Evasion|Discovery|Execution
+49097,test,25,medium_5_25,4189bb79368b1749,True,label_combination:Discovery+Execution+Persistence,length:medium_5_25,Discovery|Execution|Persistence
+51974,test,10,medium_5_25,ceedc6b741812d52,False,unseen_campaign,length:medium_5_25,Defense Evasion|Execution
+52358,test,50,long_26_200,6c00d527665342d4,True,label_combination:Defense Evasion+Discovery+Execution+Persistence,length:long_26_200,Defense Evasion|Discovery|Execution|Persistence
+68308,test,1,short_1_4,720be4f35da16d0d,True,harmless_only,has_Harmless|length:short_1_4,Harmless
+80050,test,24,medium_5_25,48d1abde5aa6f564,False,label_combination:Defense Evasion+Discovery+Harmless+Persistence,has_Harmless|length:medium_5_25|unseen_campaign,Defense Evasion|Discovery|Harmless|Persistence
+80455,test,40,long_26_200,72dc4e655974540c,True,label_combination:Defense Evasion+Discovery+Harmless+Persistence,has_Harmless|length:long_26_200,Defense Evasion|Discovery|Harmless|Persistence
+80754,test,40,long_26_200,72dc4e655974540c,True,label_combination:Discovery+Harmless+Persistence,has_Harmless|length:long_26_200,Discovery|Harmless|Persistence
+84965,test,50,long_26_200,6c00d527665342d4,True,long_session,length:long_26_200,Defense Evasion|Discovery|Execution|Persistence
+89466,test,3,short_1_4,85821b9ba36170be,False,label_combination:Discovery+Harmless,has_Harmless|length:short_1_4|unseen_campaign,Discovery|Harmless
+90892,test,3,short_1_4,f3153799ec7776c1,False,label_combination:Discovery+Harmless,has_Harmless|length:short_1_4|unseen_campaign,Discovery|Harmless
+97238,test,48,long_26_200,7bb9f93216eb0332,True,label_combination:Defense Evasion+Discovery+Execution+Persistence,length:long_26_200,Defense Evasion|Discovery|Execution|Persistence
+99625,test,20,medium_5_25,d65fcea8ae43f600,True,label_combination:Discovery+Persistence,length:medium_5_25,Discovery|Persistence
+101180,test,46,long_26_200,f979b2f3017c12e6,True,long_session,length:long_26_200,Defense Evasion|Discovery|Execution
+103742,test,20,medium_5_25,3d19600a6461bbd5,True,harmless_with_attack,has_Harmless|length:medium_5_25,Discovery|Harmless|Persistence
+106643,test,46,long_26_200,f979b2f3017c12e6,True,long_session,length:long_26_200,Defense Evasion|Discovery|Execution
+113139,test,25,medium_5_25,4189bb79368b1749,True,label_combination:Discovery+Execution+Persistence,length:medium_5_25,Discovery|Execution|Persistence
+114676,test,5,medium_5_25,992635361c1a2ef6,True,label_combination:Defense Evasion+Discovery+Persistence,length:medium_5_25,Defense Evasion|Discovery|Persistence
+125268,test,29,long_26_200,f6f29efeb0172dfd,False,long_session,length:long_26_200|unseen_campaign,Defense Evasion|Discovery|Execution
+131261,test,23,medium_5_25,be5bebf1d8b94a10,False,label_combination:Defense Evasion+Discovery+Persistence,length:medium_5_25|unseen_campaign,Defense Evasion|Discovery|Persistence
+135990,test,26,long_26_200,eb7bd7ce0ae97dbd,True,long_session,length:long_26_200,Discovery|Execution|Persistence
+141286,test,6,medium_5_25,cd8570e4f60f6184,True,label_combination:Defense Evasion+Execution,length:medium_5_25,Defense Evasion|Execution
+146036,test,26,long_26_200,eb7bd7ce0ae97dbd,True,long_session,length:long_26_200,Discovery|Execution|Persistence
+174385,test,1,short_1_4,758d61f26a444483,True,harmless_only,has_Harmless|length:short_1_4,Harmless
+185936,test,18,medium_5_25,9228cd3bca7749ab,True,label_combination:Discovery,length:medium_5_25,Discovery
+186385,test,18,medium_5_25,9228cd3bca7749ab,True,label_combination:Discovery,length:medium_5_25,Discovery
+208992,test,14,medium_5_25,d6329d481e0963c1,True,harmless_with_attack,has_Harmless|length:medium_5_25,Discovery|Harmless|Persistence
+212997,test,20,medium_5_25,3d19600a6461bbd5,True,harmless_with_attack,has_Harmless|length:medium_5_25,Discovery|Harmless|Persistence
+216424,test,1,short_1_4,270c557d4e3510f1,True,label_combination:Execution,length:short_1_4,Execution
+216724,test,14,medium_5_25,d6329d481e0963c1,True,label_combination:Discovery+Harmless+Persistence,has_Harmless|length:medium_5_25,Discovery|Harmless|Persistence
+223981,test,15,medium_5_25,83fa1990eb59b2ef,False,label_combination:Discovery+Execution,length:medium_5_25|unseen_campaign,Discovery|Execution
+224411,test,7,medium_5_25,1c0fe56f0df154a5,False,unseen_campaign,length:medium_5_25,Defense Evasion|Discovery|Execution
+232794,test,77,long_26_200,d1146d0d611eb65f,False,rare_label:Impact,length:long_26_200|unseen_campaign,Discovery|Execution|Impact|Persistence
+3412,val,21,medium_5_25,89b3b4f978b08316,True,label_combination:Discovery+Execution+Persistence,length:medium_5_25,Discovery|Execution|Persistence
+3978,val,16,medium_5_25,c4eb538e72f01bfb,True,label_combination:Discovery,length:medium_5_25,Discovery
+6922,val,18,medium_5_25,0d14fbcf06bd7e1e,True,label_combination:Defense Evasion+Discovery,length:medium_5_25,Defense Evasion|Discovery
+7120,val,1,short_1_4,a4a6172074384f94,True,harmless_only,has_Harmless|length:short_1_4,Harmless
+7377,val,18,medium_5_25,889f90def1756858,True,label_combination:Defense Evasion+Discovery+Execution,length:medium_5_25,Defense Evasion|Discovery|Execution
+7595,val,26,long_26_200,565870ea9618e2dc,True,label_combination:Defense Evasion+Discovery+Execution+Harmless+Persistence,has_Harmless|length:long_26_200,Defense Evasion|Discovery|Execution|Harmless|Persistence
+7695,val,3,short_1_4,8106adcf76283f89,False,rare_label:Other,length:short_1_4|unseen_campaign,Defense Evasion|Execution|Other
+7872,val,25,medium_5_25,9d9a32074c898487,True,rare_label:Other,has_Harmless|length:medium_5_25,Discovery|Execution|Harmless|Other|Persistence
+8134,val,23,medium_5_25,21d8d1d64a48eca7,True,rare_label:Other,length:medium_5_25,Discovery|Execution|Other|Persistence
+8669,val,18,medium_5_25,43e09cccf96a98c3,False,rare_label:Other,length:medium_5_25|unseen_campaign,Discovery|Execution|Other|Persistence
+8681,val,7,medium_5_25,9d9b9f3a468c538f,False,rare_label:Other,length:medium_5_25|unseen_campaign,Discovery|Execution|Other|Persistence
+8973,val,26,long_26_200,565870ea9618e2dc,True,label_combination:Defense Evasion+Discovery+Execution+Harmless+Persistence,has_Harmless|length:long_26_200,Defense Evasion|Discovery|Execution|Harmless|Persistence
+9860,val,23,medium_5_25,21d8d1d64a48eca7,True,rare_label:Other,length:medium_5_25,Discovery|Execution|Other|Persistence
+12752,val,27,long_26_200,06b68be56392c3a9,True,label_combination:Discovery+Execution+Harmless+Persistence,has_Harmless|length:long_26_200,Discovery|Execution|Harmless|Persistence
+13429,val,1,short_1_4,a4a6172074384f94,True,harmless_only,has_Harmless|length:short_1_4,Harmless
+13969,val,4,short_1_4,e6507021c32e05b4,True,label_combination:Defense Evasion+Discovery+Persistence,length:short_1_4,Defense Evasion|Discovery|Persistence
+14267,val,2,short_1_4,88b7e565acbcdd28,False,harmless_only,has_Harmless|length:short_1_4|unseen_campaign,Harmless
+16066,val,8,medium_5_25,4b0f0f2fbdc5ea3a,False,label_combination:Discovery+Execution,length:medium_5_25|unseen_campaign,Discovery|Execution
+17865,val,14,medium_5_25,74edd139eb9f665f,True,label_combination:Defense Evasion+Execution,length:medium_5_25,Defense Evasion|Execution
+18407,val,1,short_1_4,570e342d0e4708da,True,label_combination:Discovery+Harmless,has_Harmless|length:short_1_4,Discovery|Harmless
+23903,val,2,short_1_4,3fa2f8cf240ffa93,False,label_combination:Execution,length:short_1_4|unseen_campaign,Execution
+24300,val,27,long_26_200,06b68be56392c3a9,True,label_combination:Discovery+Execution+Harmless+Persistence,has_Harmless|length:long_26_200,Discovery|Execution|Harmless|Persistence
+27659,val,49,long_26_200,ad2673003e5f911c,True,label_combination:Defense Evasion+Discovery+Execution+Persistence,length:long_26_200,Defense Evasion|Discovery|Execution|Persistence
+29089,val,1,short_1_4,a56145270ce6b3be,False,harmless_only,has_Harmless|length:short_1_4|unseen_campaign,Harmless
+30003,val,18,medium_5_25,0d14fbcf06bd7e1e,True,label_combination:Defense Evasion+Discovery,length:medium_5_25,Defense Evasion|Discovery
+35683,val,25,medium_5_25,4189bb79368b1749,True,label_combination:Discovery+Execution+Persistence,length:medium_5_25,Discovery|Execution|Persistence
+46997,val,46,long_26_200,f979b2f3017c12e6,True,long_session,length:long_26_200,Defense Evasion|Discovery|Execution
+49972,val,15,medium_5_25,1fbe56bb39cd4e77,True,label_combination:Discovery+Persistence,length:medium_5_25,Discovery|Persistence
+73253,val,6,medium_5_25,cd8570e4f60f6184,True,label_combination:Defense Evasion+Execution,length:medium_5_25,Defense Evasion|Execution
+80377,val,40,long_26_200,72dc4e655974540c,True,label_combination:Defense Evasion+Discovery+Harmless+Persistence,has_Harmless|length:long_26_200,Defense Evasion|Discovery|Harmless|Persistence
+80450,val,40,long_26_200,72dc4e655974540c,True,label_combination:Discovery+Harmless+Persistence,has_Harmless|length:long_26_200,Discovery|Harmless|Persistence
+80840,val,1,short_1_4,0d6be69b264717f2,False,label_combination:Harmless,has_Harmless|length:short_1_4|unseen_campaign,Harmless
+87611,val,20,medium_5_25,3d19600a6461bbd5,True,harmless_with_attack,has_Harmless|length:medium_5_25,Discovery|Harmless|Persistence
+89078,val,25,medium_5_25,4189bb79368b1749,True,label_combination:Discovery+Execution+Persistence,length:medium_5_25,Discovery|Execution|Persistence
+91839,val,48,long_26_200,7bb9f93216eb0332,True,long_session,length:long_26_200,Defense Evasion|Discovery|Execution|Persistence
+100439,val,48,long_26_200,312d30f9a1c5500a,True,label_combination:Defense Evasion+Discovery+Execution+Persistence,length:long_26_200,Defense Evasion|Discovery|Execution|Persistence
+105588,val,50,long_26_200,6c00d527665342d4,True,long_session,length:long_26_200,Defense Evasion|Discovery|Execution|Persistence
+125738,val,20,medium_5_25,d65fcea8ae43f600,True,label_combination:Discovery+Persistence,length:medium_5_25,Discovery|Persistence
+132495,val,51,long_26_200,f88398cb967ea6d1,False,rare_label:Impact,has_Harmless|length:long_26_200|unseen_campaign,Defense Evasion|Discovery|Execution|Harmless|Impact|Persistence
+134052,val,46,long_26_200,f979b2f3017c12e6,True,label_combination:Defense Evasion+Discovery+Execution,length:long_26_200,Defense Evasion|Discovery|Execution
+136363,val,26,long_26_200,eb7bd7ce0ae97dbd,True,long_session,length:long_26_200,Discovery|Execution|Persistence
+136868,val,26,long_26_200,eb7bd7ce0ae97dbd,True,long_session,length:long_26_200,Discovery|Execution|Persistence
+137652,val,14,medium_5_25,b42d09b981f5c079,True,label_combination:Discovery+Persistence,length:medium_5_25,Discovery|Persistence
+143903,val,3,short_1_4,58fcc58dcfbf445d,True,label_combination:Discovery+Harmless+Persistence,has_Harmless|length:short_1_4,Discovery|Harmless|Persistence
+156036,val,20,medium_5_25,3d19600a6461bbd5,True,harmless_with_attack,has_Harmless|length:medium_5_25,Discovery|Harmless|Persistence
+166027,val,78,long_26_200,31d972c7f8887efe,False,rare_label:Impact,has_Harmless|length:long_26_200|unseen_campaign,Defense Evasion|Discovery|Execution|Harmless|Impact|Persistence
+171370,val,2,short_1_4,a142db2557aa5cdd,False,rare_label:Impact,length:short_1_4|unseen_campaign,Impact
+171975,val,1,short_1_4,5c0be87ed7434d69,True,label_combination:Execution+Harmless,has_Harmless|length:short_1_4,Execution|Harmless
+176811,val,12,medium_5_25,02d8405294dbccc6,False,rare_label:Impact,has_Harmless|length:medium_5_25|unseen_campaign,Discovery|Execution|Harmless|Impact
+183727,val,18,medium_5_25,9228cd3bca7749ab,True,label_combination:Discovery,length:medium_5_25,Discovery
+184340,val,18,medium_5_25,9228cd3bca7749ab,True,label_combination:Discovery,length:medium_5_25,Discovery
+191440,val,5,medium_5_25,992635361c1a2ef6,True,label_combination:Defense Evasion+Discovery+Persistence,length:medium_5_25,Defense Evasion|Discovery|Persistence
+195661,val,1,short_1_4,092c79e8f80e559e,True,harmless_only,has_Harmless|length:short_1_4,Harmless
+198347,val,59,long_26_200,e6ca75f9e4358d1d,False,rare_label:Impact,length:long_26_200|unseen_campaign,Discovery|Execution|Impact
+198354,val,12,medium_5_25,493dad4c5cb02c0b,False,label_combination:Defense Evasion+Discovery,length:medium_5_25|unseen_campaign,Defense Evasion|Discovery
+216427,val,1,short_1_4,24e5e1c2bbef5653,True,label_combination:Execution+Persistence,length:short_1_4,Execution|Persistence
+217516,val,1,short_1_4,a5151a02fc31c4dd,True,label_combination:Discovery+Execution,length:short_1_4,Discovery|Execution
+217564,val,1,short_1_4,092c79e8f80e559e,True,rare_label:Other,length:short_1_4,Execution|Other|Persistence
+222699,val,1,short_1_4,9f4f73f8c0f955d0,False,harmless_only,has_Harmless|length:short_1_4|unseen_campaign,Harmless
+230769,val,5,medium_5_25,1e25915acf1bd5ad,True,label_combination:Execution,length:medium_5_25,Execution
