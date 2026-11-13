@@ -1,0 +1,178 @@
+{
+ "annotation_authorized": false,
+ "annotation_passes_started": false,
+ "checkpoints": [
+  1,
+  2,
+  3,
+  5,
+  10,
+  15
+ ],
+ "committed_files_sha256": {
+  "ANNOTATION_GUIDELINES.md": "7172f3f3d5fbf11380e3972edb4c82d83fdda936a6e355b80611136aa941b673",
+  "SAMPLING_REPORT.md": "3dc00406524a418ddbdcd5a1ec84df9975594e57732b67594528e67eec4acfc4",
+  "prefixes.csv": "f8c6ece6986dac02e299cef80feaf51c3c985cfeafe10be9dc03e2188454353a",
+  "sessions.csv": "588f059ebf7149f2739e7f5999333e18532842b1fca9c7c6562d7299790e08ef",
+  "supplementary_sessions.csv": "4e4c294d9ddbb67db9f62e6bcf8c4e419fb95f3d8171a3c3a974ff54f53c3fe4"
+ },
+ "d076_sessions_sha256": "ad53b9df672e2869db7cc198f3627fd27f59503e796676d0792df14229b92893",
+ "dataset_sha256": {
+  "decoded": "954b7a87ed5b5932e7c60271648f45b0e346623bfe8422c32ace0b1d64379ebf",
+  "raw": "3cea8b43b9c856fbf5a8d34f807c77e467eae1c97dd1abf50b81d031d8dd8699"
+ },
+ "decisions": [
+  "D-083",
+  "D-087"
+ ],
+ "generated_utc": "2026-11-13T20:54:52.469256+00:00",
+ "generator": "scripts/prefix_gt/sealed_test.py prepare",
+ "guideline": {
+  "sha256": "7172f3f3d5fbf11380e3972edb4c82d83fdda936a6e355b80611136aa941b673",
+  "source": "guideline v1.1 of the D-076 annotation folder, copied verbatim",
+  "version": "1.1"
+ },
+ "labels": [
+  "Defense Evasion",
+  "Discovery",
+  "Execution",
+  "Harmless",
+  "Impact",
+  "Other",
+  "Persistence"
+ ],
+ "model_predictions_used": false,
+ "private_files_sha256": {
+  "blobs_full.jsonl": "a8f12cc3442ce2f28af1d126b1e9e37c67e3f3980b7bee1c2059f71bfaa9a78b",
+  "commands.jsonl": "5f3d9cabd88e647c35ed87e79a3afbee56350adc3102f658647cb4e26ec30de2",
+  "key_map.json": "15289feca34f7da8d3e1d7e5e949d0f349ca057b22865510f5f4acae4192178f",
+  "payloads.jsonl": "fb60779fa322d02776e473a028ae2c06db8a5310ed7c5613524b2a18a5f641d1",
+  "prefixes_full.jsonl": "0119a3d33410084acaf8e8b92593c7b5109189cedc7d6048664e74c8b492a05e",
+  "work_items.jsonl": "8184529f95d5cdb527d5d0ab63cea2d28aa5e21b7e7236faf436fb45bd7a0cb6"
+ },
+ "sampling": {
+  "campaign_cap": 2,
+  "decisions": [
+   "D-083",
+   "D-087"
+  ],
+  "exclusions": [
+   "ambiguous command boundaries (a ';' inside a ' ; '-separated command)",
+   "more than 200 commands (full session cannot be annotated reliably)",
+   "empty training text",
+   "duplicate full text",
+   "the 60 D-076 TEST sessions (data/annotations/phase10_prefix_ground_truth/sessions.csv)",
+   "any session whose full training text equals that of any D-076 session (validation or TEST)"
+  ],
+  "key_prefix": "S",
+  "max_commands": 200,
+  "per_split": 100,
+  "quotas": {
+   "harmless_only": 10,
+   "harmless_with_attack": 10,
+   "impact": "all eligible",
+   "min_long_26_200": 13,
+   "min_short_1_4": 13,
+   "min_unseen_campaign": 17,
+   "other": 13
+  },
+  "seed": 20261113,
+  "split": "test"
+ },
+ "sealing": "no reference labels exist yet; the only model run ever allowed on this set is the pre-registered gt_model_eval test-run (D-085)",
+ "split": {
+  "grouping_key": "dataset session_id (unique per row, so the row split is a session split)",
+  "method": "training-notebook row split (models/section4_language_model_exploration.ipynb cell 12)",
+  "random_state": 42,
+  "test_size": 0.2,
+  "val_size_of_remaining": 0.25
+ },
+ "split_matches_saved_labels": {
+  "test": true,
+  "train": true,
+  "val": true
+ },
+ "stage": "prepared - NOT annotated; annotation not authorized (D-083 needs a separate owner instruction)",
+ "summary": {
+  "campaigns": 80,
+  "d076_full_texts_excluded": 120,
+  "d076_test_sessions_excluded": 60,
+  "distinct_judgements": 560,
+  "length_bucket": {
+   "long_26_200": 28,
+   "medium_5_25": 53,
+   "short_1_4": 19
+  },
+  "pool_after_exclusions": 46547,
+  "pool_campaigns": 235,
+  "pool_eligible_with_new_text": 46460,
+  "pool_excluded_by_eligibility": {
+   "ambiguous_boundaries": 43,
+   "too_long": 4
+  },
+  "prefix_records": 585,
+  "selection_reason": {
+   "harmless_only": 2,
+   "harmless_with_attack": 10,
+   "label_combination:Defense Evasion+Discovery": 2,
+   "label_combination:Defense Evasion+Discovery+Execution": 6,
+   "label_combination:Defense Evasion+Discovery+Execution+Persistence": 6,
+   "label_combination:Defense Evasion+Discovery+Persistence": 4,
+   "label_combination:Defense Evasion+Execution": 6,
+   "label_combination:Discovery": 6,
+   "label_combination:Discovery+Execution": 6,
+   "label_combination:Discovery+Execution+Harmless+Persistence": 3,
+   "label_combination:Discovery+Execution+Persistence": 6,
+   "label_combination:Discovery+Persistence": 7,
+   "label_combination:Execution": 6,
+   "long_session": 6,
+   "rare_label:Other": 2,
+   "short_session": 11,
+   "unseen_campaign": 11
+  },
+  "session_label_counts": {
+   "Defense Evasion": 34,
+   "Discovery": 78,
+   "Execution": 67,
+   "Harmless": 15,
+   "Other": 2,
+   "Persistence": 47
+  },
+  "sessions": 100,
+  "strata_available_vs_selected": {
+   "Harmless only": {
+    "available": 53,
+    "selected": 2
+   },
+   "Harmless with an attack label": {
+    "available": 381,
+    "selected": 13
+   },
+   "Impact": {
+    "available": 0,
+    "selected": 0
+   },
+   "Other": {
+    "available": 61,
+    "selected": 2
+   },
+   "long (26-200 commands)": {
+    "available": 1253,
+    "selected": 28
+   },
+   "short (1-4 commands)": {
+    "available": 128,
+    "selected": 19
+   },
+   "unseen campaign": {
+    "available": 127,
+    "selected": 34
+   }
+  },
+  "supplementary_sessions": [
+   "217558"
+  ],
+  "test_partition_sessions": 46607,
+  "work_items": 100
+ }
+}

@@ -1,0 +1,2 @@
+session_id,split,n_segments,segments_with_inner_semicolon,exclusion_reasons,original_session_labels,in_primary_sample,primary_metrics,work_item
+217558,test,9,1,ambiguous_boundaries,Discovery|Impact,False,False,False
