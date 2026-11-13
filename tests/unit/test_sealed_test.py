@@ -43,6 +43,7 @@ def _ctx(git_check=False):
 
 @pytest.fixture
 def small(monkeypatch):
+    pytest.importorskip("numpy")                     # sampling uses numpy; the stdlib-only .venv skips
     monkeypatch.setitem(ST.SEALED, "per_split", 10)
     monkeypatch.setitem(ST.SEALED, "quotas", {"impact": "all eligible", "other": 2, "harmless_only": 2,
                                               "harmless_with_attack": 1, "min_short_1_4": 2, "min_long_26_200": 1,
@@ -67,6 +68,7 @@ def test_guideline_pin_is_v1_1():
 
 # ---- gt.py hooks stay backward compatible ----------------------------------------------------------------------
 def test_assign_keys_default_prefix_unchanged_and_sealed_prefix():
+    pytest.importorskip("numpy")
     k = gt.assign_keys([5, 3, 9], 7)
     assert sorted(k.values()) == ["K001", "K002", "K003"]
     s = gt.assign_keys([5, 3, 9], 7, prefix="S")
@@ -74,6 +76,7 @@ def test_assign_keys_default_prefix_unchanged_and_sealed_prefix():
 
 
 def test_select_sessions_default_quotas_equal_explicit_d076_quotas():
+    pytest.importorskip("numpy")
     c = _ctx()
     rows = c["split"]["test"]
     a = gt.select_sessions(c["ds"], rows, set(), 11, 8)

@@ -1,7 +1,8 @@
 """UNIT tests for the Step A model evaluation (scripts/phase10/gt_model_eval.py).
 
-Pure-Python parts only (metric arithmetic, masking, weighting, the recommendation gate, validation-only filtering).
-No model, no torch: runs in .venv and .venv-ml. The real run is `python -m scripts.phase10.gt_model_eval all`.
+Pure-Python parts only (metric arithmetic, masking, weighting, the recommendation gate, validation-only filtering,
+the D-086 options, P1-P6 and the TEST gate). No model, no torch: runs in .venv and .venv-ml; the one numpy-based
+test skips in the stdlib-only .venv. The real run is `python -m scripts.phase10.gt_model_eval all`.
 """
 import pytest
 
@@ -149,7 +150,8 @@ def _p(pid, item, group, labels):
 
 
 def test_phase_metrics_count_agreement_escalation_and_the_early_population():
-    refs = {"a": {"labels": ["Discovery"]}, "b": {"labels": []}, "c": {"labels": ["Persistence"]}, "d": {"labels": ["Execution"]}}
+    pytest.importorskip("numpy")                     # session bootstrap; the stdlib-only .venv skips
+    refs ={"a": {"labels": ["Discovery"]}, "b": {"labels": []}, "c": {"labels": ["Persistence"]}, "d": {"labels": ["Execution"]}}
     preds = [_p("a", "K1", "k=1", ["Discovery", "Persistence"]),     # RECON -> PERSIST: over-escalated, false PERSIST
              _p("b", "K1", "k=2", []),                                 # NONE == NONE (INSUFFICIENT is scored)
              _p("c", "K2", "k=10", ["Discovery"]),                     # PERSIST -> RECON: under-escalated
