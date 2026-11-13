@@ -41,6 +41,19 @@ Outputs (<private>/final_gt/, git-ignored):
 Run from the repository root with any interpreter that has the standard library (.venv or .venv-ml):
   python -m scripts.prefix_gt.ai_adjudicate build  [--private-dir D] [--out-dir D]
   python -m scripts.prefix_gt.ai_adjudicate verify [--private-dir D] [--out-dir D]
+
+Sealed TEST set (D-083 as amended by D-087; sample prepared by scripts/prefix_gt/sealed_test.py). Allowed only after
+the owner's separate explicit authorization (sealed_test.SEALED_ANNOTATION_AUTHORIZED), with this run's own
+provenance:
+  python -m scripts.prefix_gt.ai_adjudicate build  --set-dir data/annotations/phase10_prefix_ground_truth_sealed_test \
+      --adjudicator "..." --adjudication-date YYYY-MM-DD
+It reads manifest.json and the guideline v1.1 copy from the set folder (that layout keeps them outside private/),
+refuses on any failed integrity check or incomplete pass instead of recording it, writes only to
+<set>/private/final_gt (no other --out-dir, no symlink or `..` escape), and never overwrites existing outputs: their
+hashes are frozen by the TEST pre-registration (gt_model_eval REFERENCE_FILES). The D-076 path (`--private-dir`, or
+`build()` without a sealed profile) refuses any private/ folder that belongs to a sealed set. `verify` rebuilds into a
+temporary folder inside private/ and compares, so it never rewrites the outputs it checks and never writes labels
+to the system temp folder. The D-076 outputs are unchanged.
 """
 from __future__ import annotations
 
@@ -49,6 +62,7 @@ import hashlib
 import json
 import re
 import sys
+import tempfile
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -91,6 +105,111 @@ _PROMPT_RE = re.compile(r"(?i)(?:enter|retype) new .*password|password:|password
 _DEVNET_RE = re.compile(r"/dev/(?:udp|tcp)/")
 _NETCAT_RE = re.compile(gt._word(r"(?:nc|ncat|telnet)"))
 _DOTSLASH_RE = re.compile(r"(?:^|[\s(])\./\S")
+
+
+# ---- which annotation set is adjudicated ----------------------------------------------------------------------
+# D-076 (default): its outputs are the archived D-080 reference and stay byte-identical. Sealed D-083/D-087: the
+# sealed_test.py layout keeps manifest.json and the guideline v1.1 copy in the set folder, not in private/.
+SEALED_DECISIONS = ["D-083", "D-087"]
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def d076_set(private: Optional[Path] = None) -> dict:
+    private = Path(private) if private is not None else gt.PRIVATE
+    return {"name": "D-076", "sealed": False, "set_dir": gt.OUT, "private": private,
+            "manifest": private / "manifest.json", "guideline": gt.OUT / gt.GUIDELINE_FILE,
+            "sampling_report": gt.OUT / "SAMPLING_REPORT.md", "key_prefix": "K",
+            "adjudicator": ADJUDICATOR, "date": ADJUDICATION_DATE}
+
+
+def sealed_set(set_dir: Path, adjudicator: Optional[str], adjudication_date: Optional[str]) -> dict:
+    """Bind the sealed D-083/D-087 set. SystemExit unless annotation of it is authorized (D-083), the folder is a
+    sealed_test.py preparation, and this run's adjudicator and date are given."""
+    from scripts.prefix_gt import sealed_test as ST
+    _require_sealed_authorization()
+    set_dir = Path(set_dir).resolve()
+    manifest = set_dir / "manifest.json"
+    try:
+        decisions = json.loads(manifest.read_text(encoding="utf-8")).get("decisions")
+    except (OSError, ValueError, AttributeError):
+        decisions = None
+    if decisions != SEALED_DECISIONS:
+        raise SystemExit(f"{set_dir} is not a sealed D-083/D-087 set prepared by sealed_test.py "
+                         f"(manifest decisions {decisions!r})")
+    if not (isinstance(adjudicator, str) and adjudicator.strip()):
+        raise SystemExit("the sealed set needs --adjudicator (who or what ran this adjudication)")
+    if not (isinstance(adjudication_date, str) and _DATE_RE.match(adjudication_date)):
+        raise SystemExit("the sealed set needs --adjudication-date YYYY-MM-DD")
+    return {"name": "sealed TEST set (D-083, D-087)", "sealed": True, "set_dir": set_dir, "private": set_dir / "private",
+            "manifest": manifest, "guideline": set_dir / gt.GUIDELINE_FILE,
+            "sampling_report": set_dir / "SAMPLING_REPORT.md", "key_prefix": ST.SEALED["key_prefix"],
+            "adjudicator": adjudicator.strip(), "date": adjudication_date,
+            "guideline_version": ST.GUIDELINE_VERSION, "guideline_sha256": ST.GUIDELINE_SHA256,
+            "sampling": json.loads(json.dumps(ST.SEALED))}
+
+
+def _require_sealed_authorization() -> None:
+    from scripts.prefix_gt import sealed_test as ST
+    if ST.SEALED_ANNOTATION_AUTHORIZED is not True:
+        raise SystemExit("adjudication of the sealed TEST set is not authorized (sealed_test.SEALED_ANNOTATION_AUTHORIZED;"
+                         " D-083 needs a separate explicit owner instruction)")
+
+
+def _is_sealed_private(private: Path) -> bool:
+    """True when a private/ folder belongs to a sealed set: its set manifest declares D-083/D-087, or its opaque
+    keys carry the sealed prefix (also catches a copied private/ folder). Reads key names only, never labels."""
+    from scripts.prefix_gt import sealed_test as ST
+    p = Path(private).resolve()
+    try:
+        if json.loads((p.parent / "manifest.json").read_text(encoding="utf-8")).get("decisions") == SEALED_DECISIONS:
+            return True
+    except (OSError, ValueError, AttributeError):
+        pass
+    try:
+        keys = list(json.loads((p / "key_map.json").read_text(encoding="utf-8")))
+    except (OSError, ValueError, TypeError):
+        return False
+    return bool(keys) and all(str(k).startswith(ST.SEALED["key_prefix"]) for k in keys)
+
+
+def _guard(private: Path, out_dir: Optional[Path], profile: Optional[Mapping]) -> dict:
+    """Every precondition of build/verify, checked before any input is read or anything is written. Returns the
+    profile to use. A sealed profile is re-derived from the code constants (a hand-built one cannot skip the
+    authorization or swap a pinned value) and its output is confined to <set>/private/final_gt; the D-076 path
+    refuses any private/ folder that belongs to a sealed set."""
+    if profile is not None and profile.get("sealed"):
+        _require_sealed_authorization()
+        if not profile.get("set_dir"):
+            raise SystemExit("a sealed profile must name its set folder")
+        prof = sealed_set(profile["set_dir"], profile.get("adjudicator"), profile.get("date"))
+        priv_real = Path(prof["private"]).resolve()
+        if priv_real != Path(prof["set_dir"]).resolve() / "private":
+            raise SystemExit("the sealed set's private/ must be a real folder inside the set (no symlink)")
+        if Path(private).resolve() != priv_real:
+            raise SystemExit("the sealed set is read only from its own private/ folder")
+        if out_dir is not None and Path(out_dir).resolve() != priv_real / "final_gt":
+            raise SystemExit(f"sealed outputs go only to <set>/private/final_gt ({priv_real / 'final_gt'}); "
+                             f"refusing {out_dir}")
+        return prof
+    if Path(private).resolve() != gt.PRIVATE.resolve() and _is_sealed_private(private):
+        raise SystemExit(f"{private} belongs to the sealed D-083/D-087 set: it is adjudicated only with --set-dir, "
+                         "after the owner's authorization (D-083)")
+    return d076_set(private)
+
+
+def provenance(profile: Optional[Mapping] = None) -> dict:
+    p = profile or d076_set()
+    return {"adjudicator": p["adjudicator"], "date": p["date"], "guideline_version": GUIDELINE_VERSION,
+            "decision_record": ADJUDICATION_DECISION_RECORD,
+            "basis": "approved §6 mapping table and documented behaviour detectors applied to "
+                     "raw commands and decoded payloads of commands 1..k"}
+
+
+def _rel(p: Path) -> str:
+    try:
+        return str(Path(p).resolve().relative_to(gt.ROOT))
+    except ValueError:
+        return str(p)
 
 
 # ---- statements (raw + decoded payload) per command -----------------------------------------------------------
@@ -313,7 +432,7 @@ def _mappings_for(rec_a, rec_b, label, k, extra: Sequence[str] = ()) -> List[str
 
 def adjudicate_prefix(item: Mapping, k: int, split: str, rec_a: Optional[Mapping], rec_b: Optional[Mapping],
                       stmts_by_cmd: Mapping[int, Sequence[str]], payloads: Mapping[str, Optional[str]],
-                      raw_texts: Sequence[str] = ()) -> dict:
+                      raw_texts: Sequence[str] = (), provenance_record: Optional[Mapping] = None) -> dict:
     key = item["item_key"]
     n = item["n_commands"]
     pa, pb = _prefix_at(rec_a, k), _prefix_at(rec_b, k)
@@ -430,10 +549,7 @@ def adjudicate_prefix(item: Mapping, k: int, split: str, rec_a: Optional[Mapping
         "adjudication": {"decision_labels": labels, "method": METHOD,
                          "changed_vs_pass_a": sorted(set(changed_from_a)) or [],
                          "changed_vs_pass_b": sorted(set(changed_from_b)) or []},
-        "adjudication_provenance": {"adjudicator": ADJUDICATOR, "date": ADJUDICATION_DATE,
-                                    "guideline_version": GUIDELINE_VERSION, "decision_record": ADJUDICATION_DECISION_RECORD,
-                                    "basis": "approved §6 mapping table and documented behaviour detectors applied to "
-                                             "raw commands and decoded payloads of commands 1..k"},
+        "adjudication_provenance": dict(provenance_record or provenance()),
         "rationale": rationale, "eval_exclusions": eval_exclusions,
         "eval_ready": resolution in (CONCORDANT, ADJUDICATED) and status in ("LABELED", "SUSPICIOUS_ONLY",
                                                                              "INSUFFICIENT_EVIDENCE"),
@@ -566,8 +682,9 @@ def load_inputs(private: Path) -> dict:
     return {"work": work, "a": a, "b": b, "key_map": key_map, "payloads": payloads, "raw_by_item": raw_by_item}
 
 
-def source_integrity(private: Path, inp: Mapping) -> dict:
+def source_integrity(private: Path, inp: Mapping, profile: Optional[Mapping] = None) -> dict:
     """Independently hash every source file and check the recorded guideline/sampling approval."""
+    prof = profile or d076_set(private)
     files = {
         "pass_a_output.jsonl": private / "pass_a_output.jsonl",
         "pass_b_output.jsonl": private / "pass_b_output.jsonl",
@@ -576,31 +693,61 @@ def source_integrity(private: Path, inp: Mapping) -> dict:
         "key_map.json": private / "key_map.json",
         "commands.jsonl": private / "commands.jsonl",
         "prefixes_full.jsonl": private / "prefixes_full.jsonl",
-        "manifest.json": private / "manifest.json",
-        "ANNOTATION_GUIDELINES.md": gt.OUT / "ANNOTATION_GUIDELINES.md",
-        "SAMPLING_REPORT.md": gt.OUT / "SAMPLING_REPORT.md",
+        "manifest.json": prof["manifest"],
+        "ANNOTATION_GUIDELINES.md": prof["guideline"],
+        "SAMPLING_REPORT.md": prof["sampling_report"],
     }
+    if prof["sealed"]:                     # the committed index files gt_model_eval reads (sessions.csv) or joins on
+        files["sessions.csv"] = Path(prof["set_dir"]) / "sessions.csv"
+        files["prefixes.csv"] = Path(prof["set_dir"]) / "prefixes.csv"
     hashes = {name: (_sha256_file(p) if p.exists() else None) for name, p in files.items()}
     checks = {}
     checks["all_inputs_present"] = all(p.exists() for p in files.values())
-    approval = dict(gt.GUIDELINE_APPROVAL)
-    checks["guideline_sha256_matches_approval"] = hashes["ANNOTATION_GUIDELINES.md"] == approval.get("guideline_sha256")
-    checks["sampling_report_sha256_matches_approval"] = hashes["SAMPLING_REPORT.md"] == approval.get("sampling_report_sha256")
-    # manifest-recorded hashes of the sensitive inputs
     try:
-        manifest = json.loads((private / "manifest.json").read_text())
+        manifest = json.loads(prof["manifest"].read_text())
     except Exception:
         manifest = {}
-    man_art = manifest.get("private_files_sha256", {}) if isinstance(manifest, Mapping) else {}
-    for nm in ("work_items.jsonl", "payloads.jsonl", "key_map.json", "prefixes_full.jsonl"):
-        rec = man_art.get(nm)
-        if rec:
-            checks[f"{nm}_matches_manifest"] = rec == hashes[nm]
-    # structural validation of both passes against the guideline mapping table (as written, v1.0)
-    mapping = gt.load_mapping_table()
+    if not isinstance(manifest, Mapping):
+        manifest = {}
+    man_art = manifest.get("private_files_sha256", {}) or {}
+    if prof["sealed"]:
+        # no separate approval hash exists for a generated sealed report: the approved inputs are guideline v1.1
+        # (D-083) and the D-087 parameters; the report and the private files must match the preparation manifest
+        approval = {"record": "docs/DECISIONS.md D-083, D-087", "guideline_version": prof["guideline_version"],
+                    "guideline_sha256": prof["guideline_sha256"]}
+        mg = manifest.get("guideline") or {}
+        checks["guideline_sha256_matches_v1_1"] = hashes["ANNOTATION_GUIDELINES.md"] == prof["guideline_sha256"]
+        checks["guideline_matches_manifest"] = (mg.get("sha256") == hashes["ANNOTATION_GUIDELINES.md"]
+                                                and mg.get("version") == prof["guideline_version"])
+        committed = manifest.get("committed_files_sha256") or {}
+        checks["sampling_report_matches_manifest"] = committed.get("SAMPLING_REPORT.md") == hashes["SAMPLING_REPORT.md"]
+        for nm in ("sessions.csv", "prefixes.csv"):
+            checks[f"{nm}_matches_manifest"] = committed.get(nm) is not None and committed.get(nm) == hashes[nm]
+        checks["sampling_parameters_match_d087"] = manifest.get("sampling") == prof["sampling"]
+        for nm in ("work_items.jsonl", "payloads.jsonl", "key_map.json", "prefixes_full.jsonl", "commands.jsonl"):
+            checks[f"{nm}_matches_manifest"] = man_art.get(nm) is not None and man_art.get(nm) == hashes[nm]
+        # what cli.py assemble checks for D-076: each pass covers exactly the work items and names its own letter
+        for who, passes in (("A", inp["a"]), ("B", inp["b"])):
+            checks[f"pass_{who.lower()}_coverage_errors"] = (
+                len(set(inp["work"]) ^ set(passes)) + sum(1 for d in passes.values() if d.get("annotator_pass") != who))
+    else:
+        approval = dict(gt.GUIDELINE_APPROVAL)
+        checks["guideline_sha256_matches_approval"] = hashes["ANNOTATION_GUIDELINES.md"] == approval.get("guideline_sha256")
+        checks["sampling_report_sha256_matches_approval"] = hashes["SAMPLING_REPORT.md"] == approval.get("sampling_report_sha256")
+        # manifest-recorded hashes of the sensitive inputs
+        for nm in ("work_items.jsonl", "payloads.jsonl", "key_map.json", "prefixes_full.jsonl"):
+            rec = man_art.get(nm)
+            if rec:
+                checks[f"{nm}_matches_manifest"] = rec == hashes[nm]
+    # structural validation of both passes against the guideline mapping table (the passes record v1.0 as written;
+    # the v1.1 mapping table is identical)
+    mapping = gt.load_mapping_table(prof["guideline"]) if prof["guideline"].is_file() or not prof["sealed"] else None
     pass_errors = {"A": 0, "B": 0}
     for who, passes in (("A", inp["a"]), ("B", inp["b"])):
         for key, ann in passes.items():
+            if key not in inp["work"]:
+                pass_errors[who] += 1                    # counted again by the sealed coverage check
+                continue
             errs = gt.validate_pass_output(ann, inp["work"][key], mapping, inp["raw_by_item"].get(key, []))
             pass_errors[who] += len(errs)
     checks["pass_a_structural_errors"] = pass_errors["A"]
@@ -608,25 +755,47 @@ def source_integrity(private: Path, inp: Mapping) -> dict:
     return {"hashes": hashes, "checks": checks, "approval": approval}
 
 
-def reconcile_counts(inp: Mapping) -> dict:
+def integrity_failures(integrity: Mapping) -> List[str]:
+    """Checks that fail: a False boolean, or a non-zero error count."""
+    return sorted(k for k, v in integrity["checks"].items()
+                  if v is False or (k.endswith("_errors") and v != 0))
+
+
+def reconcile_counts(inp: Mapping, private: Optional[Path] = None) -> dict:
     work = inp["work"]
     expected = sum(len(w["checkpoints"]) for w in work.values())
     pa = sum(len(inp["a"][k]["prefixes"]) for k in inp["a"])
     pb = sum(len(inp["b"][k]["prefixes"]) for k in inp["b"])
     # prefixes_full dedup: numbered checkpoint == n coincides with the full-session row
-    full_rows = len(gt.read_jsonl(gt.PRIVATE / "prefixes_full.jsonl")) if (gt.PRIVATE / "prefixes_full.jsonl").exists() else None
+    pf = (Path(private) if private is not None else gt.PRIVATE) / "prefixes_full.jsonl"
+    full_rows = len(gt.read_jsonl(pf)) if pf.exists() else None
     coincident = sum(1 for w in work.values() if w["n_commands"] in gt.CHECKPOINTS)
     return {"work_items": len(work), "expected_checkpoints": expected, "pass_a_judgements": pa,
             "pass_b_judgements": pb, "prefixes_full_rows": full_rows, "coincident_full_equals_checkpoint": coincident,
             "prefixes_full_minus_coincident": (full_rows - coincident) if full_rows is not None else None}
 
 
-def build(private: Path, out_dir: Path) -> dict:
+def build(private: Path, out_dir: Path, profile: Optional[Mapping] = None) -> dict:
+    prof = _guard(private, out_dir, profile)
+    if prof["sealed"]:
+        out_dir = Path(prof["private"]).resolve() / "final_gt"    # the canonical form of the path _guard accepted
+        existing = [n for n in OUT_FILES if (out_dir / n).exists()]
+        if existing:
+            raise SystemExit(f"{out_dir} already holds outputs {existing}; their hashes may be frozen by the TEST "
+                             "pre-registration, so remove them deliberately before re-building")
+    return _build(private, Path(out_dir), prof)
+
+
+def _build(private: Path, out_dir: Path, prof: Mapping) -> dict:
+    """The adjudication itself; callers have passed _guard."""
     inp = load_inputs(private)
     work, a, b, key_map, payloads, raw_by_item = (inp["work"], inp["a"], inp["b"], inp["key_map"],
                                                   inp["payloads"], inp["raw_by_item"])
-    integrity = source_integrity(private, inp)
-    counts = reconcile_counts(inp)
+    integrity = source_integrity(private, inp, prof)
+    if prof["sealed"] and integrity_failures(integrity):
+        raise SystemExit(f"sealed set integrity checks failed, nothing written: {integrity_failures(integrity)}")
+    counts = reconcile_counts(inp, private)
+    prov = provenance(prof)
 
     adjudications: List[dict] = []
     gt_records: List[dict] = []
@@ -640,7 +809,8 @@ def build(private: Path, out_dir: Path) -> dict:
             if (key, k) in seen:
                 continue
             seen.add((key, k))
-            adj = adjudicate_prefix(item, k, split, a.get(key), b.get(key), stmts, payloads, raw_texts)
+            adj = adjudicate_prefix(item, k, split, a.get(key), b.get(key), stmts, payloads, raw_texts,
+                                    provenance_record=prov)
             adjudications.append(adj)
             gt_records.append(ground_truth_record(adj))
 
@@ -664,14 +834,19 @@ def build(private: Path, out_dir: Path) -> dict:
 
     stats = statistics(adjudications, gt_records)
     summary = {"schema": SCHEMA_MANIFEST, "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-               "adjudicator": ADJUDICATOR, "method": METHOD, "guideline_version": GUIDELINE_VERSION,
+               "adjudicator": prof["adjudicator"], "method": METHOD, "guideline_version": GUIDELINE_VERSION,
                "status_rule": STATUS_RULE, "decision_record": ADJUDICATION_DECISION_RECORD,
                "integrity": integrity, "counts": counts, "statistics": stats, "validation": validation,
                "git": fin.git_state()}
+    if prof["sealed"]:
+        summary["reference_set"] = {"name": prof["name"], "decisions": list(SEALED_DECISIONS),
+                                    "set_dir": _rel(prof["set_dir"]), "adjudication_date": prof["date"],
+                                    "sealing": "only the pre-registered gt_model_eval test-run may read these labels "
+                                               "(D-083); adjudication never saw model predictions"}
 
-    report = render_report(summary, adjudications, gt_records)
+    report = render_report(summary, adjudications, gt_records, prof)
     (out_dir / "adjudication_report.md").write_text(report, encoding="utf-8")
-    process = render_process(summary)
+    process = render_process(summary, prof)
     (out_dir / "FINALIZATION_PROCESS.md").write_text(process, encoding="utf-8")
     # manifest last, with the output hashes of the files written above
     summary["outputs"] = {name: _sha256_file(out_dir / name) for name in OUT_FILES if (out_dir / name).exists()
@@ -735,22 +910,29 @@ def _tbl(header, rows):
     return "\n".join(out)
 
 
-def render_report(summary: Mapping, adjudications: Sequence[Mapping], gt_records: Sequence[Mapping]) -> str:
+def render_report(summary: Mapping, adjudications: Sequence[Mapping], gt_records: Sequence[Mapping],
+                  profile: Optional[Mapping] = None) -> str:
+    prof = profile or d076_set()
     s = summary["statistics"]
     integ = summary["integrity"]
     L = []
     L.append("# Prefix ground-truth — AI expert adjudication report")
     L.append("")
-    L.append(f"Generated by `scripts/prefix_gt/ai_adjudicate.py` on {ADJUDICATION_DATE} (exact run time in "
-             f"`FINAL_GT_MANIFEST.json`). Adjudicator: **{ADJUDICATOR}**. Guideline **v{GUIDELINE_VERSION}**. "
+    L.append(f"Generated by `scripts/prefix_gt/ai_adjudicate.py` on {prof['date']} (exact run time in "
+             f"`FINAL_GT_MANIFEST.json`). Adjudicator: **{prof['adjudicator']}**. Guideline **v{GUIDELINE_VERSION}**. "
              f"Status precedence **{STATUS_RULE}**.")
     L.append("")
+    if prof["sealed"]:
+        L.append(f"Reference set: **{prof['name']}**, `{_rel(prof['set_dir'])}`. Sealed: only the pre-registered "
+                 "one-shot `gt_model_eval test-run` may read these labels (D-083, D-085); never the labeller "
+                 "acceptance test, training, thresholds or model selection. No model prediction was used here.")
+        L.append("")
     L.append("This dataset is AI-adjudicated. Its labels were produced by an AI expert applying the approved "
              "guideline to the command evidence; they are **not** human-verified ground truth, and agreement "
              "figures below are AI-vs-AI (pass A vs pass B), never human accuracy.")
     L.append("")
     L.append("No raw command, decoded payload, URL, address, credential or session identifier appears here; "
-             "prefixes are named by anonymous item key and checkpoint (`K###@k`).")
+             f"prefixes are named by anonymous item key and checkpoint (`{prof['key_prefix']}###@k`).")
     L.append("")
     L.append("## A. Source integrity (independently hashed)")
     L.append("")
@@ -764,7 +946,7 @@ def render_report(summary: Mapping, adjudications: Sequence[Mapping], gt_records
     c = summary["counts"]
     L.append(_tbl(["measure", "value"], [[k, v] for k, v in c.items()]))
     L.append("")
-    L.append(f"The 120 work items define {c['expected_checkpoints']} distinct checkpoints; both passes judge "
+    L.append(f"The {c['work_items']} work items define {c['expected_checkpoints']} distinct checkpoints; both passes judge "
              f"exactly that many. `prefixes_full.jsonl` has {c['prefixes_full_rows']} rows because for items whose "
              f"length n is itself a numbered checkpoint ({c['coincident_full_equals_checkpoint']} items), the "
              f"full-session row and the k=n checkpoint coincide; "
@@ -829,7 +1011,7 @@ def render_report(summary: Mapping, adjudications: Sequence[Mapping], gt_records
     v = summary["validation"]
     L.append(f"- records validated: {v['records']}; invalid: {v['invalid']}")
     L.append(f"- duplicate prefix ids: {v['duplicate_prefix_ids'] or 'none'}")
-    L.append(f"- coverage (645 distinct, no dup, no missing): {v['coverage_ok']}")
+    L.append(f"- coverage ({summary['counts']['expected_checkpoints']} distinct, no dup, no missing): {v['coverage_ok']}")
     L.append(f"- pass A structural errors vs guideline: {integ['checks'].get('pass_a_structural_errors')}; "
              f"pass B: {integ['checks'].get('pass_b_structural_errors')}")
     L.append("")
@@ -873,26 +1055,40 @@ def _fmt(labels: Mapping[str, str]) -> str:
     return ", ".join(f"{l}({s})" for l, s in sorted(labels.items()))
 
 
-def render_process(summary: Mapping) -> str:
-    return f"""# Finalization process — AI expert adjudication (reproduce and validate)
-
-Adjudicator: {ADJUDICATOR}. Date: {ADJUDICATION_DATE}. Guideline v{GUIDELINE_VERSION}. Status precedence {STATUS_RULE}.
-Decision record: {ADJUDICATION_DECISION_RECORD} (retires the per-prefix human-acceptance gate).
-
-## Inputs (git-ignored `private/`; never modified by this process)
-
-pass_a_output.jsonl, pass_b_output.jsonl (authoritative PASS B SHA-256
+def render_process(summary: Mapping, profile: Optional[Mapping] = None) -> str:
+    prof = profile or d076_set()
+    if prof["sealed"]:
+        inputs = (f"Reference set: {prof['name']}, `{_rel(prof['set_dir'])}`.\n"
+                  "pass_a_output.jsonl, pass_b_output.jsonl, work_items.jsonl, payloads.jsonl, key_map.json, commands.jsonl,\n"
+                  "prefixes_full.jsonl (in `private/`); manifest.json, SAMPLING_REPORT.md and ANNOTATION_GUIDELINES.md (the\n"
+                  f"verbatim copy of guideline v{prof['guideline_version']}, SHA-256 `{prof['guideline_sha256']}`) in the set folder.")
+        opts = (f" --set-dir {_rel(prof['set_dir'])} \\\n    --adjudicator \"{prof['adjudicator']}\" "
+                f"--adjudication-date {prof['date']}")
+        reproduce = (f"python -m scripts.prefix_gt.ai_adjudicate build{opts}\n"
+                     f"python -m scripts.prefix_gt.ai_adjudicate verify{opts}\n"
+                     "# build refuses to overwrite existing outputs; verify rebuilds into a temporary folder and compares")
+    else:
+        inputs = """pass_a_output.jsonl, pass_b_output.jsonl (authoritative PASS B SHA-256
 `3c91813a65cceabc0eb426ab4d82e3ac2987fe87d790ea48e566f27e51285cc6`; the corrupted `009179…` copy is archived
 under `private/archive/` with a provenance note), work_items.jsonl, payloads.jsonl, key_map.json, commands.jsonl,
 prefixes_full.jsonl, manifest.json, ANNOTATION_GUIDELINES.md (v1.0, SHA-256
 `6c30a3ffcceb5c6a9a3a1ea6e0da4b4ab52ef4f4bd40f938b13dc37f1f3023cb`), ANNOTATION_GUIDELINES_v1.1.md,
-SAMPLING_REPORT.md.
+SAMPLING_REPORT.md."""
+        reproduce = """python -m scripts.prefix_gt.ai_adjudicate build        # writes final_gt/ outputs
+python -m scripts.prefix_gt.ai_adjudicate verify       # re-runs and checks the outputs are byte-identical"""
+    return f"""# Finalization process — AI expert adjudication (reproduce and validate)
+
+Adjudicator: {prof['adjudicator']}. Date: {prof['date']}. Guideline v{GUIDELINE_VERSION}. Status precedence {STATUS_RULE}.
+Decision record: {ADJUDICATION_DECISION_RECORD} (retires the per-prefix human-acceptance gate).
+
+## Inputs (git-ignored `private/`; never modified by this process)
+
+{inputs}
 
 ## Reproduce
 
 ```
-python -m scripts.prefix_gt.ai_adjudicate build        # writes final_gt/ outputs
-python -m scripts.prefix_gt.ai_adjudicate verify       # re-runs and checks the outputs are byte-identical
+{reproduce}
 ```
 
 The build is deterministic: it reads the two passes and the command/payload tables, computes an independent
@@ -929,20 +1125,26 @@ and the previous `final_gt/` (archived). Nothing is committed or pushed by this 
 
 
 # ---- verify (idempotence + validation) ------------------------------------------------------------------------
-def verify(private: Path, out_dir: Path) -> Tuple[bool, Dict[str, object]]:
+def verify(private: Path, out_dir: Path, profile: Optional[Mapping] = None) -> Tuple[bool, Dict[str, object]]:
+    """Rebuild into a temporary folder inside the private/ folder (never the system temp: the outputs carry
+    reference labels, D-077) and compare with out_dir, which is never rewritten (its hashes may be frozen:
+    VM_PREREQ_SHA256SUMS for D-076, the TEST pre-registration for the sealed set)."""
+    prof = _guard(private, out_dir, profile)
+    out_dir = Path(prof["private"]).resolve() / "final_gt" if prof["sealed"] else Path(out_dir)
     existing = {name: (out_dir / name).read_bytes() for name in OUT_FILES if (out_dir / name).exists()}
-    summary = build(private, out_dir)
     results: Dict[str, object] = {}
     ok = True
-    for name in OUT_FILES:
-        p = out_dir / name
-        if name == "FINAL_GT_MANIFEST.json":
-            continue  # carries a timestamp; checked by content below
-        now = p.read_bytes() if p.exists() else b""
-        same = existing.get(name) == now if name in existing else None
-        results[name] = same
-        if same is False:
-            ok = False
+    with tempfile.TemporaryDirectory(prefix=".ai_adjudicate_verify_", dir=str(Path(private).resolve())) as tmp:
+        summary = _build(private, Path(tmp), prof)
+        for name in OUT_FILES:
+            p = Path(tmp) / name
+            if name == "FINAL_GT_MANIFEST.json":
+                continue  # carries a timestamp; checked by content below
+            now = p.read_bytes() if p.exists() else b""
+            same = existing.get(name) == now if name in existing else None
+            results[name] = same
+            if same is False:
+                ok = False
     results["validation_invalid"] = summary["validation"]["invalid"]
     results["coverage_ok"] = summary["validation"]["coverage_ok"]
     results["unresolved"] = summary["statistics"]["unresolved"]
@@ -956,21 +1158,33 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("build", "verify"):
         sp = sub.add_parser(name)
-        sp.add_argument("--private-dir", default=str(gt.PRIVATE))
+        sp.add_argument("--private-dir", default=None, help="D-076 set only (default: its private/ folder)")
         sp.add_argument("--out-dir", default=None)
+        sp.add_argument("--set-dir", default=None, help="the sealed D-083/D-087 set folder (sealed_test.py layout)")
+        sp.add_argument("--adjudicator", default=None, help="sealed set only: who or what ran this adjudication")
+        sp.add_argument("--adjudication-date", default=None, help="sealed set only: YYYY-MM-DD")
     args = ap.parse_args(argv)
-    private = Path(args.private_dir)
+    if args.set_dir:
+        if args.private_dir:
+            raise SystemExit("--private-dir is a D-076 option; the sealed set is read from <set-dir>/private")
+        profile = sealed_set(Path(args.set_dir), args.adjudicator, args.adjudication_date)
+        private = profile["private"]
+    else:
+        if args.adjudicator or args.adjudication_date:
+            raise SystemExit("--adjudicator and --adjudication-date need --set-dir; the D-076 provenance is fixed (D-080)")
+        private = Path(args.private_dir) if args.private_dir else gt.PRIVATE
+        profile = d076_set(private)
     out_dir = Path(args.out_dir) if args.out_dir else private / "final_gt"
     if args.cmd == "build":
-        summary = build(private, out_dir)
-        print(json.dumps({"adjudicator": ADJUDICATOR, "counts": summary["counts"],
+        summary = build(private, out_dir, profile)
+        print(json.dumps({"adjudicator": summary["adjudicator"], "counts": summary["counts"],
                           "statistics": {k: summary["statistics"][k] for k in
                                          ("total_prefixes", "resolution", "ab_label_set_disagreements",
                                           "status_distribution", "eval_ready", "unresolved")},
                           "validation": {k: summary["validation"][k] for k in ("records", "invalid", "coverage_ok",
                                                                                "duplicate_prefix_ids")}}, indent=2))
     else:
-        ok, results = verify(private, out_dir)
+        ok, results = verify(private, out_dir, profile)
         print(json.dumps({"ok": ok, "results": results}, indent=2))
         sys.exit(0 if ok else 1)
 

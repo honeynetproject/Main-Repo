@@ -7,6 +7,7 @@ tests/integration/test_sealed_test_real.py.
 import csv
 import itertools
 import json
+from collections import Counter
 
 import pytest
 
@@ -148,3 +149,147 @@ def test_committed_files_carry_no_raw_commands(small, tmp_path):
     ST.prepare(out, small)
     committed = "".join((out / f).read_text(encoding="utf-8") for f in ST.COMMITTED if f != gt.GUIDELINE_FILE)
     assert "echo " not in committed and "uname -a" not in committed
+
+
+# ---- sealing allowlist: anything but the prepare outputs in private/ is flagged before authorization -----------
+@pytest.mark.parametrize("name", ["pass_a_output.jsonl", "pass_b_output.jsonl",    # what ai_adjudicate reads
+                                  "pass_A.jsonl", "pass_B.jsonl",                  # the D-076 cli names
+                                  "notes.txt"])                                    # anything else
+def test_validate_flags_any_unexpected_private_file_before_authorization(small, tmp_path, name):
+    out = tmp_path / "s"
+    ST.prepare(out, small)
+    (out / "private" / name).write_text("{}\n", encoding="utf-8")
+    res = ST.validate(out, small)
+    assert res["checks"]["sealing"] is False and name in res["problems"]["sealing"][0]
+
+
+def test_validate_flags_final_gt_and_the_clean_preparation_still_passes(small, tmp_path):
+    out = tmp_path / "s"
+    ST.prepare(out, small)
+    assert ST.validate(out, small)["checks"]["sealing"] is True
+    assert sorted(p.name for p in (out / "private").iterdir()) == sorted(ST.PRIVATE_FILES)    # the allowlist
+    (out / "private/final_gt").mkdir()
+    res = ST.validate(out, small)
+    assert res["checks"]["sealing"] is False and "final_gt" in res["problems"]["sealing"][0]
+
+
+# ---- the selection at the full D-087 size, on synthetic sessions (routine runs never draw the real sample) -----
+WORDS2 = ["".join(p) for p in itertools.product("abcdefghijklmnop", repeat=3)]     # digit-free: survive section0
+
+
+D076_TEST = range(400, 460)                                                      # partition indices
+
+
+def _cmds(verbs, arg):
+    return " ; ".join(f"{v} {arg}" for v in verbs) + " ;"
+
+
+def _full_ctx():
+    """740 synthetic sessions: 200 train, 40 val, 500 TEST. TEST rows 400-459 of the partition are the 'D-076
+    TEST' sessions; a D-076 VAL session shares the full text of TEST row `dup`. TEST strata: 3 Impact, 20 Other (6 of them
+    in one campaign, to exercise the cap), 15 Harmless-only, 15 Harmless+attack, 25 long, 30 short, 60 unseen
+    campaigns, plus ineligible sessions (ambiguous boundary, > 200 commands). Real D-087 parameters, no patching."""
+    raw, labels = [], []
+    w = iter(WORDS2)
+    train_camps = [[next(w) for _ in range(6)] for _ in range(200)]
+    for i in range(200):                                                   # train
+        raw.append(_cmds(train_camps[i], "t" + WORDS2[i])); labels.append(("Discovery",))
+    for i in range(40):                                                    # val
+        raw.append(_cmds([next(w) for _ in range(6)], "v")); labels.append(("Discovery",))
+    test0 = len(raw)
+    cap_group = [next(w) for _ in range(6)]
+    for j in range(500):                                                   # TEST
+        lab = ("Discovery",)
+        verbs = train_camps[j % 200]                                       # seen campaign by default
+        if j < 3:
+            lab = ("Execution", "Impact")
+        elif j < 17:
+            lab = ("Discovery", "Other")
+        elif j < 23:
+            lab, verbs = ("Discovery", "Other"), cap_group                 # one campaign, six sessions
+        elif j < 38:
+            lab = ("Harmless",)
+        elif j < 53:
+            lab = ("Discovery", "Harmless")
+        if 60 <= j < 85:
+            verbs = [next(w) for _ in range(30)]                           # long, unseen
+        elif 85 <= j < 115:
+            verbs = [next(w) for _ in range(1 + j % 3)]                    # short, unseen
+        elif 115 <= j < 120:
+            verbs = [next(w) for _ in range(5)]                            # unseen, medium
+        raw.append(_cmds(verbs, "x" + WORDS2[j])); labels.append(lab)
+    raw[test0 + 490] = "echo a;b ; uname x ;"                              # ambiguous boundary: ineligible
+    raw[test0 + 491] = _cmds([next(w) for _ in range(201)], "z")           # > 200 commands: ineligible
+    dup = test0 + 300
+    raw[200] = raw[dup]                                                    # D-076 VAL text == TEST row dup
+    ds = {"session_id": [str(5000 + i) for i in range(len(raw))], "raw": raw, "labels": labels}
+    split = {"train": list(range(200)), "val": list(range(200, 240)), "test": list(range(test0, len(raw)))}
+    d076 = [{"session_id": ds["session_id"][test0 + j], "split": "test"} for j in D076_TEST] + \
+           [{"session_id": ds["session_id"][200], "split": "val"}]
+    ctx = {"ds": ds, "split": split, "saved_labels_match": {"train": True, "val": True, "test": True}, "d076": d076,
+           "d076_sha256": "0" * 64, "dataset_sha256": {"raw": "synthetic"}, "git_check": False}
+    return ctx, {"test0": test0, "dup": dup, "cap_group": cap_group}
+
+
+def test_full_size_draw_obeys_every_d083_d087_rule_on_synthetic_sessions():
+    pytest.importorskip("numpy")
+    assert ST.SEALED["per_split"] == 100                                   # the real parameters, not patched
+    ctx, meta = _full_ctx()
+    ds, t0 = ctx["ds"], meta["test0"]
+    chosen = ST.draw(ctx)["chosen"]
+    assert len(chosen) == 100 and set(chosen) <= set(ctx["split"]["test"])
+    assert not set(chosen) & {t0 + j for j in D076_TEST}                   # D-076 TEST sessions
+    assert meta["dup"] not in chosen                                       # full text of a D-076 session
+    assert not {t0 + 490, t0 + 491} & set(chosen)                          # ineligible
+    texts = [ST.full_text(ds, r) for r in chosen]
+    assert len(set(texts)) == 100
+    camp = [gt.campaign_key(gt.split_commands(ds["raw"][r])) for r in chosen]
+    assert max(camp.count(c) for c in camp) <= ST.SEALED["campaign_cap"]
+    assert camp.count(gt.campaign_key(meta["cap_group"])) <= 2
+    labs = [set(ds["labels"][r]) for r in chosen]
+    n = [len(gt.counted_positions(gt.split_commands(ds["raw"][r]))) for r in chosen]
+    train = {gt.campaign_key(gt.split_commands(ds["raw"][r])) for r in ctx["split"]["train"]}
+    q = ST.SEALED["quotas"]
+    assert sum("Impact" in l for l in labs) == 3                           # all eligible Impact
+    assert sum("Other" in l for l in labs) >= q["other"]
+    assert sum(l == {"Harmless"} for l in labs) >= q["harmless_only"]
+    assert sum("Harmless" in l and len(l) > 1 for l in labs) >= q["harmless_with_attack"]
+    assert sum(x <= 4 for x in n) >= q["min_short_1_4"] and sum(x >= 26 for x in n) >= q["min_long_26_200"]
+    assert sum(c not in train for c in camp) >= q["min_unseen_campaign"]
+    assert ST.draw(ctx)["chosen"] == chosen                                # deterministic
+
+
+def test_full_size_prepare_then_validate_passes_on_synthetic_sessions(tmp_path):
+    pytest.importorskip("numpy")
+    ctx, _ = _full_ctx()
+    out = tmp_path / "sealed"
+    summary = ST.prepare(out, ctx)
+    assert summary["sessions"] == 100 and summary["work_items"] == 100
+    res = ST.validate(out, ctx)
+    assert res["checks"].pop("git") is None and all(res["checks"].values()), res["problems"]
+
+
+def test_d088_single_campaign_rare_strata_give_exactly_the_cap_and_the_sample_stays_at_100():
+    """D-088 (accepted shortfall) as implemented: when every Other / Harmless-only session sits in one campaign (the
+    real pool's situation) and no Impact session is eligible, the draw takes exactly campaign_cap of each, reserves no
+    slot for the missing quota, and fills the sample to 100 with the later strata and the label-combination
+    round-robin. Quotas and cap are the real D-087 values."""
+    pytest.importorskip("numpy")
+    ctx, meta = _full_ctx()
+    ds, t0 = ctx["ds"], meta["test0"]
+    other_camp, harmless_camp = meta["cap_group"], WORDS2[-6:]           # WORDS2 tail is unused by _full_ctx
+    for j in range(38):
+        if j < 23:                                                       # 23 Other sessions, one campaign, no Impact
+            ds["raw"][t0 + j], ds["labels"][t0 + j] = _cmds(other_camp, "o" + WORDS2[j]), ("Discovery", "Other")
+        else:                                                            # 15 Harmless-only sessions, one campaign
+            ds["raw"][t0 + j] = _cmds(harmless_camp, "h" + WORDS2[j])
+    chosen = ST.draw(ctx)["chosen"]
+    labs = [set(ds["labels"][r]) for r in chosen]
+    cap = ST.SEALED["campaign_cap"]
+    assert len(chosen) == ST.SEALED["per_split"] == 100
+    assert sum("Impact" in l for l in labs) == 0
+    assert sum("Other" in l for l in labs) == cap < ST.SEALED["quotas"]["other"]
+    assert sum(l == {"Harmless"} for l in labs) == cap < ST.SEALED["quotas"]["harmless_only"]
+    reasons = Counter(v[0].split(":")[0] for v in chosen.values())
+    assert reasons["rare_label"] == cap and reasons["harmless_only"] == cap
+    assert reasons["label_combination"] > 0                              # the unfilled slots went to the round-robin

@@ -82,6 +82,14 @@ BOOTSTRAP_SEED = 20261110
 BOOTSTRAP_REPS = 2000
 GROUP_ORDER = ["k=1", "k=2", "k=3", "k=5", "k=10", "k=15", "full (k=n>15)"]
 EARLY_GROUPS = ("k=1", "k=2", "k=3", "k=5")            # D-085 P2 population: checkpoint groups k <= 5
+# D-089: a reference record the AI adjudication could not decide (ai_adjudicate.UNRESOLVED; labels and status are
+# null). It has no reference phase: it is never phase NONE, never in a P1-P3 denominator or any scored metric, and is
+# reported separately (counts, rates, Track B prediction stability). Its session stays in the sample.
+UNRESOLVED_RESOLUTION = "UNRESOLVED_INSUFFICIENT_BASIS"
+
+
+def is_unresolved(rec: Mapping) -> bool:
+    return rec.get("resolution_status") == UNRESOLVED_RESOLUTION or rec.get("labels") is None
 
 # D-084 session-phase mapping (provisional reading of D-021): highest stage present wins; only Harmless/Other/no
 # label -> NONE. test-run refuses if the frozen pre-registration states a different mapping.
@@ -671,10 +679,43 @@ def session_bootstrap(rows: Sequence[Mapping], stat) -> dict:
                                   f"seed {BOOTSTRAP_SEED}"}
 
 
+def track_b_stability(preds: Sequence[Mapping], refs: Mapping[str, Mapping]) -> dict:
+    """D-089 Track B, descriptive only (never part of P1-P6): for each UNRESOLVED prefix, does this predictor give
+    the same phase there as at the same session's previous and next checkpoint (whatever their reference status)?"""
+    unres = [p for p in preds if is_unresolved(refs[p["prefix_id"]])]
+    with_unres = {p["item_key"] for p in unres}
+    by_sess = defaultdict(list)
+    for p in preds:
+        if p["item_key"] in with_unres:
+            by_sess[p["item_key"]].append(p)
+    for seq in by_sess.values():
+        seq.sort(key=lambda x: x["k"])
+    tally ={"previous_checkpoint": [0, 0], "next_checkpoint": [0, 0], "previous_and_next": [0, 0]}
+    for p in unres:
+        seq = by_sess[p["item_key"]]
+        i = next(j for j, x in enumerate(seq) if x["prefix_id"] == p["prefix_id"])
+        ph = phase_of(p["predicted_labels"])
+        prev = phase_of(seq[i - 1]["predicted_labels"]) if i > 0 else None
+        nxt = phase_of(seq[i + 1]["predicted_labels"]) if i + 1 < len(seq) else None
+        for key, ok, have in (("previous_checkpoint", prev == ph, prev is not None),
+                              ("next_checkpoint", nxt == ph, nxt is not None),
+                              ("previous_and_next", prev == ph == nxt, prev is not None and nxt is not None)):
+            if have:
+                tally[key][0] += 1
+                tally[key][1] += ok
+    return {"n_unresolved": len(unres),
+            **{k: {"n_with_neighbour": n, "same_phase": s, "share_same_phase": _div(s, n)} for k, (n, s) in tally.items()},
+            "predicted_phase_counts": {PHASE_NAMES[s]: sum(1 for p in unres if phase_of(p["predicted_labels"]) == s)
+                                       for s in range(4)},
+            "role": "descriptive only (D-089 Track B); never part of P1-P6"}
+
+
 def phase_metrics(preds: Sequence[Mapping], refs: Mapping[str, Mapping]) -> dict:
-    """D-085 phase-level figures over ALL prefixes (INSUFFICIENT_EVIDENCE included: reference phase NONE)."""
-    rows = [{"item_key": p["item_key"], "group": p["group"], "ref": phase_of(refs[p["prefix_id"]]["labels"] or []),
-             "pred": phase_of(p["predicted_labels"])} for p in preds]
+    """D-085 phase-level figures over every RESOLVED prefix (INSUFFICIENT_EVIDENCE included: reference phase NONE).
+    D-089: UNRESOLVED prefixes are excluded from every denominator below and reported separately under 'unresolved'."""
+    unres = [p for p in preds if is_unresolved(refs[p["prefix_id"]])]
+    rows = [{"item_key": p["item_key"], "group": p["group"], "ref": phase_of(refs[p["prefix_id"]]["labels"]),
+             "pred": phase_of(p["predicted_labels"])} for p in preds if not is_unresolved(refs[p["prefix_id"]])]
 
     def agree(sub):
         return _div(sum(1 for r in sub if r["ref"] == r["pred"]), len(sub))
@@ -694,8 +735,17 @@ def phase_metrics(preds: Sequence[Mapping], refs: Mapping[str, Mapping]) -> dict
             "confusion_reference_by_predicted": conf,
             "bootstrap": {"agreement_all": session_bootstrap(rows, agree),
                           "agreement_early_k_le_5": session_bootstrap(rows, lambda sub: agree(early(sub)))},
+            "unresolved": {"n_prefixes": len(unres), "n_prefixes_total": len(preds),
+                           "share_of_all_prefixes": _div(len(unres), len(preds)),
+                           "n_sessions": len({p["item_key"] for p in unres}),
+                           "n_early_k_le_5": sum(1 for p in unres if p["group"] in EARLY_GROUPS),
+                           "per_group": {g: sum(1 for p in unres if p["group"] == g)
+                                         for g in GROUP_ORDER if any(p["group"] == g for p in unres)},
+                           "excluded_from": "every phase figure above, including the P1-P3 denominators (D-089)",
+                           "track_b": track_b_stability(preds, refs)},
             "mapping": {"stage_of_label": dict(PHASE_STAGE), "names": list(PHASE_NAMES),
-                        "rule": "highest stage present; only Harmless/Other/no label -> NONE (D-084)"}}
+                        "rule": "highest stage present; only Harmless/Other/no label -> NONE (D-084); "
+                                "UNRESOLVED has no phase and is not scored (D-089)"}}
 
 
 def early_vs_end(primary: Sequence[Mapping], Y, Pd) -> dict:
@@ -739,13 +789,16 @@ def acceptance(res: Mapping, comparator: Mapping, criteria: Mapping) -> dict:
     lo = ph["bootstrap"]["agreement_all"]["ci95"][0]
     c = criteria
     out = {
-        "P1": {"metric": "phase agreement, all prefixes", "value": ph["agreement_all"], "ci95_lower": lo,
+        "P1": {"metric": "phase agreement, all resolved prefixes (UNRESOLVED excluded, D-089)",
+               "value": ph["agreement_all"], "ci95_lower": lo,
                "threshold": f">= {c['P1']['min']} and CI lower >= {c['P1']['ci_lower_min']}",
                "pass": ph["agreement_all"] is not None and lo is not None and ph["agreement_all"] >= c["P1"]["min"]
                        and lo >= c["P1"]["ci_lower_min"]},
-        "P2": {"metric": "phase agreement, k <= 5", "value": ph["agreement_early_k_le_5"], "threshold": f">= {c['P2']['min']}",
+        "P2": {"metric": "phase agreement, resolved prefixes k <= 5", "value": ph["agreement_early_k_le_5"],
+               "threshold": f">= {c['P2']['min']}",
                "pass": ph["agreement_early_k_le_5"] is not None and ph["agreement_early_k_le_5"] >= c["P2"]["min"]},
-        "P3": {"metric": "phase over-escalation rate", "value": ph["over_escalation_rate"], "threshold": f"<= {c['P3']['max']}",
+        "P3": {"metric": "phase over-escalation rate, resolved prefixes", "value": ph["over_escalation_rate"],
+               "threshold": f"<= {c['P3']['max']}",
                "pass": ph["over_escalation_rate"] is not None and ph["over_escalation_rate"] <= c["P3"]["max"]},
         "P4": {"metric": "INSUFFICIENT_EVIDENCE prefixes given any label", "value": ins,
                "threshold": f"< {c['P4']['max_exclusive']}", "pass": ins is not None and ins < c["P4"]["max_exclusive"]},
@@ -755,6 +808,7 @@ def acceptance(res: Mapping, comparator: Mapping, criteria: Mapping) -> dict:
                "threshold": "non-overlapping, candidate above", "pass": None not in (e_ci[0], c_ci[1]) and e_ci[0] > c_ci[1]},
     }
     out["all_pass"] = all(v["pass"] for k, v in out.items() if k.startswith("P"))
+    out["unresolved_not_scored"] = (ph.get("unresolved") or {}).get("n_prefixes")       # D-089, reported separately
     return out
 
 
@@ -771,7 +825,9 @@ def evaluate(preds: List[dict], refs: Dict[str, dict]) -> dict:
         p["ref"] = refs[p["prefix_id"]]
     primary = [p for p in preds if p["ref"]["status"] in ("LABELED", "SUSPICIOUS_ONLY")]
     insuff = [p for p in preds if p["ref"]["status"] == "INSUFFICIENT_EVIDENCE"]
-    assert len(primary) + len(insuff) == len(preds)
+    unres = [p for p in preds if is_unresolved(p["ref"])]           # D-089: reported, never scored
+    resolved = [p for p in preds if not is_unresolved(p["ref"])]
+    assert len(primary) + len(insuff) + len(unres) == len(preds)   # an inconsistent record would be counted twice
 
     def mats(rows):
         Y = [ref_matrix(r["ref"]) for r in rows]
@@ -783,7 +839,8 @@ def evaluate(preds: List[dict], refs: Dict[str, dict]) -> dict:
     res = {"population": {
         "validation_prefixes": len(preds), "validation_sessions": len({p["item_key"] for p in preds}),
         "primary_LABELED_or_SUSPICIOUS_ONLY": len(primary), "insufficient_evidence": len(insuff),
-        "reference_status": dict(Counter(p["ref"]["status"] for p in preds)),
+        "unresolved_not_scored": len(unres),
+        "reference_status": dict(Counter(p["ref"]["status"] or "UNRESOLVED" for p in preds)),
         "reference_resolution": dict(Counter(p["ref"]["resolution_status"] for p in preds)),
         "cron_caution_prefixes": sum(1 for p in preds if p["ref"]["mandatory_review_caution"]),
         "masked_cells_in_sensitivity": sum(1 for m in M for v in m if not v),
@@ -796,7 +853,7 @@ def evaluate(preds: List[dict], refs: Dict[str, dict]) -> dict:
     res["primary_campaign_weighted"] = multilabel(Y, Pd, w=campaign_weights(primary))
     res["sensitivity_masked_contested_mappings"] = multilabel(Y, Pd, M)
     res["sensitivity_masked_contested_mappings"]["bootstrap"] = bootstrap(primary, Y, Pd, M)
-    Ya, Pa, _ = mats(preds)
+    Ya, Pa, _ = mats(resolved)
     res["secondary_insufficient_as_all_negative"] = multilabel(Ya, Pa)
     res["secondary_insufficient_as_all_negative"]["note"] = (
         "NOT the primary result: INSUFFICIENT_EVIDENCE prefixes scored as if every label were absent")
@@ -816,7 +873,7 @@ def evaluate(preds: List[dict], refs: Dict[str, dict]) -> dict:
     Mc = [[l not in contested_labels(r["ref"]) for l in LABELS] for r in primary]
     res["sensitivity_adjudication_contested_cells_masked"] = multilabel(Y, Pd, Mc)
     res["sensitivity_adjudication_contested_cells_masked"]["masked_cells"] = sum(1 for m in Mc for v in m if not v)
-    res["convention_diagnostic"] = convention_diagnostic(preds)
+    res["convention_diagnostic"] = convention_diagnostic(resolved)
     # degradation measured against the SAME reference: early prefixes (k<=5) vs each session's end (k=n)
     res["early_vs_session_end"] = early_vs_end(primary, Y, Pd)
     res["phase"] = phase_metrics(preds, refs)
@@ -1249,11 +1306,13 @@ def render_comparison(res: Mapping, comps: Mapping[str, Mapping]) -> str:
     rows += [(names[k], v, v["insufficient_evidence"]) for k, v in comps.items()]
     L = ["## Session phase (D-085) and comparison", "",
          "Phase mapping (D-084, provisional): highest stage present — PERSIST (Persistence, Defense Evasion) > EXPLOIT "
-         "(Execution, Impact) > RECON (Discovery); only Harmless/Other/no label → NONE. Phase figures cover ALL prefixes, "
-         "INSUFFICIENT_EVIDENCE included (reference phase NONE).", "",
+         "(Execution, Impact) > RECON (Discovery); only Harmless/Other/no label → NONE. Phase figures cover every resolved "
+         "prefix, INSUFFICIENT_EVIDENCE included (reference phase NONE); UNRESOLVED prefixes have no reference phase, are "
+         "excluded from every phase denominator and are reported separately (D-089).", "",
          "| predictor | version | phase agreement (95% CI) | k≤5 (95% CI) | k≥10 & full | over-escalated | under-escalated | "
-         "false PERSIST | primary micro-F1 (95% CI) | exact match | early micro-F1 (95% CI) | INSUFFICIENT labelled |",
-         "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+         "false PERSIST | primary micro-F1 (95% CI) | exact match | early micro-F1 (95% CI) | INSUFFICIENT labelled | "
+         "UNRESOLVED (not scored) |",
+         "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     ci = lambda b: f"({f(b['ci95'][0])}–{f(b['ci95'][1])})"
     for name, m, ins in rows:
         ph = m["phase"]
@@ -1264,7 +1323,18 @@ def render_comparison(res: Mapping, comps: Mapping[str, Mapping]) -> str:
                  f"{f(ph['agreement_k_ge_10_and_full'])} | {f(ph['over_escalation_rate'])} | {f(ph['under_escalation_rate'])} | "
                  f"{ph['false_persist']} | {f(m['primary']['micro']['f1'])} {ci(m['primary']['bootstrap']['micro_f1'])} | "
                  f"{f(m['primary']['exact_match_ratio'])} | {f(e['micro']['f1'])} {ci(e['bootstrap']['micro_f1'])} | "
-                 f"{ins['with_any_predicted_label']}/{ins['n_prefixes']} |")
+                 f"{ins['with_any_predicted_label']}/{ins['n_prefixes']} | "
+                 f"{ph['unresolved']['n_prefixes']}/{ph['unresolved']['n_prefixes_total']} |")
+    if any(m["phase"]["unresolved"]["n_prefixes"] for _, m, _ in rows):
+        L += ["", "### UNRESOLVED prefixes — Track B prediction stability (D-089; descriptive only, never P1–P6)", "",
+              "Same predicted phase as the same session's previous / next checkpoint, and the predicted-phase counts.", "",
+              "| predictor | UNRESOLVED | same as previous | same as next | same as both | predicted NONE/RECON/EXPLOIT/PERSIST |",
+              "|---|---:|---:|---:|---:|---|"]
+        for name, m, _ in rows:
+            tb = m["phase"]["unresolved"]["track_b"]
+            cell = lambda k: f"{tb[k]['same_phase']}/{tb[k]['n_with_neighbour']}"
+            L.append(f"| {name} | {tb['n_unresolved']} | {cell('previous_checkpoint')} | {cell('next_checkpoint')} | "
+                     f"{cell('previous_and_next')} | " + "/".join(str(v) for v in tb["predicted_phase_counts"].values()) + " |")
     return "\n".join(L + [""])
 
 
@@ -1492,11 +1562,13 @@ def report(acceptance_criteria: Optional[Mapping] = None, preregistration_sha256
             ["python -m scripts.phase10.gt_model_eval test-run (one-shot; cannot be repeated)"],
     }
     if acc is not None:
-        manifest["acceptance"] = {"all_pass": acc["all_pass"], "preregistration_sha256": preregistration_sha256}
+        manifest["acceptance"] = {"all_pass": acc["all_pass"], "preregistration_sha256": preregistration_sha256,
+                                  "unresolved_not_scored": acc["unresolved_not_scored"]}
     dump(OUT / "evaluation_manifest.json", manifest)
     return {"recommendation": rec, "reasons": reasons, "population": res["population"], "acceptance": acc,
             "phase": {k: res["phase"][k] for k in ("agreement_all", "agreement_early_k_le_5", "over_escalation_rate",
-                                                   "under_escalation_rate", "false_persist")}}
+                                                   "under_escalation_rate", "false_persist")}
+                     | {"unresolved_not_scored": res["phase"]["unresolved"]["n_prefixes"]}}
 
 
 def main(argv=None):

@@ -339,3 +339,100 @@ def test_load_reference_returns_validation_only():
     refs, info = ME.load_reference()
     assert refs and all(r["split"] == "validation" for r in refs)
     assert info["records_validation"] + info["records_test_excluded"] == info["records_total"]
+
+
+# ---- D-089: UNRESOLVED prefixes are reported, never scored ------------------------------------------------------
+def test_unresolved_marker_matches_the_adjudicator():
+    from scripts.prefix_gt import ai_adjudicate as AJ
+    assert ME.UNRESOLVED_RESOLUTION == AJ.UNRESOLVED
+    assert ME.is_unresolved({"resolution_status": AJ.UNRESOLVED, "labels": None, "status": None})
+    assert ME.is_unresolved({"labels": None})
+    assert not ME.is_unresolved({"resolution_status": AJ.CONCORDANT, "labels": [], "status": "INSUFFICIENT_EVIDENCE"})
+
+
+def _u():
+    return {"labels": None, "status": None, "resolution_status": ME.UNRESOLVED_RESOLUTION}
+
+
+def _pk(pid, item, k, group, labels):
+    return _p(pid, item, group, labels) | {"k": k}
+
+
+def test_phase_metrics_exclude_unresolved_from_every_denominator_and_report_them():
+    pytest.importorskip("numpy")
+    refs = {"a": {"labels": ["Discovery"]}, "u1": _u(), "c": {"labels": ["Discovery"]},
+            "d": {"labels": []}, "u2": _u()}
+    preds = [_pk("a", "K1", 1, "k=1", ["Discovery"]),            # RECON == RECON
+             _pk("u1", "K1", 2, "k=2", ["Persistence"]),         # UNRESOLVED: scored as NONE it would be over-escalated
+             _pk("c", "K1", 3, "k=3", ["Discovery"]),            # RECON == RECON
+             _pk("d", "K2", 1, "k=1", []),                       # NONE == NONE (INSUFFICIENT stays scored)
+             _pk("u2", "K2", 2, "k=2", [])]                      # UNRESOLVED at session end
+    m = ME.phase_metrics(preds, refs)
+    assert m["n_prefixes"] == 3 and m["agreement_all"] == 1.0 and m["over_escalation_rate"] == 0.0
+    assert m["n_early_k_le_5"] == 3 and m["agreement_early_k_le_5"] == 1.0 and m["false_persist"] == 0
+    assert sum(sum(r.values()) for r in m["confusion_reference_by_predicted"].values()) == 3
+    u = m["unresolved"]
+    assert u["n_prefixes"] == 2 and u["n_prefixes_total"] == 5 and u["share_of_all_prefixes"] == 0.4
+    assert u["n_sessions"] == 2 and u["n_early_k_le_5"] == 2 and u["per_group"] == {"k=2": 2}
+    # the old behaviour (UNRESOLVED as phase NONE) would have given 3/5 agreement and one over-escalation
+    assert m["agreement_all"] != 3 / 5
+
+
+def test_track_b_compares_each_unresolved_prefix_with_its_neighbouring_checkpoints():
+    refs = {"a": {"labels": ["Discovery"]}, "u1": _u(), "c": {"labels": ["Persistence"]}, "d": {"labels": []}, "u2": _u()}
+    preds = [_pk("c", "K1", 3, "k=3", ["Persistence"]),          # deliberately out of k order
+             _pk("a", "K1", 1, "k=1", ["Discovery"]),
+             _pk("u1", "K1", 2, "k=2", ["Discovery"]),           # same as previous (RECON), not as next (PERSIST)
+             _pk("d", "K2", 1, "k=1", []),
+             _pk("u2", "K2", 2, "k=2", [])]                      # same as previous (NONE); no next checkpoint
+    tb = ME.track_b_stability(preds, refs)
+    assert tb["n_unresolved"] == 2
+    assert tb["previous_checkpoint"] == {"n_with_neighbour": 2, "same_phase": 2, "share_same_phase": 1.0}
+    assert tb["next_checkpoint"] == {"n_with_neighbour": 1, "same_phase": 0, "share_same_phase": 0.0}
+    assert tb["previous_and_next"] == {"n_with_neighbour": 1, "same_phase": 0, "share_same_phase": 0.0}
+    assert tb["predicted_phase_counts"] == {"NONE": 1, "RECON": 1, "EXPLOIT": 0, "PERSIST": 0}
+    assert "never part of P1-P6" in tb["role"]
+
+
+def _ev_pred(pid, item, k, n, labels, scores):
+    group = f"k={k}" if k in (1, 2, 3, 5, 10, 15) else "full (k=n>15)"
+    return {"prefix_id": pid, "item_key": item, "k": k, "n": n, "group": group, "is_session_end": k == n,
+            "predicted_labels": labels, "scores": dict(zip(L, scores)), "status": "ok", "input_truncated": False,
+            "campaign_key": "c" + item, "campaign_seen_in_train": True, "original_session_labels": ["Discovery"],
+            "model_version": "test"}
+
+
+def _ev_ref(labels, status, resolution="CONCORDANT_ACCEPTED"):
+    return {"labels": labels, "status": status, "resolution_status": resolution, "mandatory_review_caution": False,
+            "eval_exclusions": [], "pass_a_decision": {"labels": {}}, "pass_b_decision": {"labels": {}},
+            "final_adjudication_decision": {}}
+
+
+def test_evaluate_and_reports_carry_unresolved_without_scoring_them():
+    pytest.importorskip("numpy")
+    pytest.importorskip("sklearn")
+    hi, lo = 0.9, 0.1
+    disc = [lo, hi, lo, lo, lo, lo, lo]
+    pers = [lo, hi, lo, lo, lo, lo, hi]
+    refs = {"K1@1": _ev_ref(["Discovery"], "LABELED"), "K1@2": _ev_ref(None, None, ME.UNRESOLVED_RESOLUTION),
+            "K1@3": _ev_ref(["Discovery"], "LABELED"), "K2@1": _ev_ref([], "INSUFFICIENT_EVIDENCE"),
+            "K2@2": _ev_ref(["Discovery", "Persistence"], "LABELED")}
+    preds = [_ev_pred("K1@1", "K1", 1, 3, ["Discovery"], disc), _ev_pred("K1@2", "K1", 2, 3, ["Persistence"], pers),
+             _ev_pred("K1@3", "K1", 3, 3, ["Discovery"], disc), _ev_pred("K2@1", "K2", 1, 2, [], [lo] * 7),
+             _ev_pred("K2@2", "K2", 2, 2, ["Discovery", "Persistence"], pers)]
+    res = ME.evaluate([dict(p) for p in preds], refs)                 # used to fail its assertion on UNRESOLVED
+    pop = res["population"]
+    assert pop["unresolved_not_scored"] == 1 and pop["reference_status"]["UNRESOLVED"] == 1
+    assert res["phase"]["unresolved"]["n_prefixes"] == 1 and res["phase"]["n_prefixes"] == 4
+    assert res["primary"]["micro"]["tp"] == 4                          # 3 primary prefixes, UNRESOLVED absent
+    sec = res["secondary_insufficient_as_all_negative"]["micro"]
+    assert sec["tp"] + sec["fn"] == 4 and sec["fp"] == 0               # the UNRESOLVED Persistence call is not an FP
+    assert res["convention_diagnostic"]["n_sessions"] == 2
+    import json
+    json.dumps(res, sort_keys=True)                                    # a None status key would raise here
+    comp = ME.summary_metrics(preds, refs)
+    assert comp["phase"]["unresolved"]["n_prefixes"] == 1
+    md = ME.render_comparison(res, {"rules": comp})
+    assert "UNRESOLVED (not scored)" in md and "| 1/5 |" in md and "Track B prediction stability" in md
+    acc = ME.acceptance(res, comp, CRIT)
+    assert acc["unresolved_not_scored"] == 1 and "UNRESOLVED excluded" in acc["P1"]["metric"]

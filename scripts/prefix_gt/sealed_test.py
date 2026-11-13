@@ -388,8 +388,12 @@ def validate(out: Path, ctx: dict) -> dict:
     if m.get("annotation_authorized") is not SEALED_ANNOTATION_AUTHORIZED or m.get("annotation_passes_started") is not False \
             or m.get("model_predictions_used") is not False:
         problems["manifest"].append("manifest annotation/model flags are wrong")
-    if (priv / "final_gt").exists() or any((priv / f).exists() for f in cli.PRIVATE_LATER):
-        problems["sealing"].append("annotation or reference outputs exist although annotation is not authorized")
+    # allowlist: before authorization private/ holds exactly what prepare wrote. Anything else (pass outputs under
+    # any name, e.g. the adjudicator's pass_a_output.jsonl / pass_b_output.jsonl, final_gt/, stray files) is flagged.
+    unexpected = sorted(p.name for p in priv.iterdir() if p.name not in PRIVATE_FILES) if priv.is_dir() else []
+    if unexpected:
+        problems["sealing"].append("annotation or reference outputs exist although annotation is not authorized: "
+                                   f"unexpected entries in private/: {unexpected[:10]}")
     names = ("split", "sample", "supplementary", "prefixes", "work_items", "guideline", "committed_text", "git",
              "manifest", "sealing")
     checks = {n: not problems[n] for n in names}
