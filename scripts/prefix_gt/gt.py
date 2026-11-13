@@ -202,10 +202,12 @@ def supplementary_records(ds, split: Mapping[str, Sequence[int]], primary_ids: I
 
 
 def select_sessions(ds, split_rows: Sequence[int], train_campaigns: set, seed: int, per_split: int,
-                    taken_texts: Optional[set] = None) -> Dict[int, List[str]]:
+                    taken_texts: Optional[set] = None, quotas: Optional[Mapping] = None) -> Dict[int, List[str]]:
     """Deterministic quota sampling for one split. Returns row -> selection reasons. `taken_texts`
-    (shared across splits) prevents the same full text being selected twice anywhere in the set."""
+    (shared across splits) prevents the same full text being selected twice anywhere in the set.
+    `quotas` defaults to the D-076 quotas (SAMPLING['quotas']); the sealed TEST sample passes D-087's."""
     import numpy as np
+    q = SAMPLING["quotas"] if quotas is None else quotas
     rng = np.random.default_rng(seed)
     order = [int(r) for r in rng.permutation(np.array(sorted(split_rows)))]
     info = {}
@@ -236,13 +238,13 @@ def select_sessions(ds, split_rows: Sequence[int], train_campaigns: set, seed: i
                 take(r, reason)
 
     fill(lambda r: "Impact" in info[r]["labels"], "rare_label:Impact", None)
-    fill(lambda r: "Other" in info[r]["labels"], "rare_label:Other", SAMPLING["quotas"]["other"])
-    fill(lambda r: info[r]["labels"] == {"Harmless"}, "harmless_only", SAMPLING["quotas"]["harmless_only"])
+    fill(lambda r: "Other" in info[r]["labels"], "rare_label:Other", q["other"])
+    fill(lambda r: info[r]["labels"] == {"Harmless"}, "harmless_only", q["harmless_only"])
     fill(lambda r: "Harmless" in info[r]["labels"] and len(info[r]["labels"]) > 1, "harmless_with_attack",
-         SAMPLING["quotas"]["harmless_with_attack"])
-    fill(lambda r: info[r]["n"] <= 4, "short_session", SAMPLING["quotas"]["min_short_1_4"])
-    fill(lambda r: info[r]["n"] >= 26, "long_session", SAMPLING["quotas"]["min_long_26_200"])
-    fill(lambda r: info[r]["camp"] not in train_campaigns, "unseen_campaign", SAMPLING["quotas"]["min_unseen_campaign"])
+         q["harmless_with_attack"])
+    fill(lambda r: info[r]["n"] <= 4, "short_session", q["min_short_1_4"])
+    fill(lambda r: info[r]["n"] >= 26, "long_session", q["min_long_26_200"])
+    fill(lambda r: info[r]["camp"] not in train_campaigns, "unseen_campaign", q["min_unseen_campaign"])
     combos = Counter(tuple(sorted(info[r]["labels"])) for r in pool)
     ranked = [c for c, _ in combos.most_common()]
     while len(chosen) < per_split:                       # round-robin over label combinations
@@ -269,12 +271,13 @@ def select_sessions(ds, split_rows: Sequence[int], train_campaigns: set, seed: i
     return chosen
 
 
-def assign_keys(rows: Sequence[int], seed: int) -> Dict[int, str]:
-    """Opaque annotation keys (K001...) in a seeded shuffled order: they reveal neither split nor id."""
+def assign_keys(rows: Sequence[int], seed: int, prefix: str = "K") -> Dict[int, str]:
+    """Opaque annotation keys (K001..., or S001... for the sealed TEST sample) in a seeded shuffled order: they
+    reveal neither split nor id."""
     import numpy as np
     rng = np.random.default_rng(seed + 1)
     shuffled = [int(r) for r in rng.permutation(np.array(sorted(rows)))]
-    return {r: f"K{i + 1:03d}" for i, r in enumerate(shuffled)}
+    return {r: f"{prefix}{i + 1:03d}" for i, r in enumerate(shuffled)}
 
 
 # ---- prefixes and blinded work items ------------------------------------------------------------------

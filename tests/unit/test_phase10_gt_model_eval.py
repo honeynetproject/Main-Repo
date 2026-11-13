@@ -1,0 +1,339 @@
+"""UNIT tests for the Step A model evaluation (scripts/phase10/gt_model_eval.py).
+
+Pure-Python parts only (metric arithmetic, masking, weighting, the recommendation gate, validation-only filtering).
+No model, no torch: runs in .venv and .venv-ml. The real run is `python -m scripts.phase10.gt_model_eval all`.
+"""
+import pytest
+
+from scripts.phase10 import gt_model_eval as ME
+
+L = list(ME.LABELS)          # Defense Evasion, Discovery, Execution, Harmless, Impact, Other, Persistence
+
+
+def row(*labels):
+    return [l in labels for l in L]
+
+
+def test_label_order_is_the_model_contract_order():
+    assert tuple(L) == ("Defense Evasion", "Discovery", "Execution", "Harmless", "Impact", "Other", "Persistence")
+
+
+def test_multilabel_counts_micro_exact_and_hamming():
+    Y = [row("Discovery"), row("Discovery", "Persistence")]
+    P = [row("Discovery", "Harmless"), row("Discovery")]
+    m = ME.multilabel(Y, P)
+    assert m["micro"]["tp"] == 2 and m["micro"]["fp"] == 1 and m["micro"]["fn"] == 1
+    assert m["micro"]["precision"] == pytest.approx(2 / 3) and m["micro"]["recall"] == pytest.approx(2 / 3)
+    assert m["exact_match_ratio"] == 0.0
+    assert m["hamming_loss"] == pytest.approx(2 / 14)
+    assert m["per_class"]["Harmless"]["fp"] == 1 and m["per_class"]["Persistence"]["fn"] == 1
+    # macro is over labels with reference support only (Discovery, Persistence)
+    assert m["macro_supported_labels"]["labels"] == ["Discovery", "Persistence"]
+
+
+def test_mask_removes_cells_from_scoring_in_both_directions():
+    Y = [row("Harmless")]
+    P = [row()]                                          # model misses Harmless
+    M = [[l != "Harmless" for l in L]]                   # Harmless cell masked (e.g. HAR-01-only support)
+    m = ME.multilabel(Y, P, M)
+    assert m["micro"]["fn"] == 0 and m["exact_match_ratio"] == 1.0
+    P2 = [row("Harmless")]
+    m2 = ME.multilabel([row()], P2, M)                   # a prediction on a masked cell is not a false positive
+    assert m2["micro"]["fp"] == 0
+
+
+def test_sensitivity_mask_only_masks_labels_resting_solely_on_contested_mappings():
+    rec = {"eval_exclusions": [{"label": "Harmless", "only_supported_by": ["HAR-01"]},
+                               {"label": "Persistence", "only_supported_by": ["PER-01"]}]}
+    mask = ME.sensitivity_mask(rec)
+    assert not mask[L.index("Harmless")] and not mask[L.index("Persistence")]
+    assert all(mask[L.index(l)] for l in L if l not in ("Harmless", "Persistence"))
+    assert all(ME.sensitivity_mask({"eval_exclusions": []}))
+
+
+def test_weights_change_micro_figures():
+    Y = [row("Discovery"), row("Discovery")]
+    P = [row("Discovery"), row()]
+    assert ME.multilabel(Y, P, w=[3.0, 1.0])["micro"]["recall"] == pytest.approx(0.75)
+
+
+def test_campaign_weights_give_each_campaign_equal_mass():
+    rows = [{"campaign_key": "a", "item_key": "K1"}, {"campaign_key": "a", "item_key": "K1"},
+            {"campaign_key": "a", "item_key": "K2"}, {"campaign_key": "b", "item_key": "K3"}]
+    w = ME.campaign_weights(rows)
+    assert sum(w) == pytest.approx(len(rows))
+    assert sum(w[:3]) == pytest.approx(w[3])             # campaign a (3 prefixes) == campaign b (1 prefix)
+    assert w[0] + w[1] == pytest.approx(w[2])            # two sessions in campaign a weigh the same
+
+
+def test_checkpoint_groups():
+    assert ME.group_of(1, 40) == "k=1" and ME.group_of(15, 40) == "k=15"
+    assert ME.group_of(40, 40) == "full (k=n>15)" and ME.group_of(5, 5) == "k=5"
+
+
+def test_ref_matrix_and_empty_reference():
+    assert ME.ref_matrix({"labels": ["Persistence", "Discovery"]}) == row("Discovery", "Persistence")
+    assert ME.ref_matrix({"labels": []}) == row()
+
+
+def _leak(**over):
+    s = {"validation_sessions": 60, "in_train_partition": 0, "session_id_in_train": 0, "in_test_partition": 0,
+         "saved_val_encoding_matches": 60}
+    s.update(over)
+    return {"summary": s, "split_reconstruction_matches_saved_labels": {"train": True, "val": True, "test": True}}
+
+
+def _m(f1, lo, hi, n=10):
+    return {"n_prefixes": n, "exact_match_ratio": f1, "micro": {"f1": f1}, "bootstrap": {"micro_f1": {"ci95": [lo, hi]}}}
+
+
+def _res(early=(0.80, 0.70, 0.90), end=(0.82, 0.72, 0.92), unsupported_share=0.1):
+    return {"primary": _m(0.8, 0.7, 0.9, 100), "per_checkpoint": {},
+            "early_vs_session_end": {"early_k_le_5_excluding_session_end": _m(*early), "session_end": _m(*end)},
+            "insufficient_evidence_analysis": {"with_any_predicted_label": 1, "n_prefixes": 10,
+                                               "share_with_any_predicted_label": unsupported_share,
+                                               "max_probability": {"median": 0.5}},
+            "convention_diagnostic": {"reference_vs_dataset_label": {"micro": {"f1": 0.8}, "exact_match_ratio": 0.3},
+                                      "model_vs_dataset_label": {"micro": {"f1": 0.9}, "exact_match_ratio": 0.5}}}
+
+
+def test_recommendation_invalid_on_any_session_leakage_or_provenance_gap():
+    assert ME.recommend(_res(), _leak(in_train_partition=1))[0].startswith("EVALUATION INVALID")
+    assert ME.recommend(_res(), _leak(session_id_in_train=2))[0].startswith("EVALUATION INVALID")
+    assert ME.recommend(_res(), _leak(saved_val_encoding_matches=59))[0].startswith("EVALUATION INVALID")
+
+
+def test_recommendation_ready_when_no_degradation_and_few_unsupported_predictions():
+    assert ME.recommend(_res(), _leak())[0] == "READY FOR PHASE 11 — EXISTING MODEL"
+
+
+def test_recommendation_retraining_on_significant_early_degradation():
+    # early-prefix interval entirely below the session-end interval on the same reference
+    assert ME.recommend(_res(early=(0.55, 0.50, 0.60), end=(0.78, 0.70, 0.85)), _leak())[0] == \
+        "RETRAINING REQUIRED BEFORE PHASE 11"
+
+
+def test_recommendation_retraining_on_unsupported_predictions():
+    assert ME.recommend(_res(unsupported_share=0.9), _leak())[0] == "RETRAINING REQUIRED BEFORE PHASE 11"
+
+
+# ---- D-086: configuration, session-phase metrics, acceptance, the TEST gate -------------------------------------
+def test_default_configuration_is_the_original_step_a():
+    ME.configure()
+    assert ME.is_default_run() and ME.CHECKPOINT == "RESCUED_checkpoint.pth" and ME.OUT == ME.DEFAULT_OUT
+    assert ME.pred_file() == "predictions_validation.jsonl" and ME.EVAL_SPLIT == "validation"
+
+
+def test_non_default_run_requires_an_out_dir_and_a_pinned_hash(tmp_path):
+    try:
+        with pytest.raises(SystemExit):
+            ME.configure(checkpoint="x.pth", sha256="a" * 64)                  # no --out-dir
+        with pytest.raises(SystemExit):
+            ME.configure(checkpoint="x.pth", out_dir=tmp_path)                  # no --sha256
+        with pytest.raises(SystemExit):
+            ME.configure(checkpoint="x.pth", sha256="XYZ", out_dir=tmp_path)    # not a SHA-256
+        ME.configure(checkpoint="x.pth", sha256="a" * 64, out_dir=tmp_path)
+        assert not ME.is_default_run() and ME.OUT == tmp_path.resolve() and ME.MODEL_FILES[0] == "x.pth"
+    finally:
+        ME.configure()
+
+
+def test_phase_mapping_highest_stage_wins():
+    assert ME.phase_of([]) == 0 and ME.phase_of(["Harmless", "Other"]) == 0
+    assert ME.phase_of(["Discovery"]) == 1 and ME.phase_of(["Discovery", "Impact"]) == 2
+    assert ME.phase_of(["Execution", "Defense Evasion"]) == 3 and ME.phase_of(["Harmless", "Persistence"]) == 3
+
+
+def _p(pid, item, group, labels):
+    return {"prefix_id": pid, "item_key": item, "group": group, "predicted_labels": labels}
+
+
+def test_phase_metrics_count_agreement_escalation_and_the_early_population():
+    refs = {"a": {"labels": ["Discovery"]}, "b": {"labels": []}, "c": {"labels": ["Persistence"]}, "d": {"labels": ["Execution"]}}
+    preds = [_p("a", "K1", "k=1", ["Discovery", "Persistence"]),     # RECON -> PERSIST: over-escalated, false PERSIST
+             _p("b", "K1", "k=2", []),                                 # NONE == NONE (INSUFFICIENT is scored)
+             _p("c", "K2", "k=10", ["Discovery"]),                     # PERSIST -> RECON: under-escalated
+             _p("d", "K2", "full (k=n>15)", ["Impact"])]               # EXPLOIT == EXPLOIT
+    m = ME.phase_metrics(preds, refs)
+    assert m["agreement_all"] == 0.5 and m["agreement_early_k_le_5"] == 0.5 and m["agreement_k_ge_10_and_full"] == 0.5
+    assert m["over_escalation_rate"] == 0.25 and m["under_escalation_rate"] == 0.25 and m["false_persist"] == 1
+    assert m["n_early_k_le_5"] == 2 and m["confusion_reference_by_predicted"]["RECON"]["PERSIST"] == 1
+
+
+CRIT = {"P1": {"min": 0.85, "ci_lower_min": 0.80}, "P2": {"min": 0.80}, "P3": {"max": 0.10},
+        "P4": {"max_exclusive": 0.50}, "P5": {}, "P6": {}}
+
+
+def _acc_res(phase_all=0.9, lo=0.85, early=0.86, over=0.05, ins=0.3, e=(0.88, 0.83, 0.93), end=(0.91, 0.87, 0.95)):
+    return {"phase": {"agreement_all": phase_all, "agreement_early_k_le_5": early, "over_escalation_rate": over,
+                      "bootstrap": {"agreement_all": {"ci95": [lo, 0.95]}}},
+            "early_vs_session_end": {"early_k_le_5_excluding_session_end": _m(*e), "session_end": _m(*end)},
+            "insufficient_evidence_analysis": {"share_with_any_predicted_label": ins}}
+
+
+def _comp(e=(0.56, 0.50, 0.62)):
+    return {"early_vs_session_end": {"early_k_le_5_excluding_session_end": _m(*e)}}
+
+
+def test_acceptance_passes_on_validation_like_figures():
+    acc = ME.acceptance(_acc_res(), _comp(), CRIT)
+    assert acc["all_pass"] and all(acc[k]["pass"] for k in CRIT)
+
+
+@pytest.mark.parametrize("change,crit", [
+    (dict(phase_all=0.84), "P1"), (dict(lo=0.79), "P1"), (dict(early=0.79), "P2"), (dict(over=0.11), "P3"),
+    (dict(ins=0.5), "P4"), (dict(e=(0.6, 0.55, 0.65), end=(0.9, 0.86, 0.94)), "P5")])
+def test_acceptance_fails_each_criterion_past_its_threshold(change, crit):
+    acc = ME.acceptance(_acc_res(**change), _comp(), CRIT)
+    assert acc[crit]["pass"] is False and acc["all_pass"] is False
+
+
+def test_acceptance_p6_needs_the_candidate_clearly_above_the_comparator():
+    assert ME.acceptance(_acc_res(), _comp(e=(0.85, 0.80, 0.90)), CRIT)["P6"]["pass"] is False
+
+
+def test_criteria_must_have_exactly_the_preregistered_shape():
+    with pytest.raises(SystemExit):
+        ME.check_criteria({k: v for k, v in CRIT.items() if k != "P6"})
+    with pytest.raises(SystemExit):
+        ME.check_criteria(CRIT | {"P1": {"min": 0.85}})
+    with pytest.raises(SystemExit):
+        ME.check_criteria(CRIT | {"P3": {"max": "0.1"}})
+
+
+def test_recommendation_for_another_checkpoint_never_claims_readiness():
+    assert ME.recommend(_res(), _leak(), "CHECKPOINT x.pth")[0] == "STEP A RULE PASSED — CHECKPOINT x.pth"
+    assert ME.recommend(_res(unsupported_share=0.9), _leak(), "CHECKPOINT x.pth")[0] == "STEP A RULE FAILED — CHECKPOINT x.pth"
+
+
+def test_recommendation_reads_generic_leakage_keys_and_the_prefix_training_check():
+    s = {"evaluated_sessions": 100, "in_train_partition": 0, "session_id_in_train": 0, "in_other_heldout_partition": 0,
+         "saved_encoding_matches": 100, "prefix_training": {"evaluated_sessions_in_prefix_training_examples": 0}}
+    leak = {"summary": s, "split_reconstruction_matches_saved_labels": {"train": True, "val": True, "test": True}}
+    assert ME.recommend(_res(), leak, "CHECKPOINT x")[0].startswith("STEP A RULE PASSED")
+    s["prefix_training"]["evaluated_sessions_in_prefix_training_examples"] = 1
+    assert ME.recommend(_res(), leak, "CHECKPOINT x")[0].startswith("EVALUATION INVALID")
+
+
+def test_test_run_accepts_no_other_option():
+    with pytest.raises(SystemExit):
+        ME.main(["test-run", "--checkpoint", "x.pth"])
+
+
+def test_the_committed_gate_is_closed_and_test_run_refuses():
+    from scripts.phase10 import test_gate
+    assert test_gate.TEST_EVALUATION_AUTHORIZED is False
+    assert test_gate.AUTHORIZATION_RECORD is None and test_gate.PREREGISTRATION_SHA256 is None
+    with pytest.raises(SystemExit, match="not authorized"):
+        ME.test_run(gate=test_gate)
+
+
+@pytest.fixture
+def world(tmp_path, monkeypatch):
+    """A complete fake repository: every frozen file, both checkpoints, the sealed set, a pre-registration and an open
+    gate. check_test_authorization must accept it; each test breaks exactly one thing."""
+    import hashlib
+    import json
+    import types
+    from pathlib import Path
+    root = tmp_path.resolve()
+    monkeypatch.setattr(ME, "ROOT", root)
+    monkeypatch.setattr(ME, "MODEL_DIR", root / "models/models")
+    monkeypatch.setattr(ME, "DEFAULT_SET_DIR", root / "data/annotations/phase10_prefix_ground_truth")
+    sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+    def put(rel, text):
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+        return p
+
+    def freeze(pre):
+        for rel in ME.required_frozen_files(pre):
+            pre["frozen_files"][rel] = sha(put(rel, f"content of {rel}"))
+        return pre
+
+    pre = {"schema": ME.PREREGISTRATION_SCHEMA, "decisions": ["D-083", "D-084", "D-085", "D-087"],
+           "candidate": {"checkpoint": "../prefix_out/PREFIX_checkpoint.pth",
+                         "sha256": sha(put("models/prefix_out/PREFIX_checkpoint.pth", "candidate"))},
+           "comparator": {"checkpoint": "RESCUED_checkpoint.pth", "sha256": sha(put("models/models/RESCUED_checkpoint.pth", "rescued"))},
+           "acceptance_set_dir": "data/annotations/sealed", "secondary_set_dir": "data/annotations/phase10_prefix_ground_truth",
+           "output_dir": "data/annotations/sealed/private/test_evaluation",
+           "phase_mapping": {"stage_of_label": dict(ME.PHASE_STAGE)}, "criteria": dict(CRIT), "frozen_files": {}}
+    freeze(pre)
+    (root / "data/annotations/phase10_prefix_ground_truth").mkdir(parents=True, exist_ok=True)
+    prereg = root / "scripts/phase10/test_preregistration.json"
+
+    def authorize(p):
+        prereg.parent.mkdir(parents=True, exist_ok=True)
+        prereg.write_text(json.dumps(p), encoding="utf-8")
+        return types.SimpleNamespace(TEST_EVALUATION_AUTHORIZED=True, AUTHORIZATION_RECORD="docs/DECISIONS.md D-0xx (test)",
+                                     PREREGISTRATION_SHA256=sha(prereg))
+
+    return types.SimpleNamespace(pre=pre, prereg=prereg, authorize=authorize, put=put, freeze=freeze, root=root)
+
+
+def test_a_complete_authorized_preregistration_is_accepted(world):
+    gate = world.authorize(world.pre)
+    assert ME.check_test_authorization(world.prereg, gate)["criteria"] == CRIT
+
+
+def _refused(world, gate, match):
+    with pytest.raises(SystemExit, match=match):
+        ME.check_test_authorization(world.prereg, gate)
+
+
+def test_gate_refuses_without_the_flag_or_the_record(world):
+    gate = world.authorize(world.pre)
+    gate.TEST_EVALUATION_AUTHORIZED = False
+    _refused(world, gate, "not authorized")
+    gate.TEST_EVALUATION_AUTHORIZED, gate.AUTHORIZATION_RECORD = True, " "
+    _refused(world, gate, "AUTHORIZATION_RECORD")
+
+
+def test_gate_refuses_a_preregistration_edited_after_authorization(world):
+    gate = world.authorize(world.pre)
+    world.prereg.write_text(world.prereg.read_text().replace("0.85", "0.5"), encoding="utf-8")
+    _refused(world, gate, "differs from the one the owner authorized")
+
+
+def test_gate_refuses_a_changed_frozen_file_or_checkpoint(world):
+    gate = world.authorize(world.pre)
+    world.put("scripts/phase10/gt_model_eval.py", "edited after the freeze")
+    _refused(world, gate, "changed since the pre-registration")
+    world.freeze(world.pre)
+    gate = world.authorize(world.pre)
+    world.put("models/prefix_out/PREFIX_checkpoint.pth", "other weights")
+    _refused(world, gate, "candidate checkpoint")
+
+
+def test_gate_refuses_a_missing_required_frozen_entry(world):
+    del world.pre["frozen_files"]["ai_core/classifier/router.py"]
+    _refused(world, world.authorize(world.pre), "lacks required entries")
+
+
+def test_gate_refuses_another_phase_mapping(world):
+    world.pre["phase_mapping"] = {"stage_of_label": dict(ME.PHASE_STAGE) | {"Impact": 3}}
+    _refused(world, world.authorize(world.pre), "phase mapping")
+
+
+def test_gate_refuses_the_labeller_exposed_set_as_the_acceptance_set(world):
+    world.pre["acceptance_set_dir"] = "data/annotations/phase10_prefix_ground_truth"
+    world.pre["output_dir"] = "data/annotations/phase10_prefix_ground_truth/private/test_evaluation"
+    world.freeze(world.pre)
+    _refused(world, world.authorize(world.pre), "sealed D-083 sample")
+
+
+def test_gate_refuses_a_second_run_and_a_non_private_output(world):
+    gate = world.authorize(world.pre)
+    (world.root / world.pre["output_dir"]).mkdir(parents=True)
+    _refused(world, gate, "one-shot")
+    world.pre["output_dir"] = "reports/test_evaluation"
+    _refused(world, world.authorize(world.pre), "git-ignored")
+
+
+@pytest.mark.skipif(not (ME.FINAL / "prefix_ground_truth.jsonl").is_file(), reason="private reference absent")
+def test_load_reference_returns_validation_only():
+    refs, info = ME.load_reference()
+    assert refs and all(r["split"] == "validation" for r in refs)
+    assert info["records_validation"] + info["records_test_excluded"] == info["records_total"]
