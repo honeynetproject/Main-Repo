@@ -1,0 +1,31 @@
+{
+ "authorization_record": "docs/DECISIONS.md D-093",
+ "authorized_by": "project owner (chat)",
+ "committed_files_sha256": {
+  "ANNOTATION_GUIDELINES.md": "7172f3f3d5fbf11380e3972edb4c82d83fdda936a6e355b80611136aa941b673",
+  "SAMPLING_REPORT.md": "3dc00406524a418ddbdcd5a1ec84df9975594e57732b67594528e67eec4acfc4",
+  "prefixes.csv": "f8c6ece6986dac02e299cef80feaf51c3c985cfeafe10be9dc03e2188454353a",
+  "sessions.csv": "588f059ebf7149f2739e7f5999333e18532842b1fca9c7c6562d7299790e08ef",
+  "supplementary_sessions.csv": "4e4c294d9ddbb67db9f62e6bcf8c4e419fb95f3d8171a3c3a974ff54f53c3fe4"
+ },
+ "created_utc": "2026-11-13T21:38:15Z",
+ "date": "2026-11-14",
+ "decision_id": "D-093",
+ "decisions": [
+  "D-083",
+  "D-087"
+ ],
+ "git_head_at_authorization": "34fb0908f864bdcf49c74225295ca4a8599acfbf",
+ "guideline_sha256": "7172f3f3d5fbf11380e3972edb4c82d83fdda936a6e355b80611136aa941b673",
+ "manifest_sha256": "49ab49d9d08fe87a7df09af07d9cc58789ab1ad50bae6a5970442ffdb2f848c6",
+ "private_files_sha256": {
+  "blobs_full.jsonl": "a8f12cc3442ce2f28af1d126b1e9e37c67e3f3980b7bee1c2059f71bfaa9a78b",
+  "commands.jsonl": "5f3d9cabd88e647c35ed87e79a3afbee56350adc3102f658647cb4e26ec30de2",
+  "key_map.json": "15289feca34f7da8d3e1d7e5e949d0f349ca057b22865510f5f4acae4192178f",
+  "payloads.jsonl": "fb60779fa322d02776e473a028ae2c06db8a5310ed7c5613524b2a18a5f641d1",
+  "prefixes_full.jsonl": "0119a3d33410084acaf8e8b92593c7b5109189cedc7d6048664e74c8b492a05e",
+  "work_items.jsonl": "8184529f95d5cdb527d5d0ab63cea2d28aa5e21b7e7236faf436fb45bd7a0cb6"
+ },
+ "schema": "sealed-annotation-authorization/1.0",
+ "scope": "two independent blinded AI annotation passes under guideline v1.1 and AI expert adjudication (scripts/prefix_gt/ai_adjudicate.py) of this prepared sample only; not a model run, not the TEST evaluation"
+}
