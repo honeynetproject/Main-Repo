@@ -14,6 +14,14 @@ import pytest
 from scripts.prefix_gt import gt
 from scripts.prefix_gt import sealed_test as ST
 
+REAL_GATE = ST.SEALED_ANNOTATION_AUTHORIZED          # the committed value, captured before any test patches it
+
+
+@pytest.fixture(autouse=True)
+def _gate_closed_by_default(monkeypatch):
+    """Synthetic sets model the state before authorization; tests that need the open gate open it themselves."""
+    monkeypatch.setattr(ST, "SEALED_ANNOTATION_AUTHORIZED", False)
+
 VERBS = ["uname", "ls", "cat", "free", "uptime", "w", "id", "whoami", "ps", "df", "top", "who", "last", "env", "pwd",
          "hostname", "nproc", "lscpu", "mount", "dmesg"]
 WORDS = ["".join(p) for p in itertools.product("abcdefgh", repeat=3)]
@@ -58,7 +66,7 @@ def test_sealed_parameters_are_the_approved_ones():
     assert ST.SEALED["key_prefix"] == "S" and ST.SEALED["campaign_cap"] == 2
     assert ST.SEALED["quotas"] == {"impact": "all eligible", "other": 13, "harmless_only": 10, "harmless_with_attack": 10,
                                    "min_short_1_4": 13, "min_long_26_200": 13, "min_unseen_campaign": 17}
-    assert ST.SEALED_ANNOTATION_AUTHORIZED is False
+    assert REAL_GATE is True                                   # opened by D-093 (2026-11-14)
     assert not any("phase 10 sample" in e.lower() for e in ST.SEALED["exclusions"])      # D-087 dropped it
 
 

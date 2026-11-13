@@ -69,8 +69,9 @@ SEALED = {
         "the 60 D-076 TEST sessions (data/annotations/phase10_prefix_ground_truth/sessions.csv)",
         "any session whose full training text equals that of any D-076 session (validation or TEST)"],
 }
-# Separate from D-086: annotation passes on this set need the owner's explicit instruction (D-083).
-SEALED_ANNOTATION_AUTHORIZED = False
+# Separate from D-086: annotation passes on this set need the owner's explicit instruction (D-083). Opened by D-093
+# (project owner, chat, 2026-11-14); effective only together with the committed ANNOTATION_AUTHORIZATION.json (D-091).
+SEALED_ANNOTATION_AUTHORIZED = True
 COMMITTED = ["sessions.csv", "prefixes.csv", "supplementary_sessions.csv", "SAMPLING_REPORT.md", gt.GUIDELINE_FILE]
 PRIVATE_FILES = list(cli.PRIVATE_FILES)
 AUTHORIZATION_FILE = "ANNOTATION_AUTHORIZATION.json"            # committed, written once by `authorize`

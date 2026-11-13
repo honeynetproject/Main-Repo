@@ -16,6 +16,12 @@ from scripts.prefix_gt import ai_adjudicate as AJ
 from scripts.prefix_gt import gt
 from scripts.prefix_gt import sealed_test as ST
 
+
+@pytest.fixture(autouse=True)
+def _gate_closed_by_default(monkeypatch):
+    """Synthetic sets are prepared before authorization; tests open the gate themselves (D-091 transition)."""
+    monkeypatch.setattr(ST, "SEALED_ANNOTATION_AUTHORIZED", False)
+
 FILES_READ = ["ANNOTATION_GUIDELINES.md", "work_items.jsonl", "payloads.jsonl"]
 CANDIDATE = ("../prefix_out/PREFIX_checkpoint.pth", "708946fa589bc5fe0e87ce16086225b680e8264cf06c884941e93350e43544b3")
 
@@ -32,7 +38,7 @@ def test_d076_binding_and_provenance_are_the_archived_ones():
 
 
 def test_sealed_binding_refuses_while_annotation_is_not_authorized(tmp_path):
-    assert ST.SEALED_ANNOTATION_AUTHORIZED is False
+    assert ST.SEALED_ANNOTATION_AUTHORIZED is False             # closed by the autouse fixture
     with pytest.raises(SystemExit, match="not authorized"):
         AJ.sealed_set(tmp_path, "someone", "2026-11-13")
     with pytest.raises(SystemExit, match="not authorized"):
