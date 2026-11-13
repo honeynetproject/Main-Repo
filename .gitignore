@@ -21,6 +21,7 @@ __pycache__/
 *.py[cod]
 .venv/
 .venv-ml/
+.venv-gpu/
 venv/
 
 # IDE
