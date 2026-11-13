@@ -436,3 +436,48 @@ def test_evaluate_and_reports_carry_unresolved_without_scoring_them():
     assert "UNRESOLVED (not scored)" in md and "| 1/5 |" in md and "Track B prediction stability" in md
     acc = ME.acceptance(res, comp, CRIT)
     assert acc["unresolved_not_scored"] == 1 and "UNRESOLVED excluded" in acc["P1"]["metric"]
+
+
+def test_ref_matrix_refuses_an_unresolved_reference():
+    with pytest.raises(ValueError, match="UNRESOLVED"):
+        ME.ref_matrix(_u())
+    assert ME.ref_matrix({"labels": [], "status": "INSUFFICIENT_EVIDENCE"}) == [False] * 7     # INSUFFICIENT is scored
+
+
+def test_unresolved_is_not_scored_as_none_so_p3_is_not_inflated():
+    """Eight UNRESOLVED prefixes the candidate calls PERSIST: as phase NONE they would be eight over-escalations
+    (P3 0.8 > 0.10, a FAIL); under D-089 they are reported, not scored, and the two resolved prefixes decide P3."""
+    pytest.importorskip("numpy")
+    refs = {"r1": {"labels": ["Discovery"]}, "r2": {"labels": []}} | {f"u{i}": _u() for i in range(8)}
+    preds = [_pk("r1", "K1", 1, "k=1", ["Discovery"]), _pk("r2", "K2", 1, "k=1", [])] + \
+            [_pk(f"u{i}", "K3", i + 1, "k=1", ["Persistence"]) for i in range(8)]
+    m = ME.phase_metrics(preds, refs)
+    assert m["over_escalation_rate"] == 0.0 and m["agreement_all"] == 1.0 and m["unresolved"]["n_prefixes"] == 8
+    as_none = ME.phase_metrics(preds, refs | {f"u{i}": {"labels": []} for i in range(8)})    # the pre-D-089 reading
+    assert as_none["over_escalation_rate"] == 0.8 and as_none["unresolved"]["n_prefixes"] == 0
+
+
+def test_track_b_edges_first_checkpoint_and_a_fully_unresolved_session():
+    refs = {"u1": _u(), "r2": {"labels": ["Discovery"]}, "v1": _u(), "v2": _u()}
+    preds = [_pk("u1", "K1", 1, "k=1", ["Discovery"]), _pk("r2", "K1", 2, "k=2", ["Discovery"]),   # no previous
+             _pk("v1", "K2", 1, "k=1", []), _pk("v2", "K2", 2, "k=2", ["Execution"])]              # all unresolved
+    tb = ME.track_b_stability(preds, refs)
+    assert tb["n_unresolved"] == 3
+    assert tb["previous_checkpoint"] == {"n_with_neighbour": 1, "same_phase": 0, "share_same_phase": 0.0}   # v2 vs v1
+    assert tb["next_checkpoint"] == {"n_with_neighbour": 2, "same_phase": 1, "share_same_phase": 0.5}       # u1, v1
+    assert tb["previous_and_next"]["n_with_neighbour"] == 0 and tb["previous_and_next"]["share_same_phase"] is None
+
+
+D085_APPROVED_ROW_SHA256 = "a3cee201d99220848a8fb23543534711138f9f50a4f4ed572b32bee1145f965c"   # as approved, dcf0430
+
+
+def test_d085_is_unchanged_and_d089_records_the_unresolved_policy():
+    import hashlib
+    text = (ME.ROOT / "docs/DECISIONS.md").read_text(encoding="utf-8")
+    d085 = [l for l in text.splitlines() if l.startswith("| D-085 ")]
+    assert len(d085) == 1 and hashlib.sha256(d085[0].encode("utf-8")).hexdigest() == D085_APPROVED_ROW_SHA256
+    d089 = [l for l in text.splitlines() if l.startswith("| D-089 ")]
+    assert len(d089) == 1 and "(clarifies D-085)" in d089[0]
+    for phrase in ("separate from phase NONE", "excluded from the P1–P3 correctness denominators", "Track B",
+                   "sessions stay in the sealed sample"):
+        assert phrase in d089[0], phrase

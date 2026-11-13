@@ -4,8 +4,23 @@
   $PY scripts/prefix_gt/sealed_test.py prepare    # draw the sample: sessions, prefixes, blinded work items (no annotation)
   $PY scripts/prefix_gt/sealed_test.py validate   # re-derive and check every preparation output (exit 1 on any failure)
 
-Both take --out-dir DIR (default data/annotations/phase10_prefix_ground_truth_sealed_test). The approved D-076
+  $PY scripts/prefix_gt/sealed_test.py authorize --decision D-0xx --authorized-by "..." --date YYYY-MM-DD
+                                                  # record the owner's annotation authorization (standard library only)
+
+All take --out-dir DIR (default data/annotations/phase10_prefix_ground_truth_sealed_test). The approved D-076
 pipeline (cli.py) is unchanged; this module reuses its library (gt.py) and helpers.
+
+Authorization transition (D-083: annotation needs the owner's separate explicit instruction). manifest.json is the
+immutable preparation record and always says annotation_authorized = False: it describes the sample as drawn, not the
+current state. Authorization is two things together: the code gate (SEALED_ANNOTATION_AUTHORIZED = True, set by the
+owner's instruction recorded in docs/DECISIONS.md) and a one-time committed record, ANNOTATION_AUTHORIZATION.json,
+written by `authorize`. The record binds the authorization to this exact sample: the manifest's SHA-256, every
+preparation file's SHA-256 (re-verified against the manifest when written), guideline v1.1, the DECISIONS entry and
+git HEAD. `authorize` refuses unless the gate is open, the sample is untouched and committed, private/ holds only the
+preparation files and the DECISIONS entry exists; it never replaces an existing record. With a valid record,
+`validate` also accepts the two pass outputs and final_gt/ (adjudicator outputs only, and only next to both passes);
+without one, anything beyond the preparation files is a sealing failure. ai_adjudicate refuses the sealed set unless
+the record is valid.
 
 The sample (D-083, D-087): TEST partition of the notebook split only, seed 20261113, 100 sessions, the D-076
 eligibility rules and campaign cap 2, quotas scaled from 60 to 100 sessions, opaque keys S001... Excluded: the 60
@@ -23,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from collections import Counter, defaultdict
@@ -57,6 +73,157 @@ SEALED = {
 SEALED_ANNOTATION_AUTHORIZED = False
 COMMITTED = ["sessions.csv", "prefixes.csv", "supplementary_sessions.csv", "SAMPLING_REPORT.md", gt.GUIDELINE_FILE]
 PRIVATE_FILES = list(cli.PRIVATE_FILES)
+AUTHORIZATION_FILE = "ANNOTATION_AUTHORIZATION.json"            # committed, written once by `authorize`
+AUTHORIZATION_SCHEMA = "sealed-annotation-authorization/1.0"
+AUTHORIZATION_SCOPE = ("two independent blinded AI annotation passes under guideline v1.1 and AI expert adjudication "
+                       "(scripts/prefix_gt/ai_adjudicate.py) of this prepared sample only; not a model run, not the "
+                       "TEST evaluation")
+DECISIONS_FILE = ROOT / "docs/DECISIONS.md"
+# what prepare records in manifest.json, once; never compared with the current code gate
+PREPARATION_FLAGS = {"annotation_authorized": False, "annotation_passes_started": False, "model_predictions_used": False}
+
+
+def _decision_listed(decision_id: str) -> bool:
+    try:
+        text = Path(DECISIONS_FILE).read_text(encoding="utf-8")
+    except OSError:
+        return False
+    return re.search(rf"^\| {re.escape(decision_id)}\b", text, re.M) is not None
+
+
+def preparation_problems(out: Path) -> list:
+    """The prepared sample is exactly what manifest.json recorded: every committed and private preparation file
+    matches its manifest hash, the manifest is a D-083/D-087 preparation and still carries the preparation flags.
+    Standard library only (no dataset)."""
+    out = Path(out)
+    try:
+        m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ["manifest.json missing or unreadable"]
+    probs = []
+    if m.get("decisions") != SEALED["decisions"]:
+        probs.append("manifest is not a D-083/D-087 preparation")
+    if any(m.get(k) is not v for k, v in PREPARATION_FLAGS.items()):
+        probs.append("manifest preparation flags changed")
+    for key, base, names in (("committed_files_sha256", out, COMMITTED), ("private_files_sha256", out / "private", PRIVATE_FILES)):
+        recorded = m.get(key) or {}
+        if set(recorded) != set(names):
+            probs.append(f"manifest {key} does not list exactly the preparation files")
+        for f in names:
+            p = base / f
+            if not p.is_file() or gt.sha256_file(p) != recorded.get(f):
+                probs.append(f"{p.relative_to(out)} differs from its manifest hash")
+    guide = out / gt.GUIDELINE_FILE
+    if not guide.is_file() or gt.sha256_file(guide) != GUIDELINE_SHA256:
+        probs.append("ANNOTATION_GUIDELINES.md is not guideline v1.1")
+    return probs
+
+
+def authorization_problems(out: Path) -> list:
+    """Why the committed authorization record does not (or no longer) authorize annotation of this exact sample.
+    Empty list = valid. Standard library only."""
+    out = Path(out)
+    path = out / AUTHORIZATION_FILE
+    if path.is_symlink() or not path.is_file():
+        return [f"no authorization record ({AUTHORIZATION_FILE})"]
+    try:
+        rec = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError:
+        return ["the authorization record is not valid JSON"]
+    if not isinstance(rec, dict):
+        return ["the authorization record is not a JSON object"]
+    probs = []
+    if rec.get("schema") != AUTHORIZATION_SCHEMA or rec.get("decisions") != SEALED["decisions"] \
+            or rec.get("scope") != AUTHORIZATION_SCOPE:
+        probs.append("the authorization record has the wrong schema, decisions or scope")
+    did = rec.get("decision_id")
+    if not (isinstance(did, str) and re.fullmatch(r"D-\d{3}", did)):
+        probs.append("the authorization record names no decision (D-0xx)")
+    elif not _decision_listed(did):
+        probs.append(f"{did} is not in docs/DECISIONS.md")
+    if not (isinstance(rec.get("authorized_by"), str) and rec["authorized_by"].strip()):
+        probs.append("the authorization record names no approver")
+    try:
+        datetime.strptime(str(rec.get("date")), "%Y-%m-%d")
+    except ValueError:
+        probs.append("the authorization record has no valid date")
+    man = out / "manifest.json"
+    if not man.is_file() or rec.get("manifest_sha256") != gt.sha256_file(man):
+        probs.append("the authorization was granted for a different manifest.json")
+    else:
+        m = json.loads(man.read_text(encoding="utf-8"))
+        if rec.get("committed_files_sha256") != m.get("committed_files_sha256") \
+                or rec.get("private_files_sha256") != m.get("private_files_sha256"):
+            probs.append("the authorization record's file hashes differ from the manifest")
+    if rec.get("guideline_sha256") != GUIDELINE_SHA256:
+        probs.append("the authorization record does not pin guideline v1.1")
+    return probs + preparation_problems(out)
+
+
+def _git(*args) -> "subprocess.CompletedProcess":
+    import subprocess
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=30)
+
+
+def _committed_and_clean(paths) -> list:
+    probs = []
+    for p in paths:
+        try:
+            rel = str(Path(p).resolve().relative_to(ROOT))
+        except ValueError:
+            probs.append(f"{p} is outside the repository")
+            continue
+        if _git("ls-files", "--error-unmatch", rel).returncode != 0:
+            probs.append(f"{rel} is not committed")
+        elif _git("status", "--porcelain", "--", rel).stdout.strip():
+            probs.append(f"{rel} differs from its committed version")
+    return probs
+
+
+def authorize(out: Path, decision_id: str, authorized_by: str, date: str, git_check: bool = True) -> dict:
+    """Write the one-time authorization record. Refuses unless the code gate is open, the decision is recorded,
+    the prepared sample is untouched (and, with git_check, committed and clean) and private/ holds only the
+    preparation files. Never replaces an existing record."""
+    out = Path(out)
+    if SEALED_ANNOTATION_AUTHORIZED is not True:
+        raise SystemExit("the code gate is closed: set sealed_test.SEALED_ANNOTATION_AUTHORIZED = True by the owner's "
+                         "recorded instruction (docs/DECISIONS.md) before authorizing")
+    path = out / AUTHORIZATION_FILE
+    if path.exists() or path.is_symlink():
+        raise SystemExit(f"{path} exists: the authorization record is written once and never replaced")
+    probs = preparation_problems(out)
+    priv = out / "private"
+    extra = sorted(p.name for p in priv.iterdir() if p.name not in PRIVATE_FILES) if priv.is_dir() else ["private/"]
+    if extra:
+        probs.append(f"private/ holds more than the preparation files: {extra[:10]}")
+    if not (isinstance(decision_id, str) and re.fullmatch(r"D-\d{3}", decision_id)):
+        probs.append("--decision must be a decision ID such as D-091")
+    elif not _decision_listed(decision_id):
+        probs.append(f"{decision_id} is not in docs/DECISIONS.md: record the owner's instruction first")
+    if not (isinstance(authorized_by, str) and authorized_by.strip()):
+        probs.append("--authorized-by is required")
+    try:
+        datetime.strptime(str(date), "%Y-%m-%d")
+    except ValueError:
+        probs.append("--date must be YYYY-MM-DD")
+    head = None
+    if git_check:
+        probs += _committed_and_clean([out / f for f in COMMITTED + ["manifest.json"]])
+        head = _git("rev-parse", "HEAD").stdout.strip() or None
+    if probs:
+        raise SystemExit(f"refusing to authorize: {probs}")
+    m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    rec = {"schema": AUTHORIZATION_SCHEMA, "decisions": SEALED["decisions"], "decision_id": decision_id,
+           "authorization_record": f"docs/DECISIONS.md {decision_id}", "authorized_by": authorized_by.strip(),
+           "date": date, "scope": AUTHORIZATION_SCOPE, "manifest_sha256": gt.sha256_file(out / "manifest.json"),
+           "committed_files_sha256": m["committed_files_sha256"], "private_files_sha256": m["private_files_sha256"],
+           "guideline_sha256": GUIDELINE_SHA256, "git_head_at_authorization": head,
+           "created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    path.write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    left = authorization_problems(out)
+    if left:                                    # cannot happen unless something changed during the write
+        raise SystemExit(f"authorization record written but does not verify: {left}")
+    return rec
 
 
 def _sid_key(sid: str):
@@ -198,6 +365,8 @@ def write_manifest(out: Path, ctx: dict, summary: dict) -> None:
 def prepare(out: Path, ctx: dict) -> dict:
     out = Path(out)
     priv = out / "private"
+    if SEALED_ANNOTATION_AUTHORIZED:
+        raise SystemExit("prepare runs only before annotation is authorized (the preparation record must precede it)")
     if (priv / "work_items.jsonl").exists() or (out / "sessions.csv").exists():
         raise SystemExit(f"{out} already holds a prepared sample; remove it deliberately before re-drawing")
     d = draw(ctx)
@@ -364,12 +533,22 @@ def validate(out: Path, ctx: dict) -> dict:
             problems["committed_text"].append(f"{f}: {pr}")
         if any(k in txt for k in key_map):
             problems["committed_text"].append(f"{f}: contains opaque annotation keys")
+    # --- authorization state (D-083). manifest.json is the immutable preparation record; authorization is the code
+    # gate plus the committed record bound to that manifest. Either one alone is an inconsistent state. ---
+    from scripts.prefix_gt import ai_adjudicate as AJ
+    gate = SEALED_ANNOTATION_AUTHORIZED is True
+    record_present = (out / AUTHORIZATION_FILE).exists() or (out / AUTHORIZATION_FILE).is_symlink()
+    if gate:
+        problems["authorization"].extend(authorization_problems(out))
+    elif record_present:
+        problems["authorization"].append("an authorization record exists but sealed_test.SEALED_ANNOTATION_AUTHORIZED is False")
+    authorized = gate and not problems["authorization"]
     # --- git: private files ignored, committed files not ---
     if ctx.get("git_check", True):
-        for f in PRIVATE_FILES + cli.PRIVATE_LATER:
+        for f in PRIVATE_FILES + cli.PRIVATE_LATER + list(AJ.PASS_FILES) + ["final_gt/prefix_ground_truth.jsonl"]:
             if not cli._git_ignored(priv / f):
                 problems["git"].append(f"private/{f} is not git-ignored")
-        for f in COMMITTED + ["manifest.json"]:
+        for f in COMMITTED + ["manifest.json"] + ([AUTHORIZATION_FILE] if record_present else []):
             if cli._git_ignored(out / f):
                 problems["git"].append(f"{f} is git-ignored but must be committed")
     # --- manifest ---
@@ -385,30 +564,62 @@ def validate(out: Path, ctx: dict) -> dict:
         problems["manifest"].append("dataset or D-076 session list changed since preparation")
     if m["sampling"] != json.loads(json.dumps(SEALED)):
         problems["manifest"].append("manifest sampling parameters differ from the code")
-    if m.get("annotation_authorized") is not SEALED_ANNOTATION_AUTHORIZED or m.get("annotation_passes_started") is not False \
-            or m.get("model_predictions_used") is not False:
+    # the preparation-time flags, as recorded once by prepare (compared with the record, never with the current gate)
+    if any(m.get(k) is not v for k, v in PREPARATION_FLAGS.items()):
         problems["manifest"].append("manifest annotation/model flags are wrong")
-    # allowlist: before authorization private/ holds exactly what prepare wrote. Anything else (pass outputs under
-    # any name, e.g. the adjudicator's pass_a_output.jsonl / pass_b_output.jsonl, final_gt/, stray files) is flagged.
-    unexpected = sorted(p.name for p in priv.iterdir() if p.name not in PRIVATE_FILES) if priv.is_dir() else []
+    # sealing allowlist. Before (valid) authorization private/ holds exactly what prepare wrote: anything else (pass
+    # outputs under any name, final_gt/, stray files) is flagged. After it, the two pass outputs (regular files) and
+    # final_gt/ (adjudicator outputs only, and only next to both passes) are also allowed; nothing else is.
+    allowed = set(PRIVATE_FILES) | ((set(AJ.PASS_FILES) | {"final_gt"}) if authorized else set())
+    unexpected = sorted(p.name for p in priv.iterdir() if p.name not in allowed) if priv.is_dir() else []
     if unexpected:
-        problems["sealing"].append("annotation or reference outputs exist although annotation is not authorized: "
-                                   f"unexpected entries in private/: {unexpected[:10]}")
+        problems["sealing"].append(
+            ("files outside the authorized annotation workflow" if authorized else
+             "annotation or reference outputs exist although annotation is not authorized")
+            + f": unexpected entries in private/: {unexpected[:10]}")
+    passes_present = [f for f in AJ.PASS_FILES if (priv / f).exists() or (priv / f).is_symlink()]
+    final_gt = priv / "final_gt"
+    if authorized:
+        for f in passes_present:
+            if (priv / f).is_symlink() or not (priv / f).is_file():
+                problems["sealing"].append(f"private/{f} must be a regular file")
+        if final_gt.exists() or final_gt.is_symlink():
+            if final_gt.is_symlink() or not final_gt.is_dir():
+                problems["sealing"].append("private/final_gt must be a real folder")
+            else:
+                extra = sorted(p.name for p in final_gt.iterdir() if p.name not in AJ.OUT_FILES)
+                if extra:
+                    problems["sealing"].append(f"final_gt/ holds files the adjudicator does not write: {extra[:10]}")
+                missing = [f for f in AJ.PASS_FILES if not (priv / f).is_file()]
+                if missing:
+                    problems["sealing"].append(f"final_gt/ exists but pass output(s) {missing} are missing "
+                                               "(incomplete annotation)")
     names = ("split", "sample", "supplementary", "prefixes", "work_items", "guideline", "committed_text", "git",
-             "manifest", "sealing")
+             "manifest", "authorization", "sealing")
     checks = {n: not problems[n] for n in names}
     if not ctx.get("git_check", True):
         checks["git"] = None                            # not checked (outside a git working tree)
     return {"checks": checks, "problems": {k: v[:20] for k, v in problems.items() if v},
             "counts": {"sessions": len(sessions), "prefix_records": len(prefixes), "work_items": len(work),
-                       "supplementary": [s["session_id"] for s in sup]}}
+                       "supplementary": [s["session_id"] for s in sup]},
+            "annotation": {"code_gate_open": gate, "authorization_record_present": record_present,
+                           "authorized": authorized, "pass_outputs_present": passes_present,
+                           "final_gt_present": final_gt.exists()}}
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=("prepare", "validate"))
+    ap.add_argument("cmd", choices=("prepare", "validate", "authorize"))
     ap.add_argument("--out-dir", default=str(DEFAULT_OUT))
+    ap.add_argument("--decision", help="authorize: the docs/DECISIONS.md entry recording the owner's instruction")
+    ap.add_argument("--authorized-by", help="authorize: who authorized annotation")
+    ap.add_argument("--date", help="authorize: date of the authorization, YYYY-MM-DD")
     a = ap.parse_args(argv)
+    if a.cmd == "authorize":                            # standard library only: no dataset is loaded
+        rec = authorize(Path(a.out_dir), a.decision, a.authorized_by, a.date)
+        print(json.dumps({"authorized": True, "record": str(Path(a.out_dir) / AUTHORIZATION_FILE),
+                          "decision_id": rec["decision_id"], "manifest_sha256": rec["manifest_sha256"]}, indent=1))
+        return
     ctx = load_context()
     if a.cmd == "prepare":
         print(json.dumps(prepare(Path(a.out_dir), ctx), indent=1, sort_keys=True))

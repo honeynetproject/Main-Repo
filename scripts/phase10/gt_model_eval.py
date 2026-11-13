@@ -187,7 +187,9 @@ def session_table() -> Dict[str, dict]:
 
 
 def ref_matrix(rec: Mapping) -> List[bool]:
-    labs = set(rec["labels"] or [])
+    if is_unresolved(rec):          # D-089: a null label set is not "no label"; scoring it would be a silent error
+        raise ValueError("an UNRESOLVED reference has no label set and is never scored (D-089)")
+    labs = set(rec["labels"])
     return [l in labs for l in LABELS]
 
 

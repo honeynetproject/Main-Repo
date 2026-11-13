@@ -293,3 +293,192 @@ def test_d088_single_campaign_rare_strata_give_exactly_the_cap_and_the_sample_st
     reasons = Counter(v[0].split(":")[0] for v in chosen.values())
     assert reasons["rare_label"] == cap and reasons["harmless_only"] == cap
     assert reasons["label_combination"] > 0                              # the unfilled slots went to the round-robin
+
+
+# ---- authorization transition (D-083): code gate + one-time record bound to the prepared sample ----------------
+@pytest.fixture
+def decisions(monkeypatch, tmp_path):
+    p = tmp_path / "DECISIONS.md"
+    p.write_text("| ID | Old | New |\n|---|---|---|\n| D-999 (test: annotation authorized) | - | - |\n", encoding="utf-8")
+    monkeypatch.setattr(ST, "DECISIONS_FILE", p)
+    return p
+
+
+@pytest.fixture
+def prepared(small, decisions, tmp_path):
+    out = tmp_path / "sealed"
+    ST.prepare(out, small)
+    return out
+
+
+def _open_gate_and_authorize(monkeypatch, out, decision="D-999"):
+    monkeypatch.setattr(ST, "SEALED_ANNOTATION_AUTHORIZED", True)
+    return ST.authorize(out, decision, "test owner", "2026-11-14", git_check=False)
+
+
+def _all_ok(res):
+    checks = dict(res["checks"])
+    assert checks.pop("git") is None                  # not a git working tree here
+    return all(checks.values())
+
+
+def _write_passes(out, which=("pass_a_output.jsonl", "pass_b_output.jsonl")):
+    for f in which:
+        (out / "private" / f).write_text("{}\n", encoding="utf-8")
+
+
+def _write_final_gt(out):
+    from scripts.prefix_gt import ai_adjudicate as AJ
+    (out / "private/final_gt").mkdir()
+    for f in AJ.OUT_FILES:
+        (out / "private/final_gt" / f).write_text("x\n", encoding="utf-8")
+
+
+def test_unauthorized_state_validates_and_cannot_be_authorized_with_the_gate_closed(prepared, small):
+    res = ST.validate(prepared, small)
+    assert _all_ok(res), res["problems"]
+    assert res["annotation"] == {"code_gate_open": False, "authorization_record_present": False, "authorized": False,
+                                 "pass_outputs_present": [], "final_gt_present": False}
+    with pytest.raises(SystemExit, match="code gate is closed"):
+        ST.authorize(prepared, "D-999", "test owner", "2026-11-14", git_check=False)
+    assert not (prepared / ST.AUTHORIZATION_FILE).exists()
+
+
+def test_the_gate_alone_is_not_authorization(prepared, small, monkeypatch):
+    monkeypatch.setattr(ST, "SEALED_ANNOTATION_AUTHORIZED", True)
+    res = ST.validate(prepared, small)
+    assert res["checks"]["authorization"] is False and "no authorization record" in res["problems"]["authorization"][0]
+    assert res["checks"]["manifest"] is True                        # the preparation record itself is still fine
+    _write_passes(prepared)
+    res = ST.validate(prepared, small)
+    assert res["checks"]["sealing"] is False and "not authorized" in res["problems"]["sealing"][0]
+
+
+def test_a_record_with_the_gate_closed_is_inconsistent(prepared, small, monkeypatch):
+    _open_gate_and_authorize(monkeypatch, prepared)
+    monkeypatch.setattr(ST, "SEALED_ANNOTATION_AUTHORIZED", False)
+    res = ST.validate(prepared, small)
+    assert res["checks"]["authorization"] is False and "SEALED_ANNOTATION_AUTHORIZED is False" in res["problems"]["authorization"][0]
+
+
+def test_authorized_state_validates_including_the_unchanged_manifest(prepared, small, monkeypatch):
+    """The regression the transition fixes: flipping the gate used to fail the manifest check."""
+    before = gt.sha256_file(prepared / "manifest.json")
+    rec = _open_gate_and_authorize(monkeypatch, prepared)
+    assert gt.sha256_file(prepared / "manifest.json") == before == rec["manifest_sha256"]   # never rewritten
+    m = json.loads((prepared / "manifest.json").read_text())
+    assert m["annotation_authorized"] is False                      # still the preparation record
+    assert rec["committed_files_sha256"] == m["committed_files_sha256"]
+    assert rec["private_files_sha256"] == m["private_files_sha256"] and rec["decision_id"] == "D-999"
+    res = ST.validate(prepared, small)
+    assert _all_ok(res), res["problems"]
+    assert res["annotation"]["authorized"] is True and res["checks"]["manifest"] is True
+
+
+def test_authorized_passes_and_adjudicator_outputs_validate(prepared, small, monkeypatch):
+    _open_gate_and_authorize(monkeypatch, prepared)
+    _write_passes(prepared)
+    _write_final_gt(prepared)
+    res = ST.validate(prepared, small)
+    assert _all_ok(res), res["problems"]
+    assert res["annotation"]["pass_outputs_present"] == ["pass_a_output.jsonl", "pass_b_output.jsonl"]
+    assert res["annotation"]["final_gt_present"] is True
+
+
+def test_incomplete_annotation_is_flagged(prepared, small, monkeypatch):
+    _open_gate_and_authorize(monkeypatch, prepared)
+    _write_passes(prepared, ["pass_a_output.jsonl"])
+    _write_final_gt(prepared)
+    res = ST.validate(prepared, small)
+    assert res["checks"]["sealing"] is False and "incomplete annotation" in res["problems"]["sealing"][0]
+
+
+@pytest.mark.parametrize("tamper", ["stray_private_file", "stray_final_gt_file", "symlinked_pass", "final_gt_is_a_file"])
+def test_files_outside_the_authorized_workflow_are_flagged(prepared, small, monkeypatch, tmp_path, tamper):
+    import os
+    _open_gate_and_authorize(monkeypatch, prepared)
+    priv = prepared / "private"
+    if tamper == "stray_private_file":
+        _write_passes(prepared)
+        (priv / "notes.txt").write_text("x", encoding="utf-8")
+    elif tamper == "stray_final_gt_file":
+        _write_passes(prepared)
+        _write_final_gt(prepared)
+        (priv / "final_gt/extra.jsonl").write_text("x", encoding="utf-8")
+    elif tamper == "symlinked_pass":
+        (tmp_path / "elsewhere.jsonl").write_text("{}\n", encoding="utf-8")
+        os.symlink(tmp_path / "elsewhere.jsonl", priv / "pass_a_output.jsonl")
+    else:
+        (priv / "final_gt").write_text("x", encoding="utf-8")
+    assert ST.validate(prepared, small)["checks"]["sealing"] is False
+
+
+@pytest.mark.parametrize("case", ["record_exists", "pass_before_authorization", "tampered_committed_file",
+                                  "tampered_private_file", "manifest_flag_changed", "decision_not_recorded",
+                                  "bad_date"])
+def test_authorize_refuses_and_writes_nothing(prepared, monkeypatch, case):
+    monkeypatch.setattr(ST, "SEALED_ANNOTATION_AUTHORIZED", True)
+    kw = {"decision_id": "D-999", "date": "2026-11-14"}
+    if case == "record_exists":
+        ST.authorize(prepared, "D-999", "test owner", "2026-11-14", git_check=False)
+        before = (prepared / ST.AUTHORIZATION_FILE).read_bytes()
+    elif case == "pass_before_authorization":
+        _write_passes(prepared, ["pass_a_output.jsonl"])
+    elif case == "tampered_committed_file":
+        with open(prepared / "sessions.csv", "a", encoding="utf-8") as f:
+            f.write("\n")
+    elif case == "tampered_private_file":
+        with open(prepared / "private/payloads.jsonl", "a", encoding="utf-8") as f:
+            f.write("\n")
+    elif case == "manifest_flag_changed":
+        m = json.loads((prepared / "manifest.json").read_text())
+        m["annotation_authorized"] = True
+        (prepared / "manifest.json").write_text(json.dumps(m), encoding="utf-8")
+    elif case == "decision_not_recorded":
+        kw["decision_id"] = "D-998"
+    else:
+        kw["date"] = "14/11/2026"
+    with pytest.raises(SystemExit):
+        ST.authorize(prepared, kw["decision_id"], "test owner", kw["date"], git_check=False)
+    if case == "record_exists":
+        assert (prepared / ST.AUTHORIZATION_FILE).read_bytes() == before        # never replaced
+    else:
+        assert not (prepared / ST.AUTHORIZATION_FILE).exists()
+
+
+def test_authorize_requires_a_committed_sample_by_default(prepared, monkeypatch):
+    monkeypatch.setattr(ST, "SEALED_ANNOTATION_AUTHORIZED", True)
+    with pytest.raises(SystemExit, match="outside the repository"):
+        ST.authorize(prepared, "D-999", "test owner", "2026-11-14")              # git_check=True
+    assert not (prepared / ST.AUTHORIZATION_FILE).exists()
+
+
+@pytest.mark.parametrize("tamper", ["record_field", "manifest", "committed_file", "private_file", "decision_removed"])
+def test_tampering_after_authorization_revokes_it(prepared, small, decisions, monkeypatch, tamper):
+    _open_gate_and_authorize(monkeypatch, prepared)
+    _write_passes(prepared)
+    if tamper == "record_field":
+        r = json.loads((prepared / ST.AUTHORIZATION_FILE).read_text())
+        r["private_files_sha256"]["work_items.jsonl"] = "0" * 64
+        (prepared / ST.AUTHORIZATION_FILE).write_text(json.dumps(r), encoding="utf-8")
+    elif tamper == "manifest":
+        (prepared / "manifest.json").write_text((prepared / "manifest.json").read_text() + " ", encoding="utf-8")
+    elif tamper == "committed_file":
+        with open(prepared / "prefixes.csv", "a", encoding="utf-8") as f:
+            f.write("\n")
+    elif tamper == "private_file":
+        with open(prepared / "private/work_items.jsonl", "a", encoding="utf-8") as f:
+            f.write("\n")
+    else:
+        decisions.write_text("no decisions here\n", encoding="utf-8")
+    assert ST.authorization_problems(prepared)
+    res = ST.validate(prepared, small)
+    assert res["checks"]["authorization"] is False and res["annotation"]["authorized"] is False
+    assert res["checks"]["sealing"] is False                              # the passes are no longer allowed
+
+
+def test_prepare_refuses_once_the_gate_is_open(small, tmp_path, monkeypatch):
+    monkeypatch.setattr(ST, "SEALED_ANNOTATION_AUTHORIZED", True)
+    with pytest.raises(SystemExit, match="before annotation is authorized"):
+        ST.prepare(tmp_path / "s", small)
+    assert not (tmp_path / "s").exists()

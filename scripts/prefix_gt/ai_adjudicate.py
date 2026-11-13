@@ -84,6 +84,9 @@ SCHEMA_GT = "phase10-prefix-ground-truth-ai/1.0"
 SCHEMA_ADJ = "phase10-prefix-ai-adjudication/1.0"
 SCHEMA_MANIFEST = "phase10-final-gt-ai-manifest/1.0"
 
+# the two blinded pass outputs this module reads from private/ (sealed_test.validate allows them after authorization)
+PASS_FILES = ("pass_a_output.jsonl", "pass_b_output.jsonl")
+
 OUT_FILES = ("prefix_ground_truth.jsonl", "ai_adjudication.jsonl", "eval_ready_subset.jsonl",
              "adjudication_report.md", "FINAL_GT_MANIFEST.json", "FINALIZATION_PROCESS.md")
 
@@ -136,6 +139,9 @@ def sealed_set(set_dir: Path, adjudicator: Optional[str], adjudication_date: Opt
     if decisions != SEALED_DECISIONS:
         raise SystemExit(f"{set_dir} is not a sealed D-083/D-087 set prepared by sealed_test.py "
                          f"(manifest decisions {decisions!r})")
+    auth = ST.authorization_problems(set_dir)       # the code gate alone is not enough: the record binds this sample
+    if auth:
+        raise SystemExit(f"the sealed set has no valid authorization record ({ST.AUTHORIZATION_FILE}): {auth}")
     if not (isinstance(adjudicator, str) and adjudicator.strip()):
         raise SystemExit("the sealed set needs --adjudicator (who or what ran this adjudication)")
     if not (isinstance(adjudication_date, str) and _DATE_RE.match(adjudication_date)):
@@ -674,8 +680,8 @@ def _raw_texts_by_item(private: Path) -> Dict[str, List[str]]:
 
 def load_inputs(private: Path) -> dict:
     work = {w["item_key"]: w for w in gt.read_jsonl(private / "work_items.jsonl")}
-    a = {d["item_key"]: d for d in gt.read_jsonl(private / "pass_a_output.jsonl")}
-    b = {d["item_key"]: d for d in gt.read_jsonl(private / "pass_b_output.jsonl")}
+    a = {d["item_key"]: d for d in gt.read_jsonl(private / PASS_FILES[0])}
+    b = {d["item_key"]: d for d in gt.read_jsonl(private / PASS_FILES[1])}
     key_map = json.loads((private / "key_map.json").read_text())
     payloads = {r["id"]: r.get("text") for r in gt.read_jsonl(private / "payloads.jsonl")}
     raw_by_item = _raw_texts_by_item(private)
@@ -686,8 +692,8 @@ def source_integrity(private: Path, inp: Mapping, profile: Optional[Mapping] = N
     """Independently hash every source file and check the recorded guideline/sampling approval."""
     prof = profile or d076_set(private)
     files = {
-        "pass_a_output.jsonl": private / "pass_a_output.jsonl",
-        "pass_b_output.jsonl": private / "pass_b_output.jsonl",
+        PASS_FILES[0]: private / PASS_FILES[0],
+        PASS_FILES[1]: private / PASS_FILES[1],
         "work_items.jsonl": private / "work_items.jsonl",
         "payloads.jsonl": private / "payloads.jsonl",
         "key_map.json": private / "key_map.json",
@@ -700,6 +706,7 @@ def source_integrity(private: Path, inp: Mapping, profile: Optional[Mapping] = N
     if prof["sealed"]:                     # the committed index files gt_model_eval reads (sessions.csv) or joins on
         files["sessions.csv"] = Path(prof["set_dir"]) / "sessions.csv"
         files["prefixes.csv"] = Path(prof["set_dir"]) / "prefixes.csv"
+        files["ANNOTATION_AUTHORIZATION.json"] = Path(prof["set_dir"]) / "ANNOTATION_AUTHORIZATION.json"
     hashes = {name: (_sha256_file(p) if p.exists() else None) for name, p in files.items()}
     checks = {}
     checks["all_inputs_present"] = all(p.exists() for p in files.values())
@@ -724,6 +731,8 @@ def source_integrity(private: Path, inp: Mapping, profile: Optional[Mapping] = N
         for nm in ("sessions.csv", "prefixes.csv"):
             checks[f"{nm}_matches_manifest"] = committed.get(nm) is not None and committed.get(nm) == hashes[nm]
         checks["sampling_parameters_match_d087"] = manifest.get("sampling") == prof["sampling"]
+        from scripts.prefix_gt import sealed_test as ST       # recorded in the manifest's integrity block (custody)
+        checks["authorization_record_valid"] = not ST.authorization_problems(prof["set_dir"])
         for nm in ("work_items.jsonl", "payloads.jsonl", "key_map.json", "prefixes_full.jsonl", "commands.jsonl"):
             checks[f"{nm}_matches_manifest"] = man_art.get(nm) is not None and man_art.get(nm) == hashes[nm]
         # what cli.py assemble checks for D-076: each pass covers exactly the work items and names its own letter

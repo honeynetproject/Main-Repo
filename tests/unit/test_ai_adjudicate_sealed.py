@@ -75,13 +75,17 @@ def sealed(monkeypatch, tmp_path):
     monkeypatch.setitem(ST.SEALED, "quotas", {"impact": "all eligible", "other": 2, "harmless_only": 2,
                                               "harmless_with_attack": 1, "min_short_1_4": 2, "min_long_26_200": 1,
                                               "min_unseen_campaign": 1})
+    decisions = tmp_path / "DECISIONS.md"
+    decisions.write_text("| D-999 (test: annotation authorized) | - |\n", encoding="utf-8")
+    monkeypatch.setattr(ST, "DECISIONS_FILE", decisions)
     set_dir = tmp_path / "sealed"
     ST.prepare(set_dir, _ctx())
     priv = set_dir / "private"
+    monkeypatch.setattr(ST, "SEALED_ANNOTATION_AUTHORIZED", True)          # the D-083 transition: gate, then record
+    ST.authorize(set_dir, "D-999", "test owner", "2026-11-14", git_check=False)
     work = gt.read_jsonl(priv / "work_items.jsonl")
-    for letter in ("A", "B"):
+    for letter in ("A", "B"):                                               # passes only after authorization
         gt.write_jsonl(priv / f"pass_{letter.lower()}_output.jsonl", [_pass(w, letter) for w in work])
-    monkeypatch.setattr(ST, "SEALED_ANNOTATION_AUTHORIZED", True)
     profile = AJ.sealed_set(set_dir, "synthetic test adjudicator", "2026-11-13")
     return set_dir, priv, profile, work
 
@@ -94,7 +98,7 @@ def test_sealed_build_binds_the_sealed_layout_and_adjudicates(sealed):
     assert AJ.integrity_failures(summary["integrity"]) == []
     for name in ("guideline_sha256_matches_v1_1", "guideline_matches_manifest", "sampling_report_matches_manifest",
                  "sampling_parameters_match_d087", "commands.jsonl_matches_manifest", "work_items.jsonl_matches_manifest",
-                 "sessions.csv_matches_manifest", "prefixes.csv_matches_manifest"):
+                 "sessions.csv_matches_manifest", "prefixes.csv_matches_manifest", "authorization_record_valid"):
         assert checks[name] is True, name
     assert "guideline_sha256_matches_approval" not in checks          # the D-076 v1.0 approval is not consulted
     assert summary["integrity"]["hashes"]["ANNOTATION_GUIDELINES.md"] == ST.GUIDELINE_SHA256
@@ -163,9 +167,11 @@ def test_sealed_build_refuses_a_changed_guideline(sealed):
     set_dir, priv, profile, _ = sealed
     g = set_dir / gt.GUIDELINE_FILE
     g.write_text(g.read_text(encoding="utf-8") + "\nedited\n", encoding="utf-8")
-    with pytest.raises(SystemExit, match="guideline_sha256_matches_v1_1"):
+    with pytest.raises(SystemExit, match="no valid authorization record"):    # the record no longer verifies
         AJ.build(priv, priv / "final_gt", profile)
     assert not (priv / "final_gt").exists()
+    checks = AJ.source_integrity(priv, AJ.load_inputs(priv), profile)["checks"]   # and the integrity check agrees
+    assert checks["guideline_sha256_matches_v1_1"] is False and checks["authorization_record_valid"] is False
 
 
 def test_sealed_build_refuses_an_incomplete_or_mislabelled_pass(sealed):
@@ -314,6 +320,51 @@ def test_a_changed_index_file_is_refused(sealed, name):
     set_dir, priv, profile, _ = sealed
     with open(set_dir / name, "a", encoding="utf-8") as f:
         f.write("\n")
-    with pytest.raises(SystemExit, match=f"{name}_matches_manifest"):
+    with pytest.raises(SystemExit, match="no valid authorization record"):
         AJ.build(priv, priv / "final_gt", profile)
     assert not (priv / "final_gt").exists()
+    checks = AJ.source_integrity(priv, AJ.load_inputs(priv), profile)["checks"]
+    assert checks[f"{name}_matches_manifest"] is False and AJ.integrity_failures({"checks": checks})
+
+
+# ---- the authorization record is required, not just the code gate ------------------------------------------------
+@pytest.mark.parametrize("case", ["record_missing", "record_tampered", "decision_removed"])
+def test_adjudication_needs_a_valid_authorization_record(sealed, tmp_path, case):
+    set_dir, priv, profile, _ = sealed
+    rec = set_dir / ST.AUTHORIZATION_FILE
+    if case == "record_missing":
+        rec.unlink()
+    elif case == "record_tampered":
+        r = json.loads(rec.read_text())
+        r["manifest_sha256"] = "0" * 64
+        rec.write_text(json.dumps(r), encoding="utf-8")
+    else:
+        ST.DECISIONS_FILE.write_text("nothing recorded\n", encoding="utf-8")
+    before = _snapshot(tmp_path)
+    for call in (lambda: AJ.build(priv, priv / "final_gt", profile),
+                 lambda: AJ.verify(priv, priv / "final_gt", profile),
+                 lambda: AJ.main(["build", "--set-dir", str(set_dir), "--adjudicator", "x",
+                                  "--adjudication-date", "2026-11-14"])):
+        with pytest.raises(SystemExit, match="no valid authorization record"):
+            call()
+    assert _snapshot(tmp_path) == before
+
+
+def test_the_reference_manifest_records_the_authorization(sealed):
+    set_dir, priv, profile, _ = sealed
+    summary = AJ.build(priv, priv / "final_gt", profile)
+    integ = summary["integrity"]
+    assert integ["hashes"]["ANNOTATION_AUTHORIZATION.json"] == gt.sha256_file(set_dir / ST.AUTHORIZATION_FILE)
+    assert integ["checks"]["authorization_record_valid"] is True
+    m = json.loads((priv / "final_gt/FINAL_GT_MANIFEST.json").read_text())
+    assert m["integrity"]["hashes"]["ANNOTATION_AUTHORIZATION.json"] == integ["hashes"]["ANNOTATION_AUTHORIZATION.json"]
+
+
+def test_an_authorized_and_adjudicated_set_still_validates(sealed):
+    """End to end on synthetic data: prepare -> gate -> authorize -> passes -> adjudicate -> validate passes."""
+    from tests.unit.test_sealed_test import _ctx
+    set_dir, priv, profile, _ = sealed
+    AJ.build(priv, priv / "final_gt", profile)
+    res = ST.validate(set_dir, _ctx())
+    assert res["checks"].pop("git") is None and all(res["checks"].values()), res["problems"]
+    assert res["annotation"]["authorized"] and res["annotation"]["final_gt_present"]
