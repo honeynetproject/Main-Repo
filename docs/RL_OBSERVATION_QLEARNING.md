@@ -31,7 +31,7 @@ decision.submission.status                        # always "requested" in Phase 
 | `REGISTRY` (`ActionRegistry`) | `rl/actions.py` | Nine actions; `validate(action_id, parameters)` |
 | `QLearningAgent.select_action(state)` / `.update(s, a, r, s', terminal)` | `rl/agent.py` | ε-greedy and Bellman update |
 | `save_qtable` / `load_qtable` / `load_or_create` | `rl/store.py` | `cdp-qtable` v1 JSON |
-| `RewardSource` and test sources | `rl/reward.py` | Interface only; the project reward is Phase 12 |
+| `RewardSource` and test sources | `rl/reward.py` | Interface and test sources. The project reward is `rl/intent_reward.py` (Phase 12, `docs/REWARD_FUNCTION.md`) |
 | `ActionRequest`, `ControllerPort`, `RecordingControllerPort` | `rl/controller_port.py` | Phase 13 supplies the real port |
 | `DecisionPipeline.decide(row, classification)` | `rl/pipeline.py` | Holds per-session carry-over in memory |
 | `run_simulation(seed=..., episodes=...)` | `rl/simulator.py`, `rl/scenarios.py` | Offline scripted episodes |
@@ -130,7 +130,7 @@ State 0 is LOW/RECON/AUTOMATED/SAFE/SHALLOW/LOW; state 143 is HIGH/PERSIST/HUMAN
 - **All nine actions are available in every state** (D-110). There is no masking.
 - **Selection.** One `random()` draw. Below ε, explore: `randrange(9)`. Otherwise exploit: the highest Q-value, and ties are broken by `randrange(len(ties))`. The agent uses its own `random.Random(seed)`, never the global generator, so a fixed seed reproduces every choice. `greedy_action(s)` gives the deterministic lowest-ID best action for reporting.
 - **Update.** `Q(s,a) ← Q(s,a) + α[r + γ·max_{a'∈all 9} Q(s',a') − Q(s,a)]`. A terminal transition uses target `r`. States and actions are validated. The reward must be a finite int or float (bool, NaN and ±inf are rejected). A non-finite result is rejected and the table is left unchanged.
-- Rewards arrive through `update`'s argument. Phase 11 only defines `RewardSource` and test sources (`ScriptedTestReward`, `TableTestReward`, `ConstantTestReward`, all with `is_project_reward = False`). The project reward function is Phase 12.
+- Rewards arrive through `update`'s argument. Phase 11 only defines `RewardSource` and test sources (`ScriptedTestReward`, `TableTestReward`, `ConstantTestReward`, all with `is_project_reward = False`). The project reward function is Phase 12: `intent_reward.IntentAwareReward` (`cdp-reward-v1`, D-111 to D-128, `docs/REWARD_FUNCTION.md`). It uses the same protocol plus the optional `TransitionContext.evidence` field, and the agent, its update and the Q-table are unchanged.
 - The agent is not thread-safe: one owner (the single AI Core writer).
 
 ## 8. Persistence (`cdp-qtable` v1)
@@ -153,6 +153,7 @@ State 0 is LOW/RECON/AUTOMATED/SAFE/SHALLOW/LOW; state 143 is HIGH/PERSIST/HUMAN
 - **Log fields:** each line has `episode_id`, `scenario`, `step`, `session_id`, `state_id`, `state_features`, `action_id`, `action_code`, `action_description`, `selection_mode`, `reward`, `reward_source`, `next_state_id` (null when terminal), `next_state_features`, `previous_q`, `target`, `updated_q`, `terminal`, `terminal_reason` (`session_closed` or `max_steps`), `classification_available` and `classification_reason`.
 - **No side effects:** no commands, network, host, firewall or Cowrie. It writes one file, only when `log_path` is given.
 - **Limits of the evidence:** simulated results show that the mechanics work. They are not evidence of real-world effectiveness.
+- **Phase 12 options (D-112):** `allow_project_reward=True` runs the project reward, adding `outcome` and `reward_components` to each line, simulated outcomes (`reject_rate`, `fail_rate`) and the terminal reason `safety_guard` for a scripted trigger. With the default the simulator refuses a project reward, and Phase 11 logs stay byte-identical. See `docs/REWARD_FUNCTION.md` §7.
 
 ## 10. Evidence and commands
 

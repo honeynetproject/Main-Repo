@@ -108,6 +108,8 @@ Uses the 144-state discrete space and nine approved action IDs. It returns a dec
 
 *Implemented in Phase 11* (`ai_core/rl/`; D-102 to D-108 and D-110). It provides epsilon-greedy selection over all nine actions in every state, the Bellman update, a checksummed JSON Q-table under `STATE_DIR`, and an offline scripted simulator. Rewards arrive through an interface; the project reward function is Phase 12. Each decision becomes a Phase 0 `action-request` handed to a controller port. Until Phase 13 that port only records the request with status `requested`. Phase 11 is offline: it is not connected to `ai_core.ingest`.
 
+*Phase 12* adds the intent-aware reward function `cdp-reward-v1` (`ai_core/rl/intent_reward.py`; D-111 to D-128; contract `docs/REWARD_FUNCTION.md`). It has seven separately logged components (engagement, command activity, intent value, phase alignment, IoC matching, risk penalty, resource overhead) plus a penalty for failed actions, and it is bounded by construction. It reaches the agent through the Phase 11 reward interface, inside the offline scripted simulator only. Its values are provisional, IoC evidence is unavailable, and the safety trigger is a scripted simulation input; no Safety Guard exists yet.
+
 ### 3.6 Controller and Safety Guard
 
 The Controller validates each requested action against the session state, action allowlist, parameters, expiry, and idempotency requirements. It records request and final execution status separately. The Safety Guard independently evaluates configured hard safety conditions. A safety decision must remain available even if DistilBERT or the rule classifier is unavailable.
@@ -139,7 +141,7 @@ The dashboard reads platform data through FastAPI endpoints and displays source/
 11. In parallel, the Safety Guard checks its independent containment rules. If a containment trigger fires, the controller marks the session contained, requests a per-session disconnect, requests a scoped source-IP block from the Ubuntu firewall executor, verifies the results, and records the containment event.
 12. The dashboard displays the session and action/containment lifecycle. Closed-session data can be used to produce STIX 2.1 and PDF reports.
 
-The sequence above describes the target flow. Phase 7 implements only the event follower, normalizer, and session store/manager; classifier, RL, controller and containment integration belong to later phases. Phases 8–9 implement step 7 as a library, and Phase 11 implements steps 8–9 offline. None of them is wired into live ingestion yet.
+The sequence above describes the target flow. Phase 7 implements only the event follower, normalizer, and session store/manager; classifier, RL, controller and containment integration belong to later phases. Phases 8–9 implement step 7 as a library, Phase 11 implements steps 8–9 offline, and Phase 12 adds the reward for step 9 offline. None of them is wired into live ingestion yet.
 
 ## 5. Incremental session model
 

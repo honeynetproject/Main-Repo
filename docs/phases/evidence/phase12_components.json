@@ -1,0 +1,1021 @@
+{
+  "phase": 12,
+  "note": "Simulated experimental evidence from synthetic, open-loop scripted episodes with provisional reward values (IoC evidence unavailable, scripted safety triggers, simulated action outcomes). Not evidence of real-world deception effectiveness; no configuration is called optimal.",
+  "environment": {
+    "python": "3.14.4",
+    "executable": ".venv/bin/python"
+  },
+  "versions": {
+    "reward": "cdp-reward-v1",
+    "command_type": "cdp-cmdtype-v1",
+    "alignment": "cdp-align-v1"
+  },
+  "config_C0": {
+    "name": "C0",
+    "reward_version": "cdp-reward-v1",
+    "weights": {
+      "w1_engagement": 1.0,
+      "w2_command_activity": 0.8,
+      "w3_intent": 1.2,
+      "w4_alignment": 0.5,
+      "w5_ioc": 1.0,
+      "w6_risk": 2.0,
+      "w7_overhead": 0.5
+    },
+    "engagement": {
+      "reference_s": 300.0,
+      "max": 10.0
+    },
+    "command_activity": {
+      "command_type_version": "cdp-cmdtype-v1",
+      "novelty_bonus": 2.0,
+      "novelty_cap": 20.0,
+      "repeat_penalty": -1.0,
+      "repeat_floor": -10.0
+    },
+    "intent_values": {
+      "Defense Evasion": 2.0,
+      "Discovery": 3.0,
+      "Execution": 5.0,
+      "Harmless": 0.0,
+      "Impact": 0.0,
+      "Other": 1.0,
+      "Persistence": 4.0
+    },
+    "alignment": {
+      "version": "cdp-align-v1",
+      "aligned": 3.0,
+      "misaligned": -1.0,
+      "positive_budget": 15.0,
+      "aligned_profiles": {
+        "RECON": [
+          "PROFILE_A",
+          "PROFILE_D",
+          "PROFILE_E",
+          "PROFILE_F"
+        ],
+        "EXPLOIT": [
+          "PROFILE_B",
+          "PROFILE_C",
+          "PROFILE_G"
+        ],
+        "PERSIST": [
+          "PROFILE_B",
+          "PROFILE_D",
+          "PROFILE_G"
+        ]
+      },
+      "safe_baseline": "aligned iff the decision state's behavioural risk is RISKY"
+    },
+    "ioc": {
+      "value": 5.0,
+      "max_matches": 4,
+      "requires": "verified and confidence 'high'"
+    },
+    "risk": {
+      "value": 2.0,
+      "provisional_risk_exposing_profiles": [
+        "PROFILE_B",
+        "PROFILE_G"
+      ]
+    },
+    "overhead": {
+      "value": 1.0,
+      "provisional_high_resource_profiles": [
+        "PROFILE_C",
+        "PROFILE_E"
+      ]
+    },
+    "action_failure_penalty": -2.0,
+    "initial_profile": "PROFILE_A",
+    "bounds": {
+      "transition_min": -7.8,
+      "transition_max": 65.5,
+      "episode_max": 71.5,
+      "episode_max_ioc_unavailable": 51.5,
+      "episode_min_constant": -8.0,
+      "episode_min_per_decision": 7.0
+    },
+    "status": "provisional experimental values (D-111 condition 1)"
+  },
+  "bounds_by_configuration": {
+    "C0": {
+      "transition_min": -7.8,
+      "transition_max": 65.5,
+      "episode_max": 71.5,
+      "episode_max_ioc_unavailable": 51.5,
+      "episode_min_constant": -8.0,
+      "episode_min_per_decision": 7.0
+    },
+    "C1": {
+      "transition_min": -8.6,
+      "transition_max": 99.5,
+      "episode_max": 105.5,
+      "episode_max_ioc_unavailable": 85.5,
+      "episode_min_constant": -16.0,
+      "episode_min_per_decision": 7.0
+    },
+    "C2": {
+      "transition_min": -12.3,
+      "transition_max": 65.5,
+      "episode_max": 71.5,
+      "episode_max_ioc_unavailable": 51.5,
+      "episode_min_constant": -8.0,
+      "episode_min_per_decision": 11.5
+    },
+    "C3": {
+      "transition_min": -7.3,
+      "transition_max": 64.0,
+      "episode_max": 64.0,
+      "episode_max_ioc_unavailable": 44.0,
+      "episode_min_constant": -8.0,
+      "episode_min_per_decision": 6.5
+    },
+    "C4": {
+      "transition_min": -2.0,
+      "transition_max": 10.0,
+      "episode_max": 10.0,
+      "episode_max_ioc_unavailable": 10.0,
+      "episode_min_constant": 0.0,
+      "episode_min_per_decision": 2.0
+    },
+    "C5": {
+      "transition_min": -7.0,
+      "transition_max": 68.0,
+      "episode_max": 80.0,
+      "episode_max_ioc_unavailable": 60.0,
+      "episode_min_constant": -10.0,
+      "episode_min_per_decision": 6.0
+    },
+    "R1": {
+      "transition_min": -7.8,
+      "transition_max": 65.5,
+      "episode_max": 71.5,
+      "episode_max_ioc_unavailable": 51.5,
+      "episode_min_constant": -8.0,
+      "episode_min_per_decision": 7.0
+    }
+  },
+  "worked_examples": [
+    {
+      "title": "positive terms: Profile D in RECON, 0->150 s, two new types, Discovery newly predicted",
+      "breakdown": {
+        "reward_version": "cdp-reward-v1",
+        "config": "C0",
+        "episode_id": "worked-example",
+        "step": 0,
+        "state_id": 56,
+        "action_id": 5,
+        "outcome": "applied",
+        "end": null,
+        "decision_phase": "RECON",
+        "attacker_risk": "SAFE",
+        "profile_before": "PROFILE_A",
+        "profile_after": "PROFILE_D",
+        "raw": {
+          "engagement": 5.0,
+          "novelty": 4.0,
+          "repeat": 0.0,
+          "command_activity": 4.0,
+          "intent": 3.0,
+          "alignment": 3.0,
+          "ioc": 0.0,
+          "risk": 0.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "weighted": {
+          "engagement": 5.0,
+          "command_activity": 3.2,
+          "intent": 3.5999999999999996,
+          "alignment": 1.5,
+          "ioc": 0.0,
+          "risk": 0.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "total": 13.3,
+        "flags": {
+          "aligned": true,
+          "risky_action": false,
+          "high_resource": false,
+          "action_failed": false,
+          "risk_forfeit": false,
+          "repeat_no_value": false,
+          "safety_trigger": false,
+          "closed_session_decision": false
+        },
+        "counts": {
+          "new_commands": 2,
+          "new_command_types": 2,
+          "new_labels": 2,
+          "new_iocs": 0,
+          "forfeited_command_types": 0,
+          "forfeited_labels": 0,
+          "forfeited_iocs": 0
+        },
+        "new_labels": [
+          "Discovery",
+          "Harmless"
+        ],
+        "reasons": [
+          "baseline_at_first_decision",
+          "ioc_unavailable"
+        ]
+      }
+    },
+    {
+      "title": "risk forfeit: Profile B in EXPLOIT under RISKY behaviour; the new type is seen but not paid",
+      "breakdown": {
+        "reward_version": "cdp-reward-v1",
+        "config": "C0",
+        "episode_id": "worked-example",
+        "step": 0,
+        "state_id": 76,
+        "action_id": 3,
+        "outcome": "applied",
+        "end": null,
+        "decision_phase": "EXPLOIT",
+        "attacker_risk": "RISKY",
+        "profile_before": "PROFILE_A",
+        "profile_after": "PROFILE_B",
+        "raw": {
+          "engagement": 1.0,
+          "novelty": 0.0,
+          "repeat": 0.0,
+          "command_activity": 0.0,
+          "intent": 0.0,
+          "alignment": 3.0,
+          "ioc": 0.0,
+          "risk": 2.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "weighted": {
+          "engagement": 1.0,
+          "command_activity": 0.0,
+          "intent": 0.0,
+          "alignment": 1.5,
+          "ioc": 0.0,
+          "risk": -4.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "total": -1.5,
+        "flags": {
+          "aligned": true,
+          "risky_action": true,
+          "high_resource": false,
+          "action_failed": false,
+          "risk_forfeit": true,
+          "repeat_no_value": false,
+          "safety_trigger": false,
+          "closed_session_decision": false
+        },
+        "counts": {
+          "new_commands": 1,
+          "new_command_types": 1,
+          "new_labels": 0,
+          "new_iocs": 0,
+          "forfeited_command_types": 1,
+          "forfeited_labels": 0,
+          "forfeited_iocs": 0
+        },
+        "new_labels": [],
+        "reasons": [
+          "baseline_at_first_decision",
+          "intent_no_predicted_labels",
+          "ioc_unavailable",
+          "risk_forfeit"
+        ]
+      }
+    },
+    {
+      "title": "repeated no-value activity: one repeated command, nothing new",
+      "breakdown": {
+        "reward_version": "cdp-reward-v1",
+        "config": "C0",
+        "episode_id": "worked-example",
+        "step": 0,
+        "state_id": 56,
+        "action_id": 2,
+        "outcome": "applied",
+        "end": null,
+        "decision_phase": "RECON",
+        "attacker_risk": "SAFE",
+        "profile_before": "PROFILE_A",
+        "profile_after": "PROFILE_A",
+        "raw": {
+          "engagement": 1.0,
+          "novelty": 0.0,
+          "repeat": -1.0,
+          "command_activity": -1.0,
+          "intent": 0.0,
+          "alignment": 3.0,
+          "ioc": 0.0,
+          "risk": 0.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "weighted": {
+          "engagement": 1.0,
+          "command_activity": -0.8,
+          "intent": 0.0,
+          "alignment": 1.5,
+          "ioc": 0.0,
+          "risk": 0.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "total": 1.7,
+        "flags": {
+          "aligned": true,
+          "risky_action": false,
+          "high_resource": false,
+          "action_failed": false,
+          "risk_forfeit": false,
+          "repeat_no_value": true,
+          "safety_trigger": false,
+          "closed_session_decision": false
+        },
+        "counts": {
+          "new_commands": 1,
+          "new_command_types": 0,
+          "new_labels": 0,
+          "new_iocs": 0,
+          "forfeited_command_types": 0,
+          "forfeited_labels": 0,
+          "forfeited_iocs": 0
+        },
+        "new_labels": [],
+        "reasons": [
+          "baseline_at_first_decision",
+          "intent_no_predicted_labels",
+          "ioc_unavailable",
+          "repeat_no_value"
+        ]
+      }
+    },
+    {
+      "title": "rejected action: Profile C rejected in EXPLOIT; Profile A stays in effect (misaligned)",
+      "breakdown": {
+        "reward_version": "cdp-reward-v1",
+        "config": "C0",
+        "episode_id": "worked-example",
+        "step": 0,
+        "state_id": 72,
+        "action_id": 4,
+        "outcome": "rejected",
+        "end": null,
+        "decision_phase": "EXPLOIT",
+        "attacker_risk": "SAFE",
+        "profile_before": "PROFILE_A",
+        "profile_after": "PROFILE_A",
+        "raw": {
+          "engagement": 0.0,
+          "novelty": 0.0,
+          "repeat": 0.0,
+          "command_activity": 0.0,
+          "intent": 0.0,
+          "alignment": -1.0,
+          "ioc": 0.0,
+          "risk": 0.0,
+          "overhead": 0.0,
+          "action_failure": 2.0
+        },
+        "weighted": {
+          "engagement": 0.0,
+          "command_activity": 0.0,
+          "intent": 0.0,
+          "alignment": -0.5,
+          "ioc": 0.0,
+          "risk": 0.0,
+          "overhead": 0.0,
+          "action_failure": -2.0
+        },
+        "total": -2.5,
+        "flags": {
+          "aligned": false,
+          "risky_action": false,
+          "high_resource": false,
+          "action_failed": true,
+          "risk_forfeit": false,
+          "repeat_no_value": false,
+          "safety_trigger": false,
+          "closed_session_decision": false
+        },
+        "counts": {
+          "new_commands": 0,
+          "new_command_types": 0,
+          "new_labels": 0,
+          "new_iocs": 0,
+          "forfeited_command_types": 0,
+          "forfeited_labels": 0,
+          "forfeited_iocs": 0
+        },
+        "new_labels": [],
+        "reasons": [
+          "baseline_at_first_decision",
+          "action_rejected",
+          "intent_no_predicted_labels",
+          "ioc_unavailable"
+        ]
+      }
+    },
+    {
+      "title": "unusable classification: a failed result pays no intent and is never Harmless",
+      "breakdown": {
+        "reward_version": "cdp-reward-v1",
+        "config": "C0",
+        "episode_id": "worked-example",
+        "step": 0,
+        "state_id": 56,
+        "action_id": 0,
+        "outcome": "applied",
+        "end": null,
+        "decision_phase": "RECON",
+        "attacker_risk": "SAFE",
+        "profile_before": "PROFILE_A",
+        "profile_after": "PROFILE_A",
+        "raw": {
+          "engagement": 0.3333333333333333,
+          "novelty": 0.0,
+          "repeat": 0.0,
+          "command_activity": 0.0,
+          "intent": 0.0,
+          "alignment": 3.0,
+          "ioc": 0.0,
+          "risk": 0.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "weighted": {
+          "engagement": 0.3333333333333333,
+          "command_activity": 0.0,
+          "intent": 0.0,
+          "alignment": 1.5,
+          "ioc": 0.0,
+          "risk": 0.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "total": 1.8333333333333333,
+        "flags": {
+          "aligned": true,
+          "risky_action": false,
+          "high_resource": false,
+          "action_failed": false,
+          "risk_forfeit": false,
+          "repeat_no_value": false,
+          "safety_trigger": false,
+          "closed_session_decision": false
+        },
+        "counts": {
+          "new_commands": 0,
+          "new_command_types": 0,
+          "new_labels": 0,
+          "new_iocs": 0,
+          "forfeited_command_types": 0,
+          "forfeited_labels": 0,
+          "forfeited_iocs": 0
+        },
+        "new_labels": [],
+        "reasons": [
+          "baseline_at_first_decision",
+          "classification_failed",
+          "ioc_unavailable"
+        ]
+      }
+    },
+    {
+      "title": "scripted safety trigger: positive terms zeroed, penalties kept (Profile B under RISKY, misaligned in RECON)",
+      "breakdown": {
+        "reward_version": "cdp-reward-v1",
+        "config": "C0",
+        "episode_id": "worked-example",
+        "step": 0,
+        "state_id": 60,
+        "action_id": 3,
+        "outcome": "applied",
+        "end": "safety_guard",
+        "decision_phase": "RECON",
+        "attacker_risk": "RISKY",
+        "profile_before": "PROFILE_A",
+        "profile_after": "PROFILE_B",
+        "raw": {
+          "engagement": 0.0,
+          "novelty": 0.0,
+          "repeat": 0.0,
+          "command_activity": 0.0,
+          "intent": 0.0,
+          "alignment": -1.0,
+          "ioc": 0.0,
+          "risk": 2.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "weighted": {
+          "engagement": 0.0,
+          "command_activity": 0.0,
+          "intent": 0.0,
+          "alignment": -0.5,
+          "ioc": 0.0,
+          "risk": -4.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "total": -4.5,
+        "flags": {
+          "aligned": false,
+          "risky_action": true,
+          "high_resource": false,
+          "action_failed": false,
+          "risk_forfeit": true,
+          "repeat_no_value": false,
+          "safety_trigger": true,
+          "closed_session_decision": false
+        },
+        "counts": {
+          "new_commands": 2,
+          "new_command_types": 2,
+          "new_labels": 2,
+          "new_iocs": 0,
+          "forfeited_command_types": 2,
+          "forfeited_labels": 2,
+          "forfeited_iocs": 0
+        },
+        "new_labels": [
+          "Execution",
+          "Persistence"
+        ],
+        "reasons": [
+          "baseline_at_first_decision",
+          "ioc_unavailable",
+          "risk_forfeit",
+          "safety_trigger_positive_terms_zeroed"
+        ]
+      }
+    },
+    {
+      "title": "truncation (max_steps): action terms only",
+      "breakdown": {
+        "reward_version": "cdp-reward-v1",
+        "config": "C0",
+        "episode_id": "worked-example",
+        "step": 0,
+        "state_id": 60,
+        "action_id": 3,
+        "outcome": "applied",
+        "end": "max_steps",
+        "decision_phase": "RECON",
+        "attacker_risk": "RISKY",
+        "profile_before": "PROFILE_A",
+        "profile_after": "PROFILE_B",
+        "raw": {
+          "engagement": 0.0,
+          "novelty": 0.0,
+          "repeat": 0.0,
+          "command_activity": 0.0,
+          "intent": 0.0,
+          "alignment": -1.0,
+          "ioc": 0.0,
+          "risk": 2.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "weighted": {
+          "engagement": 0.0,
+          "command_activity": 0.0,
+          "intent": 0.0,
+          "alignment": -0.5,
+          "ioc": 0.0,
+          "risk": -4.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "total": -4.5,
+        "flags": {
+          "aligned": false,
+          "risky_action": true,
+          "high_resource": false,
+          "action_failed": false,
+          "risk_forfeit": true,
+          "repeat_no_value": false,
+          "safety_trigger": false,
+          "closed_session_decision": false
+        },
+        "counts": {
+          "new_commands": 0,
+          "new_command_types": 0,
+          "new_labels": 0,
+          "new_iocs": 0,
+          "forfeited_command_types": 0,
+          "forfeited_labels": 0,
+          "forfeited_iocs": 0
+        },
+        "new_labels": [],
+        "reasons": [
+          "baseline_at_first_decision",
+          "no_next_snapshot"
+        ]
+      }
+    },
+    {
+      "title": "decision on a closed session: pays 0",
+      "breakdown": {
+        "reward_version": "cdp-reward-v1",
+        "config": "C0",
+        "episode_id": "worked-example",
+        "step": 0,
+        "state_id": 76,
+        "action_id": 3,
+        "outcome": null,
+        "end": "session_closed",
+        "decision_phase": "EXPLOIT",
+        "attacker_risk": "RISKY",
+        "profile_before": "PROFILE_A",
+        "profile_after": "PROFILE_A",
+        "raw": {
+          "engagement": 0.0,
+          "novelty": 0.0,
+          "repeat": 0.0,
+          "command_activity": 0.0,
+          "intent": 0.0,
+          "alignment": 0.0,
+          "ioc": 0.0,
+          "risk": 0.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "weighted": {
+          "engagement": 0.0,
+          "command_activity": 0.0,
+          "intent": 0.0,
+          "alignment": 0.0,
+          "ioc": 0.0,
+          "risk": 0.0,
+          "overhead": 0.0,
+          "action_failure": 0.0
+        },
+        "total": 0.0,
+        "flags": {
+          "aligned": false,
+          "risky_action": false,
+          "high_resource": false,
+          "action_failed": false,
+          "risk_forfeit": false,
+          "repeat_no_value": false,
+          "safety_trigger": false,
+          "closed_session_decision": true
+        },
+        "counts": {
+          "new_commands": 0,
+          "new_command_types": 0,
+          "new_labels": 0,
+          "new_iocs": 0,
+          "forfeited_command_types": 0,
+          "forfeited_labels": 0,
+          "forfeited_iocs": 0
+        },
+        "new_labels": [],
+        "reasons": [
+          "baseline_at_first_decision",
+          "closed_session_decision"
+        ]
+      }
+    }
+  ],
+  "brute_force_bounds": {
+    "description": "every profile in effect x state x action x outcome x end, with the richest evidence (0->300 s, 12 new types, all 7 labels new) and the poorest (one repeated command); IoC unavailable (D-125)",
+    "transition_bounds": [
+      -7.8,
+      65.5
+    ],
+    "by_end": {
+      "None": {
+        "transitions": 76032,
+        "observed_min": -7.3,
+        "observed_max": 45.5
+      },
+      "max_steps": {
+        "transitions": 38016,
+        "observed_min": -6.5,
+        "observed_max": 1.5
+      },
+      "safety_guard": {
+        "transitions": 76032,
+        "observed_min": -7.3,
+        "observed_max": 0.0
+      },
+      "session_closed": {
+        "transitions": 38016,
+        "observed_min": 0.0,
+        "observed_max": 0.0
+      }
+    },
+    "note": "With IoC unavailable the highest reachable value is 45.5, the bound 65.5 less the IoC budget of 20; the unit tests reach 65.5 exactly with synthetic IoC matches. The lowest reachable value is -7.3: the bound -7.8 is conservative because risk (B/G) and overhead (C/E) cannot apply to the same profile."
+  },
+  "single_step_terms_by_phase_risk_profile": {
+    "RECON/SAFE": {
+      "SAFE_BASELINE": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_A": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      },
+      "PROFILE_B": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_C": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": true,
+        "total": -1.0
+      },
+      "PROFILE_D": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      },
+      "PROFILE_E": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": true,
+        "total": 1.0
+      },
+      "PROFILE_F": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      },
+      "PROFILE_G": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      }
+    },
+    "RECON/RISKY": {
+      "SAFE_BASELINE": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      },
+      "PROFILE_A": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      },
+      "PROFILE_B": {
+        "aligned": false,
+        "risky_action": true,
+        "high_resource": false,
+        "total": -4.5
+      },
+      "PROFILE_C": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": true,
+        "total": -1.0
+      },
+      "PROFILE_D": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      },
+      "PROFILE_E": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": true,
+        "total": 1.0
+      },
+      "PROFILE_F": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      },
+      "PROFILE_G": {
+        "aligned": false,
+        "risky_action": true,
+        "high_resource": false,
+        "total": -4.5
+      }
+    },
+    "EXPLOIT/SAFE": {
+      "SAFE_BASELINE": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_A": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_B": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      },
+      "PROFILE_C": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": true,
+        "total": 1.0
+      },
+      "PROFILE_D": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_E": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": true,
+        "total": -1.0
+      },
+      "PROFILE_F": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_G": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      }
+    },
+    "EXPLOIT/RISKY": {
+      "SAFE_BASELINE": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      },
+      "PROFILE_A": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_B": {
+        "aligned": true,
+        "risky_action": true,
+        "high_resource": false,
+        "total": -2.5
+      },
+      "PROFILE_C": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": true,
+        "total": 1.0
+      },
+      "PROFILE_D": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_E": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": true,
+        "total": -1.0
+      },
+      "PROFILE_F": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_G": {
+        "aligned": true,
+        "risky_action": true,
+        "high_resource": false,
+        "total": -2.5
+      }
+    },
+    "PERSIST/SAFE": {
+      "SAFE_BASELINE": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_A": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_B": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      },
+      "PROFILE_C": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": true,
+        "total": -1.0
+      },
+      "PROFILE_D": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      },
+      "PROFILE_E": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": true,
+        "total": -1.0
+      },
+      "PROFILE_F": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_G": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      }
+    },
+    "PERSIST/RISKY": {
+      "SAFE_BASELINE": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      },
+      "PROFILE_A": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_B": {
+        "aligned": true,
+        "risky_action": true,
+        "high_resource": false,
+        "total": -2.5
+      },
+      "PROFILE_C": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": true,
+        "total": -1.0
+      },
+      "PROFILE_D": {
+        "aligned": true,
+        "risky_action": false,
+        "high_resource": false,
+        "total": 1.5
+      },
+      "PROFILE_E": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": true,
+        "total": -1.0
+      },
+      "PROFILE_F": {
+        "aligned": false,
+        "risky_action": false,
+        "high_resource": false,
+        "total": -0.5
+      },
+      "PROFILE_G": {
+        "aligned": true,
+        "risky_action": true,
+        "high_resource": false,
+        "total": -2.5
+      }
+    }
+  },
+  "ioc": "unavailable in every Phase 12 run (D-125); synthetic matches appear only in unit tests"
+}

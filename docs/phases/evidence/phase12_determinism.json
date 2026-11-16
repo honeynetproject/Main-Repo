@@ -1,0 +1,319 @@
+{
+  "phase": 12,
+  "note": "Simulated experimental evidence from synthetic, open-loop scripted episodes with provisional reward values (IoC evidence unavailable, scripted safety triggers, simulated action outcomes). Not evidence of real-world deception effectiveness; no configuration is called optimal.",
+  "environment": {
+    "python": "3.14.4",
+    "executable": ".venv/bin/python"
+  },
+  "phase11_default_path": {
+    "seed": 20261116,
+    "episodes": 500,
+    "log_sha256": "fe6444a66e51485297fcdc97db32c55437023c14a590b0f832d21bce2282f78e",
+    "table_sha256": "fdd7ab58113a74ea1fe378c8d9cc44ae875f3608a11961fe1e1d88262a009010",
+    "recomputed_log_sha256": "fe6444a66e51485297fcdc97db32c55437023c14a590b0f832d21bce2282f78e",
+    "recomputed_table_sha256": "fdd7ab58113a74ea1fe378c8d9cc44ae875f3608a11961fe1e1d88262a009010",
+    "identical": true
+  },
+  "byte_identical_log_files": {
+    "experiment": "R1",
+    "seed": 20261116,
+    "files_identical": true,
+    "log_sha256": [
+      "254637af03fa17943290180dc874cba5b50fb915719884297d2d11ad4d705c5b",
+      "254637af03fa17943290180dc874cba5b50fb915719884297d2d11ad4d705c5b"
+    ],
+    "file_sha256": "254637af03fa17943290180dc874cba5b50fb915719884297d2d11ad4d705c5b",
+    "table_sha256": [
+      "4a31e7d8aa722835e7d7ed393ee063c576278c3a22d53bf4d401c1a0a8f5cc16",
+      "4a31e7d8aa722835e7d7ed393ee063c576278c3a22d53bf4d401c1a0a8f5cc16"
+    ]
+  },
+  "every_run_repeated": {
+    "runs": 35,
+    "all_identical": true,
+    "different_seeds_give_different_logs": true
+  },
+  "runs": [
+    {
+      "experiment": "C0",
+      "seed": 20261116,
+      "train_log_sha256": "15f46835f9b6a10f5380b47b8c81edf13a3f8fe71c7b39aa82f271c26addc75c",
+      "train_table_sha256": "b3adf597f63a7740623e653ea10c9f222cfc1c5ec41d87476ed961b62b6fa7a4",
+      "eval_log_sha256": "6c886d4f7f1ec8a71c8deecfa5219074b9f34f9c285608022f90a1a4d2c07838",
+      "identical": true
+    },
+    {
+      "experiment": "C0",
+      "seed": 20261117,
+      "train_log_sha256": "429b5aa070a806fe2106a5ec9d1580cbad76b76dd17a72049448fa5cea5cc351",
+      "train_table_sha256": "38a98769275865db0dde22867dc50e4d1e5c8c68c8e4881bb54f35571ffa54ff",
+      "eval_log_sha256": "dc1f22e310ec6b1a019acec62b0278e50487d4b32c008e271fda1407f53cc92b",
+      "identical": true
+    },
+    {
+      "experiment": "C0",
+      "seed": 20261118,
+      "train_log_sha256": "e42de95f1181eb4cac454240b0f24d12694f9a3e62a84eb899d4a151d3bcd8a0",
+      "train_table_sha256": "c9a0b74473dade247bfa511ee430697eafc031f0ef9a8881508151a0f215dcb4",
+      "eval_log_sha256": "797b2cf97f68942e14a094e9845e84a0aa897cfd4d4b435637335be9cc40d5d7",
+      "identical": true
+    },
+    {
+      "experiment": "C0",
+      "seed": 20261119,
+      "train_log_sha256": "478d25a4fb87e12d7ea460ecc2bd924555f5d24c3040018a286812d1120f0978",
+      "train_table_sha256": "ec012fe374c7237c0a62eb176328969d8c2dac4070532ab708c362c89db2101f",
+      "eval_log_sha256": "5268a9c2348172a0f5a542a7b78fb77fdc0b81a1ae46cf010564ebe5dc3aac95",
+      "identical": true
+    },
+    {
+      "experiment": "C0",
+      "seed": 20261120,
+      "train_log_sha256": "666678bf9471120c0490d5a369eb3c7115762bc34c803162510ae1d418b646be",
+      "train_table_sha256": "7b2a656510ae1d261dfc8ed742ee09d5d00cb7b8f18401fdfa30bbbabcfd6701",
+      "eval_log_sha256": "67def12b63a33b10dbe77c52ce546300189f36eccc03f176127bbdc8f9915404",
+      "identical": true
+    },
+    {
+      "experiment": "C1",
+      "seed": 20261116,
+      "train_log_sha256": "983335068de7f1633498556d40f0894cf4802a919151e247b1dfdbd12bb8e51f",
+      "train_table_sha256": "308908fb3f819dd74e1b761fe0af664c9716c56253d6e14bd477cc065b9de370",
+      "eval_log_sha256": "868b69d23c90c0a52cf903149be189ba4178ba827f315396640a2fdbd3b98f03",
+      "identical": true
+    },
+    {
+      "experiment": "C1",
+      "seed": 20261117,
+      "train_log_sha256": "83bf7c3abdecc27f7c1059b6f91aaacf8ed16c67a12ee926fe35581f2f87a93c",
+      "train_table_sha256": "17c96fe710aaee1b1c0879400e709de04ec0c2a13366229faed98e1e4e1a1eeb",
+      "eval_log_sha256": "6ac1b6fc5dfdf033acba4b79a938ea0daa07fb681efa6237913377319641e0b2",
+      "identical": true
+    },
+    {
+      "experiment": "C1",
+      "seed": 20261118,
+      "train_log_sha256": "cfd57b98d2c89fe963369fc64b4d5e71163d23efb2fdf7a851c11e264b0d5af2",
+      "train_table_sha256": "13e82c7cf431971a99e0f0fa4464865bdf04410d30442ca6df49079c4b87fd2c",
+      "eval_log_sha256": "949f515fab2ff560fbb584b52785d27200bd92e0abf9b579bedc9cab611509fe",
+      "identical": true
+    },
+    {
+      "experiment": "C1",
+      "seed": 20261119,
+      "train_log_sha256": "aa1aa0c7560e8ede87f4ff48bce55f7a0231cb56ab9ffcff6e3e7e34746d66ea",
+      "train_table_sha256": "c525004b34f3a835044f6ec55894c4c93cfe80d3d2324d6b4558c69ad8bf2e5e",
+      "eval_log_sha256": "77dec7c0765dcb51701a8cdaaac49b85778078cdf6db61a6b74e4cd6a771b728",
+      "identical": true
+    },
+    {
+      "experiment": "C1",
+      "seed": 20261120,
+      "train_log_sha256": "38f9f85110ff3677470c276124fed21dea379fd6367d1a882ef6dc6f8d0dafb3",
+      "train_table_sha256": "83cfaf7541c5c5b9b81d0609ee5cb4a4ccf0720ba110a31b1526ed4e20bf441b",
+      "eval_log_sha256": "155c1d1a3de067ef0b2c9813574d69a4fdb94d0332243003f1ff29770332b17f",
+      "identical": true
+    },
+    {
+      "experiment": "C2",
+      "seed": 20261116,
+      "train_log_sha256": "c756496e759f5392b2e0fb40c38b07500bae18f6d261bb24bcbef18ac7b0c4c6",
+      "train_table_sha256": "d402ebf5f98132e344f1d800aa5a4be8efffb5fcab329d0b5e41aa5c4db1ae50",
+      "eval_log_sha256": "6c81acb24459afb50ef1677b53459b38744f1b4718e46802e80a090e66a34530",
+      "identical": true
+    },
+    {
+      "experiment": "C2",
+      "seed": 20261117,
+      "train_log_sha256": "cc87fd96880f02bea61ce2f12eee7d57a5b123cd6996910e389159b226bd6b0b",
+      "train_table_sha256": "c04882a0269030e8805084c69d7507e0fd9b8af8af1d29bb3a1bb97317746763",
+      "eval_log_sha256": "b970d8fd15923e59e45273ff40285cb1889d17d70ef4be39d648235dbe40ea80",
+      "identical": true
+    },
+    {
+      "experiment": "C2",
+      "seed": 20261118,
+      "train_log_sha256": "9777d4904078c5d7ff00780918c5fd7e13609b8ff9c204fe733a042095ac6ff6",
+      "train_table_sha256": "f5d86c522967fbad0cad8fdcc4a30cbe84f4e2777613c5330b52364fe012e380",
+      "eval_log_sha256": "97eb192aefe97bc67afc46aff155bcbb74ccd36069c0e58300563827ba97f21e",
+      "identical": true
+    },
+    {
+      "experiment": "C2",
+      "seed": 20261119,
+      "train_log_sha256": "af556e4b7405ed61045af6cc391545cdd741db1e268a4f231cd0b7ca544a72cb",
+      "train_table_sha256": "552ac3356df622e9a396b5962eb8bc2e9ae469a8bde21de69c0cbd27b72f459c",
+      "eval_log_sha256": "0e59d4ad1898bb95f08048bdfcaa8fcf8ced5a156ea2728199c94a98c271bf4e",
+      "identical": true
+    },
+    {
+      "experiment": "C2",
+      "seed": 20261120,
+      "train_log_sha256": "aded0f2063f4916be8f08aa666e15333a9599b7ae700ef0bcdfa56a47f7990e5",
+      "train_table_sha256": "61d02c26b5b7c3e0a7e1ae84f6c8b97af694475bb96e1ad5db7d90e348283a7d",
+      "eval_log_sha256": "70c1d3d34607c591c93fad7e89faea8ae0cf858131a349d2a36f9f5a43a010f0",
+      "identical": true
+    },
+    {
+      "experiment": "C3",
+      "seed": 20261116,
+      "train_log_sha256": "e07efea5eda4b00a1d4beb78c96bc890e4bb3d050f89300cea4516478aa3b85a",
+      "train_table_sha256": "7680523f4b960cee04fa52034a39b1a73e80cd8a83f191dacc74b7e61dc4c600",
+      "eval_log_sha256": "6b18506947a1d5504a11f5c665e3a416753f2e4adff8332d26094a05a04738a9",
+      "identical": true
+    },
+    {
+      "experiment": "C3",
+      "seed": 20261117,
+      "train_log_sha256": "c75270bee598fdcfb22b90121ee66e7671c62ae8c91c4aca7d740f4c5a9bffd9",
+      "train_table_sha256": "29a078458165b0177bc825a6b1752e66cc8e18fad007dbb9cf64b8484169ec46",
+      "eval_log_sha256": "1b1f2b93ef4770a561c868e4b61133a565cca0a282e38d24d489628bb7e54c97",
+      "identical": true
+    },
+    {
+      "experiment": "C3",
+      "seed": 20261118,
+      "train_log_sha256": "d58c2129ced0b23a75bfa953196d875f180a6adefbb615988ef84b34a3e47e89",
+      "train_table_sha256": "74c98bb4492be49233db0de98a9069cbff70dc7d50141287393b2de6b08b8361",
+      "eval_log_sha256": "6c991ab6034e76d75f2903ea7bc016964b982644ec2522509073bd905994c3fd",
+      "identical": true
+    },
+    {
+      "experiment": "C3",
+      "seed": 20261119,
+      "train_log_sha256": "89f9a94677ab2d467ec34963a757cef9d4c4e12aaed6a3dc142ca02596baab59",
+      "train_table_sha256": "a69df518275bd717d6ce98d044834d2f5d035cb909af3992ba942b2ee7d8d49e",
+      "eval_log_sha256": "35d32cd636b59d44542a95e9899edbae412e1e54720bb3af87e120e8313eea46",
+      "identical": true
+    },
+    {
+      "experiment": "C3",
+      "seed": 20261120,
+      "train_log_sha256": "c9bfb7a14c20c2ce2d9534265720496a2acb3a50515f5035870387687a12bdc3",
+      "train_table_sha256": "6f7f5d287607774a985e78470597f549b5abb09dcea7a4febee8bbb91b163b3b",
+      "eval_log_sha256": "5a9b6055cb34e23b4424d5aaef845299fc23d897a1f1b146f0dbc4c764f3bdf6",
+      "identical": true
+    },
+    {
+      "experiment": "C4",
+      "seed": 20261116,
+      "train_log_sha256": "258f2c7b92372bba926a7a94ad26c50eb74fcbbe65a0cf39da5a98c15ffa3d95",
+      "train_table_sha256": "a418c347dc5f9631c5280f78e329c34c12250f37401ddfb25a80e0e4f2097edd",
+      "eval_log_sha256": "7a873f53735a7194717cee9753a96ff4aa76edf76e6832e7b501ee9785c3a232",
+      "identical": true
+    },
+    {
+      "experiment": "C4",
+      "seed": 20261117,
+      "train_log_sha256": "3c038262676c803ceae8babbe45fd80e36ff044bfb82af35fb37c5e7d880435a",
+      "train_table_sha256": "040c0a69e654fd912f10989960cf3a77e7c51a6bd3f5a35497a54ab8ba93971e",
+      "eval_log_sha256": "2a2eca255bb1743fb06dc364f028cb7436a5e69bb4bbdeccb696ae2e7ee67a91",
+      "identical": true
+    },
+    {
+      "experiment": "C4",
+      "seed": 20261118,
+      "train_log_sha256": "6d142b5ca4f24c236106dd082400b3803a6797ab015e8638a7f0a32ed2e8607a",
+      "train_table_sha256": "c84cab99ef3c430e4c0e07fb32da23d606a5bfc8b25eeb1f1f04c21bf6b1bed6",
+      "eval_log_sha256": "e8cda5144af15c9725562f473b08deb60206f7cd5eb9d22c8d70985abe1d72c8",
+      "identical": true
+    },
+    {
+      "experiment": "C4",
+      "seed": 20261119,
+      "train_log_sha256": "1e86e74404f6d4cc08ea156b1fca898aeaf142df7b8aecee7bd653ebe8bb722e",
+      "train_table_sha256": "168e82408b9aadd30ca74cc1a40b76302ff4170d0fd02bdf73f98f6c4bf8ff97",
+      "eval_log_sha256": "8912d3f826c68c4b55be80bedb648b2730a93b58a4ba0546d49352f86bfe00ce",
+      "identical": true
+    },
+    {
+      "experiment": "C4",
+      "seed": 20261120,
+      "train_log_sha256": "a49ba5e8512307f5f7a2beeda32c0fad4e26a58a128663b47fbf16ac0bf5a376",
+      "train_table_sha256": "661058711165383b7d0074aabee22648380eebdfe45fd358e8d39a61592fc1f7",
+      "eval_log_sha256": "7f1a9e47e202b68f01a3c25603a0e3ee8fa896b80324682ce322f7d7e182f398",
+      "identical": true
+    },
+    {
+      "experiment": "C5",
+      "seed": 20261116,
+      "train_log_sha256": "10df62aeb94d9495fb8730361bf4d3493f9bd01357de7bf67d19451f0ad97a2f",
+      "train_table_sha256": "c1397d2b6e749bf7799668c2928dd7200784afd2703aba49b5b7886baa07ba3a",
+      "eval_log_sha256": "b94c0b7b138b656daee65756b26652daa6958993167a51516334df83b32be746",
+      "identical": true
+    },
+    {
+      "experiment": "C5",
+      "seed": 20261117,
+      "train_log_sha256": "23378721ca17876708543b6ffda1292dcf6cce12937cec497ddfc34b28f3061b",
+      "train_table_sha256": "aa2b94fb99b0bb22d206fd1e9b0c84d5af3e85e44fec4b80cc18280a49dd1ad5",
+      "eval_log_sha256": "fdbd01bbd68005263460ce18d2fe8ad6b54432b331fa9c11ed488ccb7eaa3e81",
+      "identical": true
+    },
+    {
+      "experiment": "C5",
+      "seed": 20261118,
+      "train_log_sha256": "f8fedab8ddff5ccd443e4fc03b0a5be99bab82c147ca69858cb6c94821356759",
+      "train_table_sha256": "f666cdcc869d5daca292d9914342acba3c741c5b09e06d0d5bb18cff6fca7444",
+      "eval_log_sha256": "ff30f71da15fc248a314ded01a0c95501d57f08322a20a36d20a322ac5f31aca",
+      "identical": true
+    },
+    {
+      "experiment": "C5",
+      "seed": 20261119,
+      "train_log_sha256": "eaa44fd99ecf971f5b39f51836d28712ba82b10228a71139c86160f026070111",
+      "train_table_sha256": "98ae1c93b4239ad471fabaed8930eed94f8c47f7f84797d2ef0967474a2162d0",
+      "eval_log_sha256": "46e05890834de195e7e6e240ab32af76cb7c88d6dbe54c7696bf3cc88462248d",
+      "identical": true
+    },
+    {
+      "experiment": "C5",
+      "seed": 20261120,
+      "train_log_sha256": "6121a37db2c6cda5d398546ecf2ae675fad63160a9b7773bf4c94b7a50cc41a8",
+      "train_table_sha256": "754b8398e01b5f1f993fda2a94673e83d8561170313f289eec8e9b07c31a316a",
+      "eval_log_sha256": "086715430b65c169635babb123963d9fc57a60aa026c3fcdcbe16c52928a1d83",
+      "identical": true
+    },
+    {
+      "experiment": "R1",
+      "seed": 20261116,
+      "train_log_sha256": "254637af03fa17943290180dc874cba5b50fb915719884297d2d11ad4d705c5b",
+      "train_table_sha256": "4a31e7d8aa722835e7d7ed393ee063c576278c3a22d53bf4d401c1a0a8f5cc16",
+      "eval_log_sha256": "09911ec443995e018589068f23ca17e7aec8d6ea1faf97fd6f3debad20b2dd9b",
+      "identical": true
+    },
+    {
+      "experiment": "R1",
+      "seed": 20261117,
+      "train_log_sha256": "195153de923b71b22d86ecc5d6032fac6bed56ca711507c2ad7fad5976364ad0",
+      "train_table_sha256": "e9c4a50eaf953741432edcd2dc44c4f475bf30490cac1c957c10870be08984de",
+      "eval_log_sha256": "3dd651c7351543a55874ae9e663523da24a9751490545d9b6760a1f20df5c5d4",
+      "identical": true
+    },
+    {
+      "experiment": "R1",
+      "seed": 20261118,
+      "train_log_sha256": "feb76a92ba47129764b90b8ef690bc6af212b79e0e2162fa5704b9657c0ad775",
+      "train_table_sha256": "0b698987a3b22c35bc39acdc58ad5e30a6cdbd9fd6cde1e9683a3dfd308f08b3",
+      "eval_log_sha256": "103ef425bec6e9bee0233293624b0a82f5b61fef44c6dee3b79dccd4378e289c",
+      "identical": true
+    },
+    {
+      "experiment": "R1",
+      "seed": 20261119,
+      "train_log_sha256": "7c195a70da0fda612cabc2e1456368702502188f61b3f8aa56f2fb3e625b0697",
+      "train_table_sha256": "f3e28a054976a48225eec68244c160fce1d3a92592399a5b4b6285ca99dcd552",
+      "eval_log_sha256": "e200b60e7fe3d3e36d1188f22877a6d948f878e60f124b2348783937f8399c23",
+      "identical": true
+    },
+    {
+      "experiment": "R1",
+      "seed": 20261120,
+      "train_log_sha256": "8bcaa88ee4e0cd7bb2d183a8521f3cec1d2f7213474eb13d3b333a88d2825445",
+      "train_table_sha256": "41b1b2350b1735f74646fce4a00dfc9d6216886229c4fd768deb53c1ed1c546b",
+      "eval_log_sha256": "0946e70763c642ba18c124738f75383cf5cb35a70de5f48cbdc7bb49a620bd59",
+      "identical": true
+    }
+  ],
+  "runtime_s": 246.8
+}

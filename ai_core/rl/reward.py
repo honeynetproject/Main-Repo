@@ -6,6 +6,10 @@ the Q-learning update, so that the update, the simulator and persistence can be 
 
 Every source here is a *test* source: ``is_project_reward`` is False and its name starts with
 ``test:``. A Phase 12 implementation must satisfy the same ``RewardSource`` protocol.
+
+Phase 12 (D-111) adds one optional field, ``TransitionContext.evidence`` (default None), which
+carries the derived evidence the project reward (``intent_reward.IntentAwareReward``) needs. Test
+sources ignore it, so every Phase 11 use is unchanged.
 """
 from __future__ import annotations
 
@@ -29,6 +33,7 @@ class TransitionContext:
     terminal: bool
     terminal_reason: Optional[str]
     scripted_reward: Optional[float] = None   # set by a scripted scenario step (test value)
+    evidence: Optional[object] = None         # Phase 12 (D-111): an intent_reward.RewardEvidence; no session text
 
 
 @runtime_checkable
