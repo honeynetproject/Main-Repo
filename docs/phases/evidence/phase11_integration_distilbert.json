@@ -1,0 +1,522 @@
+{
+  "phase": 11,
+  "note": "Offline replay of the sanitized Phase 5/6 fixture; not connected to live ingestion.",
+  "environment": {
+    "python": "3.14.4",
+    "executable": ".venv-ml/bin/python",
+    "torch_available": true
+  },
+  "router": {
+    "requested": "auto",
+    "mode": "distilbert",
+    "model_state": "available",
+    "model_version": "RESCUED_checkpoint.pth@sha256:d2087f59d336150a",
+    "model_failure_reason": null,
+    "rule_set_version": "cdp-rules-v1@sha256:430728c98e35d325"
+  },
+  "seed": 20261116,
+  "sessions_decided": 14,
+  "phase7_store_unchanged": true,
+  "all_states_valid": true,
+  "all_submissions_requested": true,
+  "sessions": [
+    {
+      "session_id": "d4fbde4cdc49",
+      "status": "closed",
+      "command_count": 0,
+      "classification": {
+        "method": "none",
+        "status": "failed",
+        "labels": [],
+        "fallback_reason": null,
+        "failure_detail": "text_empty"
+      },
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      },
+      "state_id": 56,
+      "threat_risk": null,
+      "action_id": 3,
+      "action_code": "PROFILE_B_HIGH_ENGAGEMENT",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_unknown_default",
+        "phase_default_recon",
+        "confidence_low_without_model_ok",
+        "profile_rate_undefined",
+        "classification_failed",
+        "selection_exploit",
+        "action_PROFILE_B_HIGH_ENGAGEMENT"
+      ]
+    },
+    {
+      "session_id": "9355928400c5",
+      "status": "closed",
+      "command_count": 0,
+      "classification": {
+        "method": "none",
+        "status": "failed",
+        "labels": [],
+        "fallback_reason": null,
+        "failure_detail": "text_empty"
+      },
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      },
+      "state_id": 56,
+      "threat_risk": null,
+      "action_id": 5,
+      "action_code": "PROFILE_D_DECOY_RICH",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_unknown_default",
+        "phase_default_recon",
+        "confidence_low_without_model_ok",
+        "profile_rate_undefined",
+        "classification_failed",
+        "selection_exploit",
+        "action_PROFILE_D_DECOY_RICH"
+      ]
+    },
+    {
+      "session_id": "3c748f58ab00",
+      "status": "closed",
+      "command_count": 0,
+      "classification": {
+        "method": "none",
+        "status": "failed",
+        "labels": [],
+        "fallback_reason": null,
+        "failure_detail": "text_empty"
+      },
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      },
+      "state_id": 56,
+      "threat_risk": null,
+      "action_id": 5,
+      "action_code": "PROFILE_D_DECOY_RICH",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_unknown_default",
+        "phase_default_recon",
+        "confidence_low_without_model_ok",
+        "profile_rate_undefined",
+        "classification_failed",
+        "selection_exploit",
+        "action_PROFILE_D_DECOY_RICH"
+      ]
+    },
+    {
+      "session_id": "64d00980f677",
+      "status": "closed",
+      "command_count": 0,
+      "classification": {
+        "method": "none",
+        "status": "failed",
+        "labels": [],
+        "fallback_reason": null,
+        "failure_detail": "text_empty"
+      },
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      },
+      "state_id": 56,
+      "threat_risk": null,
+      "action_id": 8,
+      "action_code": "PROFILE_G_CONTEXTUAL_RESPONSES",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_unknown_default",
+        "phase_default_recon",
+        "confidence_low_without_model_ok",
+        "profile_rate_undefined",
+        "classification_failed",
+        "selection_exploit",
+        "action_PROFILE_G_CONTEXTUAL_RESPONSES"
+      ]
+    },
+    {
+      "session_id": "a4f790093695",
+      "status": "closed",
+      "command_count": 6,
+      "classification": {
+        "method": "distilbert",
+        "status": "ok",
+        "labels": [
+          "Discovery",
+          "Harmless"
+        ],
+        "fallback_reason": null,
+        "failure_detail": null
+      },
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      },
+      "state_id": 58,
+      "threat_risk": 0.43977755308151245,
+      "action_id": 0,
+      "action_code": "NO_OP",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_model_scores",
+        "phase_labels",
+        "confidence_model_lowest_predicted",
+        "selection_exploit",
+        "action_NO_OP"
+      ]
+    },
+    {
+      "session_id": "df4e2975db2d",
+      "status": "closed",
+      "command_count": 7,
+      "classification": {
+        "method": "distilbert",
+        "status": "ok",
+        "labels": [
+          "Discovery",
+          "Harmless"
+        ],
+        "fallback_reason": null,
+        "failure_detail": null
+      },
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      },
+      "state_id": 59,
+      "threat_risk": 0.38980549573898315,
+      "action_id": 8,
+      "action_code": "PROFILE_G_CONTEXTUAL_RESPONSES",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_model_scores",
+        "phase_labels",
+        "confidence_model_lowest_predicted",
+        "selection_exploit",
+        "action_PROFILE_G_CONTEXTUAL_RESPONSES"
+      ]
+    },
+    {
+      "session_id": "307491d7cd54",
+      "status": "closed",
+      "command_count": 7,
+      "classification": {
+        "method": "distilbert",
+        "status": "ok",
+        "labels": [
+          "Discovery",
+          "Harmless"
+        ],
+        "fallback_reason": null,
+        "failure_detail": null
+      },
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      },
+      "state_id": 49,
+      "threat_risk": 0.39605414867401123,
+      "action_id": 5,
+      "action_code": "PROFILE_D_DECOY_RICH",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_model_scores",
+        "phase_labels",
+        "confidence_model_lowest_predicted",
+        "selection_exploit",
+        "action_PROFILE_D_DECOY_RICH"
+      ]
+    },
+    {
+      "session_id": "6914b16e3bfb",
+      "status": "closed",
+      "command_count": 0,
+      "classification": {
+        "method": "none",
+        "status": "failed",
+        "labels": [],
+        "fallback_reason": null,
+        "failure_detail": "text_empty"
+      },
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      },
+      "state_id": 56,
+      "threat_risk": null,
+      "action_id": 3,
+      "action_code": "PROFILE_B_HIGH_ENGAGEMENT",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_unknown_default",
+        "phase_default_recon",
+        "confidence_low_without_model_ok",
+        "profile_rate_undefined",
+        "classification_failed",
+        "selection_exploit",
+        "action_PROFILE_B_HIGH_ENGAGEMENT"
+      ]
+    },
+    {
+      "session_id": "db1ee6f671e7",
+      "status": "closed",
+      "command_count": 0,
+      "classification": {
+        "method": "none",
+        "status": "failed",
+        "labels": [],
+        "fallback_reason": null,
+        "failure_detail": "text_empty"
+      },
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      },
+      "state_id": 56,
+      "threat_risk": null,
+      "action_id": 6,
+      "action_code": "PROFILE_E_VERBOSE_OUTPUT_TELEMETRY",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_unknown_default",
+        "phase_default_recon",
+        "confidence_low_without_model_ok",
+        "profile_rate_undefined",
+        "classification_failed",
+        "selection_exploit",
+        "action_PROFILE_E_VERBOSE_OUTPUT_TELEMETRY"
+      ]
+    },
+    {
+      "session_id": "77eb3c0d8161",
+      "status": "closed",
+      "command_count": 11,
+      "classification": {
+        "method": "distilbert",
+        "status": "ok",
+        "labels": [
+          "Discovery",
+          "Harmless"
+        ],
+        "fallback_reason": null,
+        "failure_detail": null
+      },
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      },
+      "state_id": 58,
+      "threat_risk": 0.441249817609787,
+      "action_id": 8,
+      "action_code": "PROFILE_G_CONTEXTUAL_RESPONSES",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_model_scores",
+        "phase_labels",
+        "confidence_model_lowest_predicted",
+        "selection_exploit",
+        "action_PROFILE_G_CONTEXTUAL_RESPONSES"
+      ]
+    },
+    {
+      "session_id": "ce7a2ea57fdd",
+      "status": "closed",
+      "command_count": 2,
+      "classification": {
+        "method": "distilbert",
+        "status": "ok",
+        "labels": [
+          "Discovery",
+          "Harmless"
+        ],
+        "fallback_reason": null,
+        "failure_detail": null
+      },
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      },
+      "state_id": 0,
+      "threat_risk": 0.26684945821762085,
+      "action_id": 0,
+      "action_code": "NO_OP",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_model_scores",
+        "phase_labels",
+        "confidence_model_lowest_predicted",
+        "selection_exploit",
+        "action_NO_OP"
+      ]
+    },
+    {
+      "session_id": "9506adea3545",
+      "status": "closed",
+      "command_count": 1,
+      "classification": {
+        "method": "distilbert",
+        "status": "ok",
+        "labels": [
+          "Harmless",
+          "Other"
+        ],
+        "fallback_reason": null,
+        "failure_detail": null
+      },
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      },
+      "state_id": 8,
+      "threat_risk": 0.2588146209716797,
+      "action_id": 6,
+      "action_code": "PROFILE_E_VERBOSE_OUTPUT_TELEMETRY",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_model_scores",
+        "phase_default_recon",
+        "confidence_model_lowest_predicted",
+        "selection_exploit",
+        "action_PROFILE_E_VERBOSE_OUTPUT_TELEMETRY"
+      ]
+    },
+    {
+      "session_id": "a0e08a2f3685",
+      "status": "closed",
+      "command_count": 3,
+      "classification": {
+        "method": "distilbert",
+        "status": "ok",
+        "labels": [
+          "Discovery",
+          "Harmless"
+        ],
+        "fallback_reason": null,
+        "failure_detail": null
+      },
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      },
+      "state_id": 57,
+      "threat_risk": 0.4251035749912262,
+      "action_id": 1,
+      "action_code": "RETURN_TO_SAFE_PROFILE",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_model_scores",
+        "phase_labels",
+        "confidence_model_lowest_predicted",
+        "selection_exploit",
+        "action_RETURN_TO_SAFE_PROFILE"
+      ]
+    },
+    {
+      "session_id": "666d224be5a1",
+      "status": "closed",
+      "command_count": 1,
+      "classification": {
+        "method": "distilbert",
+        "status": "ok",
+        "labels": [
+          "Discovery",
+          "Harmless"
+        ],
+        "fallback_reason": null,
+        "failure_detail": null
+      },
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      },
+      "state_id": 57,
+      "threat_risk": 0.3956058919429779,
+      "action_id": 3,
+      "action_code": "PROFILE_B_HIGH_ENGAGEMENT",
+      "selection_mode": "exploit",
+      "submission_status": "requested",
+      "reason_codes": [
+        "threat_model_scores",
+        "phase_labels",
+        "confidence_model_lowest_predicted",
+        "selection_exploit",
+        "action_PROFILE_B_HIGH_ENGAGEMENT"
+      ]
+    }
+  ]
+}

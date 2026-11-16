@@ -18,7 +18,7 @@ Each phase spec requires three things:
 2. Keep strictly to the phase's scope.
 3. Finish with a verification report ending in exactly one of READY / NOT READY / BLOCKED, backed by tests that were actually run.
 
-If the playbook, a spec, `DECISIONS.md` and the code disagree, record the conflict and ask; don't silently pick one. Changing an approved decision needs a dated entry in `DECISIONS.md` (format in its §9). Implemented so far: Phase 7 (ingestion and sessions), Phase 8 (model contract and loader), Phase 9 (ClassifierRouter and fallback), Phase 10 (offline prefix-policy evaluation; checkpoint policy provisional, D-072).
+If the playbook, a spec, `DECISIONS.md` and the code disagree, record the conflict and ask; don't silently pick one. Changing an approved decision needs a dated entry in `DECISIONS.md` (format in its §9). Implemented so far: Phase 7 (ingestion and sessions), Phase 8 (model contract and loader), Phase 9 (ClassifierRouter and fallback), Phase 10 (offline prefix-policy evaluation; checkpoint policy provisional, D-072), Phase 11 (Observation Builder, 144-state encoder, nine-action registry, tabular Q-learning, Q-table persistence, offline simulator; offline only, D-095–D-110, contract `docs/RL_OBSERVATION_QLEARNING.md`).
 
 ## Environments and commands
 
@@ -48,6 +48,7 @@ Evidence scripts regenerate the JSON in `docs/phases/evidence/`. They need the d
 - `scripts/phase9/rule_evidence.py` — exits 1 if the rules in the code differ from the evidence.
 - `scripts/phase9/router_benchmark.py`
 - `scripts/phase10/run_eval.py {infer --split val|test, lab, latency, summarize}` — Phase 10 prefix evaluation (about 25 min per split). Per-prefix records go to the git-ignored `reports/phase10/`; aggregates go to `docs/phases/evidence/phase10_*.json`.
+- `scripts/phase11/run_phase11.py {states, simulate, replay [--router auto|rules], bench, all}` — Phase 11 evidence; needs no dataset and runs in either venv (`replay --router auto` uses the real model only under `.venv-ml`). Logs and the evidence Q-table go to the git-ignored `reports/phase11/`; aggregates go to `docs/phases/evidence/phase11_*.json`.
 - `scripts/prefix_gt/cli.py {prepare, validate-prep, guideline-evidence}` — prefix ground-truth annotation set in `data/annotations/phase10_prefix_ground_truth/` (60 val + 60 TEST, D-074–D-078). Raw commands go only to its git-ignored `private/`; `validate-prep` re-derives everything from the dataset (exit 1 on failure). Guideline v1.0 and the sampling report are approved (`gt.GUIDELINE_APPROVAL` pins their SHA-256; validate-prep fails if they change). Annotation is NOT authorized: no pass may start and `assemble` refuses until the owner separately says so (`gt.ANNOTATION_AUTHORIZED`).
 
 Docker. Only Cowrie is meant to run. The `application` profile (ai-core, controller, dashboard) exists to freeze boundaries; the controller and dashboard images don't exist yet.
@@ -105,7 +106,7 @@ Cowrie JSONL ─► normalizer/follower.py LogFollower ─► normalizer/normali
 - Full-session labels are never ground truth for prefixes. The library enforces this (`GroundTruthError`).
 
 **Not wired yet.**
-- `ai_core.ingest` doesn't call the router. Phase 10 evaluated when to classify, but the policy is provisional and not activated (D-072). The Observation Builder is Phase 11.
+- `ai_core.ingest` doesn't call the router. Phase 10 evaluated when to classify, but the policy is provisional and not activated (D-072). Phase 11 (`ai_core/observations/`, `ai_core/rl/`) is offline too: nothing else in `ai_core` calls it, it reads the router result as its v1.1 dict (never importing the classifier), its controller port only records `requested`, and the reward function is Phase 12.
 - `controller/`, `dashboard/` and `deploy/` are empty placeholders.
 - There is no predictions table.
 

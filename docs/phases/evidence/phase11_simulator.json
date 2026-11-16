@@ -1,0 +1,151 @@
+{
+  "phase": 11,
+  "note": "Synthetic/offline evidence that the Phase 11 mechanics work; not evidence of deception effectiveness.",
+  "environment": {
+    "python": "3.14.4",
+    "executable": ".venv-ml/bin/python",
+    "torch_available": true
+  },
+  "config": {
+    "seed": 20261116,
+    "episodes": 500,
+    "params": {
+      "alpha": 0.1,
+      "gamma": 0.9,
+      "epsilon": 0.1
+    },
+    "jitter": 0.2,
+    "scenarios": [
+      {
+        "name": "bot_recon_burst",
+        "steps": 4,
+        "description": "Automated reconnaissance burst; model results; no risky behaviour"
+      },
+      {
+        "name": "bot_dropper",
+        "steps": 4,
+        "description": "Automated download-and-run attempt; execution and evasion labels"
+      },
+      {
+        "name": "interactive_persistence",
+        "steps": 5,
+        "description": "Slow interactive session reaching persistence; Harmless-only start"
+      },
+      {
+        "name": "classifier_outage",
+        "steps": 5,
+        "description": "Rule fallback, no rule match, failure and no classification"
+      },
+      {
+        "name": "impact_attempt",
+        "steps": 4,
+        "description": "Other, then Impact labels with a confident Harmless co-label"
+      }
+    ]
+  },
+  "reproducibility": {
+    "same_seed_log_bytes_identical": true,
+    "same_seed_log_sha256": [
+      "fe6444a66e51485297fcdc97db32c55437023c14a590b0f832d21bce2282f78e",
+      "fe6444a66e51485297fcdc97db32c55437023c14a590b0f832d21bce2282f78e"
+    ],
+    "same_seed_table_sha256": [
+      "fdd7ab58113a74ea1fe378c8d9cc44ae875f3608a11961fe1e1d88262a009010",
+      "fdd7ab58113a74ea1fe378c8d9cc44ae875f3608a11961fe1e1d88262a009010"
+    ],
+    "different_seed_log_sha256": "4a865bf5d4ad987da6b82117345874dbb3a6dc4113f96e4e0d13ef651c2012d9",
+    "different_seed_differs": true
+  },
+  "run": {
+    "seed": 20261116,
+    "episodes": 500,
+    "steps": 2200,
+    "params": {
+      "alpha": 0.1,
+      "gamma": 0.9,
+      "epsilon": 0.1
+    },
+    "reward_source": "test:scripted-step",
+    "is_project_reward": false,
+    "action_counts": {
+      "0": 208,
+      "1": 88,
+      "2": 335,
+      "3": 139,
+      "4": 206,
+      "5": 599,
+      "6": 264,
+      "7": 85,
+      "8": 276
+    },
+    "selection_modes": {
+      "exploit": 1957,
+      "explore": 243
+    },
+    "terminal_reasons": {
+      "session_closed": 500
+    },
+    "distinct_states_visited": 12,
+    "unknown_classification_steps": 300,
+    "log_sha256": "fe6444a66e51485297fcdc97db32c55437023c14a590b0f832d21bce2282f78e",
+    "table_sha256": "fdd7ab58113a74ea1fe378c8d9cc44ae875f3608a11961fe1e1d88262a009010",
+    "note": "Synthetic, open-loop scripted episodes with controlled test rewards. Evidence that the Phase 11 mechanics work, not of real-world deception effectiveness."
+  },
+  "persistence": {
+    "file": "reports/phase11/qtable.json",
+    "payload_sha256": "93d7f9d2246fe9b5f6db7ffd5cbd59755d8dbcd171c98bf3404fe7afd26c75de",
+    "reload_identical": true,
+    "reload_table_sha256": "fdd7ab58113a74ea1fe378c8d9cc44ae875f3608a11961fe1e1d88262a009010"
+  },
+  "example_transition": {
+    "episode_id": "ep-20261116-00000",
+    "scenario": "bot_recon_burst",
+    "step": 0,
+    "session_id": "sim-20261116-00000",
+    "state_id": 48,
+    "state_features": {
+      "threat_tier": "MEDIUM",
+      "session_phase": "RECON",
+      "attacker_profile": "AUTOMATED",
+      "behavioral_risk": "SAFE",
+      "engagement_depth": "SHALLOW",
+      "model_confidence": "LOW"
+    },
+    "action_id": 3,
+    "action_code": "PROFILE_B_HIGH_ENGAGEMENT",
+    "action_description": "Use a more responsive but still simulated output persona.",
+    "selection_mode": "exploit",
+    "reward": 0.0,
+    "reward_source": "test:scripted-step",
+    "next_state_id": 49,
+    "next_state_features": {
+      "threat_tier": "MEDIUM",
+      "session_phase": "RECON",
+      "attacker_profile": "AUTOMATED",
+      "behavioral_risk": "SAFE",
+      "engagement_depth": "SHALLOW",
+      "model_confidence": "HIGH"
+    },
+    "previous_q": 0.0,
+    "target": 0.0,
+    "updated_q": 0.0,
+    "terminal": false,
+    "terminal_reason": null,
+    "classification_available": true,
+    "classification_reason": null
+  },
+  "learned_greedy_actions": {
+    "0": 3,
+    "9": 4,
+    "48": 7,
+    "49": 5,
+    "52": 0,
+    "57": 8,
+    "69": 8,
+    "112": 2,
+    "116": 8,
+    "133": 7,
+    "142": 6,
+    "143": 0
+  }
+}

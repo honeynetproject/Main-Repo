@@ -1,0 +1,1908 @@
+{
+  "phase": 11,
+  "encoding": {
+    "version": "cdp-state-v1",
+    "n_states": 144,
+    "features": [
+      {
+        "name": "threat_tier",
+        "values": [
+          "LOW",
+          "MEDIUM",
+          "HIGH"
+        ]
+      },
+      {
+        "name": "session_phase",
+        "values": [
+          "RECON",
+          "EXPLOIT",
+          "PERSIST"
+        ]
+      },
+      {
+        "name": "attacker_profile",
+        "values": [
+          "AUTOMATED",
+          "HUMAN"
+        ]
+      },
+      {
+        "name": "behavioral_risk",
+        "values": [
+          "SAFE",
+          "RISKY"
+        ]
+      },
+      {
+        "name": "engagement_depth",
+        "values": [
+          "SHALLOW",
+          "DEEP"
+        ]
+      },
+      {
+        "name": "model_confidence",
+        "values": [
+          "LOW",
+          "HIGH"
+        ]
+      }
+    ]
+  },
+  "checks": {
+    "n_states": 144,
+    "unique_ids": true,
+    "ids_are_0_to_143": true,
+    "round_trip_all": true
+  },
+  "states": [
+    {
+      "state_id": 0,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 1,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 2,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 3,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 4,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 5,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 6,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 7,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 8,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 9,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 10,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 11,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 12,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 13,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 14,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 15,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 16,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 17,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 18,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 19,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 20,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 21,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 22,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 23,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 24,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 25,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 26,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 27,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 28,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 29,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 30,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 31,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 32,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 33,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 34,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 35,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 36,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 37,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 38,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 39,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 40,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 41,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 42,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 43,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 44,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 45,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 46,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 47,
+      "features": {
+        "threat_tier": "LOW",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 48,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 49,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 50,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 51,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 52,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 53,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 54,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 55,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 56,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 57,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 58,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 59,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 60,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 61,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 62,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 63,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 64,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 65,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 66,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 67,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 68,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 69,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 70,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 71,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 72,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 73,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 74,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 75,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 76,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 77,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 78,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 79,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 80,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 81,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 82,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 83,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 84,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 85,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 86,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 87,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 88,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 89,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 90,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 91,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 92,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 93,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 94,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 95,
+      "features": {
+        "threat_tier": "MEDIUM",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 96,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 97,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 98,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 99,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 100,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 101,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 102,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 103,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 104,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 105,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 106,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 107,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 108,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 109,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 110,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 111,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "RECON",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 112,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 113,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 114,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 115,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 116,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 117,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 118,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 119,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 120,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 121,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 122,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 123,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 124,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 125,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 126,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 127,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "EXPLOIT",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 128,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 129,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 130,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 131,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 132,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 133,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 134,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 135,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "AUTOMATED",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 136,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 137,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 138,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 139,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "SAFE",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 140,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 141,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "SHALLOW",
+        "model_confidence": "HIGH"
+      }
+    },
+    {
+      "state_id": 142,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "LOW"
+      }
+    },
+    {
+      "state_id": 143,
+      "features": {
+        "threat_tier": "HIGH",
+        "session_phase": "PERSIST",
+        "attacker_profile": "HUMAN",
+        "behavioral_risk": "RISKY",
+        "engagement_depth": "DEEP",
+        "model_confidence": "HIGH"
+      }
+    }
+  ],
+  "actions": {
+    "registry_version": "cdp-actions-v1",
+    "n_actions": 9,
+    "items": [
+      {
+        "action_id": 0,
+        "code": "NO_OP",
+        "name": "No-op",
+        "description": "Keep the exact current profile unchanged; no profile mutation.",
+        "effect": "none",
+        "target_profile": null,
+        "phase0_code": "NO_OP",
+        "audit_logging": "unchanged",
+        "controller_support": "not_implemented"
+      },
+      {
+        "action_id": 1,
+        "code": "RETURN_TO_SAFE_PROFILE",
+        "name": "Return-to-safe-profile",
+        "description": "Restore the predefined restricted safe baseline. Does not end or block the session.",
+        "effect": "set_profile",
+        "target_profile": "SAFE_BASELINE",
+        "phase0_code": "RETURN_TO_SAFE_PROFILE",
+        "audit_logging": "unchanged",
+        "controller_support": "not_implemented"
+      },
+      {
+        "action_id": 2,
+        "code": "PROFILE_A_DEFAULT_LOW_INTERACTION",
+        "name": "Profile A - Default/Low-Interaction",
+        "description": "Select the known baseline response profile, normally at session start.",
+        "effect": "set_profile",
+        "target_profile": "PROFILE_A",
+        "phase0_code": "PROFILE_A_DEFAULT_LOW_INTERACTION",
+        "audit_logging": "unchanged",
+        "controller_support": "not_implemented"
+      },
+      {
+        "action_id": 3,
+        "code": "PROFILE_B_HIGH_ENGAGEMENT",
+        "name": "Profile B - High-Engagement",
+        "description": "Use a more responsive but still simulated output persona.",
+        "effect": "set_profile",
+        "target_profile": "PROFILE_B",
+        "phase0_code": "PROFILE_B_HIGH_INTERACTION_AGGRESSIVE",
+        "audit_logging": "unchanged",
+        "controller_support": "not_implemented"
+      },
+      {
+        "action_id": 4,
+        "code": "PROFILE_C_DELAYED_RESPONSE",
+        "name": "Profile C - Delayed Response",
+        "description": "Apply a bounded, preconfigured response delay; the Controller enforces the maximum.",
+        "effect": "set_profile",
+        "target_profile": "PROFILE_C",
+        "phase0_code": "PROFILE_C_DELAYED_RESPONSE",
+        "audit_logging": "unchanged",
+        "controller_support": "not_implemented"
+      },
+      {
+        "action_id": 5,
+        "code": "PROFILE_D_DECOY_RICH",
+        "name": "Profile D - Decoy-Rich",
+        "description": "Expose only predefined fake files and harmless synthetic contents.",
+        "effect": "set_profile",
+        "target_profile": "PROFILE_D",
+        "phase0_code": "PROFILE_D_DECOY_RICH",
+        "audit_logging": "unchanged",
+        "controller_support": "not_implemented"
+      },
+      {
+        "action_id": 6,
+        "code": "PROFILE_E_VERBOSE_OUTPUT_TELEMETRY",
+        "name": "Profile E - Verbose Output/Telemetry",
+        "description": "Select an approved informative output/diagnostic profile. Global audit logging stays enabled.",
+        "effect": "set_profile",
+        "target_profile": "PROFILE_E",
+        "phase0_code": "PROFILE_E_VERBOSE_LOGGING",
+        "audit_logging": "unchanged",
+        "controller_support": "not_implemented"
+      },
+      {
+        "action_id": 7,
+        "code": "PROFILE_F_PERSONA_BANNER",
+        "name": "Profile F - Persona/Banner",
+        "description": "Select a coherent, preconfigured per-session persona/banner where supported.",
+        "effect": "set_profile",
+        "target_profile": "PROFILE_F",
+        "phase0_code": "PROFILE_F_MISLEADING_BANNER",
+        "audit_logging": "unchanged",
+        "controller_support": "not_implemented"
+      },
+      {
+        "action_id": 8,
+        "code": "PROFILE_G_CONTEXTUAL_RESPONSES",
+        "name": "Profile G - Contextual Responses",
+        "description": "Select from allowlisted command-response templates; no arbitrary command execution.",
+        "effect": "set_profile",
+        "target_profile": "PROFILE_G",
+        "phase0_code": "PROFILE_G_CUSTOM_COMMAND_RESPONSES",
+        "audit_logging": "unchanged",
+        "controller_support": "not_implemented"
+      }
+    ]
+  },
+  "rule_versions": {
+    "threat": "cdp-threat-v1",
+    "threat_weights": {
+      "Impact": 1.0,
+      "Persistence": 1.0,
+      "Defense Evasion": 1.0,
+      "Execution": 0.8,
+      "Discovery": 0.5,
+      "Other": 0.4,
+      "Harmless": 0.0
+    },
+    "behavior": "cdp-behavior-v1",
+    "behavior_indicators": [
+      {
+        "indicator_id": "B-DL-001",
+        "category": "download_transfer",
+        "patterns": [
+          {
+            "kind": "path",
+            "tokens": [
+              "wget"
+            ],
+            "exception": null
+          },
+          {
+            "kind": "path",
+            "tokens": [
+              "curl"
+            ],
+            "exception": null
+          },
+          {
+            "kind": "path",
+            "tokens": [
+              "tftp"
+            ],
+            "exception": null
+          },
+          {
+            "kind": "path",
+            "tokens": [
+              "ftpget"
+            ],
+            "exception": null
+          },
+          {
+            "kind": "path",
+            "tokens": [
+              "scp"
+            ],
+            "exception": null
+          }
+        ]
+      },
+      {
+        "indicator_id": "B-EX-001",
+        "category": "permission_change",
+        "patterns": [
+          {
+            "kind": "path",
+            "tokens": [
+              "chmod"
+            ],
+            "exception": null
+          }
+        ]
+      },
+      {
+        "indicator_id": "B-RM-001",
+        "category": "file_deletion",
+        "patterns": [
+          {
+            "kind": "path",
+            "tokens": [
+              "rm"
+            ],
+            "exception": null
+          }
+        ]
+      },
+      {
+        "indicator_id": "B-HI-001",
+        "category": "history_tampering",
+        "patterns": [
+          {
+            "kind": "sequence",
+            "tokens": [
+              "history",
+              "-c"
+            ],
+            "exception": null
+          },
+          {
+            "kind": "sequence",
+            "tokens": [
+              "unset",
+              "HISTFILE"
+            ],
+            "exception": null
+          },
+          {
+            "kind": "sequence",
+            "tokens": [
+              "export",
+              "HISTFILE"
+            ],
+            "exception": null
+          }
+        ]
+      },
+      {
+        "indicator_id": "B-PE-001",
+        "category": "crontab_modification",
+        "patterns": [
+          {
+            "kind": "unless_next",
+            "tokens": [
+              "crontab"
+            ],
+            "exception": "-l"
+          }
+        ]
+      },
+      {
+        "indicator_id": "B-PE-002",
+        "category": "ssh_authorized_keys",
+        "patterns": [
+          {
+            "kind": "path",
+            "tokens": [
+              ".ssh/authorizedkeys"
+            ],
+            "exception": null
+          }
+        ]
+      },
+      {
+        "indicator_id": "B-PW-001",
+        "category": "password_change",
+        "patterns": [
+          {
+            "kind": "token",
+            "tokens": [
+              "passwd"
+            ],
+            "exception": null
+          },
+          {
+            "kind": "path",
+            "tokens": [
+              "chpasswd"
+            ],
+            "exception": null
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "phase": 11,
+  "environment": {
+    "python": "3.14.4",
+    "executable": ".venv-ml/bin/python",
+    "torch_available": true
+  },
+  "note": "One run on the development VM; indicative only. Excludes classifier inference (Phase 8/9).",
+  "observation_build": {
+    "n": 2000,
+    "p50_us": 75.35,
+    "p95_us": 146.65,
+    "max_us": 284.41
+  },
+  "action_select": {
+    "n": 2000,
+    "p50_us": 4.31,
+    "p95_us": 7.6,
+    "max_us": 44.43
+  },
+  "q_update": {
+    "n": 2000,
+    "p50_us": 4.13,
+    "p95_us": 6.67,
+    "max_us": 69.69
+  },
+  "pipeline_decide": {
+    "n": 2000,
+    "p50_us": 105.95,
+    "p95_us": 197.06,
+    "max_us": 387.76
+  },
+  "qtable_save": {
+    "n": 20,
+    "p50_us": 640.28,
+    "p95_us": 932.52,
+    "max_us": 993.99
+  },
+  "qtable_load": {
+    "n": 20,
+    "p50_us": 1302.71,
+    "p95_us": 1592.08,
+    "max_us": 1722.75
+  },
+  "qtable_file_bytes": 10856,
+  "simulator": {
+    "episodes": 500,
+    "steps": 2200,
+    "seconds": 0.366,
+    "steps_per_second": 6019.1
+  }
+}

@@ -100,9 +100,13 @@ Provides one stable classification interface. It loads the existing trained mode
 
 Maps validated classification output and session behaviour to the approved six-feature state representation. It keeps risk distinct from model confidence and handles multi-label predictions according to a documented rule.
 
+*Implemented in Phase 11* (`ai_core/observations/`; rules D-095 to D-101 and D-109; contract `docs/RL_OBSERVATION_QLEARNING.md`). It reads the Phase 7 session row and the classification result as its schema v1.1 dict, so it never imports the classifier package. A missing, failed or invalid classification becomes an explicit "no usable classification" state within the 144, never Harmless. It emits the Phase 0 `observation` v1.0 record plus a separate derivation record.
+
 ### 3.5 Tabular Q-learning agent
 
 Uses the 144-state discrete space and nine approved action IDs. It returns a decision record. It does not execute operating-system commands, modify Cowrie directly, terminate a session, or perform IP blocking.
+
+*Implemented in Phase 11* (`ai_core/rl/`; D-102 to D-108 and D-110). It provides epsilon-greedy selection over all nine actions in every state, the Bellman update, a checksummed JSON Q-table under `STATE_DIR`, and an offline scripted simulator. Rewards arrive through an interface; the project reward function is Phase 12. Each decision becomes a Phase 0 `action-request` handed to a controller port. Until Phase 13 that port only records the request with status `requested`. Phase 11 is offline: it is not connected to `ai_core.ingest`.
 
 ### 3.6 Controller and Safety Guard
 
@@ -135,7 +139,7 @@ The dashboard reads platform data through FastAPI endpoints and displays source/
 11. In parallel, the Safety Guard checks its independent containment rules. If a containment trigger fires, the controller marks the session contained, requests a per-session disconnect, requests a scoped source-IP block from the Ubuntu firewall executor, verifies the results, and records the containment event.
 12. The dashboard displays the session and action/containment lifecycle. Closed-session data can be used to produce STIX 2.1 and PDF reports.
 
-The sequence above describes the target flow. Phase 7 implements only the event follower, normalizer, and session store/manager; classifier, RL, controller and containment integration belong to later phases.
+The sequence above describes the target flow. Phase 7 implements only the event follower, normalizer, and session store/manager; classifier, RL, controller and containment integration belong to later phases. Phases 8–9 implement step 7 as a library, and Phase 11 implements steps 8–9 offline. None of them is wired into live ingestion yet.
 
 ## 5. Incremental session model
 
