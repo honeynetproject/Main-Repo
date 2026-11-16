@@ -1,0 +1,191 @@
+{
+  "generated_at": "2026-11-16T12:00:00+00:00",
+  "environment": {
+    "python": "3.14.4",
+    "executable": ".venv-ml/bin/python"
+  },
+  "note": "Offline evidence of the Phase 13 controller mechanics with an in-memory adapter double; not evidence that any profile changes Cowrie behaviour (no verified mechanism exists).",
+  "controller": {
+    "controller_version": "cdp-controller-v1",
+    "result_schema_version": "1.0",
+    "adapter": {
+      "name": "cowrie-unverified",
+      "version": "1.0",
+      "mechanism": "none",
+      "cowrie_version": "3.1.5 (pinned by digest in compose.yaml)"
+    },
+    "initial_profile": "PROFILE_A",
+    "initial_profile_source": "assumed_initial",
+    "max_request_age_s": 60.0,
+    "clock_skew_s": 5.0,
+    "adapter_deadline_s": 5.0,
+    "allowlist": [
+      {
+        "action_id": 1,
+        "action_code": "RETURN_TO_SAFE_PROFILE",
+        "profile": "SAFE_BASELINE",
+        "meaning": "Restore the predefined restricted safe baseline. Does not end or block the session.",
+        "support": "unverified",
+        "adapter": null,
+        "mechanism": null
+      },
+      {
+        "action_id": 2,
+        "action_code": "PROFILE_A_DEFAULT_LOW_INTERACTION",
+        "profile": "PROFILE_A",
+        "meaning": "Select the known baseline response profile, normally at session start.",
+        "support": "unverified",
+        "adapter": null,
+        "mechanism": null
+      },
+      {
+        "action_id": 3,
+        "action_code": "PROFILE_B_HIGH_ENGAGEMENT",
+        "profile": "PROFILE_B",
+        "meaning": "Use a more responsive but still simulated output persona.",
+        "support": "unverified",
+        "adapter": null,
+        "mechanism": null
+      },
+      {
+        "action_id": 4,
+        "action_code": "PROFILE_C_DELAYED_RESPONSE",
+        "profile": "PROFILE_C",
+        "meaning": "Apply a bounded, preconfigured response delay; the Controller enforces the maximum.",
+        "support": "unverified",
+        "adapter": null,
+        "mechanism": null
+      },
+      {
+        "action_id": 5,
+        "action_code": "PROFILE_D_DECOY_RICH",
+        "profile": "PROFILE_D",
+        "meaning": "Expose only predefined fake files and harmless synthetic contents.",
+        "support": "unverified",
+        "adapter": null,
+        "mechanism": null
+      },
+      {
+        "action_id": 6,
+        "action_code": "PROFILE_E_VERBOSE_OUTPUT_TELEMETRY",
+        "profile": "PROFILE_E",
+        "meaning": "Select an approved informative output/diagnostic profile. Global audit logging stays enabled.",
+        "support": "unverified",
+        "adapter": null,
+        "mechanism": null
+      },
+      {
+        "action_id": 7,
+        "action_code": "PROFILE_F_PERSONA_BANNER",
+        "profile": "PROFILE_F",
+        "meaning": "Select a coherent, preconfigured per-session persona/banner where supported.",
+        "support": "unverified",
+        "adapter": null,
+        "mechanism": null
+      },
+      {
+        "action_id": 8,
+        "action_code": "PROFILE_G_CONTEXTUAL_RESPONSES",
+        "profile": "PROFILE_G",
+        "meaning": "Select from allowlisted command-response templates; no arbitrary command execution.",
+        "support": "unverified",
+        "adapter": null,
+        "mechanism": null
+      }
+    ]
+  },
+  "results": [
+    {
+      "action_id": 0,
+      "action_code": "NO_OP",
+      "status": "applied",
+      "result_code": "no_op",
+      "adapter_invoked": false,
+      "profile_applied": false,
+      "active_profile": "PROFILE_A"
+    },
+    {
+      "action_id": 1,
+      "action_code": "RETURN_TO_SAFE_PROFILE",
+      "status": "rejected",
+      "result_code": "profile_unsupported",
+      "adapter_invoked": false,
+      "profile_applied": false,
+      "active_profile": "PROFILE_A"
+    },
+    {
+      "action_id": 2,
+      "action_code": "PROFILE_A_DEFAULT_LOW_INTERACTION",
+      "status": "rejected",
+      "result_code": "profile_unsupported",
+      "adapter_invoked": false,
+      "profile_applied": false,
+      "active_profile": "PROFILE_A"
+    },
+    {
+      "action_id": 3,
+      "action_code": "PROFILE_B_HIGH_ENGAGEMENT",
+      "status": "rejected",
+      "result_code": "profile_unsupported",
+      "adapter_invoked": false,
+      "profile_applied": false,
+      "active_profile": "PROFILE_A"
+    },
+    {
+      "action_id": 4,
+      "action_code": "PROFILE_C_DELAYED_RESPONSE",
+      "status": "rejected",
+      "result_code": "profile_unsupported",
+      "adapter_invoked": false,
+      "profile_applied": false,
+      "active_profile": "PROFILE_A"
+    },
+    {
+      "action_id": 5,
+      "action_code": "PROFILE_D_DECOY_RICH",
+      "status": "rejected",
+      "result_code": "profile_unsupported",
+      "adapter_invoked": false,
+      "profile_applied": false,
+      "active_profile": "PROFILE_A"
+    },
+    {
+      "action_id": 6,
+      "action_code": "PROFILE_E_VERBOSE_OUTPUT_TELEMETRY",
+      "status": "rejected",
+      "result_code": "profile_unsupported",
+      "adapter_invoked": false,
+      "profile_applied": false,
+      "active_profile": "PROFILE_A"
+    },
+    {
+      "action_id": 7,
+      "action_code": "PROFILE_F_PERSONA_BANNER",
+      "status": "rejected",
+      "result_code": "profile_unsupported",
+      "adapter_invoked": false,
+      "profile_applied": false,
+      "active_profile": "PROFILE_A"
+    },
+    {
+      "action_id": 8,
+      "action_code": "PROFILE_G_CONTEXTUAL_RESPONSES",
+      "status": "rejected",
+      "result_code": "profile_unsupported",
+      "adapter_invoked": false,
+      "profile_applied": false,
+      "active_profile": "PROFILE_A"
+    }
+  ],
+  "profile_state": {
+    "session_id": "307491d7cd54",
+    "active_profile": "PROFILE_A",
+    "last_valid_profile": "PROFILE_A",
+    "source": "assumed_initial",
+    "uncertain": false,
+    "applied_count": 0,
+    "last_decision_id": null,
+    "updated_at": null
+  },
+  "summary": "No-op applied; every profile action rejected as profile_unsupported; nothing reported applied"
+}

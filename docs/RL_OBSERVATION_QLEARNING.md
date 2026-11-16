@@ -32,7 +32,7 @@ decision.submission.status                        # always "requested" in Phase 
 | `QLearningAgent.select_action(state)` / `.update(s, a, r, s', terminal)` | `rl/agent.py` | ε-greedy and Bellman update |
 | `save_qtable` / `load_qtable` / `load_or_create` | `rl/store.py` | `cdp-qtable` v1 JSON |
 | `RewardSource` and test sources | `rl/reward.py` | Interface and test sources. The project reward is `rl/intent_reward.py` (Phase 12, `docs/REWARD_FUNCTION.md`) |
-| `ActionRequest`, `ControllerPort`, `RecordingControllerPort` | `rl/controller_port.py` | Phase 13 supplies the real port |
+| `ActionRequest`, `ControllerPort`, `RecordingControllerPort` | `rl/controller_port.py` | Phase 13 supplies the real port, `controller.ExecutingControllerPort` (`docs/CONTROLLER_ACTION_EXECUTION.md`); the default stays the recording port |
 | `DecisionPipeline.decide(row, classification)` | `rl/pipeline.py` | Holds per-session carry-over in memory |
 | `run_simulation(seed=..., episodes=...)` | `rl/simulator.py`, `rl/scenarios.py` | Offline scripted episodes |
 
@@ -121,7 +121,7 @@ State 0 is LOW/RECON/AUTOMATED/SAFE/SHALLOW/LOW; state 143 is HIGH/PERSIST/HUMAN
 - No-op, `SAFE_BASELINE` and `PROFILE_A` are three distinct outcomes.
 - No action takes parameters (`{}` only), so no action can carry a command string.
 - Every action leaves audit logging unchanged.
-- Every entry is `controller_support: not_implemented` until Phase 13 binds each profile key to verified Cowrie behaviour.
+- Every entry is `controller_support: not_implemented` until a profile key is bound to verified Cowrie behaviour. Phase 13 found no verified mechanism in the pinned deployment, so the flag stays.
 - **Containment is not an action** (D-029). Nothing blocks a source IP, ends or disconnects a session, changes firewall rules, or requests or vetoes containment.
 
 ## 7. Q-learning
@@ -177,5 +177,5 @@ State 0 is LOW/RECON/AUTOMATED/SAFE/SHALLOW/LOW; state 143 is HIGH/PERSIST/HUMAN
 3. **The model reads only the first 128 tokens,** so after about 15 commands threat, phase and confidence stop changing; only profile, risk and depth evolve. Early prefixes are often Harmless (Phase 10).
 4. **Not connected to live ingestion.** A cadence decision (D-072 / Policy C) and records for predictions and decisions are needed first. Carry-over memory is per process and not persisted.
 5. **Behavioural indicators are command-token only**, with the glued-token and read-also-counts limits above. Event-type indicators need the Cowrie event names verified first.
-6. **No action is applied.** The recording port reports `requested`; Phase 13 must implement and verify each profile.
+6. **No action is applied by default.** The recording port reports `requested`. Phase 13's `controller.ExecutingControllerPort` reports the controller's final status instead, but no profile has a verified Cowrie binding, so profile actions are rejected as `profile_unsupported` and only No-op is applied (`docs/CONTROLLER_ACTION_EXECUTION.md`).
 7. **The simulator is synthetic and open-loop** with test rewards. Its Q-values are not a trained policy.

@@ -1,0 +1,84 @@
+{
+  "generated_at": "2026-11-16T12:00:00+00:00",
+  "environment": {
+    "python": "3.14.4",
+    "executable": ".venv-ml/bin/python"
+  },
+  "note": "Offline evidence of the Phase 13 controller mechanics with an in-memory adapter double; not evidence that any profile changes Cowrie behaviour (no verified mechanism exists).",
+  "cowrie_audit": {
+    "cowrie_source": "https://github.com/cowrie/cowrie/tree/v3.1.5",
+    "audited_on": "2026-11-16",
+    "deployment": {
+      "image": "cowrie/cowrie:3.1.5 pinned by digest (compose.yaml)",
+      "volumes": {
+        "./data/cowrie/var": "/cowrie/cowrie-git/var (rw)",
+        "./data/cowrie/etc": "/cowrie/cowrie-git/etc (ro)"
+      },
+      "operator_config": "data/cowrie/etc/cowrie.cfg sets only [honeypot] auth_class = UserDB",
+      "txtcmds_path": "txtcmds (bundled default, relative to /cowrie/cowrie-git; not a mounted volume)",
+      "contents_path": "unset (all file contents come from the bundled fs.pickle)",
+      "image_user": "999:999 (distroless runtime; no shell)",
+      "exposed_ports": "2222 (SSH) and 2223 (Telnet, disabled by default); no administrative API"
+    },
+    "findings": [
+      {
+        "id": "CW-1",
+        "file": "src/cowrie/core/config.py",
+        "fact": "CowrieConfig is built once at import (readConfigFile(get_config_path())); environment overrides are read from the process environment; there is no reload, signal or API",
+        "consequence": "a cowrie.cfg change takes effect only after a restart"
+      },
+      {
+        "id": "CW-2",
+        "file": "src/cowrie/shell/protocol.py getCommand",
+        "fact": "implemented commands win; otherwise, if the path exists in the pickle filesystem, an operator file under txtcmds_path is read at each lookup, then the bundled txtcmds",
+        "consequence": "operator txtcmds files take effect at the next command without a restart, but globally for every session, and only for commands Cowrie does not implement in Python"
+      },
+      {
+        "id": "CW-3",
+        "file": "src/cowrie/shell/server.py CowrieServer.__init__",
+        "fact": "hostname and arch are read from CowrieConfig when a server is created",
+        "consequence": "the persona hostname is static per process; no per-session persona"
+      },
+      {
+        "id": "CW-4",
+        "file": "src/cowrie/shell/fs.py HoneyPotFilesystem.__init__",
+        "fact": "the pickle is loaded per session; contents_path (unset here) is read from CowrieConfig and walked at session start",
+        "consequence": "decoy file contents need contents_path set (config change + restart) and the paths must already exist in the pickle"
+      },
+      {
+        "id": "CW-5",
+        "file": "src/cowrie/ssh/factory.py startFactory",
+        "fact": "the SSH version banner is read from CowrieConfig when the factory starts",
+        "consequence": "the banner is static per process"
+      },
+      {
+        "id": "CW-6",
+        "file": "src/cowrie/shell/*.py",
+        "fact": "no response-delay option exists (callLater is used only by self-pacing commands such as ping or sleep)",
+        "consequence": "Profile C has no mechanism without a Cowrie code change"
+      },
+      {
+        "id": "CW-7",
+        "file": "docker/Dockerfile",
+        "fact": "runtime image is distroless python3, user 999:999, volumes var and etc only, no control endpoint",
+        "consequence": "nothing outside the container can address one session; a per-session adapter needs a custom extension in the image (phase0_contracts/contracts/openapi.yaml marks /internal/v1/sessions/{id}/actions as not supplied by stock Cowrie)"
+      },
+      {
+        "id": "CW-8",
+        "file": "src/cowrie/core/auth.py UserDB",
+        "fact": "etc/userdb.txt is read per authentication attempt",
+        "consequence": "credential behaviour could change at runtime, but credentials are out of scope for every profile (specification section 3.3)"
+      }
+    ],
+    "conclusion": "The pinned deployment offers no supported runtime mechanism that changes one session's deception behaviour, and the repository defines no concrete Cowrie settings for SAFE_BASELINE or profiles A-G. Phase 13 therefore ships the controller with an adapter that verifies no profile; profile actions are rejected as unsupported, never reported applied.",
+    "repository_checks": {
+      "compose_image": "cowrie/cowrie:3.1.5@sha256:797d45ca8823d313bec0994232b982f3b99412d4e68e234608d6c1f78d32e3fe",
+      "compose_mounts_etc_read_only": true,
+      "compose_mounts_txtcmds_or_honeyfs": false,
+      "operator_cfg_sections": [
+        "honeypot"
+      ],
+      "operator_cfg_sets_txtcmds_or_contents_path": false
+    }
+  }
+}

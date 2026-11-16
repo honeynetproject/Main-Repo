@@ -114,9 +114,13 @@ Uses the 144-state discrete space and nine approved action IDs. It returns a dec
 
 The Controller validates each requested action against the session state, action allowlist, parameters, expiry, and idempotency requirements. It records request and final execution status separately. The Safety Guard independently evaluates configured hard safety conditions. A safety decision must remain available even if DistilBERT or the rule classifier is unavailable.
 
+*Implemented in Phase 13 (controller core)* (`controller/`; contract `docs/CONTROLLER_ACTION_EXECUTION.md`). `RLController` re-validates each Phase 0 `action-request` (structure, idempotency key, decision-ID reuse, age, session status read from the Phase 7 database, resolution through the Phase 11 registry, allowlist), records the request and the final result separately (`action-result` v1.0; final statuses `applied`, `rejected`, `failed`, `expired`; `accepted` is never reported as applied), tracks each session's active profile apart from the Q-table, restores the last valid profile after a partial failure, and fails closed. `ExecutingControllerPort` plugs it into the Phase 11 pipeline in place of the recording port. It is a library, not the `controller` service: no REST API, no image, not wired into ingestion. The Safety Guard is not implemented and D-033 stays open.
+
 ### 3.7 Cowrie adapter
 
 Maps an approved action ID to a preconfigured per-session behaviour change. The exact bridge must be implemented against the selected Cowrie version. Begin with no-op and one verified behaviour change; do not assume Cowrie's JSON output interface can mutate live sessions.
+
+*Phase 13 audit* (`docs/CONTROLLER_ACTION_EXECUTION.md` section 6): the pinned Cowrie 3.1.5 deployment offers no supported runtime mechanism for a per-session behaviour change (configuration read once at start-up; hostname, SSH banner and honeyfs contents static; no response-delay feature; no control API; operator `txtcmds` files global and not mounted), and the repository defines no concrete Cowrie settings for `SAFE_BASELINE` or Profiles A–G. The only adapter shipped is `UnverifiedCowrieAdapter`, which verifies no profile: profile actions are rejected as `profile_unsupported`, never reported applied, and No-op is applied. A verified adapter needs an approved mechanism and profile definitions first (Phase 13 report, section 5).
 
 ### 3.8 Ubuntu firewall executor
 
@@ -141,7 +145,7 @@ The dashboard reads platform data through FastAPI endpoints and displays source/
 11. In parallel, the Safety Guard checks its independent containment rules. If a containment trigger fires, the controller marks the session contained, requests a per-session disconnect, requests a scoped source-IP block from the Ubuntu firewall executor, verifies the results, and records the containment event.
 12. The dashboard displays the session and action/containment lifecycle. Closed-session data can be used to produce STIX 2.1 and PDF reports.
 
-The sequence above describes the target flow. Phase 7 implements only the event follower, normalizer, and session store/manager; classifier, RL, controller and containment integration belong to later phases. Phases 8–9 implement step 7 as a library, Phase 11 implements steps 8–9 offline, and Phase 12 adds the reward for step 9 offline. None of them is wired into live ingestion yet.
+The sequence above describes the target flow. Phase 7 implements only the event follower, normalizer, and session store/manager; classifier, RL, controller and containment integration belong to later phases. Phases 8–9 implement step 7 as a library, Phase 11 implements steps 8–9 offline, Phase 12 adds the reward for step 9 offline, and Phase 13 implements the controller of step 10 as a library with no verified Cowrie adapter (profile actions are rejected as unsupported). None of them is wired into live ingestion yet.
 
 ## 5. Incremental session model
 

@@ -112,11 +112,13 @@ def test_no_other_component_imports_the_classifier():
     assert "depends_on" not in compose and "healthcheck" not in compose   # no service gated on ai-core/model health
 
 
-def test_dashboard_controller_and_safety_guard_are_not_implemented_yet():
-    # Recorded so the report cannot over-claim: these components exist only as placeholders.
-    for d in ("controller", "dashboard"):
-        assert [p.name for p in (ROOT / d).iterdir()] == [".gitkeep"]
-    assert not list(ROOT.glob("ai_core/**/safety*")) and not list(ROOT.glob("ai_core/**/containment*"))
+def test_dashboard_and_safety_guard_are_not_implemented_yet():
+    # Recorded so the report cannot over-claim. The dashboard exists only as a placeholder. Phase 13 implemented
+    # the controller *library* in controller/ (no service image, no verified Cowrie adapter; see
+    # docs/CONTROLLER_ACTION_EXECUTION.md); the Safety Guard and containment remain unimplemented everywhere.
+    assert [p.name for p in (ROOT / "dashboard").iterdir()] == [".gitkeep"]
+    for pkg in ("ai_core", "controller"):
+        assert not list(ROOT.glob(f"{pkg}/**/safety*")) and not list(ROOT.glob(f"{pkg}/**/containment*"))
 
 
 def test_classifier_package_has_no_action_network_or_storage_capability():

@@ -1,0 +1,444 @@
+"""Phase 13: the RL Controller (D-030, D-031, D-103, D-110; specification sections 3.1, 3.2, 3.4, 3.5).
+
+Lifecycle of one request (``RLController.submit``):
+
+    requested -> accepted -> applied | failed
+              -> rejected            (malformed, unknown, unsupported, unknown session, fail-closed state)
+              -> expired             (request too old, or the session already closed)
+
+The controller re-validates every request itself (it does not trust the caller), answers a repeated
+idempotency key with the stored result without touching the adapter, resolves the action through
+the Phase 11 registry, applies only a profile whose binding the adapter has verified, records the
+request and the final result separately, and tracks each session's active profile apart from the
+Q-table. No-op keeps the active profile and never calls the adapter. Return-to-safe-profile selects
+``SAFE_BASELINE``, which is neither No-op nor ``PROFILE_A``. A rejected, failed or expired request
+never changes the active profile; a failure that may have left Cowrie half-changed triggers one
+restore of the last valid profile, and if that fails the session is marked uncertain and only
+No-op and Return-to-safe-profile are accepted for it until the baseline is restored (fail closed).
+
+Nothing here blocks, disconnects or contains anything (D-029): the only operation the controller
+can perform is ``adapter.apply_profile(session_id, profile)``.
+"""
+from __future__ import annotations
+
+import re
+import threading
+import time
+from dataclasses import dataclass, replace
+from datetime import datetime, timezone
+from typing import Callable, Dict, List, Mapping, Optional, Tuple
+
+from ai_core.rl.actions import EFFECT_NONE, EFFECT_SET_PROFILE, PROFILES, REGISTRY, SAFE_BASELINE, ActionRegistry
+from ai_core.rl.controller_port import ActionRequest, ActionRequestError
+from ai_core.rl.intent_reward import DEFAULT_CONFIG
+
+from .adapter import (CODE_ADAPTER_ERROR, CODE_ADAPTER_TIMEOUT, CODE_ADAPTER_UNAVAILABLE, AdapterOutcome,
+                      UnverifiedCowrieAdapter)
+from .audit import AuditSink, MemoryAuditSink, safe_code
+from .profiles import ProfileBinding, bindings, check_supported, validate_profile
+from .session_status import SESSION_ACTIVE, SESSION_CLOSED, SESSION_STATUSES
+
+CONTROLLER_VERSION = "cdp-controller-v1"
+RESULT_SCHEMA_VERSION = "1.0"          # phase0_contracts/schemas/action-result.schema.json
+
+STATUS_REQUESTED = "requested"
+STATUS_ACCEPTED = "accepted"
+STATUS_APPLIED = "applied"
+STATUS_REJECTED = "rejected"
+STATUS_FAILED = "failed"
+STATUS_EXPIRED = "expired"
+FINAL_STATUSES = (STATUS_APPLIED, STATUS_REJECTED, STATUS_FAILED, STATUS_EXPIRED)   # == intent_reward.OUTCOMES
+REQUEST_STATUSES = (STATUS_ACCEPTED, STATUS_REJECTED, STATUS_EXPIRED)
+
+CODE_NO_OP = "no_op"
+CODE_PROFILE_APPLIED = "profile_applied"
+CODE_PROFILE_ALREADY_ACTIVE = "profile_already_active"
+CODE_MALFORMED_REQUEST = "malformed_request"
+CODE_DECISION_ID_REUSED = "decision_id_reused"
+CODE_REQUEST_TIMESTAMP_INVALID = "request_timestamp_invalid"
+CODE_REQUEST_EXPIRED = "request_expired"
+CODE_SESSION_UNKNOWN = "session_unknown"
+CODE_SESSION_CLOSED = "session_closed"
+CODE_SESSION_STATUS_UNAVAILABLE = "session_status_unavailable"
+CODE_SESSION_STATUS_INVALID = "session_status_invalid"
+CODE_PROFILE_UNSUPPORTED = "profile_unsupported"
+CODE_PROFILE_STATE_UNCERTAIN = "profile_state_uncertain"
+CODE_ADAPTER_VERIFICATION_MISMATCH = "adapter_verification_mismatch"
+RESULT_CODES = (CODE_NO_OP, CODE_PROFILE_APPLIED, CODE_PROFILE_ALREADY_ACTIVE, CODE_MALFORMED_REQUEST,
+                CODE_DECISION_ID_REUSED, CODE_REQUEST_TIMESTAMP_INVALID, CODE_REQUEST_EXPIRED, CODE_SESSION_UNKNOWN,
+                CODE_SESSION_CLOSED, CODE_SESSION_STATUS_UNAVAILABLE, CODE_SESSION_STATUS_INVALID,
+                CODE_PROFILE_UNSUPPORTED, CODE_PROFILE_STATE_UNCERTAIN, CODE_ADAPTER_ERROR, CODE_ADAPTER_UNAVAILABLE,
+                CODE_ADAPTER_TIMEOUT, CODE_ADAPTER_VERIFICATION_MISMATCH)
+ROLLBACK_RESTORED = "restored"
+ROLLBACK_FAILED = "failed"
+
+PROFILE_SOURCE_ASSUMED = "assumed_initial"   # D-113's start-of-episode assumption, not an observation
+PROFILE_SOURCE_APPLIED = "applied"           # last set by a verified adapter application
+
+DEFAULT_MAX_REQUEST_AGE_S = 60.0      # provisional operational parameter (report section 4)
+DEFAULT_CLOCK_SKEW_S = 5.0
+DEFAULT_ADAPTER_DEADLINE_S = 5.0
+MAX_REASON_CODES = 32
+SAFE_KEY_RE = re.compile(r"^[A-Za-z0-9_.:-]{8,120}$")
+SAFE_UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+class ControllerConfigError(ValueError):
+    """The controller was constructed with an unusable adapter, status source or parameter."""
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _iso(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def _safe(value, pattern: re.Pattern) -> Optional[str]:
+    return value if isinstance(value, str) and pattern.match(value) else None
+
+
+@dataclass(frozen=True)
+class SessionProfileState:
+    """The profile the controller believes is in effect for one session, kept apart from the Q-table."""
+    session_id: str
+    active_profile: str
+    last_valid_profile: str
+    source: str                      # PROFILE_SOURCE_ASSUMED | PROFILE_SOURCE_APPLIED
+    uncertain: bool = False          # a failed restore: only No-op and Return-to-safe-profile accepted
+    applied_count: int = 0
+    last_decision_id: Optional[str] = None
+    updated_at: Optional[str] = None
+
+    def to_dict(self) -> dict:
+        return {"session_id": self.session_id, "active_profile": self.active_profile,
+                "last_valid_profile": self.last_valid_profile, "source": self.source, "uncertain": self.uncertain,
+                "applied_count": self.applied_count, "last_decision_id": self.last_decision_id,
+                "updated_at": self.updated_at}
+
+
+@dataclass(frozen=True)
+class ActionResult:
+    """The controller's record of one request and its final outcome (action-result v1.0)."""
+    decision_id: Optional[str]
+    idempotency_key: Optional[str]
+    session_id: Optional[str]
+    episode_id: Optional[str]
+    action_id: Optional[int]
+    action_code: Optional[str]
+    requested_profile: Optional[str]
+    previous_profile: Optional[str]
+    active_profile: Optional[str]
+    request_status: str
+    status: str
+    result_code: str
+    result_message: Optional[str]
+    profile_applied: bool
+    profile_changed: bool
+    adapter_invoked: bool
+    adapter_name: str
+    adapter_version: str
+    adapter_code: Optional[str]
+    rollback: Optional[str]
+    requested_at: Optional[str]
+    received_at: str
+    completed_at: str
+    schema_version: str = RESULT_SCHEMA_VERSION
+    controller_version: str = CONTROLLER_VERSION
+
+    def __post_init__(self):
+        if self.request_status not in REQUEST_STATUSES or self.status not in FINAL_STATUSES:
+            raise ValueError("invalid lifecycle status")
+        if self.result_code not in RESULT_CODES:
+            raise ValueError("invalid result code")
+        if self.status == STATUS_APPLIED and self.request_status != STATUS_ACCEPTED:
+            raise ValueError("only an accepted request can be applied (D-031)")
+        if self.status == STATUS_FAILED and self.request_status != STATUS_ACCEPTED:
+            raise ValueError("only an accepted request can fail")
+        if self.status in (STATUS_REJECTED, STATUS_EXPIRED) and self.request_status != self.status:
+            raise ValueError("a rejected or expired request has that request status")
+        if self.profile_applied and self.status != STATUS_APPLIED:
+            raise ValueError("profile_applied requires status applied")
+        if self.profile_changed and not self.profile_applied:
+            raise ValueError("the profile cannot change without being applied")
+        if self.rollback not in (None, ROLLBACK_RESTORED, ROLLBACK_FAILED):
+            raise ValueError("invalid rollback value")
+
+    def to_dict(self) -> dict:
+        return {"schema_version": self.schema_version, "controller_version": self.controller_version,
+                "decision_id": self.decision_id, "idempotency_key": self.idempotency_key,
+                "session_id": self.session_id, "episode_id": self.episode_id, "action_id": self.action_id,
+                "action_code": self.action_code, "requested_profile": self.requested_profile,
+                "previous_profile": self.previous_profile, "active_profile": self.active_profile,
+                "request_status": self.request_status, "status": self.status, "result_code": self.result_code,
+                "result_message": self.result_message, "profile_applied": self.profile_applied,
+                "profile_changed": self.profile_changed, "adapter_invoked": self.adapter_invoked,
+                "adapter_name": self.adapter_name, "adapter_version": self.adapter_version,
+                "adapter_code": self.adapter_code, "rollback": self.rollback, "requested_at": self.requested_at,
+                "received_at": self.received_at, "completed_at": self.completed_at}
+
+
+class RLController:
+    def __init__(self, adapter=None, *, session_status, audit: Optional[AuditSink] = None,
+                 registry: ActionRegistry = REGISTRY, initial_profile: str = DEFAULT_CONFIG.initial_profile,
+                 max_request_age_s: float = DEFAULT_MAX_REQUEST_AGE_S, clock_skew_s: float = DEFAULT_CLOCK_SKEW_S,
+                 adapter_deadline_s: float = DEFAULT_ADAPTER_DEADLINE_S,
+                 clock: Callable[[], datetime] = _utc_now):
+        adapter = UnverifiedCowrieAdapter() if adapter is None else adapter
+        for attr in ("name", "version", "mechanism"):
+            if not safe_code(getattr(adapter, attr, None)):
+                raise ControllerConfigError(f"adapter.{attr} must be a short safe code")
+        if not callable(getattr(adapter, "supported_profiles", None)) or not callable(getattr(adapter, "apply_profile", None)):
+            raise ControllerConfigError("adapter must provide supported_profiles() and apply_profile()")
+        try:
+            self._supported = check_supported(adapter.supported_profiles())
+        except ValueError as e:
+            raise ControllerConfigError(f"adapter claims an invalid profile: {e}") from None
+        if not callable(getattr(session_status, "status", None)):
+            raise ControllerConfigError("session_status must provide status(session_id)")
+        try:
+            self._initial_profile = validate_profile(initial_profile)
+        except ValueError as e:
+            raise ControllerConfigError(str(e)) from None
+        for name, value in (("max_request_age_s", max_request_age_s), ("clock_skew_s", clock_skew_s),
+                            ("adapter_deadline_s", adapter_deadline_s)):
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or not (0 < value < 86400):
+                raise ControllerConfigError(f"{name} must be a number of seconds in (0, 86400)")
+        self.adapter = adapter
+        self.registry = registry
+        self.audit: AuditSink = audit if audit is not None else MemoryAuditSink()
+        self._session_status = session_status
+        self._max_age = float(max_request_age_s)
+        self._skew = float(clock_skew_s)
+        self._deadline = float(adapter_deadline_s)
+        self._clock = clock
+        self._bindings = bindings(self._supported, adapter.name, adapter.mechanism, registry)
+        self._lock = threading.Lock()
+        self._results: List[ActionResult] = []
+        self._by_key: Dict[str, ActionResult] = {}
+        self._by_decision: Dict[str, ActionResult] = {}
+        self._states: Dict[str, SessionProfileState] = {}
+
+    # ---- read side ------------------------------------------------------------------------------
+
+    @property
+    def allowlist(self) -> Tuple[ProfileBinding, ...]:
+        return self._bindings
+
+    @property
+    def supported_profiles(self) -> frozenset:
+        return self._supported
+
+    @property
+    def results(self) -> Tuple[ActionResult, ...]:
+        return tuple(self._results)
+
+    def result(self, decision_id: str) -> Optional[ActionResult]:
+        return self._by_decision.get(decision_id)
+
+    def profile_state(self, session_id: str) -> SessionProfileState:
+        return self._states.get(session_id) or SessionProfileState(session_id, self._initial_profile,
+                                                                     self._initial_profile, PROFILE_SOURCE_ASSUMED)
+
+    def describe(self) -> dict:
+        return {"controller_version": CONTROLLER_VERSION, "result_schema_version": RESULT_SCHEMA_VERSION,
+                "adapter": {"name": self.adapter.name, "version": self.adapter.version,
+                            "mechanism": self.adapter.mechanism,
+                            "cowrie_version": getattr(self.adapter, "cowrie_version", None)},
+                "initial_profile": self._initial_profile, "initial_profile_source": PROFILE_SOURCE_ASSUMED,
+                "max_request_age_s": self._max_age, "clock_skew_s": self._skew,
+                "adapter_deadline_s": self._deadline, "allowlist": [b.to_dict() for b in self._bindings]}
+
+    # ---- the lifecycle --------------------------------------------------------------------------
+
+    def submit(self, request, *, episode_id: Optional[str] = None) -> ActionResult:
+        """Validate, resolve and (when allowed) apply one request. Never raises for a bad request."""
+        with self._lock:
+            return self._submit(request, episode_id)
+
+    def _submit(self, request, episode_id) -> ActionResult:  # noqa: C901 - one check per block, in order
+        received = self._clock()
+        if episode_id is not None and not safe_code(episode_id):
+            episode_id = None
+        try:
+            req = self._coerce(request)
+        except ActionRequestError as e:
+            return self._reject_malformed(request, episode_id, received, str(e))
+
+        stored = self._by_key.get(req.idempotency_key)
+        if stored is not None:
+            self.audit.append({"record": "duplicate_request", "controller_version": CONTROLLER_VERSION,
+                               "decision_id": req.decision_id, "idempotency_key": req.idempotency_key,
+                               "original_decision_id": stored.decision_id, "received_at": _iso(received)})
+            return stored
+        self.audit.append({"record": "action_request", "controller_version": CONTROLLER_VERSION,
+                           "received_at": _iso(received), "episode_id": episode_id, "request": req.to_dict()})
+        spec = self.registry.get(req.action_id)
+        state = self.profile_state(req.session_id)
+        base = dict(decision_id=req.decision_id, idempotency_key=req.idempotency_key, session_id=req.session_id,
+                    episode_id=episode_id, action_id=spec.action_id, action_code=spec.code,
+                    requested_profile=spec.target_profile, previous_profile=state.active_profile,
+                    active_profile=state.active_profile, profile_applied=False, profile_changed=False,
+                    adapter_invoked=False, adapter_name=self.adapter.name, adapter_version=self.adapter.version,
+                    adapter_code=None, rollback=None, requested_at=req.requested_at, received_at=_iso(received))
+
+        if req.decision_id in self._by_decision:
+            return self._finish(base, STATUS_REJECTED, CODE_DECISION_ID_REUSED,
+                                "decision_id already used with another idempotency key")
+        age = (received - datetime.fromisoformat(req.requested_at)).total_seconds()
+        if age < -self._skew:
+            return self._finish(base, STATUS_REJECTED, CODE_REQUEST_TIMESTAMP_INVALID,
+                                "requested_at is in the future beyond the allowed clock skew")
+        if age > self._max_age:
+            return self._finish(base, STATUS_EXPIRED, CODE_REQUEST_EXPIRED,
+                                f"request older than {self._max_age:g} s")
+        try:
+            status = self._session_status.status(req.session_id)
+        except Exception:  # noqa: BLE001 - any source failure fails closed
+            return self._finish(base, STATUS_REJECTED, CODE_SESSION_STATUS_UNAVAILABLE,
+                                "session status source unavailable")
+        if status is None:
+            return self._finish(base, STATUS_REJECTED, CODE_SESSION_UNKNOWN, "session not found")
+        if status == SESSION_CLOSED:
+            return self._finish(base, STATUS_EXPIRED, CODE_SESSION_CLOSED, "session already closed")
+        if status != SESSION_ACTIVE or status not in SESSION_STATUSES:
+            return self._finish(base, STATUS_REJECTED, CODE_SESSION_STATUS_INVALID, "unexpected session status")
+
+        if spec.effect == EFFECT_NONE:
+            return self._finish(base, STATUS_APPLIED, CODE_NO_OP, "profile unchanged; adapter not invoked",
+                                request_status=STATUS_ACCEPTED)
+        if spec.effect != EFFECT_SET_PROFILE or spec.target_profile not in PROFILES:
+            return self._finish(base, STATUS_REJECTED, CODE_MALFORMED_REQUEST, "unsupported action effect")
+        profile = spec.target_profile
+        if state.uncertain and profile != SAFE_BASELINE:
+            return self._finish(base, STATUS_REJECTED, CODE_PROFILE_STATE_UNCERTAIN,
+                                "profile state uncertain after a failed restore; only Return-to-safe-profile is accepted")
+        if profile not in self._supported:
+            return self._finish(base, STATUS_REJECTED, CODE_PROFILE_UNSUPPORTED,
+                                f"no verified binding for {profile} in adapter {self.adapter.name}")
+        return self._apply(base, state, profile)
+
+    # ---- helpers --------------------------------------------------------------------------------
+
+    def _coerce(self, request) -> ActionRequest:
+        if isinstance(request, ActionRequest):
+            fields = request.to_dict()
+        elif isinstance(request, Mapping):
+            fields = dict(request)
+        else:
+            raise ActionRequestError("a request must be an ActionRequest or a mapping")
+        allowed = {"schema_version", "decision_id", "idempotency_key", "session_id", "state_id", "action_id",
+                   "parameters", "reason_codes", "requested_at"}
+        if set(fields) - allowed:
+            raise ActionRequestError("unknown request fields")
+        if "reason_codes" in fields:
+            if not isinstance(fields["reason_codes"], (list, tuple)):
+                raise ActionRequestError("reason_codes must be a list")
+            fields["reason_codes"] = tuple(fields["reason_codes"])
+        if fields.get("parameters", None) is None:
+            fields["parameters"] = {}
+        try:
+            req = ActionRequest(**fields)
+        except TypeError:
+            raise ActionRequestError("missing request fields") from None
+        if len(req.reason_codes) > MAX_REASON_CODES or not all(safe_code(r) for r in req.reason_codes):
+            raise ActionRequestError("reason_codes must be at most 32 short safe codes")
+        if not safe_code(req.session_id):
+            raise ActionRequestError("session_id must be a short safe identifier")
+        if not SAFE_KEY_RE.match(req.idempotency_key):
+            raise ActionRequestError("idempotency_key must be a short safe identifier")
+        return req
+
+    def _reject_malformed(self, request, episode_id, received: datetime, why: str) -> ActionResult:
+        fields = request if isinstance(request, Mapping) else getattr(request, "__dict__", {})
+        if not isinstance(fields, Mapping):
+            fields = {}
+        action_id = fields.get("action_id")
+        if not (isinstance(action_id, int) and not isinstance(action_id, bool) and 0 <= action_id < len(self.registry)):
+            action_id = None
+        result = ActionResult(
+            decision_id=_safe(fields.get("decision_id"), SAFE_UUID_RE),
+            idempotency_key=_safe(fields.get("idempotency_key"), SAFE_KEY_RE),
+            session_id=fields.get("session_id") if safe_code(fields.get("session_id")) else None,
+            episode_id=episode_id, action_id=action_id,
+            action_code=self.registry.get(action_id).code if action_id is not None else None,
+            requested_profile=None, previous_profile=None, active_profile=None,
+            request_status=STATUS_REJECTED, status=STATUS_REJECTED, result_code=CODE_MALFORMED_REQUEST,
+            result_message=why if (why.isprintable() and len(why) <= 200) else "malformed request",
+            profile_applied=False, profile_changed=False, adapter_invoked=False,
+            adapter_name=self.adapter.name, adapter_version=self.adapter.version, adapter_code=None, rollback=None,
+            requested_at=None, received_at=_iso(received), completed_at=_iso(self._clock()))
+        self._results.append(result)
+        self.audit.append({"record": "action_result", "result": result.to_dict()})
+        return result
+
+    def _finish(self, base: dict, status: str, code: str, message: Optional[str], *,
+                request_status: Optional[str] = None, **changes) -> ActionResult:
+        base = dict(base, **changes)
+        if request_status is None:
+            request_status = STATUS_ACCEPTED if status in (STATUS_APPLIED, STATUS_FAILED) else status
+        result = ActionResult(request_status=request_status, status=status, result_code=code, result_message=message,
+                              completed_at=_iso(self._clock()), **base)
+        self._results.append(result)
+        self._by_key[result.idempotency_key] = result
+        self._by_decision[result.decision_id] = result
+        self.audit.append({"record": "action_result", "result": result.to_dict()})
+        return result
+
+    def _call_adapter(self, session_id: str, profile: str, previous: str) -> Tuple[Optional[AdapterOutcome], str, bool]:
+        """Returns (outcome or None, adapter code, timed out). Exceptions become adapter_error."""
+        started = time.monotonic()
+        try:
+            out = self.adapter.apply_profile(session_id, profile, previous=previous, deadline_s=self._deadline)
+        except Exception:  # noqa: BLE001 - an adapter failure is a failed action, never a crash
+            return None, CODE_ADAPTER_ERROR, False
+        timed_out = (time.monotonic() - started) > self._deadline
+        if not isinstance(out, AdapterOutcome):
+            return None, CODE_ADAPTER_ERROR, timed_out
+        return out, out.code, timed_out
+
+    def _apply(self, base: dict, state: SessionProfileState, profile: str) -> ActionResult:
+        base["adapter_invoked"] = True
+        out, adapter_code, timed_out = self._call_adapter(state.session_id, profile, state.active_profile)
+        base["adapter_code"] = adapter_code
+        now = _iso(self._clock())
+        if out is not None and out.ok and (out.observed_profile in (None, profile)):
+            changed = profile != state.active_profile
+            self._states[state.session_id] = replace(
+                state, active_profile=profile, last_valid_profile=profile, source=PROFILE_SOURCE_APPLIED,
+                uncertain=False, applied_count=state.applied_count + 1, last_decision_id=base["decision_id"],
+                updated_at=now)
+            code = CODE_PROFILE_APPLIED if changed else CODE_PROFILE_ALREADY_ACTIVE
+            message = out.detail if out.detail else ("profile applied" if changed else "profile already active")
+            if timed_out:
+                message = f"{message} (adapter exceeded its deadline)"
+            return self._finish(base, STATUS_APPLIED, code, message, active_profile=profile,
+                                profile_applied=True, profile_changed=changed)
+        # ---- failure: the active profile does not change ------------------------------------------
+        if out is None:
+            code, message, uncertain = CODE_ADAPTER_ERROR, "adapter raised or returned an invalid outcome", True
+        elif out.ok:
+            code, message, uncertain = (CODE_ADAPTER_VERIFICATION_MISMATCH,
+                                        f"adapter observed {out.observed_profile} instead of {profile}", True)
+        else:
+            code = adapter_code if adapter_code in (CODE_ADAPTER_UNAVAILABLE, CODE_ADAPTER_TIMEOUT) else CODE_ADAPTER_ERROR
+            if timed_out and code == CODE_ADAPTER_ERROR:
+                code = CODE_ADAPTER_TIMEOUT
+            message, uncertain = (out.detail or "adapter reported failure"), out.state_uncertain
+        rollback = None
+        if uncertain:
+            restore, _, _ = self._call_adapter(state.session_id, state.last_valid_profile, state.active_profile)
+            if restore is not None and restore.ok and restore.observed_profile in (None, state.last_valid_profile):
+                rollback = ROLLBACK_RESTORED
+                self._states[state.session_id] = replace(state, active_profile=state.last_valid_profile,
+                                                         uncertain=False, updated_at=now)
+            else:
+                rollback = ROLLBACK_FAILED
+                self._states[state.session_id] = replace(state, active_profile=state.last_valid_profile,
+                                                         uncertain=True, updated_at=now)
+        elif state.session_id not in self._states:
+            self._states[state.session_id] = state
+        current = self._states[state.session_id]
+        return self._finish(base, STATUS_FAILED, code, message, active_profile=current.active_profile,
+                            rollback=rollback)
