@@ -2,17 +2,19 @@
 
     python scripts/phase13/run_phase13.py audit        # Cowrie 3.1.5 runtime-mechanism audit + deployment facts
     python scripts/phase13/run_phase13.py lifecycle    # every action x outcome through the controller (fake adapter)
-    python scripts/phase13/run_phase13.py production   # the shipped configuration (no verified adapter)
+    python scripts/phase13/run_phase13.py production   # the default RLController() (no adapter argument: UnverifiedCowrieAdapter)
     python scripts/phase13/run_phase13.py all
 
 Aggregates go to docs/phases/evidence/phase13_*.json. Nothing here touches Cowrie, the container
 runtime, the network, the live database or the model files; the "fake" adapter is an in-memory
 double, so the lifecycle evidence shows the controller's mechanics only, never a Cowrie behaviour
-change. Run from the repository root; either venv works.
+change. Run from the repository root; either venv works. Cowrie behaviour in the deployment is evidenced
+only by the owner-run lab tests (scripts/phase13/cowrie_lab_test.py -> phase13_cowrie_lab.json).
 """
 from __future__ import annotations
 
 import argparse
+import configparser
 import json
 import os
 import platform
@@ -32,21 +34,29 @@ from controller.adapter import AdapterOutcome  # noqa: E402
 
 EVIDENCE = ROOT / "docs" / "phases" / "evidence"
 NOTE = ("Offline evidence of the Phase 13 controller mechanics with an in-memory adapter double; "
-        "not evidence that any profile changes Cowrie behaviour (no verified mechanism exists).")
+        "not evidence that any profile changes Cowrie behaviour (that is shown only by the owner-run lab tests, "
+        "docs/phases/evidence/phase13_cowrie_lab.json).")
 NOW = datetime(2026, 11, 16, 12, 0, 0, tzinfo=timezone.utc)
 SID = "307491d7cd54"
 
 # Verified by reading the Cowrie source at tag v3.1.5 (github.com/cowrie/cowrie) on 2026-11-16 and the
 # repository's deployment files. The container image digest in compose.yaml could not be re-inspected in
 # this session (the container runtime needs an interactive sudo), so the tag-to-digest link rests on the
-# compose.yaml comment recorded in Phase 5.
+# compose.yaml comment recorded in Phase 5. The "deployment" block records the deployment as audited on
+# 2026-11-16; the current repository state is read from the files in cmd_audit ("repository_checks").
+# CW-9 was added on 2026-11-17 from the same v3.1.5 source and Twisted 26.10.0 (D-135).
+HONEYPOT_CFG_KEYS = ("auth_class", "idle_timeout", "interactive_timeout", "authentication_timeout")
 COWRIE_AUDIT = {
     "cowrie_source": "https://github.com/cowrie/cowrie/tree/v3.1.5",
     "audited_on": "2026-11-16",
     "deployment": {
-        "image": "cowrie/cowrie:3.1.5 pinned by digest (compose.yaml)",
+        "image": ("cowrie/cowrie:3.1.5 pinned by digest (compose.yaml) when audited on 2026-11-16; since D-129 "
+                  "compose.yaml builds the project image autonomous-deception/cowrie:3.1.5-cdp1 FROM that digest "
+                  "(see repository_checks)"),
         "volumes": {"./data/cowrie/var": "/cowrie/cowrie-git/var (rw)", "./data/cowrie/etc": "/cowrie/cowrie-git/etc (ro)"},
-        "operator_config": "data/cowrie/etc/cowrie.cfg sets only [honeypot] auth_class = UserDB",
+        "operator_config": ("data/cowrie/etc/cowrie.cfg set only [honeypot] auth_class = UserDB when audited on "
+                            "2026-11-16; on 2026-11-17 the owner added idle_timeout = 180 and interactive_timeout = 1200 "
+                            "(D-135). The current values are in repository_checks.operator_cfg_honeypot"),
         "txtcmds_path": "txtcmds (bundled default, relative to /cowrie/cowrie-git; not a mounted volume)",
         "contents_path": "unset (all file contents come from the bundled fs.pickle)",
         "image_user": "999:999 (distroless runtime; no shell)",
@@ -69,8 +79,14 @@ COWRIE_AUDIT = {
          "consequence": "nothing outside the container can address one session; a per-session adapter needs a custom extension in the image (phase0_contracts/contracts/openapi.yaml marks /internal/v1/sessions/{id}/actions as not supplied by stock Cowrie)"},
         {"id": "CW-8", "file": "src/cowrie/core/auth.py UserDB", "fact": "etc/userdb.txt is read per authentication attempt",
          "consequence": "credential behaviour could change at runtime, but credentials are out of scope for every profile (specification section 3.3)"},
+        {"id": "CW-9", "file": "src/cowrie/ssh/transport.py setService; src/cowrie/shell/protocol.py; twisted/protocols/policies.py TimeoutMixin",
+         "fact": "the SSH transport arms interactive_timeout (code fallback 300 s; not in cowrie.cfg.dist) when the ssh-connection service starts after authentication, and neither Cowrie's SSH transport nor TimeoutMixin resets it; the shell's idle_timeout (bundled default 180 s) is reset by every received character",
+         "consequence": "interactive_timeout is a hard limit on SSH connection age regardless of activity; with D-135 (1200 s) every SSH session ends at most 20 minutes after authentication (added 2026-11-17)"},
     ],
-    "conclusion": ("The pinned deployment offers no supported runtime mechanism that changes one session's deception "
+    "conclusion": ("(First-pass conclusion, 2026-11-16; superseded by D-129 and D-130 on 2026-11-17, when a project image "
+                   "with a verified per-session extension bound SAFE_BASELINE, PROFILE_A and PROFILE_G; see "
+                   "docs/COWRIE_EXTENSION.md and phase13_cowrie_lab.json.) "
+                   "The pinned deployment offers no supported runtime mechanism that changes one session's deception "
                    "behaviour, and the repository defines no concrete Cowrie settings for SAFE_BASELINE or profiles A-G. "
                    "Phase 13 therefore ships the controller with an adapter that verifies no profile; profile actions are "
                    "rejected as unsupported, never reported applied."),
@@ -88,7 +104,7 @@ class ExampleAdapter:
     def supported_profiles(self):
         return frozenset(PROFILES)
 
-    def apply_profile(self, session_id, profile, *, previous, deadline_s):
+    def apply_profile(self, session_id, profile, *, previous, deadline_s, decision_id=None):
         self.calls.append([session_id, profile, previous])
         b, self.next = self.next, None
         if isinstance(b, BaseException):
@@ -117,14 +133,21 @@ def request(action_id, session_id=SID, at=NOW, decision_id=None, key=None):
 def cmd_audit(_args) -> dict:
     compose = (ROOT / "compose.yaml").read_text()
     cfg = (ROOT / "data/cowrie/etc/cowrie.cfg").read_text() if (ROOT / "data/cowrie/etc/cowrie.cfg").exists() else ""
-    image = re.search(r"image:\s*(cowrie/cowrie:\S+)", compose)
+    parser = configparser.ConfigParser(interpolation=None)
+    parser.read_string(cfg)
+    honeypot = {k: parser.get("honeypot", k) for k in HONEYPOT_CFG_KEYS if parser.has_option("honeypot", k)}
+    image = re.search(r"^\s*image:\s*(\S*cowrie\S*)", compose, re.M)
+    dockerfile = ROOT / "cowrie" / "Dockerfile"
+    base = re.search(r"^FROM\s+(\S+)", dockerfile.read_text(), re.M) if dockerfile.exists() else None
     data = dict(COWRIE_AUDIT)
     data["repository_checks"] = {
         "compose_image": image.group(1) if image else None,
+        "project_image_base": base.group(1) if base else None,
         "compose_mounts_etc_read_only": "/cowrie/cowrie-git/etc:ro" in compose,
         "compose_mounts_txtcmds_or_honeyfs": any(k in compose for k in ("txtcmds", "honeyfs", "contents")),
         "operator_cfg_sections": re.findall(r"^\[(\w+)\]", cfg, re.M),
         "operator_cfg_sets_txtcmds_or_contents_path": any(k in cfg for k in ("txtcmds_path", "contents_path")),
+        "operator_cfg_honeypot": honeypot,
     }
     return {"generated_at": NOW.isoformat(), "environment": env_info(), "note": NOTE, "cowrie_audit": data}
 
@@ -166,7 +189,8 @@ def cmd_lifecycle(_args) -> dict:
     adapter_calls_before = len(adapter.calls)
     r = submit(2, "partial failure with successful restore")
     examples[-1]["restore_call"] = adapter.calls[adapter_calls_before:][-1]
-    malformed = ctrl.submit(dict(request(3).to_dict(), parameters={"command": "uname -a"}))
+    malformed = ctrl.submit(dict(request(3, decision_id=str(uuid.UUID(int=777, version=4))).to_dict(),
+                                 parameters={"command": "uname -a"}))
     examples.append({"example": "parameters carrying a command string", "result": malformed.to_dict()})
     counts = {}
     for r in ctrl.results:
@@ -188,7 +212,9 @@ def cmd_production(_args) -> dict:
                      "profile_applied": r.profile_applied, "active_profile": r.active_profile})
     return {"generated_at": NOW.isoformat(), "environment": env_info(), "note": NOTE, "controller": ctrl.describe(),
             "results": rows, "profile_state": ctrl.profile_state(SID).to_dict(),
-            "summary": "No-op applied; every profile action rejected as profile_unsupported; nothing reported applied"}
+            "summary": ("Default RLController() with no adapter argument (UnverifiedCowrieAdapter): No-op applied; every "
+                        "profile action rejected as profile_unsupported; nothing reported applied. CowrieHttpAdapter is "
+                        "chosen explicitly by the caller")}
 
 
 def main(argv=None) -> int:

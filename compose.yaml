@@ -4,21 +4,35 @@ services:
   # Phase 4 / Phase 5 first runnable service.
   # Bind only to the Ubuntu VM's honeypot-facing NIC, never 0.0.0.0.
   cowrie:
-    # Pinned to Cowrie 3.1.5 by digest so event names/fields cannot change under us.
-    # `latest` is a moving tag; this digest is what `latest` pointed to on 2026-11-02,
-    # before the captured Phase 5/6 logs were produced. Confirm against your local pull:
-    #   sudo docker image inspect cowrie/cowrie --format '{{index .RepoDigests 0}}'
-    # To upgrade deliberately: change the digest, re-capture fixtures, re-run the tests.
-    image: cowrie/cowrie:3.1.5@sha256:797d45ca8823d313bec0994232b982f3b99412d4e68e234608d6c1f78d32e3fe
+    # D-129: project image built FROM cowrie/cowrie:3.1.5@sha256:797d45ca8823d313bec0994232b982f3b99412d4e68e234608d6c1f78d32e3fe
+    # (the D-060 pin, unchanged, now in cowrie/Dockerfile) plus the CDP per-session extension
+    # cdp-cowrie-ext-v1 (cowrie/extension/). The build runs the extension's tests against the real
+    # Cowrie class; the plugin refuses to hook if the pinned getCommand hash or egress deny set differ.
+    # To upgrade Cowrie deliberately: change the base digest, update the pins, re-capture fixtures, re-run the tests.
+    build:
+      context: .
+      dockerfile: cowrie/Dockerfile
+      args:
+        CDP_EXTENSION_COMMIT: ${CDP_EXTENSION_COMMIT:-unknown}
+    image: ${COWRIE_IMAGE:-autonomous-deception/cowrie:3.1.5-cdp1}
     container_name: cowrie
     restart: unless-stopped
     ports:
+      # The only published port. The control endpoint (TCP 2224) is NOT published (D-134).
       - "${COWRIE_BIND_IP}:2222:2222"
+    environment:
+      # The [output_cdpcontrol] section is baked into the image (/etc/cowrie/cowrie.cfg); the mounted
+      # ./data/cowrie/etc/cowrie.cfg is unchanged.
+      # Read by the plugin as [output_cdpcontrol] token. Empty -> the plugin does not start and every
+      # profile action is rejected by the controller (fail closed); Cowrie itself runs unchanged.
+      COWRIE_OUTPUT_CDPCONTROL_TOKEN: ${CDP_CONTROL_TOKEN:-}
     volumes:
       - ./data/cowrie/var:/cowrie/cowrie-git/var
       - ./data/cowrie/etc:/cowrie/cowrie-git/etc:ro
     networks:
-      - control_plane
+      control_plane:
+        # Static address so the controller's CDP_CONTROL_URL (http://172.28.0.10:2224) survives recreation.
+        ipv4_address: 172.28.0.10
 
   # These three services are declared now to freeze boundaries.
   # Their application images are built in later phases; do not start this profile yet.
@@ -69,6 +83,8 @@ services:
     environment:
       AI_CORE_URL: http://ai-core:8000
       COWRIE_SERVICE_NAME: cowrie
+      CDP_CONTROL_URL: http://cowrie:2224
+      CDP_CONTROL_TOKEN: ${CDP_CONTROL_TOKEN:-}
     networks:
       - control_plane
 
@@ -86,10 +102,16 @@ services:
       - management_plane
 
 networks:
-  # AI Core and Controller communicate here. Cowrie is reachable here for
-  # a future custom adapter; stock Cowrie does not provide that adapter API.
+  # AI Core and Controller communicate here. Cowrie's control endpoint (cdp-cowrie-ext-v1, TCP 2224,
+  # token-authenticated) listens only on its static address on this network (D-129, D-134).
+  # Fixed subnet: confirm it is free on the VM before the first `up` (docker network inspect);
+  # changing ipam on an existing network needs `docker compose down` then `up` (one announced restart).
   control_plane:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+          gateway: 172.28.0.1
 
   # Dashboard reaches AI Core through this network. Internal APIs are not
   # published as host ports.

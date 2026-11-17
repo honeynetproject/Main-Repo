@@ -29,18 +29,36 @@ class FakeCowrieAdapter:
     cowrie_version = None
     mechanism = "in-memory-test-double"
 
-    def __init__(self, supported=PROFILES, behaviour=None):
+    def __init__(self, supported=PROFILES, behaviour=None, *, instance_id=None, report_previous=False):
         self._supported = frozenset(supported)
         self.behaviour = behaviour
         self.fail_next = None
         self.calls: List[Tuple[str, str, str, float]] = []
+        self.decision_ids: List[Optional[str]] = []
         self.state: Dict[str, str] = {}
+        self.instance_id = instance_id            # None: the outcome carries no instance (Phase 13 first-pass behaviour)
+        self.report_previous = report_previous    # True: the outcome reports the profile this fake held before
 
     def supported_profiles(self):
         return self._supported
 
-    def apply_profile(self, session_id: str, profile: str, *, previous: str, deadline_s: float) -> AdapterOutcome:
+    def restart(self, new_instance_id: str) -> None:
+        """Simulate a backend restart: empty registry, new instance."""
+        self.state = {}
+        self.instance_id = new_instance_id
+
+    def _stamp(self, out: AdapterOutcome, session_id: str, previous_held: Optional[str]) -> AdapterOutcome:
+        if self.instance_id is None and not self.report_previous:
+            return out
+        return AdapterOutcome(out.ok, out.code, out.detail, out.observed_profile, out.state_uncertain,
+                              instance_id=self.instance_id,
+                              observed_previous=previous_held if self.report_previous else out.observed_previous)
+
+    def apply_profile(self, session_id: str, profile: str, *, previous: str, deadline_s: float,
+                      decision_id: Optional[str] = None) -> AdapterOutcome:
         self.calls.append((session_id, profile, previous, deadline_s))
+        self.decision_ids.append(decision_id)
+        previous_held = self.state.get(session_id, "PROFILE_A")
         b = self.fail_next if self.fail_next is not None else self.behaviour
         self.fail_next = None
         if callable(b) and not isinstance(b, (AdapterOutcome, BaseException)):
@@ -49,10 +67,10 @@ class FakeCowrieAdapter:
             raise b
         if b is None:
             self.state[session_id] = profile
-            return AdapterOutcome(True, "profile_applied", observed_profile=profile)
+            return self._stamp(AdapterOutcome(True, "profile_applied", observed_profile=profile), session_id, previous_held)
         if isinstance(b, AdapterOutcome) and b.ok:
             self.state[session_id] = profile
-        return b
+        return self._stamp(b, session_id, previous_held) if isinstance(b, AdapterOutcome) else b
 
 
 class StrictFakeAdapter(FakeCowrieAdapter):
@@ -63,7 +81,8 @@ class StrictFakeAdapter(FakeCowrieAdapter):
         super().__init__(*a, **kw)
 
     def __getattribute__(self, name):
-        if not name.startswith("_") and name not in ("accessed", "calls", "state", "behaviour", "fail_next"):
+        if not name.startswith("_") and name not in ("accessed", "calls", "decision_ids", "state", "behaviour",
+                                                     "fail_next", "instance_id", "report_previous"):
             object.__getattribute__(self, "accessed").append(name)
         return object.__getattribute__(self, name)
 
@@ -87,3 +106,115 @@ def session_rows(session_id: str = "307491d7cd54", status: str = "active", count
     return {"session_id": session_id, "command_count": count, "full_session": "id uname -a ls -la pwd whoami exit",
             "full_session_rule": "section0-v1", "started_at_utc": "2026-11-04T20:33:27.991783Z",
             "last_activity_at_utc": "2026-11-04T20:34:06.461977Z", "status": status}
+
+
+# ---- a fake cdpcontrol extension over real HTTP (adapter and pipeline tests) -----------------------
+
+import json as _json
+import threading as _threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+FAKE_TOKEN = "t" * 40
+
+
+class FakeExtensionServer:
+    """Imitates ``cowrie.output.cdpcontrol`` on 127.0.0.1 for ``CowrieHttpAdapter`` tests.
+
+    ``live`` and ``entries`` model the extension registry; ``next_status`` forces one status code on
+    the next POST; ``read_back`` forces the profile reported by GET; ``delay_s`` delays every answer."""
+
+    def __init__(self, token=FAKE_TOKEN, *, hook_ok=True, instance_id="ext-1", extension_version="cdp-cowrie-ext-v1"):
+        self.token, self.hook_ok, self.instance_id, self.extension_version = token, hook_ok, instance_id, extension_version
+        self.live = set()
+        self.entries = {}
+        self.requests = []
+        self.next_status = None
+        self.read_back = None
+        self.delay_s = 0.0
+        self.supported = ["SAFE_BASELINE", "PROFILE_A", "PROFILE_G"]
+        server = self
+        import time as _time
+
+        class Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, *a):
+                pass
+
+            def _send(self, status, payload):
+                data = _json.dumps(payload).encode()
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Connection", "close")
+                self.end_headers()
+                self.wfile.write(data)
+
+            def _auth(self):
+                return self.headers.get("Authorization") == "Bearer " + server.token
+
+            def do_GET(self):
+                if server.delay_s:
+                    _time.sleep(server.delay_s)
+                server.requests.append(("GET", self.path, None))
+                if not self._auth():
+                    return self._send(401, {})
+                if self.path == "/internal/v1/health":
+                    return self._send(200, {"extension_version": server.extension_version, "cowrie_version": "3.1.5",
+                                            "instance_id": server.instance_id, "hook_ok": server.hook_ok,
+                                            "live_sessions": len(server.live), "supported_profiles": server.supported})
+                parts = self.path.split("/")
+                if len(parts) == 6 and parts[1:4] == ["internal", "v1", "sessions"] and parts[5] == "profile":
+                    sid = parts[4]
+                    if sid not in server.live:
+                        return self._send(404, {"code": "session_not_found"})
+                    profile = server.read_back or server.entries.get(sid, "PROFILE_A")
+                    return self._send(200, {"session_id": sid, "active_profile": profile,
+                                            "source": "applied" if sid in server.entries else "stock",
+                                            "instance_id": server.instance_id})
+                return self._send(404, {})
+
+            def do_POST(self):
+                if server.delay_s:
+                    _time.sleep(server.delay_s)
+                length = int(self.headers.get("Content-Length") or 0)
+                body = self.rfile.read(length) if length else b""
+                server.requests.append(("POST", self.path, body))
+                if not self._auth():
+                    return self._send(401, {})
+                if server.next_status is not None:
+                    status, server.next_status = server.next_status, None
+                    return self._send(status, {"code": "forced", "instance_id": server.instance_id})
+                parts = self.path.split("/")
+                if not (len(parts) == 6 and parts[1:4] == ["internal", "v1", "sessions"] and parts[5] == "actions"):
+                    return self._send(404, {})
+                sid = parts[4]
+                payload = _json.loads(body.decode())
+                if sid not in server.live:
+                    return self._send(404, {"code": "session_not_found", "instance_id": server.instance_id})
+                previous = server.entries.get(sid, "PROFILE_A")
+                server.entries[sid] = payload["profile"]
+                return self._send(200, {"session_id": sid, "previous_profile": previous,
+                                        "active_profile": payload["profile"], "applied": True,
+                                        "instance_id": server.instance_id, "hook_ok": server.hook_ok})
+
+        self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self._thread = _threading.Thread(target=self._server.serve_forever, daemon=True)
+
+    @property
+    def base_url(self) -> str:
+        return f"http://127.0.0.1:{self._server.server_address[1]}"
+
+    def start(self):
+        self._thread.start()
+        return self
+
+    def stop(self):
+        self._server.shutdown()
+        self._server.server_close()
+
+    def restart(self, new_instance_id: str):
+        """A backend restart: empty registry, no live sessions, new instance."""
+        self.live = set()
+        self.entries = {}
+        self.instance_id = new_instance_id

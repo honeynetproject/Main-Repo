@@ -2,9 +2,9 @@
   "generated_at": "2026-11-16T12:00:00+00:00",
   "environment": {
     "python": "3.14.4",
-    "executable": ".venv-ml/bin/python"
+    "executable": ".venv/bin/python"
   },
-  "note": "Offline evidence of the Phase 13 controller mechanics with an in-memory adapter double; not evidence that any profile changes Cowrie behaviour (no verified mechanism exists).",
+  "note": "Offline evidence of the Phase 13 controller mechanics with an in-memory adapter double; not evidence that any profile changes Cowrie behaviour (that is shown only by the owner-run lab tests, docs/phases/evidence/phase13_cowrie_lab.json).",
   "controller": {
     "controller_version": "cdp-controller-v1",
     "result_schema_version": "1.0",
@@ -16,6 +16,7 @@
     },
     "initial_profile": "PROFILE_A",
     "initial_profile_source": "assumed_initial",
+    "adapter_instance": null,
     "max_request_age_s": 60.0,
     "clock_skew_s": 5.0,
     "adapter_deadline_s": 5.0,
@@ -185,7 +186,9 @@
     "uncertain": false,
     "applied_count": 0,
     "last_decision_id": null,
-    "updated_at": null
+    "updated_at": null,
+    "adapter_instance": null,
+    "closed_at_adapter": false
   },
-  "summary": "No-op applied; every profile action rejected as profile_unsupported; nothing reported applied"
+  "summary": "Default RLController() with no adapter argument (UnverifiedCowrieAdapter): No-op applied; every profile action rejected as profile_unsupported; nothing reported applied. CowrieHttpAdapter is chosen explicitly by the caller"
 }

@@ -144,10 +144,24 @@ paths:
           schema: {type: string, format: uuid}
       responses:
         '200':
-          description: Current action status
+          description: >-
+            ActionStatus while the request is pending (status accepted); the action-result v1.0 record
+            (ActionResult) once final (applied, rejected, failed, expired). The five fields decision_id,
+            status, result_code, result_message and completed_at are present in both shapes (D-133).
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ActionStatus'}
+              schema:
+                oneOf:
+                  - {$ref: '#/components/schemas/ActionStatus'}
+                  - {$ref: '#/components/schemas/ActionResult'}
+                discriminator:
+                  propertyName: status
+                  mapping:
+                    accepted: '#/components/schemas/ActionStatus'
+                    applied: '#/components/schemas/ActionResult'
+                    rejected: '#/components/schemas/ActionResult'
+                    failed: '#/components/schemas/ActionResult'
+                    expired: '#/components/schemas/ActionResult'
         '404': {$ref: '#/components/responses/NotFound'}
   /api/v1/containments:
     post:
@@ -165,10 +179,17 @@ paths:
         '422': {description: Invalid source IP or evidence}
   /internal/v1/sessions/{session_id}/actions:
     post:
-      summary: Custom Cowrie adapter endpoint — apply one allowlisted action to one active session
-      description: This endpoint must be implemented as a custom Cowrie integration; it is not supplied by stock Cowrie. It is reachable only on the private backend network.
+      summary: Cowrie control extension (cdp-cowrie-ext-v1) — set one session's deception profile
+      description: >-
+        Implemented by the project Cowrie image's output plugin cowrie.output.cdpcontrol (D-129); not supplied
+        by stock Cowrie. Listens only on the container's static control_plane address (172.28.0.10:2224;
+        http://cowrie:2224 from other containers) and is never published (D-134). Bearer token required;
+        authentication happens before any body byte is read. Bound profiles: SAFE_BASELINE, PROFILE_A,
+        PROFILE_G (D-130); B-F are refused. action_id 0 (No-op) never reaches the extension.
       servers:
-        - url: http://cowrie:2223
+        - url: http://cowrie:2224
+      security:
+        - cdpControlToken: []
       parameters:
         - $ref: '#/components/parameters/SessionId'
       requestBody:
@@ -177,21 +198,57 @@ paths:
           application/json:
             schema:
               type: object
-              required: [decision_id, action_id, parameters]
+              additionalProperties: false
+              required: [decision_id, action_id, parameters, profile]
               properties:
                 decision_id: {type: string, format: uuid}
-                action_id: {type: integer, minimum: 0, maximum: 8}
-                parameters: {type: object}
+                action_id: {type: integer, minimum: 1, maximum: 8}
+                parameters: {type: object, maxProperties: 0}
+                profile: {type: string, enum: [SAFE_BASELINE, PROFILE_A, PROFILE_G]}
+                previous: {type: ['string', 'null'], description: The profile the controller believes is active}
       responses:
         '200':
-          description: Action applied to the specified Cowrie session
-        '404':
-          description: Session not found or no longer active
-        '422':
-          description: Unsupported action or invalid parameters
-        '503':
-          description: Cowrie control adapter unavailable
+          description: Registry state configured; verify with GET .../profile before reporting applied
+        '401': {description: Missing or wrong token (empty body; while throttled the connection is closed)}
+        '404': {description: The extension holds no such live session (session_not_found)}
+        '411': {description: Transfer coding, or POST without Content-Length}
+        '413': {description: Declared body larger than 4096 bytes}
+        '422': {description: Invalid request or unsupported profile}
+        '503': {description: Hook unavailable (pins not verified) or registry full}
+  /internal/v1/sessions/{session_id}/profile:
+    get:
+      summary: Cowrie control extension — the profile currently in effect for one live session
+      servers:
+        - url: http://cowrie:2224
+      security:
+        - cdpControlToken: []
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: "active_profile, source (stock | applied), decision_id, instance_id; stock means PROFILE_A"
+        '401': {description: Missing or wrong token}
+        '404': {description: No such live session}
+  /internal/v1/health:
+    get:
+      summary: Cowrie control extension — versions, pins, instance and hook status
+      description: >-
+        extension_version, extension_commit, cowrie_version, base_image_digest, instance_id (new on every
+        start; the controller resets its session states when it changes), hook_ok, supported_profiles,
+        template_hashes and counters.
+      servers:
+        - url: http://cowrie:2224
+      security:
+        - cdpControlToken: []
+      responses:
+        '200': {description: Health record}
+        '401': {description: Missing or wrong token}
 components:
+  securitySchemes:
+    cdpControlToken:
+      type: http
+      scheme: bearer
+      description: Shared secret CDP_CONTROL_TOKEN (>= 32 characters), environment only (D-134)
   parameters:
     SessionId:
       in: path
@@ -233,13 +290,47 @@ components:
         status: {type: string, const: accepted}
     ActionStatus:
       type: object
+      description: Pending action status - the request was accepted and its final outcome is not known yet (D-133).
       required: [decision_id, status]
       properties:
         decision_id: {type: string, format: uuid}
-        status: {type: string, enum: [accepted, applied, rejected, failed, expired]}
-        result_code: {type: [string, 'null']}
-        result_message: {type: [string, 'null']}
-        completed_at: {type: [string, 'null'], format: date-time}
+        status: {type: string, const: accepted}
+        result_code: {type: 'null'}
+        result_message: {type: 'null'}
+        completed_at: {type: 'null'}
+    ActionResult:
+      type: object
+      description: >-
+        Final action result; mirrors phase0_contracts/schemas/action-result.schema.json v1.0 property for property
+        (a test keeps the two identical). D-031, D-133.
+      additionalProperties: false
+      required: ["schema_version", "controller_version", "decision_id", "idempotency_key", "session_id", "episode_id", "action_id", "action_code", "requested_profile", "previous_profile", "active_profile", "request_status", "status", "result_code", "result_message", "profile_applied", "profile_changed", "adapter_invoked", "adapter_name", "adapter_version", "adapter_code", "rollback", "requested_at", "received_at", "completed_at"]
+      properties:
+        schema_version: {"type": "string", "const": "1.0"}
+        controller_version: {"type": "string", "minLength": 1}
+        decision_id: {"type": ["string", "null"], "format": "uuid"}
+        idempotency_key: {"type": ["string", "null"], "minLength": 8}
+        session_id: {"type": ["string", "null"], "minLength": 1}
+        episode_id: {"type": ["string", "null"], "minLength": 1}
+        action_id: {"type": ["integer", "null"], "minimum": 0, "maximum": 8}
+        action_code: {"type": ["string", "null"]}
+        requested_profile: {"type": ["string", "null"], "enum": ["SAFE_BASELINE", "PROFILE_A", "PROFILE_B", "PROFILE_C", "PROFILE_D", "PROFILE_E", "PROFILE_F", "PROFILE_G", null]}
+        previous_profile: {"type": ["string", "null"], "enum": ["SAFE_BASELINE", "PROFILE_A", "PROFILE_B", "PROFILE_C", "PROFILE_D", "PROFILE_E", "PROFILE_F", "PROFILE_G", null]}
+        active_profile: {"type": ["string", "null"], "enum": ["SAFE_BASELINE", "PROFILE_A", "PROFILE_B", "PROFILE_C", "PROFILE_D", "PROFILE_E", "PROFILE_F", "PROFILE_G", null]}
+        request_status: {"type": "string", "enum": ["accepted", "rejected", "expired"]}
+        status: {"type": "string", "enum": ["applied", "rejected", "failed", "expired"]}
+        result_code: {"type": "string", "pattern": "^[a-z_]{1,64}$"}
+        result_message: {"type": ["string", "null"], "maxLength": 256}
+        profile_applied: {"type": "boolean"}
+        profile_changed: {"type": "boolean"}
+        adapter_invoked: {"type": "boolean"}
+        adapter_name: {"type": "string", "minLength": 1}
+        adapter_version: {"type": "string", "minLength": 1}
+        adapter_code: {"type": ["string", "null"]}
+        rollback: {"type": ["string", "null"], "enum": ["restored", "failed", null]}
+        requested_at: {"type": ["string", "null"], "format": "date-time"}
+        received_at: {"type": "string", "format": "date-time"}
+        completed_at: {"type": "string", "format": "date-time"}
     ContainmentRequest:
       type: object
       required: [request_id, idempotency_key, session_id, source_ip, trigger_code, evidence_event_uids, requested_at]

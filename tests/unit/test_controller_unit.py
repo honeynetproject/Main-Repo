@@ -187,7 +187,7 @@ def test_invalid_profile_definitions_are_rejected():
 @pytest.mark.parametrize("behaviour,code", [
     (AdapterOutcome(False, CODE_ADAPTER_UNAVAILABLE, "down"), CODE_ADAPTER_UNAVAILABLE),
     (AdapterOutcome(False, CODE_ADAPTER_TIMEOUT), CODE_ADAPTER_TIMEOUT),
-    (AdapterOutcome(False, "session_not_found"), CODE_ADAPTER_ERROR),
+    (AdapterOutcome(False, "unknown_adapter_code"), CODE_ADAPTER_ERROR),
     (RuntimeError("boom"), CODE_ADAPTER_ERROR),
     (lambda s, p, prev: "not an outcome", CODE_ADAPTER_ERROR),
     (lambda s, p, prev: AdapterOutcome(True, "profile_applied", observed_profile="PROFILE_A"),
@@ -431,7 +431,7 @@ def test_profile_state_tracks_source_and_counts_separately_from_the_q_table():
     assert ctrl.profile_state(SID).to_dict() == {"session_id": SID, "active_profile": "PROFILE_A",
                                                  "last_valid_profile": "PROFILE_A", "source": PROFILE_SOURCE_ASSUMED,
                                                  "uncertain": False, "applied_count": 0, "last_decision_id": None,
-                                                 "updated_at": None}
+                                                 "updated_at": None, "adapter_instance": None, "closed_at_adapter": False}
     r = ctrl.submit(new_request(3))
     st = ctrl.profile_state(SID)
     assert st.source == PROFILE_SOURCE_APPLIED and st.applied_count == 1 and st.last_decision_id == r.decision_id
@@ -453,8 +453,8 @@ def test_results_are_schema_valid():
 def test_no_action_can_invoke_containment_or_command_execution():
     banned = re.compile(r"\b(subprocess|os\.system|os\.popen|pty|socket|docker|iptables|nft|ufw)\b")
     forbidden = re.compile(r"block|terminat|disconnect|kill|contain|firewall", re.I)
-    files = list((ROOT / "controller").glob("*.py"))
-    assert files
+    files = list((ROOT / "controller").glob("*.py")) + list((ROOT / "cowrie" / "extension").glob("*.py"))
+    assert len(files) >= 10
     for p in files:
         code = "\n".join(l for l in p.read_text().splitlines() if not l.lstrip().startswith(("#", '"""')))
         assert not banned.findall(code), p
@@ -463,7 +463,7 @@ def test_no_action_can_invoke_containment_or_command_execution():
     assert not [n for n in dir(C.RLController) if forbidden.search(n)]
     import inspect
     sig = inspect.signature(C.CowrieAdapter.apply_profile)
-    assert list(sig.parameters) == ["self", "session_id", "profile", "previous", "deadline_s"]
+    assert list(sig.parameters) == ["self", "session_id", "profile", "previous", "deadline_s", "decision_id"]
     ctrl, adapter, _ = make()
     r = ctrl.submit(dict(new_request(8).to_dict(), parameters={"template": "id; uname -a"}))
     assert r.status == "rejected" and adapter.calls == []
@@ -504,8 +504,11 @@ def test_sqlite_session_status_reads_the_phase7_table_read_only(conn, tmp_path):
 
 def test_reward_bridge_is_a_checked_identity_with_the_phase12_vocabulary():
     _, results = results_of_every_kind()
+    assert any(r.result_code == "session_closed" for r in results)
     for r in results:
-        if r.action_id == 0 and r.status != "applied":
+        if r.result_code in ("session_closed", "session_not_found"):
+            assert C.reward_outcome(r) is None                              # D-131: closing-snapshot decision
+        elif r.action_id == 0 and r.status != "applied":
             with pytest.raises(C.OutcomeNotRepresentable):
                 C.reward_outcome(r)
         elif r.decision_id is None:
@@ -517,10 +520,131 @@ def test_reward_bridge_is_a_checked_identity_with_the_phase12_vocabulary():
         C.reward_outcome({"status": "applied"})
 
 
-def test_noop_rejected_by_the_controller_is_not_misrepresented_to_phase12():
+def test_d131_closed_session_results_are_closing_decisions_but_old_requests_still_expire():
     ctrl, _, _ = make(statuses={SID: "closed"})
-    r = ctrl.submit(new_request(0))
-    assert r.status == "expired"
+    closed_noop = ctrl.submit(new_request(0))
+    closed_profile = ctrl.submit(new_request(3))
+    assert closed_noop.result_code == closed_profile.result_code == "session_closed"
+    assert C.reward_outcome(closed_noop) is None and C.reward_outcome(closed_profile) is None
+    ctrl, _, _ = make()
+    old = ctrl.submit(new_request(0, requested_at="2020-01-01T00:00:00.000000Z"))
+    assert old.result_code == "request_expired"
     with pytest.raises(C.OutcomeNotRepresentable, match="D-122"):
-        C.reward_outcome(r)
-    assert C.reward_outcome(r, closing_decision=True) is None
+        C.reward_outcome(old)                                                # a late No-op has no representation
+    old_profile = ctrl.submit(new_request(4, requested_at="2020-01-01T00:00:00.000000Z"))
+    assert C.reward_outcome(old_profile) == "expired"                        # P_action applies
+
+
+# ---- restart and stale state (design v3 section 2.6; R1-R6) ------------------------------------------
+
+def test_r1_adapter_restart_resets_states_and_expires_the_dead_session():
+    adapter = FakeCowrieAdapter(instance_id="i1", report_previous=True)
+    ctrl, _, _ = make(adapter, statuses={SID: "active", "other": "active"})
+    assert ctrl.submit(new_request(8)).active_profile == "PROFILE_G"
+    assert ctrl.submit(new_request(3, session_id="other")).active_profile == "PROFILE_B"
+    assert ctrl.describe()["adapter_instance"] == "i1" and ctrl.profile_state(SID).adapter_instance == "i1"
+    adapter.restart("i2")
+    adapter.fail_next = AdapterOutcome(False, "session_not_found", "gone")
+    r = ctrl.submit(new_request(1))
+    assert (r.request_status, r.status, r.result_code) == ("accepted", "expired", "session_not_found")
+    assert not r.profile_applied and "adapter_instance_changed=i2" in r.result_message
+    assert ctrl.describe()["adapter_instance"] == "i2"
+    for sid in (SID, "other"):
+        st = ctrl.profile_state(sid)
+        assert st.active_profile == st.last_valid_profile == "PROFILE_A" and st.source == "reset_after_adapter_restart"
+    assert ctrl.profile_state(SID).closed_at_adapter and not ctrl.profile_state("other").closed_at_adapter
+    kinds = [rec["record"] for rec in ctrl.audit.records]
+    assert "adapter_instance_changed" in kinds
+    rec = next(rec for rec in ctrl.audit.records if rec["record"] == "adapter_instance_changed")
+    assert (rec["previous"], rec["current"], rec["reset_sessions"]) == ("i1", "i2", 2)
+    assert C.reward_outcome(r) is None
+
+
+def test_r2_new_sessions_after_a_restart_apply_normally():
+    adapter = FakeCowrieAdapter(instance_id="i1")
+    ctrl, _, status = make(adapter)
+    ctrl.submit(new_request(8))
+    adapter.restart("i2")
+    status.set("fresh", "active")
+    r = ctrl.submit(new_request(3, session_id="fresh"))
+    assert r.status == "applied" and ctrl.profile_state("fresh").adapter_instance == "i2"
+    assert ctrl.profile_state("fresh").source == "applied" and ctrl.profile_state(SID).source == "reset_after_adapter_restart"
+
+
+def test_r3_observed_previous_corrects_the_controller_belief():
+    adapter = FakeCowrieAdapter(report_previous=True)
+    ctrl, _, _ = make(adapter)
+    ctrl.submit(new_request(3))                      # controller: B; fake: B
+    adapter.state[SID] = "PROFILE_C"                 # drift outside the controller's view
+    r = ctrl.submit(new_request(8))
+    assert r.status == "applied" and r.previous_profile == "PROFILE_C" and "observed_previous=PROFILE_C" in r.result_message
+    assert r.active_profile == "PROFILE_G" and r.profile_changed
+    ctrl2, adapter2, _ = make(FakeCowrieAdapter(report_previous=True))
+    adapter2.state[SID] = "PROFILE_D"                # a controller that restarted with assumed_initial state
+    r2 = ctrl2.submit(new_request(5))                # requests D, which the backend already holds
+    assert r2.status == "applied" and r2.result_code == "profile_already_active" and r2.previous_profile == "PROFILE_D"
+    assert not r2.profile_changed
+
+
+def test_r5_sessions_the_backend_reported_gone_expire_without_further_calls():
+    adapter = FakeCowrieAdapter(instance_id="i1")
+    ctrl, _, _ = make(adapter)
+    adapter.fail_next = AdapterOutcome(False, "session_not_found")
+    first = ctrl.submit(new_request(3))
+    calls = len(adapter.calls)
+    later_noop = ctrl.submit(new_request(0))
+    later_profile = ctrl.submit(new_request(8))
+    assert first.result_code == later_noop.result_code == later_profile.result_code == "session_not_found"
+    assert later_noop.status == later_profile.status == "expired" and len(adapter.calls) == calls
+    assert C.reward_outcome(later_noop) is None and C.reward_outcome(later_profile) is None
+
+
+def test_unverified_and_first_pass_fakes_carry_no_instance_and_keep_their_behaviour():
+    ctrl, adapter, _ = make()
+    r = ctrl.submit(new_request(3))
+    assert r.status == "applied" and ctrl.describe()["adapter_instance"] is None and adapter.decision_ids == [r.decision_id]
+    assert ctrl.profile_state(SID).adapter_instance is None
+
+
+# ---- D-133: the OpenAPI and the JSON schema describe the same final record ---------------------------
+
+def test_openapi_action_result_component_equals_the_json_schema():
+    yaml = pytest.importorskip("yaml", reason="PyYAML not installed in this environment")
+    api = yaml.safe_load((ROOT / "phase0_contracts/contracts/openapi.yaml").read_text())
+    comp = api["components"]["schemas"]
+    assert comp["ActionResult"]["properties"] == SCHEMA["properties"]
+    assert comp["ActionResult"]["required"] == SCHEMA["required"] and comp["ActionResult"]["additionalProperties"] is False
+    pending = comp["ActionStatus"]
+    assert pending["properties"]["status"] == {"type": "string", "const": "accepted"}
+    assert set(pending["properties"]) == {"decision_id", "status", "result_code", "result_message", "completed_at"}
+    assert set(pending["properties"]) <= set(SCHEMA["properties"])                 # the five shared fields
+    resp = api["paths"]["/api/v1/actions/{decision_id}"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+    assert [r["$ref"].rsplit("/", 1)[1] for r in resp["oneOf"]] == ["ActionStatus", "ActionResult"]
+    assert resp["discriminator"]["mapping"]["accepted"].endswith("ActionStatus")
+    assert {resp["discriminator"]["mapping"][s].rsplit("/", 1)[1] for s in C.FINAL_STATUSES} == {"ActionResult"}
+    ext = api["paths"]["/internal/v1/sessions/{session_id}/actions"]["post"]
+    assert ext["servers"][0]["url"] == "http://cowrie:2224"
+    assert ext["requestBody"]["content"]["application/json"]["schema"]["properties"]["profile"]["enum"] == \
+        ["SAFE_BASELINE", "PROFILE_A", "PROFILE_G"]
+    assert "2223" not in (ROOT / "phase0_contracts/contracts/openapi.yaml").read_text()
+
+
+def test_the_allowlist_follows_the_adapters_current_answer():
+    adapter = FakeCowrieAdapter(supported=("PROFILE_G",))
+    ctrl, _, _ = make(adapter)
+    assert ctrl.submit(new_request(8)).status == "applied"
+    adapter._supported = frozenset()                         # e.g. the extension reports hook_ok: false
+    r = ctrl.submit(new_request(8))
+    assert (r.status, r.result_code, r.adapter_invoked) == ("rejected", "profile_unsupported", False)
+    assert [b.support for b in ctrl.allowlist] == ["unverified"] * 8 and ctrl.supported_profiles == frozenset()
+
+    class Flaky(FakeCowrieAdapter):
+        def supported_profiles(self):
+            raise OSError("health endpoint down")
+    with pytest.raises(C.ControllerConfigError):              # construction still validates the adapter
+        make(Flaky())
+    flaky = FakeCowrieAdapter(supported=("PROFILE_G",))
+    ctrl2, _, _ = make(flaky)
+    flaky.supported_profiles = lambda: (_ for _ in ()).throw(OSError("down"))
+    r2 = ctrl2.submit(new_request(8))
+    assert (r2.status, r2.result_code) == ("rejected", "profile_unsupported")      # an error means nothing supported

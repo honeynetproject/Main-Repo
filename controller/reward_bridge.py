@@ -7,9 +7,12 @@ function returns. Two rules it enforces rather than hides:
 
 - the decision taken on a session's closing snapshot has no outcome (``None``, D-123), whatever
   the controller recorded for it;
-- the reward's invariant that No-op is always ``applied`` (D-122) cannot represent a No-op the
-  controller rejected or expired, so that case raises ``OutcomeNotRepresentable`` instead of being
-  mapped to something it is not. (Phase 13 report, section 5: a proposal for Phase 12's owner.)
+- a controller result with code ``session_closed`` or ``session_not_found`` is that closing-snapshot
+  decision for every action (D-131): the session ended before the action could apply, which is not
+  a failure; ``request_expired`` stays ``expired`` and pays P_action;
+- the reward's invariant that No-op is always ``applied`` (D-122) cannot represent any other
+  non-applied No-op, so that case raises ``OutcomeNotRepresentable`` instead of being mapped to
+  something it is not.
 """
 from __future__ import annotations
 
@@ -17,7 +20,9 @@ from typing import Optional
 
 from ai_core.rl.intent_reward import OUTCOMES
 
-from .core import FINAL_STATUSES, STATUS_APPLIED, ActionResult
+from .core import CODE_SESSION_CLOSED, CODE_SESSION_NOT_FOUND, FINAL_STATUSES, STATUS_APPLIED, ActionResult
+
+CLOSING_RESULT_CODES = (CODE_SESSION_CLOSED, CODE_SESSION_NOT_FOUND)     # D-131
 
 
 class OutcomeNotRepresentable(ValueError):
@@ -28,6 +33,11 @@ def reward_outcome(result: ActionResult, *, closing_decision: bool = False) -> O
     if not isinstance(result, ActionResult):
         raise TypeError("reward_outcome takes an ActionResult")
     if closing_decision:
+        return None
+    if result.result_code in CLOSING_RESULT_CODES:
+        # D-131: the session was already closed (Phase 7) or no longer held by the extension when the
+        # request arrived. That is the D-123 closing-snapshot decision for every action: no outcome,
+        # reward 0, terminal update. A request that was merely too old stays "expired" (P_action).
         return None
     if result.status not in FINAL_STATUSES or result.status not in OUTCOMES:
         raise OutcomeNotRepresentable(f"status {result.status!r} is not a Phase 12 outcome")

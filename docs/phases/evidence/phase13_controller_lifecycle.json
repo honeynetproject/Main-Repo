@@ -2,9 +2,9 @@
   "generated_at": "2026-11-16T12:00:00+00:00",
   "environment": {
     "python": "3.14.4",
-    "executable": ".venv-ml/bin/python"
+    "executable": ".venv/bin/python"
   },
-  "note": "Offline evidence of the Phase 13 controller mechanics with an in-memory adapter double; not evidence that any profile changes Cowrie behaviour (no verified mechanism exists).",
+  "note": "Offline evidence of the Phase 13 controller mechanics with an in-memory adapter double; not evidence that any profile changes Cowrie behaviour (that is shown only by the owner-run lab tests, docs/phases/evidence/phase13_cowrie_lab.json).",
   "controller": {
     "controller_version": "cdp-controller-v1",
     "result_schema_version": "1.0",
@@ -16,6 +16,7 @@
     },
     "initial_profile": "PROFILE_A",
     "initial_profile_source": "assumed_initial",
+    "adapter_instance": null,
     "max_request_age_s": 60.0,
     "clock_skew_s": 5.0,
     "adapter_deadline_s": 5.0,
@@ -238,7 +239,9 @@
         "uncertain": false,
         "applied_count": 0,
         "last_decision_id": null,
-        "updated_at": null
+        "updated_at": null,
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -278,7 +281,9 @@
         "uncertain": false,
         "applied_count": 1,
         "last_decision_id": "00000000-0000-4000-8000-000000000002",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -318,7 +323,9 @@
         "uncertain": false,
         "applied_count": 2,
         "last_decision_id": "00000000-0000-4000-8000-000000000003",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -358,7 +365,9 @@
         "uncertain": false,
         "applied_count": 3,
         "last_decision_id": "00000000-0000-4000-8000-000000000004",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -398,7 +407,9 @@
         "uncertain": false,
         "applied_count": 4,
         "last_decision_id": "00000000-0000-4000-8000-000000000005",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -438,7 +449,9 @@
         "uncertain": false,
         "applied_count": 5,
         "last_decision_id": "00000000-0000-4000-8000-000000000006",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -478,7 +491,9 @@
         "uncertain": false,
         "applied_count": 6,
         "last_decision_id": "00000000-0000-4000-8000-000000000007",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -518,7 +533,9 @@
         "uncertain": false,
         "applied_count": 7,
         "last_decision_id": "00000000-0000-4000-8000-000000000008",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -558,7 +575,9 @@
         "uncertain": false,
         "applied_count": 8,
         "last_decision_id": "00000000-0000-4000-8000-000000000009",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -598,7 +617,9 @@
         "uncertain": false,
         "applied_count": 8,
         "last_decision_id": "00000000-0000-4000-8000-000000000009",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -638,7 +659,9 @@
         "uncertain": false,
         "applied_count": 9,
         "last_decision_id": "00000000-0000-4000-8000-00000000000b",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -678,7 +701,9 @@
         "uncertain": false,
         "applied_count": 10,
         "last_decision_id": "00000000-0000-4000-8000-00000000000c",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -750,7 +775,9 @@
         "uncertain": false,
         "applied_count": 11,
         "last_decision_id": "00000000-0000-4000-8000-000000000063",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -790,7 +817,9 @@
         "uncertain": false,
         "applied_count": 11,
         "last_decision_id": "00000000-0000-4000-8000-000000000063",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -830,7 +859,9 @@
         "uncertain": false,
         "applied_count": 11,
         "last_decision_id": "00000000-0000-4000-8000-000000000063",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -870,7 +901,9 @@
         "uncertain": false,
         "applied_count": 0,
         "last_decision_id": null,
-        "updated_at": null
+        "updated_at": null,
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -910,7 +943,9 @@
         "uncertain": false,
         "applied_count": 0,
         "last_decision_id": null,
-        "updated_at": null
+        "updated_at": null,
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -950,7 +985,9 @@
         "uncertain": false,
         "applied_count": 11,
         "last_decision_id": "00000000-0000-4000-8000-000000000063",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -990,7 +1027,9 @@
         "uncertain": false,
         "applied_count": 11,
         "last_decision_id": "00000000-0000-4000-8000-000000000063",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       }
     },
     {
@@ -1030,7 +1069,9 @@
         "uncertain": false,
         "applied_count": 11,
         "last_decision_id": "00000000-0000-4000-8000-000000000063",
-        "updated_at": "2026-11-16T12:00:00.000000Z"
+        "updated_at": "2026-11-16T12:00:00.000000Z",
+        "adapter_instance": null,
+        "closed_at_adapter": false
       },
       "restore_call": [
         "307491d7cd54",
@@ -1043,8 +1084,8 @@
       "result": {
         "schema_version": "1.0",
         "controller_version": "cdp-controller-v1",
-        "decision_id": "a02fc969-d15e-421c-8264-2bf70575c1f1",
-        "idempotency_key": "cdp-dec-a02fc969-d15e-421c-8264-2bf70575c1f1",
+        "decision_id": "00000000-0000-4000-8000-000000000309",
+        "idempotency_key": "cdp-dec-00000000-0000-4000-8000-000000000309",
         "session_id": "307491d7cd54",
         "episode_id": null,
         "action_id": 3,

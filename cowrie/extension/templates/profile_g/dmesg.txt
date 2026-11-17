@@ -1,0 +1,40 @@
+[    0.000000] Linux version 6.1.0-21-amd64 (debian-kernel@lists.debian.org) (gcc-12 (Debian 12.2.0-14) 12.2.0) #1 SMP PREEMPT_DYNAMIC Debian 6.1.90-1 (2024-05-03)
+[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-6.1.0-21-amd64 root=UUID=3b7e2f4c-1d9a-4c2e-9f3a-2d5b8e7c1a04 ro quiet
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009ebff] usable
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x00000000bfecffff] usable
+[    0.000000] BIOS-e820: [mem 0x0000000100000000-0x000000083fffffff] usable
+[    0.000000] DMI: VMware, Inc. VMware Virtual Platform/440BX Desktop Reference Platform, BIOS 6.00 11/12/2020
+[    0.000000] Hypervisor detected: VMware
+[    0.000000] tsc: Detected 1999.998 MHz processor
+[    0.002317] ACPI: RSDP 0x00000000000F6A10 000024 (v02 PTLTD )
+[    0.018455] smpboot: Allowing 8 CPUs, 0 hotplug CPUs
+[    0.102214] Memory: 32638748K/33554432K available (16384K kernel code, 2498K rwdata, 7956K rodata, 2800K init, 3708K bss, 915684K reserved, 0K cma-reserved)
+[    0.221970] NET: Registered PF_INET protocol family
+[    0.410116] pci 0000:00:00.0: [8086:7190] type 00 class 0x060000
+[    0.892401] SCSI subsystem initialized
+[    1.013773] vmw_pvscsi: driver version 1.0.7.0-k
+[    1.016120] sd 2:0:0:0: [sda] 419430400 512-byte logical blocks: (215 GB/200 GiB)
+[    1.018204] sd 2:0:0:0: [sda] Attached SCSI disk
+[    1.204481] EXT4-fs (sda1): mounted filesystem with ordered data mode. Quota mode: none.
+[    1.330951] vmxnet3 0000:03:00.0 eth0: NIC Link is Up 10000 Mbps
+[    1.502004] systemd[1]: Detected virtualization vmware.
+[    1.502176] systemd[1]: Detected architecture x86-64.
+[    2.118835] random: crng init done
+[    2.419907] audit: type=1130 audit(1744081925.901:2): pid=1 uid=0 auid=4294967295 ses=4294967295 msg='unit=systemd-journald comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    3.207466] FS-Cache: Loaded
+[    3.219018] RPC: Registered named UNIX socket transport module.
+[    3.219021] RPC: Registered udp transport module.
+[    3.219022] RPC: Registered tcp transport module.
+[    3.401135] NFS: Registering the id_resolver key type
+[    3.655702] nfs: server build-nas.example.invalid OK
+[    4.011278] EXT4-fs (sda1): re-mounted. Quota mode: none.
+[    4.552110] Bridge firewalling registered
+[    5.102941] eth0: renamed from ens192
+[    5.733164] IPv6: ADDRCONF(NETDEV_CHANGE): eth0: link becomes ready
+[   12.004512] NFS: nfs4_discover_server_trunking unhandled error -512. Exiting with error EIO
+[   12.004990] nfs: server build-nas.example.invalid not responding, still trying
+[   13.221808] nfs: server build-nas.example.invalid OK
+[18412011.771503] perf: interrupt took too long (2523 > 2500), lowering kernel.perf_event_max_sample_rate to 79000
+[18420115.904288] TCP: eth0: Driver has suspect GRO implementation, TCP performance may be compromised.
+[18432719.102674] EXT4-fs (sda1): warning: mounting fs with errors, running e2fsck is recommended

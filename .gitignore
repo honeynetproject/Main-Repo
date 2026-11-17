@@ -16,6 +16,9 @@ local environment and secrets
 /reports/*
 !/reports/.gitkeep
 
+# Local backups made during maintenance (e.g. backups/phase13/ai-core-pre-network-migration.tar.gz)
+/backups/
+
 # Python
 __pycache__/
 *.py[cod]

@@ -275,9 +275,56 @@ def test_controller_package_loads_no_ml_library_and_ai_core_never_imports_it():
         assert not re.search(r"^\s*(import|from)\s+controller\b", p.read_text(), re.M), p
     allowed = re.compile(r"^\s*(?:from|import)\s+(ai_core\.rl|ai_core\.observations|\.|controller\.)")
     stdlib = {"re", "json", "os", "sqlite3", "threading", "time", "uuid", "dataclasses", "datetime", "pathlib", "types",
-              "typing", "__future__"}
+              "typing", "__future__", "http", "urllib"}
     for p in (ROOT / "controller").glob("*.py"):
         for m in re.finditer(r"^\s*(?:from\s+(\S+)\s+import|import\s+(\S+))", p.read_text(), re.M):
             mod = (m.group(1) or m.group(2)).split(".")[0]
             assert allowed.match(m.group(0)) or mod in stdlib, (p, m.group(0))
     assert not list((ROOT / "controller").rglob("*.py.orig"))
+
+
+# ---- second pass: the pipeline through the HTTP adapter and a backend restart (design v3 P1-P2) ----
+
+def test_p1_pipeline_through_the_http_adapter_and_a_backend_restart():
+    from controller.cowrie_http_adapter import CowrieHttpAdapter
+    from tests.controller_fakes import FAKE_TOKEN, FakeExtensionServer
+    server = FakeExtensionServer().start()
+    try:
+        server.live.update({"s1", "s2"})
+        adapter = CowrieHttpAdapter(server.base_url, FAKE_TOKEN, timeout_s=2.0)
+        status = C.StaticSessionStatus({"s1": "active", "s2": "active"})
+        ctrl = C.RLController(adapter, session_status=status, clock=fixed_clock)
+        pipe = DecisionPipeline(ScriptedAgent([8, 1, 0, 3]), port=C.ExecutingControllerPort(ctrl), id_factory=ids(),
+                                clock=lambda: FIXED_NOW_ISO)
+        results = [ctrl.result(pipe.decide(session_rows("s1")).decision_id) for _ in range(4)]
+        assert [r.status for r in results] == ["applied", "applied", "applied", "rejected"]      # PROFILE_B is unbound
+        assert [r.result_code for r in results] == ["profile_applied", "profile_applied", "no_op", "profile_unsupported"]
+        assert server.entries["s1"] == "SAFE_BASELINE" == ctrl.profile_state("s1").active_profile
+        assert ctrl.profile_state("s1").adapter_instance == "ext-1" and [b.support for b in ctrl.allowlist] == \
+            ["verified", "verified", "unverified", "unverified", "unverified", "unverified", "unverified", "verified"]
+        server.restart("ext-2")
+        gone = ctrl.result(pipe.decide(session_rows("s1")).decision_id)                        # PROFILE_G again
+        assert (gone.status, gone.result_code) == ("expired", "session_not_found")
+        assert ctrl.profile_state("s1").source == "reset_after_adapter_restart" and ctrl.profile_state("s1").closed_at_adapter
+        assert any(rec["record"] == "adapter_instance_changed" for rec in ctrl.audit.records)
+        server.live.add("s2")
+        fresh = ctrl.result(pipe.decide(session_rows("s2")).decision_id)                       # Return-to-safe on s2
+        assert fresh.status == "applied" and server.entries["s2"] == "SAFE_BASELINE"
+        assert C.reward_outcome(gone) is None and C.reward_outcome(fresh) == "applied"
+    finally:
+        server.stop()
+
+
+def test_p2_a_session_not_found_result_is_a_closing_transition_for_phase12():
+    adapter = FakeCowrieAdapter(instance_id="i1")
+    pipe, ctrl, _, _ = make_pipeline(ScriptedAgent([8]), adapter=adapter, statuses={"s1": "active"})
+    adapter.fail_next = AdapterOutcome(False, "session_not_found")
+    d = pipe.decide(session_rows("s1"))
+    r = ctrl.result(d.decision_id)
+    assert r.result_code == "session_not_found" and C.reward_outcome(r) is None
+    reward = IR.IntentAwareReward()
+    before = IR.snapshot_facts(d.build, commands=("id", "uname -a"), ioc=IR.IOC_UNAVAILABLE)
+    ev = IR.RewardEvidence("ep-p2", 0, d.build.state_id, r.action_id, None, IR.END_SESSION_CLOSED, before, None)
+    total = reward.reward(TransitionContext("ep-p2", 0, d.build.state_id, r.action_id, None, True, IR.END_SESSION_CLOSED,
+                                            evidence=ev))
+    assert total == 0.0 and reward.episode_ended("ep-p2") and reward.last_breakdown.flags["action_failed"] is False

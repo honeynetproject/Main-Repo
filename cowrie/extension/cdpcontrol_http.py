@@ -1,0 +1,267 @@
+"""HTTP control endpoint of the CDP Cowrie extension (D-134; design v3 section 3.4).
+
+Twisted only (no Cowrie import), so the trial tests in ``cdpcontrol_trial.py`` run both in the image
+build and in a plain Twisted environment. Verified against Twisted 26.10.0, the version Cowrie
+3.1.5 pins:
+
+- request and header lines are capped by ``LineReceiver.MAX_LENGTH`` (16,384 bytes) and a malformed
+  request line is answered ``400`` and closed by Twisted itself;
+- ``_ControlChannel`` tightens ``totalHeadersSize`` to 4,096 bytes and keeps ``abortTimeout``;
+- ``_ControlRequest.gotLength`` runs as soon as the headers are parsed, before any body byte is
+  buffered. It authenticates first (``401``); then a transfer coding (Twisted passes ``length=None``
+  only for ``Transfer-Encoding: chunked``) gets ``411``, a POST without ``Content-Length`` gets
+  ``411``, and a declared length above ``MAX_BODY_BYTES`` gets ``413``. ``request.method`` is not set
+  yet at that point (Twisted sets it in ``requestReceived``), so the method is read from the
+  channel, which parsed the request line first. Twisted's own ``gotLength`` would otherwise spill a
+  body of 100,000 bytes or more, or one without a length, to a temporary file on the reactor
+  thread; the override never calls it. ``handleContentChunk`` counts bytes for clients that lie;
+- ``ControlSite`` enforces the 5 s idle timeout and the 16-total / 4-per-peer connection caps;
+- the global unauthenticated limiter: once 10 failures fall in 10 s, further unauthenticated
+  requests are closed without a reply for 60 s. It is consulted only after a request has failed
+  authentication, so authenticated requests never touch it.
+
+Methods other than GET, HEAD and POST are answered ``501`` by Twisted (``server.supportedMethods``);
+HEAD is served as GET. ``405`` therefore never occurs.
+
+The handlers perform only dictionary operations, a small JSON parse and a constant-time compare.
+"""
+from __future__ import annotations
+
+import io
+import time
+from typing import Callable, Dict, Optional
+
+from twisted.internet import endpoints
+from twisted.web import http, resource, server
+
+try:
+    from . import cdpcontrol_core as core
+except ImportError:  # imported as a top-level module in the repository tests
+    import cdpcontrol_core as core  # type: ignore[no-redef]
+
+MAX_HEADERS_BYTES = 4096
+MAX_BODY_BYTES = core.MAX_BODY_BYTES
+IDLE_TIMEOUT_S = 5
+ABORT_TIMEOUT_S = 15
+MAX_CONNECTIONS = 16
+MAX_PER_PEER = 4
+HEALTH_PATH = b"/internal/v1/health"
+SESSIONS_PREFIX = b"/internal/v1/sessions/"
+_REASONS = {401: b"Unauthorized", 411: b"Length Required", 413: b"Payload Too Large"}
+_PHRASES = {422: b"Unprocessable Content", 503: b"Service Unavailable"}
+
+
+class ControlState:
+    """Everything the endpoint reads: the registry, the token, pinned facts and counters."""
+
+    def __init__(self, *, registry: core.Registry, token: str, deny, templates, info: Optional[dict] = None,
+                 clock: Callable[[], float] = time.monotonic):
+        self.registry = registry
+        self.token = core.check_token_config(token)
+        self.deny = frozenset(deny)
+        self.templates = templates
+        self.info = dict(info or {})
+        self.clock = clock
+        self.limiter = core.UnauthLimiter(clock=clock)
+        self.hook_installed = False
+        self.resolve_errors = 0
+        self.unauthorized_total = 0
+        self.rejected_total = 0
+        self.refused_connections = 0
+
+    @property
+    def hook_ok(self) -> bool:
+        return self.hook_installed and self.resolve_errors == 0
+
+    def health(self) -> dict:
+        d = dict(self.info)
+        d.update({"instance_id": self.registry.instance_id, "hook_ok": self.hook_ok,
+                  "hook_installed": self.hook_installed, "resolve_errors": self.resolve_errors,
+                  "supported_profiles": sorted(core.SUPPORTED_PROFILES) if self.hook_ok else [],
+                  "template_hashes": core.template_hashes(self.templates) if self.templates else {},
+                  "unauthorized_total": self.unauthorized_total, "rejected_total": self.rejected_total,
+                  "refused_connections": self.refused_connections, "limiter": self.limiter.to_dict()})
+        d.update(self.registry.stats())
+        return d
+
+
+class _ControlRequest(server.Request):
+    """Authenticates and bounds the body as soon as the headers are parsed (before buffering)."""
+    _rejected = False
+    _authenticated = False
+    _received = 0
+
+    def _state(self) -> ControlState:
+        return self.channel.site.state
+
+    def _reject(self, status: int, *, reply: bool = True) -> None:
+        self._rejected = True
+        self.content = io.BytesIO()
+        self._state().rejected_total += 1
+        if reply:
+            self.channel.transport.write(b"HTTP/1.1 %d %s\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
+                                         % (status, _REASONS[status]))
+        self.channel.loseConnection()
+
+    def gotLength(self, length):
+        state = self._state()
+        presented = self.requestHeaders.getRawHeaders(b"authorization")
+        if not presented or not core.token_ok(presented[0], state.token):
+            already_held = state.limiter.throttled()                 # decided before this failure is counted
+            state.unauthorized_total += 1
+            state.limiter.record_failure()
+            return self._reject(401, reply=not already_held)          # while held: close without a reply
+        self._authenticated = True
+        command = getattr(self.channel, "_command", None)            # parsed from the request line (Twisted 26.10.0)
+        if length is None:                                           # a transfer coding, e.g. chunked
+            return self._reject(411)
+        if length > MAX_BODY_BYTES:
+            return self._reject(413)
+        if command == b"POST" and not self.requestHeaders.hasHeader(b"content-length"):
+            return self._reject(411)
+        self.content = io.BytesIO()
+
+    def handleContentChunk(self, data):
+        if self._rejected:
+            return
+        self._received += len(data)
+        if self._received > MAX_BODY_BYTES:
+            self._reject(413)
+            self.channel.transport.abortConnection()
+            return
+        self.content.write(data)
+
+    def requestReceived(self, command, path, version):
+        if self._rejected:
+            return
+        server.Request.requestReceived(self, command, path, version)
+
+
+class _ControlChannel(http.HTTPChannel):
+    totalHeadersSize = MAX_HEADERS_BYTES
+    abortTimeout = ABORT_TIMEOUT_S
+    _peer_host: Optional[str] = None
+
+    def connectionLost(self, reason):
+        try:
+            self.site.release(self._peer_host)
+        finally:
+            http.HTTPChannel.connectionLost(self, reason)
+
+
+class ControlResource(resource.Resource):
+    isLeaf = True
+
+    def __init__(self, state: ControlState):
+        resource.Resource.__init__(self)
+        self.state = state
+
+    def _json(self, request, status: int, payload: dict) -> bytes:
+        request.setResponseCode(status, _PHRASES.get(status))
+        request.setHeader(b"content-type", b"application/json")
+        request.setHeader(b"connection", b"close")
+        return core.encode_json(payload)
+
+    def _session_route(self, path: bytes):
+        if not path.startswith(SESSIONS_PREFIX):
+            return None, None
+        rest = path[len(SESSIONS_PREFIX):].split(b"/")
+        if len(rest) != 2:
+            return None, None
+        try:
+            sid = rest[0].decode("ascii")
+        except UnicodeDecodeError:
+            return None, None
+        return (sid if core.valid_session_id(sid) else None), rest[1]
+
+    def render_GET(self, request):
+        if not getattr(request, "_authenticated", False):
+            return self._json(request, 401, {})
+        if request.path == HEALTH_PATH:
+            return self._json(request, 200, self.state.health())
+        sid, leaf = self._session_route(request.path)
+        if sid is not None and leaf == b"profile":
+            view = self.state.registry.get(sid)
+            if view is None:
+                return self._json(request, 404, {"code": core.CODE_SESSION_NOT_FOUND})
+            d = view.to_dict()
+            d["instance_id"] = self.state.registry.instance_id
+            return self._json(request, 200, d)
+        return self._json(request, 404, {})
+
+    def render_POST(self, request):
+        if not getattr(request, "_authenticated", False):
+            return self._json(request, 401, {})
+        sid, leaf = self._session_route(request.path)
+        if sid is None or leaf != b"actions":
+            return self._json(request, 404, {})
+        if not self.state.hook_ok:
+            return self._json(request, 503, {"code": core.CODE_HOOK_UNAVAILABLE, "instance_id": self.state.registry.instance_id})
+        try:
+            payload = core.parse_apply_request(request.content.read())
+        except core.RequestError as e:
+            return self._json(request, 422, {"code": e.code, "detail": e.detail})
+        result = self.state.registry.apply(sid, payload["profile"], payload["decision_id"])
+        if not result.ok:
+            status = {core.CODE_SESSION_NOT_FOUND: 404, core.CODE_REGISTRY_FULL: 503}.get(result.code, 422)
+            return self._json(request, status, {"code": result.code, "instance_id": self.state.registry.instance_id})
+        claim = payload["previous"]
+        return self._json(request, 200, {
+            "session_id": sid, "previous_profile": result.previous_profile, "previous_source": result.previous_source,
+            "previous_matches_claim": (claim is None) or (claim == result.previous_profile),
+            "active_profile": result.active_profile, "applied": True, "decision_id": payload["decision_id"],
+            "extension_version": self.state.info.get("extension_version"),
+            "extension_commit": self.state.info.get("extension_commit"),
+            "instance_id": self.state.registry.instance_id, "hook_ok": self.state.hook_ok})
+
+
+class ControlSite(server.Site):
+    """``Site`` with the hardened channel and request classes and the connection caps."""
+    protocol = _ControlChannel
+    requestFactory = _ControlRequest
+
+    def __init__(self, state: ControlState, *, idle_timeout: float = IDLE_TIMEOUT_S, abort_timeout: float = ABORT_TIMEOUT_S,
+                 max_connections: int = MAX_CONNECTIONS, max_per_peer: int = MAX_PER_PEER, reactor=None):
+        server.Site.__init__(self, ControlResource(state), timeout=idle_timeout, reactor=reactor)
+        self.state = state
+        self.noisy = False
+        self._abort_timeout = abort_timeout
+        self._max_connections = int(max_connections)
+        self._max_per_peer = int(max_per_peer)
+        self._per_peer: Dict[str, int] = {}
+        self._total = 0
+
+    @property
+    def open_connections(self) -> int:
+        return self._total
+
+    def buildProtocol(self, addr):
+        host = getattr(addr, "host", "?")
+        if self._total >= self._max_connections or self._per_peer.get(host, 0) >= self._max_per_peer:
+            self.state.refused_connections += 1
+            return None
+        channel = server.Site.buildProtocol(self, addr)
+        channel.abortTimeout = self._abort_timeout
+        channel._peer_host = host
+        self._total += 1
+        self._per_peer[host] = self._per_peer.get(host, 0) + 1
+        return channel
+
+    def release(self, host: Optional[str]) -> None:
+        if host is None:
+            return
+        self._total = max(0, self._total - 1)
+        n = self._per_peer.get(host, 0) - 1
+        if n <= 0:
+            self._per_peer.pop(host, None)
+        else:
+            self._per_peer[host] = n
+
+
+def build_site(state: ControlState, **kw) -> ControlSite:
+    return ControlSite(state, **kw)
+
+
+def listen(reactor, description: str, site: ControlSite):
+    """``serverFromString(reactor, "tcp:2224:interface=172.28.0.10").listen(site)`` → Deferred[IListeningPort]."""
+    return endpoints.serverFromString(reactor, description).listen(site)

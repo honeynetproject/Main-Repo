@@ -1,8 +1,8 @@
 # Controller and action execution contract (Phase 13)
 
-**Status:** implemented controller core; **no verified Cowrie profile mechanism** (section 6). Governing decisions: D-029, D-030, D-031, D-103, D-106, D-110, D-113, D-122, D-123. Phase 13 adds no decision entry: the proposals it needs are listed in `docs/phases/PHASE13_REPORT.md` section 5 for the owner's approval.
+**Status:** implemented. The controller core (first pass) is extended by the second pass (2026-11-17, D-129 to D-135): the Cowrie extension and `CowrieHttpAdapter` bind `SAFE_BASELINE`, `PROFILE_A` and `PROFILE_G`; B–F remain undefined and unsupported (D-130) and are rejected `profile_unsupported`, never applied. The owner-run VM/Kali lab tests passed on 2026-11-17 (`docs/phases/PHASE13_REPORT.md` section 16.8). Governing decisions: D-029, D-030, D-031, D-103, D-106, D-110, D-113, D-122, D-123 and D-129 to D-135, which settle the first-pass proposals of the report's section 5 except P13-4 (operational parameters, still provisional). Nothing of the second pass is committed or pushed.
 
-**Code:** `controller/` (standard library only; imports `ai_core.rl` and `ai_core.observations`, never the classifier, torch or transformers). Nothing in `ai_core` imports it. Tests: `tests/unit/test_controller_unit.py`, `tests/integration/test_controller_pipeline.py`, doubles in `tests/controller_fakes.py`.
+**Code:** `controller/` (standard library only; imports `ai_core.rl` and `ai_core.observations`, never the classifier, torch or transformers). Nothing in `ai_core` imports it. Tests: `tests/unit/test_controller_unit.py`, `tests/integration/test_controller_pipeline.py`, `tests/unit/test_cowrie_http_adapter.py`, doubles in `tests/controller_fakes.py`.
 
 ## 1. Separation of duties
 
@@ -68,6 +68,8 @@ Schema: `phase0_contracts/schemas/action-result.schema.json` (new; a superset of
 
 ## 6. Cowrie integration: what was verified, and why no profile is bound
 
+*First-pass audit (2026-11-16), kept as history. Superseded by section 11 and D-129/D-130: a project image with a verified per-session extension now binds three profiles.*
+
 Audited on 2026-11-16 against the Cowrie source at tag `v3.1.5` and the repository's deployment (`compose.yaml`, `data/cowrie/etc/cowrie.cfg`). Machine-readable copy: `docs/phases/evidence/phase13_cowrie_audit.json`. The container image digest pinned in `compose.yaml` could not be re-inspected in the session (the container runtime needs an interactive sudo); the tag-to-digest link rests on the Phase 5 comment in `compose.yaml`, and `scripts/phase13/cowrie_lab_check.sh` gathers that fact read-only on the VM.
 
 | Fact | Where | Consequence for profiles |
@@ -106,7 +108,22 @@ Because the controller and the ledger start from the same `PROFILE_A` assumption
 
 ## 10. Not done in Phase 13
 
-- No verified Cowrie mechanism and no profile behaviour (section 6): the Cowrie VM checks of specification section 5 could not be performed. `scripts/phase13/cowrie_lab_check.sh` and report section 8 give the read-only procedure.
-- No REST service, no `controller` image: the controller is a library, like Phases 11 and 12. `compose.yaml` is unchanged.
-- Not wired into `ai_core.ingest` (D-107 unchanged); nothing runs on live sessions.
+- ~~No verified Cowrie mechanism and no profile behaviour (section 6): the Cowrie VM checks of specification section 5 could not be performed.~~ *Superseded (first-pass status): section 11 binds three profiles, and the VM/Kali lab tests passed on 2026-11-17.*
+- No REST service, no `controller` image: the controller is a library, like Phases 11 and 12. ~~`compose.yaml` is unchanged.~~ *Superseded: `compose.yaml` now builds the project Cowrie image and gives it a static `control_plane` address (D-129).*
+- Not wired into `ai_core.ingest` (D-107 unchanged); nothing runs on live sessions, so the hand-off of real outcomes to the Phase 12 reward is exercised only in tests.
 - No `action_results` database table: results live in the controller and in the JSONL audit log.
+
+## 11. Second pass: Cowrie extension binding (2026-11-17; D-129 to D-135)
+
+- **Lab verification (2026-11-17).** Through `CowrieHttpAdapter`, `PROFILE_G`, `SAFE_BASELINE` and `PROFILE_A` were applied to live sessions with read-back and their behaviour observed per session; closed and pre-restart sessions expired as `session_not_found`; the controller recorded the instance change after an extension restart. 77 of 77 lab check results passed in the final runs (report section 16.8).
+- **Session limit (D-135).** The deployment runs with `idle_timeout = 180` and `interactive_timeout = 1200`; in Cowrie 3.1.5 the latter is a hard limit on SSH connection age, so every session ends at most 20 minutes after authentication. A later request for such a session expires as `session_not_found` (or `session_closed` once Phase 7 reports it).
+
+- **Adapter.** `controller.cowrie_http_adapter.CowrieHttpAdapter(base_url, token)` (standard library; `CDP_CONTROL_URL`, `CDP_CONTROL_TOKEN`). `supported_profiles()` returns `SAFE_BASELINE`, `PROFILE_A`, `PROFILE_G` only while the extension's `/health` (cached 5 s) reports `hook_ok: true` and version `cdp-cowrie-ext-v1`; otherwise nothing, so the controller rejects every profile action as before. `apply_profile` is POST then GET; `ok` only when the read-back shows the requested profile. 404 → `session_not_found`; refused → `adapter_unavailable`; timeout → `adapter_timeout`; 401, 5xx or a disagreeing read-back → `adapter_error`. The token never appears in an outcome, result, audit record or exception. Contract: `docs/COWRIE_EXTENSION.md`.
+- **`applied`** with this adapter means the extension's registry state was configured and verified by read-back (D-130).
+- **Reconciliation (D-129).** Adapter outcomes carry the extension's `instance_id` and the profile it held before the call (`observed_previous`). When the instance changes, the controller writes the audit record `adapter_instance_changed {previous, current, reset_sessions}` and resets every session state from the old instance to the initial profile with `source: reset_after_adapter_restart`. When `observed_previous` differs from the controller's belief, the controller corrects its state (`source: observed`) before computing `profile_changed`, and the result message records `observed_previous=<profile>`. The controller never assumes a profile survived a restart.
+- **`session_not_found` (D-131).** New result code with status `expired` (request status `accepted`): the extension no longer holds the session. Later requests for that session expire without calling the adapter (`closed_at_adapter`). `SessionProfileState` gains `adapter_instance` and `closed_at_adapter`.
+- **Reward (D-131).** `reward_outcome` returns `None` (the D-123 closing-snapshot decision: reward 0, terminal update, episode closed) for results with code `session_closed` or `session_not_found`, for every action. `request_expired` stays `expired` (P_action = 2). A late No-op still has no Phase 12 representation and raises.
+- **Result invariant.** Status `expired` may follow request status `accepted` (adapter-side expiry); everything else is unchanged.
+- **Allowlist.** The controller asks the adapter for its verified set on every request (the HTTP adapter caches `/health` for 5 s), so a lost `hook_ok` turns profile actions into `rejected`/`profile_unsupported`; an error from the adapter counts as nothing supported.
+- **No-op and restarts.** A No-op never contacts the extension, so a restart is detected at the next profile action; until then a No-op result reports the profile the controller last knew.
+- **Production default.** `RLController()` without an adapter still uses `UnverifiedCowrieAdapter`. The HTTP adapter is chosen explicitly by the caller.

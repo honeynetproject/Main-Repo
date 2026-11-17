@@ -1,0 +1,5 @@
+ 14:02:11 up 213 days,  4:17,  3 users,  load average: 0.42, 0.37, 0.29
+USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU WHAT
+deploy   pts/0    192.0.2.14       09:41    3:12m  0.08s  0.08s -bash
+backup   pts/1    192.0.2.57       11:05   12.00s  0.41s  0.31s rsync -a /srv/build /mnt/backup
+ops      pts/2    198.51.100.23    13:58    0.00s  0.05s  0.01s tail -f /var/log/build.log

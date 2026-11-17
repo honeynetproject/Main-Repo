@@ -2,19 +2,19 @@
   "generated_at": "2026-11-16T12:00:00+00:00",
   "environment": {
     "python": "3.14.4",
-    "executable": ".venv-ml/bin/python"
+    "executable": ".venv/bin/python"
   },
-  "note": "Offline evidence of the Phase 13 controller mechanics with an in-memory adapter double; not evidence that any profile changes Cowrie behaviour (no verified mechanism exists).",
+  "note": "Offline evidence of the Phase 13 controller mechanics with an in-memory adapter double; not evidence that any profile changes Cowrie behaviour (that is shown only by the owner-run lab tests, docs/phases/evidence/phase13_cowrie_lab.json).",
   "cowrie_audit": {
     "cowrie_source": "https://github.com/cowrie/cowrie/tree/v3.1.5",
     "audited_on": "2026-11-16",
     "deployment": {
-      "image": "cowrie/cowrie:3.1.5 pinned by digest (compose.yaml)",
+      "image": "cowrie/cowrie:3.1.5 pinned by digest (compose.yaml) when audited on 2026-11-16; since D-129 compose.yaml builds the project image autonomous-deception/cowrie:3.1.5-cdp1 FROM that digest (see repository_checks)",
       "volumes": {
         "./data/cowrie/var": "/cowrie/cowrie-git/var (rw)",
         "./data/cowrie/etc": "/cowrie/cowrie-git/etc (ro)"
       },
-      "operator_config": "data/cowrie/etc/cowrie.cfg sets only [honeypot] auth_class = UserDB",
+      "operator_config": "data/cowrie/etc/cowrie.cfg set only [honeypot] auth_class = UserDB when audited on 2026-11-16; on 2026-11-17 the owner added idle_timeout = 180 and interactive_timeout = 1200 (D-135). The current values are in repository_checks.operator_cfg_honeypot",
       "txtcmds_path": "txtcmds (bundled default, relative to /cowrie/cowrie-git; not a mounted volume)",
       "contents_path": "unset (all file contents come from the bundled fs.pickle)",
       "image_user": "999:999 (distroless runtime; no shell)",
@@ -68,17 +68,29 @@
         "file": "src/cowrie/core/auth.py UserDB",
         "fact": "etc/userdb.txt is read per authentication attempt",
         "consequence": "credential behaviour could change at runtime, but credentials are out of scope for every profile (specification section 3.3)"
+      },
+      {
+        "id": "CW-9",
+        "file": "src/cowrie/ssh/transport.py setService; src/cowrie/shell/protocol.py; twisted/protocols/policies.py TimeoutMixin",
+        "fact": "the SSH transport arms interactive_timeout (code fallback 300 s; not in cowrie.cfg.dist) when the ssh-connection service starts after authentication, and neither Cowrie's SSH transport nor TimeoutMixin resets it; the shell's idle_timeout (bundled default 180 s) is reset by every received character",
+        "consequence": "interactive_timeout is a hard limit on SSH connection age regardless of activity; with D-135 (1200 s) every SSH session ends at most 20 minutes after authentication (added 2026-11-17)"
       }
     ],
-    "conclusion": "The pinned deployment offers no supported runtime mechanism that changes one session's deception behaviour, and the repository defines no concrete Cowrie settings for SAFE_BASELINE or profiles A-G. Phase 13 therefore ships the controller with an adapter that verifies no profile; profile actions are rejected as unsupported, never reported applied.",
+    "conclusion": "(First-pass conclusion, 2026-11-16; superseded by D-129 and D-130 on 2026-11-17, when a project image with a verified per-session extension bound SAFE_BASELINE, PROFILE_A and PROFILE_G; see docs/COWRIE_EXTENSION.md and phase13_cowrie_lab.json.) The pinned deployment offers no supported runtime mechanism that changes one session's deception behaviour, and the repository defines no concrete Cowrie settings for SAFE_BASELINE or profiles A-G. Phase 13 therefore ships the controller with an adapter that verifies no profile; profile actions are rejected as unsupported, never reported applied.",
     "repository_checks": {
-      "compose_image": "cowrie/cowrie:3.1.5@sha256:797d45ca8823d313bec0994232b982f3b99412d4e68e234608d6c1f78d32e3fe",
+      "compose_image": "${COWRIE_IMAGE:-autonomous-deception/cowrie:3.1.5-cdp1}",
+      "project_image_base": "cowrie/cowrie:3.1.5@sha256:797d45ca8823d313bec0994232b982f3b99412d4e68e234608d6c1f78d32e3fe",
       "compose_mounts_etc_read_only": true,
       "compose_mounts_txtcmds_or_honeyfs": false,
       "operator_cfg_sections": [
         "honeypot"
       ],
-      "operator_cfg_sets_txtcmds_or_contents_path": false
+      "operator_cfg_sets_txtcmds_or_contents_path": false,
+      "operator_cfg_honeypot": {
+        "auth_class": "UserDB",
+        "idle_timeout": "180",
+        "interactive_timeout": "1200"
+      }
     }
   }
 }

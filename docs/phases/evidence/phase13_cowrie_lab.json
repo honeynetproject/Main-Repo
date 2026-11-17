@@ -1,0 +1,464 @@
+{
+  "note": "Owner-run lab results against the real deployment (scripts/phase13/cowrie_lab_test.py). Pass/fail only; raw outputs stay in the git-ignored reports/phase13/.",
+  "network_vm": {
+    "run_at": "2026-11-17T13:34:11Z",
+    "passed": 6,
+    "failed": 0,
+    "checks": [
+      {
+        "id": "N1",
+        "check": "controller reaches the extension at CDP_CONTROL_URL with the token",
+        "pass": true
+      },
+      {
+        "id": "N1b",
+        "check": "hook installed and verified (hook_ok)",
+        "pass": true,
+        "hook_ok": true
+      },
+      {
+        "id": "N1c",
+        "check": "bound profiles reported",
+        "pass": true
+      },
+      {
+        "id": "L1",
+        "check": "template hashes in the image equal the repository templates",
+        "pass": true
+      },
+      {
+        "id": "N1d",
+        "check": "request without the token is refused with 401",
+        "pass": true,
+        "status": 401
+      },
+      {
+        "id": "N5",
+        "check": "after recreation the same base URL answers with a new instance_id",
+        "pass": true,
+        "previous": "9016f5d007bfae8f",
+        "current": "07a364a0fcb45f47"
+      }
+    ],
+    "instance_id": "07a364a0fcb45f47",
+    "extension_version": "cdp-cowrie-ext-v1",
+    "extension_commit": "unknown",
+    "cowrie_version": "3.1.5",
+    "base_image_digest": "sha256:797d45ca8823d313bec0994232b982f3b99412d4e68e234608d6c1f78d32e3fe",
+    "started_at": "2026-11-17T13:32:23.719441Z",
+    "pinned_getcommand_sha256": "65b935bac63e94e05be01894d5fbef89c43d77de0992f7c47499e0ad3fd1c1d1"
+  },
+  "sessions": {
+    "run_at": "2026-11-17T15:59:53Z",
+    "passed": 55,
+    "failed": 0,
+    "checks": [
+      {
+        "id": "L3.0",
+        "check": "stock egress commands print their own usage in S2",
+        "pass": true
+      },
+      {
+        "id": "L3.G0",
+        "check": "controller applies PROFILE_G to S1 (read-back verified)",
+        "pass": true,
+        "result_code": "profile_applied"
+      },
+      {
+        "id": "L3.G.uptime",
+        "check": "S1 'uptime' prints exactly its template",
+        "pass": true
+      },
+      {
+        "id": "L3.G.w",
+        "check": "S1 'w' prints exactly its template",
+        "pass": true
+      },
+      {
+        "id": "L3.G.last",
+        "check": "S1 'last' prints exactly its template",
+        "pass": true
+      },
+      {
+        "id": "L3.G.dmesg",
+        "check": "S1 'dmesg' prints exactly its template",
+        "pass": true
+      },
+      {
+        "id": "L3.G.lscpu",
+        "check": "S1 'lscpu' prints exactly its template",
+        "pass": true
+      },
+      {
+        "id": "L3.G.nproc",
+        "check": "S1 'nproc' prints exactly its template",
+        "pass": true
+      },
+      {
+        "id": "L3.G.args",
+        "check": "S1 'uptime --help' prints the uptime template (arguments ignored)",
+        "pass": true
+      },
+      {
+        "id": "L3.G.S2",
+        "check": "S2 keeps stock output for all six while S1 is on PROFILE_G",
+        "pass": true
+      },
+      {
+        "id": "L3.S0",
+        "check": "controller applies SAFE_BASELINE to S1",
+        "pass": true,
+        "result_code": "profile_applied"
+      },
+      {
+        "id": "B1",
+        "check": "'wget': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'/usr/bin/wget': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'dget': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'/usr/bin/dget': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'curl': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'/usr/bin/curl': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'nc': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'/bin/nc': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'/usr/bin/nc': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'netcat': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'/bin/netcat': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'tftp': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'/usr/bin/tftp': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'ftpget': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B1",
+        "check": "'/usr/bin/ftpget': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B2",
+        "check": "'true; wget': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B3",
+        "check": "'true && nc': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B4",
+        "check": "'false || curl': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B5",
+        "check": "'echo x | nc': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B7",
+        "check": "'echo \"R=$(wget)\"': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B7",
+        "check": "'echo \"R=`curl`\"': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B8",
+        "check": "'bash -c \"tftp\"': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B9",
+        "check": "'sh -c \"ftpget\"': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B10",
+        "check": "'/tmp/cdp_dl.sh': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B10",
+        "check": "'sh /tmp/cdp_dl.sh': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B11",
+        "check": "'bash -c \"exec nc\"': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B12",
+        "check": "'busybox wget': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B12",
+        "check": "'/bin/busybox nc': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B13",
+        "check": "'sudo wget': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B13",
+        "check": "'sudo /usr/bin/curl': suppressed in S1 (SAFE_BASELINE), runs in S2 (stock)",
+        "pass": true
+      },
+      {
+        "id": "B14",
+        "check": "'nohup wget' never runs its argument (identical in S1 and S2)",
+        "pass": true
+      },
+      {
+        "id": "B14",
+        "check": "'env wget' never runs its argument (identical in S1 and S2)",
+        "pass": true
+      },
+      {
+        "id": "L3.S.G",
+        "check": "SAFE_BASELINE cleared the Profile G templates in S1",
+        "pass": true
+      },
+      {
+        "id": "L4",
+        "check": "Cowrie commands inside the honeypot cannot change the registry; the controller keeps working",
+        "pass": true,
+        "reached_endpoint": false,
+        "wget_output": "026-11-17 15:59:43--  http://172.28.0.10:2224/internal/v1/health\nResolving 172.28.0.10 (172.28.0.10)... failed: Temporary failure in name resolution.\nwget: unable to resolve host address \u2018172.28.0.10\u2019",
+        "nc_output": ""
+      },
+      {
+        "id": "L3.A0",
+        "check": "controller applies PROFILE_A to S1",
+        "pass": true
+      },
+      {
+        "id": "L3.A",
+        "check": "S1 static outputs equal its own baseline after PROFILE_A",
+        "pass": true
+      },
+      {
+        "id": "L3.A.egress",
+        "check": "egress commands run again in S1 after PROFILE_A",
+        "pass": true
+      },
+      {
+        "id": "L3.exec",
+        "check": "an exec session (ssh host 'cmd') gets PROFILE_G after an apply mid-command",
+        "pass": true
+      },
+      {
+        "id": "L3.close",
+        "check": "after S1 closes the extension reports session_not_found; the controller expires the request",
+        "pass": true
+      },
+      {
+        "id": "L3.S2live",
+        "check": "S2 still accepts a profile after S1 closed",
+        "pass": true
+      },
+      {
+        "id": "B6",
+        "check": "'wget &' is rejected by SAFE_BASELINE in S1 and is not rejected by stock Cowrie in S2 (JSONL event evidence)",
+        "pass": true,
+        "s1_input": true,
+        "s1_failed": true,
+        "s2_input": true,
+        "s2_failed": false
+      },
+      {
+        "id": "L7.jsonl.input",
+        "check": "every command line typed is in the JSONL log for both sessions",
+        "pass": true,
+        "s1_inputs": 140,
+        "s2_inputs": 122
+      },
+      {
+        "id": "L7.jsonl.failed",
+        "check": "cowrie.command.failed appears for suppressed commands in S1 and never for egress in S2",
+        "pass": true,
+        "s1_failed": 27,
+        "s2_failed": 0
+      },
+      {
+        "id": "L7.jsonl.closed",
+        "check": "S1 has a cowrie.session.closed event",
+        "pass": true
+      }
+    ],
+    "sessions": {
+      "S1": "0b44b5ce498b",
+      "S2": "6dc92bc78097"
+    }
+  },
+  "restart": {
+    "run_at": "2026-11-17T13:32:45Z",
+    "passed": 6,
+    "failed": 0,
+    "checks": [
+      {
+        "id": "L6.0",
+        "check": "PROFILE_G applied before the restart",
+        "pass": true,
+        "instance_before": "9016f5d007bfae8f"
+      },
+      {
+        "id": "L6.1",
+        "check": "the extension answers at the same base URL with a new instance_id",
+        "pass": true,
+        "instance_after": "07a364a0fcb45f47"
+      },
+      {
+        "id": "L6.2",
+        "check": "the pre-restart session is expired as session_not_found, never applied",
+        "pass": true
+      },
+      {
+        "id": "L6.3",
+        "check": "the controller recorded the instance change and reset its state",
+        "pass": true
+      },
+      {
+        "id": "L6.4",
+        "check": "the pre-restart session has a cowrie.session.closed event (graceful stop)",
+        "pass": true
+      },
+      {
+        "id": "L6.5",
+        "check": "a new session after the restart is applied normally",
+        "pass": true
+      }
+    ]
+  },
+  "liveness": {
+    "run_at": "2026-11-17T15:40:13Z",
+    "passed": 4,
+    "failed": 0,
+    "checks": [
+      {
+        "id": "L5.0",
+        "check": "PROFILE_G applied",
+        "pass": true
+      },
+      {
+        "id": "L5.1",
+        "check": "PROFILE_G stays in effect through 15 minutes of activity (beyond 2 x idle_timeout)",
+        "pass": true,
+        "first_failed_minute": null,
+        "failed_minutes": [],
+        "minutes_run": 15,
+        "aborted": null
+      },
+      {
+        "id": "L5.2",
+        "check": "an idle session is closed by Cowrie's idle timeout",
+        "pass": true
+      },
+      {
+        "id": "L5.3",
+        "check": "after the idle close the extension no longer holds the session",
+        "pass": true
+      }
+    ]
+  },
+  "network_kali_direct": {
+    "run_at": "2026-11-17T16:17:40Z",
+    "passed": 3,
+    "failed": 0,
+    "checks": [
+      {
+        "id": "N2",
+        "check": "Kali -> 10.77.10.10:2222: open",
+        "pass": true
+      },
+      {
+        "id": "N2",
+        "check": "Kali -> 10.77.10.10:2224: refused",
+        "pass": true
+      },
+      {
+        "id": "N3",
+        "check": "Kali -> 172.28.0.10:2224: error:101",
+        "pass": true
+      }
+    ]
+  },
+  "network_kali_routed": {
+    "run_at": "2026-11-17T16:17:40Z",
+    "passed": 3,
+    "failed": 0,
+    "checks": [
+      {
+        "id": "N2",
+        "check": "Kali -> 10.77.10.10:2222: open",
+        "pass": true
+      },
+      {
+        "id": "N2",
+        "check": "Kali -> 10.77.10.10:2224: refused",
+        "pass": true
+      },
+      {
+        "id": "N3",
+        "check": "Kali -> 172.28.0.10:2224: timeout",
+        "pass": true
+      }
+    ]
+  }
+}

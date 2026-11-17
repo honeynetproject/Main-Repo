@@ -32,8 +32,8 @@ from ai_core.rl.actions import EFFECT_NONE, EFFECT_SET_PROFILE, PROFILES, REGIST
 from ai_core.rl.controller_port import ActionRequest, ActionRequestError
 from ai_core.rl.intent_reward import DEFAULT_CONFIG
 
-from .adapter import (CODE_ADAPTER_ERROR, CODE_ADAPTER_TIMEOUT, CODE_ADAPTER_UNAVAILABLE, AdapterOutcome,
-                      UnverifiedCowrieAdapter)
+from .adapter import (CODE_ADAPTER_ERROR, CODE_ADAPTER_TIMEOUT, CODE_ADAPTER_UNAVAILABLE, CODE_SESSION_NOT_FOUND,
+                      AdapterOutcome, UnverifiedCowrieAdapter)
 from .audit import AuditSink, MemoryAuditSink, safe_code
 from .profiles import ProfileBinding, bindings, check_supported, validate_profile
 from .session_status import SESSION_ACTIVE, SESSION_CLOSED, SESSION_STATUSES
@@ -68,12 +68,14 @@ RESULT_CODES = (CODE_NO_OP, CODE_PROFILE_APPLIED, CODE_PROFILE_ALREADY_ACTIVE, C
                 CODE_DECISION_ID_REUSED, CODE_REQUEST_TIMESTAMP_INVALID, CODE_REQUEST_EXPIRED, CODE_SESSION_UNKNOWN,
                 CODE_SESSION_CLOSED, CODE_SESSION_STATUS_UNAVAILABLE, CODE_SESSION_STATUS_INVALID,
                 CODE_PROFILE_UNSUPPORTED, CODE_PROFILE_STATE_UNCERTAIN, CODE_ADAPTER_ERROR, CODE_ADAPTER_UNAVAILABLE,
-                CODE_ADAPTER_TIMEOUT, CODE_ADAPTER_VERIFICATION_MISMATCH)
+                CODE_ADAPTER_TIMEOUT, CODE_ADAPTER_VERIFICATION_MISMATCH, CODE_SESSION_NOT_FOUND)
 ROLLBACK_RESTORED = "restored"
 ROLLBACK_FAILED = "failed"
 
 PROFILE_SOURCE_ASSUMED = "assumed_initial"   # D-113's start-of-episode assumption, not an observation
 PROFILE_SOURCE_APPLIED = "applied"           # last set by a verified adapter application
+PROFILE_SOURCE_OBSERVED = "observed"         # corrected from the adapter's read-back of the previous profile
+PROFILE_SOURCE_RESET = "reset_after_adapter_restart"   # D-129: the adapter backend restarted; nothing survived
 
 DEFAULT_MAX_REQUEST_AGE_S = 60.0      # provisional operational parameter (report section 4)
 DEFAULT_CLOCK_SKEW_S = 5.0
@@ -110,12 +112,15 @@ class SessionProfileState:
     applied_count: int = 0
     last_decision_id: Optional[str] = None
     updated_at: Optional[str] = None
+    adapter_instance: Optional[str] = None   # backend instance that holds this state (D-129 reconciliation)
+    closed_at_adapter: bool = False          # the backend reported the session gone: expire without calling again
 
     def to_dict(self) -> dict:
         return {"session_id": self.session_id, "active_profile": self.active_profile,
                 "last_valid_profile": self.last_valid_profile, "source": self.source, "uncertain": self.uncertain,
                 "applied_count": self.applied_count, "last_decision_id": self.last_decision_id,
-                "updated_at": self.updated_at}
+                "updated_at": self.updated_at, "adapter_instance": self.adapter_instance,
+                "closed_at_adapter": self.closed_at_adapter}
 
 
 @dataclass(frozen=True)
@@ -156,8 +161,10 @@ class ActionResult:
             raise ValueError("only an accepted request can be applied (D-031)")
         if self.status == STATUS_FAILED and self.request_status != STATUS_ACCEPTED:
             raise ValueError("only an accepted request can fail")
-        if self.status in (STATUS_REJECTED, STATUS_EXPIRED) and self.request_status != self.status:
-            raise ValueError("a rejected or expired request has that request status")
+        if self.status == STATUS_REJECTED and self.request_status != STATUS_REJECTED:
+            raise ValueError("a rejected request has request status rejected")
+        if self.status == STATUS_EXPIRED and self.request_status not in (STATUS_EXPIRED, STATUS_ACCEPTED):
+            raise ValueError("an expired request was either expired at validation or accepted and expired at the adapter")
         if self.profile_applied and self.status != STATUS_APPLIED:
             raise ValueError("profile_applied requires status applied")
         if self.profile_changed and not self.profile_applied:
@@ -195,6 +202,8 @@ class RLController:
             self._supported = check_supported(adapter.supported_profiles())
         except ValueError as e:
             raise ControllerConfigError(f"adapter claims an invalid profile: {e}") from None
+        except Exception as e:  # noqa: BLE001 - an adapter whose support query fails cannot be configured
+            raise ControllerConfigError(f"adapter.supported_profiles() failed: {type(e).__name__}") from None
         if not callable(getattr(session_status, "status", None)):
             raise ControllerConfigError("session_status must provide status(session_id)")
         try:
@@ -213,22 +222,30 @@ class RLController:
         self._skew = float(clock_skew_s)
         self._deadline = float(adapter_deadline_s)
         self._clock = clock
-        self._bindings = bindings(self._supported, adapter.name, adapter.mechanism, registry)
         self._lock = threading.Lock()
         self._results: List[ActionResult] = []
         self._by_key: Dict[str, ActionResult] = {}
         self._by_decision: Dict[str, ActionResult] = {}
         self._states: Dict[str, SessionProfileState] = {}
+        self._adapter_instance: Optional[str] = None
 
     # ---- read side ------------------------------------------------------------------------------
 
+    def _supported_now(self) -> frozenset:
+        """The adapter's current verified set (design v3 3.6: it follows the extension's hook_ok).
+        Any error or invalid answer counts as nothing supported (fail closed)."""
+        try:
+            return check_supported(self.adapter.supported_profiles())
+        except Exception:  # noqa: BLE001
+            return frozenset()
+
     @property
     def allowlist(self) -> Tuple[ProfileBinding, ...]:
-        return self._bindings
+        return bindings(self._supported_now(), self.adapter.name, self.adapter.mechanism, self.registry)
 
     @property
     def supported_profiles(self) -> frozenset:
-        return self._supported
+        return self._supported_now()
 
     @property
     def results(self) -> Tuple[ActionResult, ...]:
@@ -247,8 +264,9 @@ class RLController:
                             "mechanism": self.adapter.mechanism,
                             "cowrie_version": getattr(self.adapter, "cowrie_version", None)},
                 "initial_profile": self._initial_profile, "initial_profile_source": PROFILE_SOURCE_ASSUMED,
+                "adapter_instance": self._adapter_instance,
                 "max_request_age_s": self._max_age, "clock_skew_s": self._skew,
-                "adapter_deadline_s": self._deadline, "allowlist": [b.to_dict() for b in self._bindings]}
+                "adapter_deadline_s": self._deadline, "allowlist": [b.to_dict() for b in self.allowlist]}
 
     # ---- the lifecycle --------------------------------------------------------------------------
 
@@ -305,6 +323,9 @@ class RLController:
         if status != SESSION_ACTIVE or status not in SESSION_STATUSES:
             return self._finish(base, STATUS_REJECTED, CODE_SESSION_STATUS_INVALID, "unexpected session status")
 
+        if state.closed_at_adapter:
+            return self._finish(base, STATUS_EXPIRED, CODE_SESSION_NOT_FOUND,
+                                "the adapter backend reported this session gone; not retried")
         if spec.effect == EFFECT_NONE:
             return self._finish(base, STATUS_APPLIED, CODE_NO_OP, "profile unchanged; adapter not invoked",
                                 request_status=STATUS_ACCEPTED)
@@ -314,7 +335,7 @@ class RLController:
         if state.uncertain and profile != SAFE_BASELINE:
             return self._finish(base, STATUS_REJECTED, CODE_PROFILE_STATE_UNCERTAIN,
                                 "profile state uncertain after a failed restore; only Return-to-safe-profile is accepted")
-        if profile not in self._supported:
+        if profile not in self._supported_now():
             return self._finish(base, STATUS_REJECTED, CODE_PROFILE_UNSUPPORTED,
                                 f"no verified binding for {profile} in adapter {self.adapter.name}")
         return self._apply(base, state, profile)
@@ -386,11 +407,13 @@ class RLController:
         self.audit.append({"record": "action_result", "result": result.to_dict()})
         return result
 
-    def _call_adapter(self, session_id: str, profile: str, previous: str) -> Tuple[Optional[AdapterOutcome], str, bool]:
+    def _call_adapter(self, session_id: str, profile: str, previous: str,
+                      decision_id: Optional[str] = None) -> Tuple[Optional[AdapterOutcome], str, bool]:
         """Returns (outcome or None, adapter code, timed out). Exceptions become adapter_error."""
         started = time.monotonic()
         try:
-            out = self.adapter.apply_profile(session_id, profile, previous=previous, deadline_s=self._deadline)
+            out = self.adapter.apply_profile(session_id, profile, previous=previous, deadline_s=self._deadline,
+                                             decision_id=decision_id)
         except Exception:  # noqa: BLE001 - an adapter failure is a failed action, never a crash
             return None, CODE_ADAPTER_ERROR, False
         timed_out = (time.monotonic() - started) > self._deadline
@@ -398,14 +421,46 @@ class RLController:
             return None, CODE_ADAPTER_ERROR, timed_out
         return out, out.code, timed_out
 
+    def _reset_states_after_restart(self, previous: Optional[str], current: str, now: str) -> int:
+        """D-129: the adapter backend restarted, so no previously applied profile can have survived."""
+        reset = 0
+        for sid, st in list(self._states.items()):
+            if st.adapter_instance != current:
+                self._states[sid] = SessionProfileState(sid, self._initial_profile, self._initial_profile,
+                                                        PROFILE_SOURCE_RESET, False, st.applied_count, st.last_decision_id,
+                                                        now, None, False)
+                reset += 1
+        self.audit.append({"record": "adapter_instance_changed", "controller_version": CONTROLLER_VERSION,
+                           "previous": previous, "current": current, "reset_sessions": reset, "at": now})
+        return reset
+
     def _apply(self, base: dict, state: SessionProfileState, profile: str) -> ActionResult:
         base["adapter_invoked"] = True
-        out, adapter_code, timed_out = self._call_adapter(state.session_id, profile, state.active_profile)
+        sid = state.session_id
+        out, adapter_code, timed_out = self._call_adapter(sid, profile, state.active_profile, base["decision_id"])
         base["adapter_code"] = adapter_code
         now = _iso(self._clock())
+        notes = []
+        if out is not None and out.instance_id is not None:
+            if self._adapter_instance is not None and out.instance_id != self._adapter_instance:
+                self._reset_states_after_restart(self._adapter_instance, out.instance_id, now)
+                notes.append(f"adapter_instance_changed={out.instance_id}")
+            self._adapter_instance = out.instance_id
+            state = self.profile_state(sid)
+            if state.adapter_instance != out.instance_id:
+                state = replace(state, adapter_instance=out.instance_id)
+                self._states[sid] = state
+        if out is not None and out.observed_previous is not None and out.observed_previous != state.active_profile:
+            # the backend is authoritative about what it held before this call (controller restart, drift)
+            notes.append(f"observed_previous={out.observed_previous}")
+            state = replace(state, active_profile=out.observed_previous, last_valid_profile=out.observed_previous,
+                            source=PROFILE_SOURCE_OBSERVED, uncertain=False, updated_at=now)
+            self._states[sid] = state
+            base["previous_profile"] = out.observed_previous
+        suffix = ("; " + "; ".join(notes)) if notes else ""
         if out is not None and out.ok and (out.observed_profile in (None, profile)):
             changed = profile != state.active_profile
-            self._states[state.session_id] = replace(
+            self._states[sid] = replace(
                 state, active_profile=profile, last_valid_profile=profile, source=PROFILE_SOURCE_APPLIED,
                 uncertain=False, applied_count=state.applied_count + 1, last_decision_id=base["decision_id"],
                 updated_at=now)
@@ -413,8 +468,14 @@ class RLController:
             message = out.detail if out.detail else ("profile applied" if changed else "profile already active")
             if timed_out:
                 message = f"{message} (adapter exceeded its deadline)"
-            return self._finish(base, STATUS_APPLIED, code, message, active_profile=profile,
+            return self._finish(base, STATUS_APPLIED, code, message + suffix, active_profile=profile,
                                 profile_applied=True, profile_changed=changed)
+        if out is not None and not out.ok and out.code == CODE_SESSION_NOT_FOUND:
+            # D-131: the backend no longer holds the session; it ended before the action could apply
+            self._states[sid] = replace(state, closed_at_adapter=True, updated_at=now)
+            return self._finish(base, STATUS_EXPIRED, CODE_SESSION_NOT_FOUND,
+                                (out.detail or "the adapter backend holds no such live session") + suffix,
+                                request_status=STATUS_ACCEPTED, active_profile=state.active_profile)
         # ---- failure: the active profile does not change ------------------------------------------
         if out is None:
             code, message, uncertain = CODE_ADAPTER_ERROR, "adapter raised or returned an invalid outcome", True
@@ -440,5 +501,5 @@ class RLController:
         elif state.session_id not in self._states:
             self._states[state.session_id] = state
         current = self._states[state.session_id]
-        return self._finish(base, STATUS_FAILED, code, message, active_profile=current.active_profile,
+        return self._finish(base, STATUS_FAILED, code, message + suffix, active_profile=current.active_profile,
                             rollback=rollback)

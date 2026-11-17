@@ -1,8 +1,8 @@
 """Phase 13: the narrow adapter boundary between the controller and Cowrie (ARCHITECTURE.md 3.7).
 
 An adapter exposes exactly two operations: the set of profiles it has *verified* it can apply, and
-``apply_profile(session_id, profile, previous=..., deadline_s=...)``. It takes no parameters, no
-command text and no session content, so nothing an attacker types can reach it, and the agent
+``apply_profile(session_id, profile, previous=..., deadline_s=..., decision_id=...)``. It takes no
+parameters, no command text and no session content, so nothing an attacker types can reach it, and the agent
 never holds a reference to it: only ``RLController`` calls it.
 
 ``UnverifiedCowrieAdapter`` is the only production adapter in Phase 13. The audit of the pinned
@@ -50,6 +50,8 @@ class AdapterOutcome:
     detail: Optional[str] = None
     observed_profile: Optional[str] = None
     state_uncertain: bool = False
+    instance_id: Optional[str] = None          # the adapter's backend instance (D-129 reconciliation)
+    observed_previous: Optional[str] = None    # the profile the backend held before this call, when known
 
     def __post_init__(self):
         if not isinstance(self.ok, bool) or not isinstance(self.state_uncertain, bool):
@@ -58,14 +60,19 @@ class AdapterOutcome:
             raise ValueError("code must be a short safe code")
         if self.detail is not None and (not isinstance(self.detail, str) or not _printable(self.detail)):
             raise ValueError(f"detail must be None or printable text of at most {MAX_DETAIL_LEN} characters")
-        if self.observed_profile is not None and self.observed_profile not in PROFILES:
-            raise ValueError("observed_profile must be None or a registry profile")
+        for name in ("observed_profile", "observed_previous"):
+            value = getattr(self, name)
+            if value is not None and value not in PROFILES:
+                raise ValueError(f"{name} must be None or a registry profile")
+        if self.instance_id is not None and not safe_code(self.instance_id):
+            raise ValueError("instance_id must be None or a short safe code")
         if self.ok and self.state_uncertain:
             raise ValueError("a successful outcome cannot leave the state uncertain")
 
     def to_dict(self) -> dict:
         return {"ok": self.ok, "code": self.code, "detail": self.detail, "observed_profile": self.observed_profile,
-                "state_uncertain": self.state_uncertain}
+                "state_uncertain": self.state_uncertain, "instance_id": self.instance_id,
+                "observed_previous": self.observed_previous}
 
 
 @runtime_checkable
@@ -77,7 +84,8 @@ class CowrieAdapter(Protocol):
 
     def supported_profiles(self) -> FrozenSet[str]: ...
 
-    def apply_profile(self, session_id: str, profile: str, *, previous: str, deadline_s: float) -> AdapterOutcome: ...
+    def apply_profile(self, session_id: str, profile: str, *, previous: str, deadline_s: float,
+                      decision_id: Optional[str] = None) -> AdapterOutcome: ...
 
 
 class UnverifiedCowrieAdapter:
@@ -90,6 +98,7 @@ class UnverifiedCowrieAdapter:
     def supported_profiles(self) -> FrozenSet[str]:
         return frozenset()
 
-    def apply_profile(self, session_id: str, profile: str, *, previous: str, deadline_s: float) -> AdapterOutcome:
+    def apply_profile(self, session_id: str, profile: str, *, previous: str, deadline_s: float,
+                      decision_id: Optional[str] = None) -> AdapterOutcome:
         return AdapterOutcome(False, CODE_ADAPTER_UNAVAILABLE,
                               "no verified Cowrie mechanism for this profile; see CONTROLLER_ACTION_EXECUTION.md")
