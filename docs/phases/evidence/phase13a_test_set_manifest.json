@@ -1,0 +1,3221 @@
+{
+  "format": "cdp-13a-test-set-manifest-v1",
+  "k": 1,
+  "domain": "cdp-13a-test",
+  "decisions": [
+    "D-203",
+    "D-204"
+  ],
+  "approval_record": {
+    "path": "docs/phases/evidence/phase13a_g3_approval_record.json",
+    "sha256": "26c78a21584c14704b56bd33411d771d312e17186b6bc8e25af7bfcac61f1861"
+  },
+  "document": {
+    "path": "docs/phases/PHASE13A_PREREGISTRATION.md",
+    "sha256": "806f08731f5cd956fd84c767377a63eba595a89ef4ca200bdd322183c52fce9f"
+  },
+  "composition": {
+    "families": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F6",
+      "F7",
+      "F8",
+      "F9",
+      "F10"
+    ],
+    "per_family": 30,
+    "in_range": {
+      "j": [
+        0,
+        14
+      ],
+      "timing_range": [
+        0.75,
+        1.25
+      ]
+    },
+    "held_out": {
+      "j": [
+        15,
+        29
+      ],
+      "timing_range": [
+        1.5,
+        2.0
+      ]
+    },
+    "primary_uses_first": 30,
+    "robustness_uses_first": 30
+  },
+  "instances": [
+    {
+      "family": "F1",
+      "j": 0,
+      "seed": 15809127532701405321,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "20a39ff90c848e1708ae61c4235675ff609f3fe79f21b7a5c48ca667444d5fcc"
+    },
+    {
+      "family": "F1",
+      "j": 1,
+      "seed": 15000022501543127887,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "9bdaaef41f60f0e3cf6cc04035099ccc102d409f268be8d8671ecce8acd5052b"
+    },
+    {
+      "family": "F1",
+      "j": 2,
+      "seed": 16973002774492074913,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "f27d49d150f548187ec73b65868c77e22fa846b65260e0858ca4ab12e3fb6490"
+    },
+    {
+      "family": "F1",
+      "j": 3,
+      "seed": 3936647224986608851,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "a7297f8a63411406f2ca8377862cc080c8664110a1875dada7bace2e76c55511"
+    },
+    {
+      "family": "F1",
+      "j": 4,
+      "seed": 6403481335496250837,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "1b5ad2ec5c93f3ed8c12f497fb8ed026e53cd1c7de3f0ce9113fc951112f9a2b"
+    },
+    {
+      "family": "F1",
+      "j": 5,
+      "seed": 11469615331008457021,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "2c8e5dfdef6f6d5bbbd1eef895994c511af37c4583b0bcc27962af9642ee0b05"
+    },
+    {
+      "family": "F1",
+      "j": 6,
+      "seed": 16357090864324138006,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "422899d0c1ba28b1810a3704ad34aa35583b5ddd378728595f5dfb0df1e580a1"
+    },
+    {
+      "family": "F1",
+      "j": 7,
+      "seed": 17236440975229462837,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "39541e4a160a96b5fae3d11079f1fb9b280b65e430999b92d6e6e0304ec8cc27"
+    },
+    {
+      "family": "F1",
+      "j": 8,
+      "seed": 6627208655931723992,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "6b0c014832720840d6be296bd0cbc2c84e5aa549a7586b7b9b51d9f9faa6214f"
+    },
+    {
+      "family": "F1",
+      "j": 9,
+      "seed": 5596008004601121831,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "893db54f71a8fdcf4722430b64ff6725cbb27926567f8becabd1d70fd202b89d"
+    },
+    {
+      "family": "F1",
+      "j": 10,
+      "seed": 12700967790937130724,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "1fe631399a2ea90f2bc3b5013cfc007705587606520ebe30e268cbd80155fd04"
+    },
+    {
+      "family": "F1",
+      "j": 11,
+      "seed": 1268573337389676067,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "0addf3d172de926f31f8c635d8fb60e474b53b95550edbe724c876d4f4829ec1"
+    },
+    {
+      "family": "F1",
+      "j": 12,
+      "seed": 4526755615090464020,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "f5ec33410af43b9418d957f00abb9681bdb6611a3e98589c7668a8289d0bfd84"
+    },
+    {
+      "family": "F1",
+      "j": 13,
+      "seed": 13057994450578308633,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "5dfbd541a5cb34a366bc8aa8281e35d7a9746366c8b825101a325db05de56536"
+    },
+    {
+      "family": "F1",
+      "j": 14,
+      "seed": 14392761286674825193,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "264b9bffedbd78f95a3b5c99941004626ab94cb92517be9d95664ae280752a57"
+    },
+    {
+      "family": "F1",
+      "j": 15,
+      "seed": 10288376653445745238,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "e5e2d5dbcbe1690d83d549c0e1b167dca56b31a93f74236fc5d1d2e5931759f8"
+    },
+    {
+      "family": "F1",
+      "j": 16,
+      "seed": 7054325451058396727,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "84bbb70cb33e12780889a74fe0b01281cffc78e9ad0fe378cfdd56a2edea6be0"
+    },
+    {
+      "family": "F1",
+      "j": 17,
+      "seed": 14737892259096532420,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "717e2bafa8365b087c619209787939a5a21e00b13ff98b25eb2ac45d22961204"
+    },
+    {
+      "family": "F1",
+      "j": 18,
+      "seed": 7294536126169225942,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "44267c936b3b6604b6cb372e2454337691dc4d25534575b3a1b11755bd7de1ae"
+    },
+    {
+      "family": "F1",
+      "j": 19,
+      "seed": 2793655235151534931,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "cbd09bf9e3e003ef7da8c061cad19fdca92e323884d27716dbec38ec2c2f7351"
+    },
+    {
+      "family": "F1",
+      "j": 20,
+      "seed": 7983471531832718837,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "c5a8c23c6aeab3abc9901c8bf2439273448a0fa810da4ad3c2253cccec16f666"
+    },
+    {
+      "family": "F1",
+      "j": 21,
+      "seed": 12028901683789765324,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "396284789a45ae061d83e0d7faacaaec4188cbe5458c94032cf075eef88ce245"
+    },
+    {
+      "family": "F1",
+      "j": 22,
+      "seed": 16591611896687316118,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "67f298a1eee4776c8bb4d2a097909169ee274515b1dfae489a7b6a6b5b2c8717"
+    },
+    {
+      "family": "F1",
+      "j": 23,
+      "seed": 15601919949966009581,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "f2d0753b91b90c6a2d25de15c7b42919a18a57590d40385120da8d873c3135d0"
+    },
+    {
+      "family": "F1",
+      "j": 24,
+      "seed": 15800752282177434335,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "aea4415a75277ba95b43349bf4b1ac04304102046cc112dcd5ce853190ee1733"
+    },
+    {
+      "family": "F1",
+      "j": 25,
+      "seed": 2697678035016652856,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "5f575d72dbaebf9634f9a484ed0a39cf919d9e2d89512b764a70f93f04107bd9"
+    },
+    {
+      "family": "F1",
+      "j": 26,
+      "seed": 4074515963083059803,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "07435fe7066f9e8979830467ed4634babc70a9f8b8dda00cba821c8b821b4463"
+    },
+    {
+      "family": "F1",
+      "j": 27,
+      "seed": 10422001216323422699,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "3291d2a364b473c9cadbabead05eafc5fb68447a2e2f6544d7c288628330d715"
+    },
+    {
+      "family": "F1",
+      "j": 28,
+      "seed": 3078208856567009577,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "56bac3c8d2fd273f588d2574cc5742642f384aa8f34821ff3b3dd154c2b8e592"
+    },
+    {
+      "family": "F1",
+      "j": 29,
+      "seed": 610460742446508683,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "9ad4e98c4cd3d698487fd3447a49dac33ad49a5edaecfda7ddc91211c08a4a10"
+    },
+    {
+      "family": "F2",
+      "j": 0,
+      "seed": 3281600703146173936,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "46adb6c519266fc97a621609b6d07f9e7d852621fc624a87fc241b2eb70265c0"
+    },
+    {
+      "family": "F2",
+      "j": 1,
+      "seed": 986354107871869976,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "0b3f63eac0701801e3bb7f809422e5867f95b6382fad10c6a740ea288fed7b4a"
+    },
+    {
+      "family": "F2",
+      "j": 2,
+      "seed": 15772516893444920148,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "86f15d7ae4eda81b8bef152820b401c85a0b3de46c32052bb796c1572189a16c"
+    },
+    {
+      "family": "F2",
+      "j": 3,
+      "seed": 6465970778510139036,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "9ee568a57b63813dd19e96a09759a35f78d0cd6c6a50fc390a32343e3bae32a1"
+    },
+    {
+      "family": "F2",
+      "j": 4,
+      "seed": 17726483920725367739,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "07b33f7d58d637a2c1a93887e32b938f3c97d80beb0b1cb02770d6e1de758e0b"
+    },
+    {
+      "family": "F2",
+      "j": 5,
+      "seed": 4189594026722131797,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "2224f9808aa702fada2d9d5fe555891115fdd070442c3a3a4b8929015fffdb4b"
+    },
+    {
+      "family": "F2",
+      "j": 6,
+      "seed": 12948699099283967575,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "0c6fce35715ce37589f12ce6c9e59e854194d051c9743329c47086e6c1b76680"
+    },
+    {
+      "family": "F2",
+      "j": 7,
+      "seed": 2684526177413696614,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "1a2711ed2afea84ebd23c059ae2eafc74477bc9c5e1ccbabe53d09ab6083a531"
+    },
+    {
+      "family": "F2",
+      "j": 8,
+      "seed": 5970491927593594895,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "828d47cbe02f6edaaf4062ec3080327b359e50bb732d6cc21c8969a4280224c8"
+    },
+    {
+      "family": "F2",
+      "j": 9,
+      "seed": 7522950468693183621,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "8d282ad11df42492f0487ea60ffe498eeae465932d517b8b13fcd5ddf583b23f"
+    },
+    {
+      "family": "F2",
+      "j": 10,
+      "seed": 9268975949088882423,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "882d55771c5a6d6b7350e2e82d879bb6e50fe6820425e97a6408e9bf5eee8e2e"
+    },
+    {
+      "family": "F2",
+      "j": 11,
+      "seed": 17832120802622639441,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "eeba5ccff88e89b9615204c38588dceb89a2fa7c503e6e53fc7b3ced90a17f13"
+    },
+    {
+      "family": "F2",
+      "j": 12,
+      "seed": 16291025871735668714,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "4e73aad7024357f9594aff933ffe1ac3183e59d904fe8049f0803cfa30ab2373"
+    },
+    {
+      "family": "F2",
+      "j": 13,
+      "seed": 8406111164952811273,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "70a37f96999ad81c4a630e061e5eb51c141326060ba7f88c962296a02dd404a6"
+    },
+    {
+      "family": "F2",
+      "j": 14,
+      "seed": 12047713002272883126,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "aabee919f6006febfb812f87301f8f37c1f14e089c3d96b0b29a0273c4e2f9c9"
+    },
+    {
+      "family": "F2",
+      "j": 15,
+      "seed": 15641907211401019959,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "f00db0cd5ae01a23e5887faf04176990cf4a936f0e674df7ab640aa4d5f0812c"
+    },
+    {
+      "family": "F2",
+      "j": 16,
+      "seed": 10845171103725034554,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "b5eb8d4d1818d406369c8b35ba94b819ed7f379ad162434ebd8e2347298c2780"
+    },
+    {
+      "family": "F2",
+      "j": 17,
+      "seed": 14273270270150241345,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "7bdca52880152eba71806b6b2f5cbdefd02f6d515b7b6376d08f0c13ce2534e8"
+    },
+    {
+      "family": "F2",
+      "j": 18,
+      "seed": 10443260513923877332,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "d861fc7dbd373dcbb58c82e9f9c32d5afbbf0a78cb6329dd6da02971efefde0f"
+    },
+    {
+      "family": "F2",
+      "j": 19,
+      "seed": 11499591084294413185,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "e6d95b63a19c36d9a0eee74d28b21141fb5b51adf360eb546985408053f6c681"
+    },
+    {
+      "family": "F2",
+      "j": 20,
+      "seed": 3458441727041895429,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "75db285b130142beae40457821c609ddc9dc52bd4cf9798086dfdfd2bf1cdd7d"
+    },
+    {
+      "family": "F2",
+      "j": 21,
+      "seed": 16800637228667917551,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "9efeb1d6fd0e1f12d734ce80cf941f9bdde234161240af6976e1bad6e6ef5604"
+    },
+    {
+      "family": "F2",
+      "j": 22,
+      "seed": 13843491991063139478,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "67fd0eefe588e97a8ab42e2aee61c2de9d71f2a08e8b1aa8523307243adf001d"
+    },
+    {
+      "family": "F2",
+      "j": 23,
+      "seed": 5328342161536199665,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "6293b74c5eebc2b593cc3f28e3e563718bcb6a0a8091b97f582ec32e3ecbafa3"
+    },
+    {
+      "family": "F2",
+      "j": 24,
+      "seed": 4323906939927443244,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "55107a6a674341fda51b3373ce5d49eb972f4d863310bb7810a81e8206fae2a9"
+    },
+    {
+      "family": "F2",
+      "j": 25,
+      "seed": 9020080098308629741,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "faa27283df0e5cd50afcf1ac425301240d0b5c82616aa082f3b8aac30378ca7f"
+    },
+    {
+      "family": "F2",
+      "j": 26,
+      "seed": 15627553162769472708,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "09678fca8d208a4af31b9110764213f1f922a07d4294b97530b45da87140ba82"
+    },
+    {
+      "family": "F2",
+      "j": 27,
+      "seed": 15452601361311006564,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "b05744e6328338c7985dcc3c453727533359479117924fd4a75f01f5ec8ac8e0"
+    },
+    {
+      "family": "F2",
+      "j": 28,
+      "seed": 10071435245660812433,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "575e7ca99973ec695ad643cfe1d343c9503c57897d786d0a178e04595eda0922"
+    },
+    {
+      "family": "F2",
+      "j": 29,
+      "seed": 16596203211115109763,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "beda617567cac839982299c447865474a7f62b199a426f232cb601e45ae611d6"
+    },
+    {
+      "family": "F3",
+      "j": 0,
+      "seed": 12387325036857822235,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "27c76e31d4be444a5865d18c0b46d5c0d3a51e1df874a46a2e2c82e346fff5dd"
+    },
+    {
+      "family": "F3",
+      "j": 1,
+      "seed": 14752258740436142915,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "64f65903552cfe9e73562decc6c038018f208c1129b9619e149f3fb04527576e"
+    },
+    {
+      "family": "F3",
+      "j": 2,
+      "seed": 2821531957186681215,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "0f82db5788526d2de75ca80d54d4c15d2f6b99ccd70f71de999dc20a919fd89e"
+    },
+    {
+      "family": "F3",
+      "j": 3,
+      "seed": 10912013755579594825,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "646de81ae458b33f58ef1e71531ba6e71e81bc508d15aec99a9b5fd9edb690ad"
+    },
+    {
+      "family": "F3",
+      "j": 4,
+      "seed": 10711859879170158643,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "c706eb58f729484cd267dbd27443db3a436c2fab8b31301fee5f771c80b38197"
+    },
+    {
+      "family": "F3",
+      "j": 5,
+      "seed": 4727906426696515078,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "6d73a36ba46ea584ac03ce9d0120bc94d3c126c7d365a0ea7c76fd7749d6bc86"
+    },
+    {
+      "family": "F3",
+      "j": 6,
+      "seed": 1234699492025456704,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "844a46c6e978fa4e6c4f6c6e53336c887f78dcddd06bdc7c3b8dbced1030fa2f"
+    },
+    {
+      "family": "F3",
+      "j": 7,
+      "seed": 870937105210050928,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "1e4cc42b7b486e1732038e0b457dda040c9016e89a2b5b4f5eb5db6de609ff93"
+    },
+    {
+      "family": "F3",
+      "j": 8,
+      "seed": 10757305392577075892,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "58fb698e6c9517b55700afce59482700af75eac25d2601b22bd00b8c994891ca"
+    },
+    {
+      "family": "F3",
+      "j": 9,
+      "seed": 16031509519049233368,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "84a0eb5b0a35e0f196ecaa3ae01d63f445a3a6d09a27a85d02ea84f036c0bafd"
+    },
+    {
+      "family": "F3",
+      "j": 10,
+      "seed": 7231107033227222343,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "7d6311ccf005a73b447995d014d0ef5451fd5524d4b9689bfccf5e03996192e9"
+    },
+    {
+      "family": "F3",
+      "j": 11,
+      "seed": 4418960845434173933,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "dc0d713713d2741e41098d07f5c8e511f502774a3e7d808b9f926d330ad9de66"
+    },
+    {
+      "family": "F3",
+      "j": 12,
+      "seed": 8809465691394860012,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "4ee0453d521bcbaf2a318b27aa5cef2eb44ea161d0288ac9e52be4ac6484fa30"
+    },
+    {
+      "family": "F3",
+      "j": 13,
+      "seed": 10932256801533846279,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "f28ca2a16ec34fbcdc1601271acc44f09b7fde20905a1ec0f970e0db2c1d4581"
+    },
+    {
+      "family": "F3",
+      "j": 14,
+      "seed": 16515268171170974888,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "3c518a5ebd1f3e524c7efa2d2d62d396add353d8d8a4472a2295d0a6aed60d9e"
+    },
+    {
+      "family": "F3",
+      "j": 15,
+      "seed": 18397832535309488853,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "0600ce83a13cb6dcab1167908c9225ace1b79d37ef49cff7a7d41ae397c35c04"
+    },
+    {
+      "family": "F3",
+      "j": 16,
+      "seed": 13609347429905714735,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "3acd01e3559c1f4ec8bb10a4a410b30dc0bf45adc01bbc4ce252becb6358b076"
+    },
+    {
+      "family": "F3",
+      "j": 17,
+      "seed": 14908856360456580300,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "9cddc08334c29564603351ab2524bbacc594e96abfa363080fc247779bd3ea0c"
+    },
+    {
+      "family": "F3",
+      "j": 18,
+      "seed": 16531266076930239468,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "dbfa95c2b61aa8da385d8992ccefea9939ca0b4b2dd95e7091ba6a5e58b05f8e"
+    },
+    {
+      "family": "F3",
+      "j": 19,
+      "seed": 11547378543676409233,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "71b363d1fdd87f3a0a43f4d5ffd3d4e9567b9374da81dff776037d3c042b2f52"
+    },
+    {
+      "family": "F3",
+      "j": 20,
+      "seed": 14255386994578474553,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "59094d3a45e23354f0715bca2efc408279dfdc2dad511010319426cfafb48bba"
+    },
+    {
+      "family": "F3",
+      "j": 21,
+      "seed": 9454396301175921163,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "9a54e1b6b42e06dfd3a2ca7755c2ae20cb8a8c522c4efc66f2250903b4925f37"
+    },
+    {
+      "family": "F3",
+      "j": 22,
+      "seed": 16799298672933142574,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "fbbc0b814a8cd2730a1d058e94720b37b2b78b0e3480cbe6033b4a8dcc015e91"
+    },
+    {
+      "family": "F3",
+      "j": 23,
+      "seed": 14190620412393859930,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "ce9d0db2172743581ef8e517e033d9cdf48433c1eef700883798dab5a6b78d03"
+    },
+    {
+      "family": "F3",
+      "j": 24,
+      "seed": 12625230714938145484,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "fd93296ebf5d828eb31aabb2eeeb5ec70a59648c87c7446aabe138d205c7b566"
+    },
+    {
+      "family": "F3",
+      "j": 25,
+      "seed": 7431316893359083249,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "2063471c3baea40c8ffe9436f72af5caf5107b8adb0f844ebcdb8cc7166a8f22"
+    },
+    {
+      "family": "F3",
+      "j": 26,
+      "seed": 7439814429870550809,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "47f168e7fca722572c2c1c4a22006591f73abf9d7f0f099adbbad48ebd760f91"
+    },
+    {
+      "family": "F3",
+      "j": 27,
+      "seed": 8743425003406886219,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "3955e44ebd6cdfda4f55e12a76a23117c85b7897b12ecf7098b0f3b323d83c3f"
+    },
+    {
+      "family": "F3",
+      "j": 28,
+      "seed": 16250620447437796611,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "d4f5543c0ecf8030bda22bc7dd8543b9581c8f0824fe8079765e2dcc744e8e5b"
+    },
+    {
+      "family": "F3",
+      "j": 29,
+      "seed": 2074827247911514998,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "72482c97f5e8149d1e1efd40cba3b6c2c033427356659e0d68556eb282f7a1e1"
+    },
+    {
+      "family": "F4",
+      "j": 0,
+      "seed": 7076409682327386282,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "80f3d9d5530f0c561ec204c80917608c5e227b06bcc07be5a88b38576ef1b0ba"
+    },
+    {
+      "family": "F4",
+      "j": 1,
+      "seed": 11862437171266665021,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "238252b1c5d65222bbff230c32f892e0b444faf4ea7ed7b69a7bc83c8651d15e"
+    },
+    {
+      "family": "F4",
+      "j": 2,
+      "seed": 9892742152200647795,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "0120b4561013572a74a856b48a3cf098ed7aa82845ccd962ebdd10e5bd9ef775"
+    },
+    {
+      "family": "F4",
+      "j": 3,
+      "seed": 3498573814292910943,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "f19848e820eec7c63b17cb5a7cd7055723689045d05a877f9e2b239ff126f0fc"
+    },
+    {
+      "family": "F4",
+      "j": 4,
+      "seed": 16489309901134937378,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "a1e6a5ddc85ef1e749f953ad3267b02b60dd6c32ef88d28b05fa45fd1ff8b1c0"
+    },
+    {
+      "family": "F4",
+      "j": 5,
+      "seed": 2017798956023627177,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "906dd17fbe5fc7c1aeca6d5c008d73893485e7407b530cd3dd376b642b96fa08"
+    },
+    {
+      "family": "F4",
+      "j": 6,
+      "seed": 17316443962575391662,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "2b9aa55214dd3850c8fe1a020c14056b6f6683f3ffd6877f08807560f3f88ce7"
+    },
+    {
+      "family": "F4",
+      "j": 7,
+      "seed": 10052025820162579200,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "31f62717bd593c0a04951ab1d11bcc719fde5808f4afac4689a51bf232fb9d9c"
+    },
+    {
+      "family": "F4",
+      "j": 8,
+      "seed": 14750778666263493147,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "449a0cbafe1ae4422ea8552bef4ff567e8dfdf57ba44de205cdc9165b4516a26"
+    },
+    {
+      "family": "F4",
+      "j": 9,
+      "seed": 14449693209959450235,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "37ac357f909076cd6786600bf8ca8efc6c680fc6dc7e8b31d7ed66e43b3e4015"
+    },
+    {
+      "family": "F4",
+      "j": 10,
+      "seed": 13267123763102916655,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "838232bfe110e469b984e487edb9f935c0dd568dcdc5b11a7d492fbdf2e973f0"
+    },
+    {
+      "family": "F4",
+      "j": 11,
+      "seed": 906427792796658623,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "ef8bd9d261365e69b0d9148f249ae406c303e2fbe171c864a14394f80cd36d97"
+    },
+    {
+      "family": "F4",
+      "j": 12,
+      "seed": 7525227160578757369,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "a7eb63640f0f02386c294ce2dbbacec625f0795e1612cb5f0255f6c0757dada7"
+    },
+    {
+      "family": "F4",
+      "j": 13,
+      "seed": 1838759140170294673,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "84a82e843ff54ae050eef0627080633c97ffade0ab796b715555469859c4ecf7"
+    },
+    {
+      "family": "F4",
+      "j": 14,
+      "seed": 3984057377294001572,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "b4bff567eacc5ded7b7fa52b2c75a711bffc16724b337eef7fc48b71a5ed5792"
+    },
+    {
+      "family": "F4",
+      "j": 15,
+      "seed": 6876738265702659543,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "e769545c64107e5ea9dddb2b1a5fd0404bf59fd914e71b197642f871cefd96a4"
+    },
+    {
+      "family": "F4",
+      "j": 16,
+      "seed": 3437102828814606367,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "a5f2d18a8035e05d82f1a6c8652b79a4802ea31d838127cae1a90b0bfd6f0052"
+    },
+    {
+      "family": "F4",
+      "j": 17,
+      "seed": 12342376914959258582,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "edeea441c8163f7ca159f01ef7cb46882cf9b8e00b689375488392668a60a65f"
+    },
+    {
+      "family": "F4",
+      "j": 18,
+      "seed": 15820831307904588705,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "d4ae9152b7a90f5ec91f964fe2ae02fbb04a8f9c6171f5858608c836cdda6b1a"
+    },
+    {
+      "family": "F4",
+      "j": 19,
+      "seed": 10839388410847253100,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "751b768a33e3bc4ee4d5b162310ad2564a6723e3617efe16aa0366ec1967ec90"
+    },
+    {
+      "family": "F4",
+      "j": 20,
+      "seed": 3247639985450924794,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "93262496b795ac742b2114343d7aa44cee7910ce968072ae7b1f9741577e2b72"
+    },
+    {
+      "family": "F4",
+      "j": 21,
+      "seed": 17697421461348429548,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "8b6ca4601eb02cca7ed5ea3c043548ab50b024ca5cc5334ff6cf74b525acea77"
+    },
+    {
+      "family": "F4",
+      "j": 22,
+      "seed": 13033218598018543386,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "5c59c379677d7b7a222ec5a5cce5267506f205602ea2b477803b161ae50d95a7"
+    },
+    {
+      "family": "F4",
+      "j": 23,
+      "seed": 7644071488798568292,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "4c8ea4f99fb18315f525c3d643b08414bdea77d2d572f6d9731337d70d0f2f28"
+    },
+    {
+      "family": "F4",
+      "j": 24,
+      "seed": 9122138451089415500,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "27d86e3c06e51e3930951ab5f4003e8d43ac0aa43a12d6ef212bccb771c30d8d"
+    },
+    {
+      "family": "F4",
+      "j": 25,
+      "seed": 6188879299593258781,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "4749d02fc3c592c7cc9ee122c7b5174589656dec6ed94fa7499690b5e4c800d2"
+    },
+    {
+      "family": "F4",
+      "j": 26,
+      "seed": 11005206472476161421,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "592306f3a6864206d6e3059adb61a7b940f251e4f3ac6a601b7042d5533ddf34"
+    },
+    {
+      "family": "F4",
+      "j": 27,
+      "seed": 14555047300846001136,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "fd22a00695320c5ee5c0e280e8ca4bede232fc0f3f4eb78a845884beb857dd1b"
+    },
+    {
+      "family": "F4",
+      "j": 28,
+      "seed": 16257641386726550679,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "091f643dd0c8ccfde111fc32b61f9d0516c8e919f5f5ce376b5c045c6c9c71ae"
+    },
+    {
+      "family": "F4",
+      "j": 29,
+      "seed": 15562874199327541726,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "14c1d8c53dda7a1947d175e0416fe046699d9c29c321c36610d6d54219789ba5"
+    },
+    {
+      "family": "F5",
+      "j": 0,
+      "seed": 838298764487701544,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "78f77a0eefb4eb7b631cb36900d4670bea13d4b4f60147b9321b61033da328dc"
+    },
+    {
+      "family": "F5",
+      "j": 1,
+      "seed": 12416564913711963160,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "00fa474ed6362dc9e3d369cdc8d0d267a19a7fafdd3a8b8aa0c994c699d3e2ef"
+    },
+    {
+      "family": "F5",
+      "j": 2,
+      "seed": 17743317441277009096,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "ee3af3912804ab863c369ad8d87d4a03faa407bafb02cb424c054cb45821c6fb"
+    },
+    {
+      "family": "F5",
+      "j": 3,
+      "seed": 3895453132876744235,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "b7241c159bc2149202ea916efaf5ac5264a7b6ea453341763a854e4f6c1a4904"
+    },
+    {
+      "family": "F5",
+      "j": 4,
+      "seed": 9398773105312778904,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "ed77d498a94876a3ab53afa2b9b34814cfd2074c92810e75e32bcbf878c96ae2"
+    },
+    {
+      "family": "F5",
+      "j": 5,
+      "seed": 14260140951638404985,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "d8fd385f54f191b889250789720e663b300c121bb51d2f247f264eefd4d39fd5"
+    },
+    {
+      "family": "F5",
+      "j": 6,
+      "seed": 15524080369102313847,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "a6a1e220b137d896f8ff322dbd340386b6dc2b499afb6fc10720d097e5b43c24"
+    },
+    {
+      "family": "F5",
+      "j": 7,
+      "seed": 17677798555656970019,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "f338eba9d1484530d0d7cb6cf3e39fcf61a4b800ffe103821b62c5f4d7e5286e"
+    },
+    {
+      "family": "F5",
+      "j": 8,
+      "seed": 16137002082990837113,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "8722ff7c759c69512139811f8e39804c259ed2954df3348c44c0fa83c7584ea2"
+    },
+    {
+      "family": "F5",
+      "j": 9,
+      "seed": 16729699150073092383,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "f3dce52a2b3287dbd6bb029dfa70fcefca70e9b750cacfdc5b407e196ef962c2"
+    },
+    {
+      "family": "F5",
+      "j": 10,
+      "seed": 13731431247021535175,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "671b4dbd9c56d23d4492df9c3541eaa612d2ddb8598fb3688bcabf097d871ed9"
+    },
+    {
+      "family": "F5",
+      "j": 11,
+      "seed": 16865477658195983401,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "2b6c40e005656f75d2d89ccbd19d38d80e18e4cc2363c4e144c0e7b47ec32e2c"
+    },
+    {
+      "family": "F5",
+      "j": 12,
+      "seed": 4789983618366234778,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "6b9f51a7936b0ffbbe097e08b25c013a5ca4d9c6a38d63f906bef36c6e90aa93"
+    },
+    {
+      "family": "F5",
+      "j": 13,
+      "seed": 13121193994625989620,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "327d0337c38853222a379414121815a8e8016d138f4b3a114592ba1834805a98"
+    },
+    {
+      "family": "F5",
+      "j": 14,
+      "seed": 13449021836689104923,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "815c3ac0ca7ad52cb4ef05673f2d685787ce68f781531ad4a98b47b44dbab961"
+    },
+    {
+      "family": "F5",
+      "j": 15,
+      "seed": 3382229087525501040,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "a70a970e5cf6a3b4d7df02160ed9c1188305ec03374452eae6079190576cf8c1"
+    },
+    {
+      "family": "F5",
+      "j": 16,
+      "seed": 3738250718626117975,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "a960fd753bdf7d5a713fdea896c808bba83c330101b6637f4f72df05cd75d620"
+    },
+    {
+      "family": "F5",
+      "j": 17,
+      "seed": 10622437779177717183,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "b74ea2f45bf5d9a652cb3c8faff46924a41ea04ce91bddebcc02f911e70045e6"
+    },
+    {
+      "family": "F5",
+      "j": 18,
+      "seed": 8592335569581488424,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "998f7f779b6e40bed47742d8996c4e2efa53f894f34504437428be4d604266cb"
+    },
+    {
+      "family": "F5",
+      "j": 19,
+      "seed": 3340347728393972516,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "28bce0bae9fbb92cc72e4335ed171a9f1e2c31eb670431e977314b049a37b14a"
+    },
+    {
+      "family": "F5",
+      "j": 20,
+      "seed": 8592372546612855016,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "a4474fc3531dd595d68b309f92c354f862ee754c435c6a8128969d0693132445"
+    },
+    {
+      "family": "F5",
+      "j": 21,
+      "seed": 6799178209617781212,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "2681d461678f2a870783bf7f93b9fd7a465d17eaae2c4a268efc3aec54c6a2b6"
+    },
+    {
+      "family": "F5",
+      "j": 22,
+      "seed": 6726149732876912188,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "acfe948a20a369b5c65b956a41b79899476d31978d64acd76dbd5ef716accfad"
+    },
+    {
+      "family": "F5",
+      "j": 23,
+      "seed": 16955883300977369862,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "2a3ec5a37a09d26d8a3ecce215bcacab8831eddae80ab7d0e6cc24ced893108d"
+    },
+    {
+      "family": "F5",
+      "j": 24,
+      "seed": 17492328911091894270,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "a7f0a0d0a6f6a0533b2af9595dcaf3ae63711457a9a6ca27d37acc241278d8da"
+    },
+    {
+      "family": "F5",
+      "j": 25,
+      "seed": 2437261064411277664,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "4c00824e5ab9811e07d4d85fc746c465039f70b25d968980a9a6f16c76e90164"
+    },
+    {
+      "family": "F5",
+      "j": 26,
+      "seed": 13422918151084070477,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "f24dd1308f259436eb2bd2599b51235789179d09cc482e0a40aeb5167c426983"
+    },
+    {
+      "family": "F5",
+      "j": 27,
+      "seed": 17360802673640397473,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "b663c595aaa4087cab29262941997d6e9e9aa8bd08418be41f62005deeaae674"
+    },
+    {
+      "family": "F5",
+      "j": 28,
+      "seed": 7578695136388105311,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "21000d10badcd22d8a0d690d35e1c79007b762ba6b4ec075d23166420d67302b"
+    },
+    {
+      "family": "F5",
+      "j": 29,
+      "seed": 15616774634497721452,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "d10513a39b8f357ba48f5ecf09b22385917ae36bd9f473f44caa4dad9c7e279e"
+    },
+    {
+      "family": "F6",
+      "j": 0,
+      "seed": 7468896804186727486,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "a0940c7ef0eb05a1a772ef59dd145481d845bac3a0f06790cd3e3d4d77e27ade"
+    },
+    {
+      "family": "F6",
+      "j": 1,
+      "seed": 4936680466529511366,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "01025cfe96176900496b5afb541ca1ee0882473f334dd7ebb93d6517c0a394fc"
+    },
+    {
+      "family": "F6",
+      "j": 2,
+      "seed": 2219395764855022682,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "3cbfa49f3e3d9db7968b05f462e132d3122f938bb56e98dcddb7a8a349c58c22"
+    },
+    {
+      "family": "F6",
+      "j": 3,
+      "seed": 5128562420434405124,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "3988193c8f4850aac97434465233896b99a2d7a1cc95f91c24558b80b393190b"
+    },
+    {
+      "family": "F6",
+      "j": 4,
+      "seed": 4595344862666148782,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "dd1dc9ad0f035e7fff6efd7cba6bc1b100baead849c7e97a4746e33544ad2d36"
+    },
+    {
+      "family": "F6",
+      "j": 5,
+      "seed": 580761184544974176,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "b47b9e9a17420c0508a6c7781edc8c1cbea6a0398c69e2ad0b483e8c6fa980ef"
+    },
+    {
+      "family": "F6",
+      "j": 6,
+      "seed": 12706745460062207960,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "25bb9843f1b3a27898c21b507c02645ca81c57c79abbf7a5fd43d7d9a6b6c85d"
+    },
+    {
+      "family": "F6",
+      "j": 7,
+      "seed": 5338614931735355277,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "a18a12df966547d91ff430744da86a10e2af0a84ce617b895fc8c9db4b778925"
+    },
+    {
+      "family": "F6",
+      "j": 8,
+      "seed": 14269017814810075499,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "9f0e7beaced4bf62fd887e31800e6c661b3795f6cb4ac4ae6b9bc36d2edf5c79"
+    },
+    {
+      "family": "F6",
+      "j": 9,
+      "seed": 17262939175656274480,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "a555ec2fd91b3e8907ef3d85a1a38d8c2e11782a16bbd3e53dd7d34359dccc97"
+    },
+    {
+      "family": "F6",
+      "j": 10,
+      "seed": 418187958022152961,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "d618e0942c1721439441ac88831857270133e7b22aea9302cb8ec3576b98e3f2"
+    },
+    {
+      "family": "F6",
+      "j": 11,
+      "seed": 10185700012194792476,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "0353c23a29842299c4b8950abb59f2ddfb79400748465053d049222048084b11"
+    },
+    {
+      "family": "F6",
+      "j": 12,
+      "seed": 13436428711129779570,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "69d9b16b9d89bb8538da3320d4273bb4d8f9334ebb2bfd9a61cd94838ee5e2ba"
+    },
+    {
+      "family": "F6",
+      "j": 13,
+      "seed": 16205131892580976882,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "86cc5924d36f6b2b933dac7f3f4b6d99deb2522c1438a8e8135ca9e8811754ab"
+    },
+    {
+      "family": "F6",
+      "j": 14,
+      "seed": 15885184447561281505,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "10ce10ce55d41afa5b856f74fc41da7b48e31cf1458a42f27ba655366b751636"
+    },
+    {
+      "family": "F6",
+      "j": 15,
+      "seed": 17658806749516302689,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "01ddd341e653b660a0107c945c2bf2273f5178970aecfb46c70985836ec4a928"
+    },
+    {
+      "family": "F6",
+      "j": 16,
+      "seed": 15905228693300467867,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "3dd94c720470fa8401cd29037613949145690a70572fd428dfb8abd7357edb9f"
+    },
+    {
+      "family": "F6",
+      "j": 17,
+      "seed": 3432654942939317318,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "55fc245c92c95ab99af1d48449c745f455599cc482066a8ab86591e34c4d90d0"
+    },
+    {
+      "family": "F6",
+      "j": 18,
+      "seed": 2916554129139762989,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "d0c2aca2f88d1d8418dc5faf769aedf00db6699609d3dce07f85e245fc773f6c"
+    },
+    {
+      "family": "F6",
+      "j": 19,
+      "seed": 11981492163378872924,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "3bb5255d3e30a533608e385fada9e17980edf2010dfd4d77a2f1870039e015fd"
+    },
+    {
+      "family": "F6",
+      "j": 20,
+      "seed": 11782226566071064432,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "9f6971e618ccd07ff3c1fbb2047c368e534cdd13d768ab071fa3304a31a14576"
+    },
+    {
+      "family": "F6",
+      "j": 21,
+      "seed": 16201043147213024999,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "1890db66676723ce3186f6a2375c939baca0f44bce748662e069e1657a01a06b"
+    },
+    {
+      "family": "F6",
+      "j": 22,
+      "seed": 3842489985567510575,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "21c03363617f5ee9500677d72f5f1f6ce5c18ff88100d0b02aae16300d455e2b"
+    },
+    {
+      "family": "F6",
+      "j": 23,
+      "seed": 2044193290619913687,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "8db6d3a726ff5ccda1cde565f11c493d1ee71cb49e947804c395e4b6744e910a"
+    },
+    {
+      "family": "F6",
+      "j": 24,
+      "seed": 17815747735730477993,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "0338e358370740718e0bcc774d6b8c554cb76a72c978a7d77ca8ec99d074a15f"
+    },
+    {
+      "family": "F6",
+      "j": 25,
+      "seed": 7606550512002612586,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "4647e1d1fd478c6d7808731168aeea1d186cec9dfa26d08531fccf8455ba662e"
+    },
+    {
+      "family": "F6",
+      "j": 26,
+      "seed": 5710985297287577955,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "76244982a72cfe928ab457d17e185f2279298a7015f5f7a4a46b9fb673717d41"
+    },
+    {
+      "family": "F6",
+      "j": 27,
+      "seed": 9703590466443357426,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "67884fde7470ef895beb05a5496a95aef47aba95ed9ad82ecb477e8a5bc694e2"
+    },
+    {
+      "family": "F6",
+      "j": 28,
+      "seed": 4287071146901886036,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "620ecbe38f9150e03e05f473e2ef186958468bed99a8421ad19248c2afa91ece"
+    },
+    {
+      "family": "F6",
+      "j": 29,
+      "seed": 4440236077872024686,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "98606388c0394f66ee64956b2d9d0c0d7da4d4c8b00cf2ac44db3d378a3f0cb7"
+    },
+    {
+      "family": "F7",
+      "j": 0,
+      "seed": 8298405873003223777,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "705d287f7e10d7fe27d90f52f19d6e127b7548a278baf04f4044323de685d8e0"
+    },
+    {
+      "family": "F7",
+      "j": 1,
+      "seed": 1219353150648306600,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "cd664435c2feecea9e8ee74328160e0d5bb00e4fba82bfdae6d09370f57c2bce"
+    },
+    {
+      "family": "F7",
+      "j": 2,
+      "seed": 2444564154821271168,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "b44810687ee008c64c43d93ea099eb385a99934209aaaefb334bebad7ad176b2"
+    },
+    {
+      "family": "F7",
+      "j": 3,
+      "seed": 15946547124546905867,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "8286b81b2267db96c804a4dd761194b225baee48c4494d538771a72cd6be11f0"
+    },
+    {
+      "family": "F7",
+      "j": 4,
+      "seed": 5377715809734408425,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "eea186aa25073601f925d131d1c725dfdb3e7f37d16b986f51e7b89fb3af263a"
+    },
+    {
+      "family": "F7",
+      "j": 5,
+      "seed": 15140539383703638143,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "96b0980e6bdffed558de08a54dce44f14dd0658a98e35215854dbb8395a9ca8e"
+    },
+    {
+      "family": "F7",
+      "j": 6,
+      "seed": 4169865322828856405,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "66b393eaa63cb90d70ad1c4b25e2ad20bde8a86682c0cc9a7bdd320002dbb4fb"
+    },
+    {
+      "family": "F7",
+      "j": 7,
+      "seed": 10369394526920378378,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "5d652c55cab42418914a397d8128622516bf559ebfd5d097c9a29d456c71d8ba"
+    },
+    {
+      "family": "F7",
+      "j": 8,
+      "seed": 2225826518773469664,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "782c26c7dbfda8a3d2b215b5446015c0eb10f74f3d927a44d7c26d07ee4fb7d6"
+    },
+    {
+      "family": "F7",
+      "j": 9,
+      "seed": 4417811926694690364,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "6ec0e7750af8635a878be9971d8c728cb849c09274e5bd93d9acd3d6bfcd2db5"
+    },
+    {
+      "family": "F7",
+      "j": 10,
+      "seed": 2292776884886554692,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "ef0fadf83b01ef4cc5c9613d2d5cd91680cfaadeedaa4a8dc963ca8d84adbcf5"
+    },
+    {
+      "family": "F7",
+      "j": 11,
+      "seed": 2270994405016329863,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "ce3c95267c87e48289083353e1c97b58ab693fada5c38d917895456ea0b731d5"
+    },
+    {
+      "family": "F7",
+      "j": 12,
+      "seed": 13287702145280909349,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "ac315d19a5a8d94c6d97b97223db8e5057e8ffaa01615d4d3a6b85b1e2d07b1f"
+    },
+    {
+      "family": "F7",
+      "j": 13,
+      "seed": 2228199801183510098,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "4ae5e9df0ebc91e437e78f11bc7c79698b0974dcd6a422f9564bb063d0a16353"
+    },
+    {
+      "family": "F7",
+      "j": 14,
+      "seed": 11096678654637174860,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "9d82db722bb9e067d3c0f633f57abeb3f8a0c291e0bd1549b107fcb20a8480d6"
+    },
+    {
+      "family": "F7",
+      "j": 15,
+      "seed": 1839727614783307023,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "e7cab6dced82b2d030254649e182d2165d605c2d40ff143656b709aea620df1f"
+    },
+    {
+      "family": "F7",
+      "j": 16,
+      "seed": 449892831566762558,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "07b384d0f18b7aad39820410fd419653d20b6bd34c7695f3d8f41c8f7783919c"
+    },
+    {
+      "family": "F7",
+      "j": 17,
+      "seed": 18280077735775178843,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "d138f7057d54719967840e6ad4aa9f5faa05f33030b787ab68adb983a4d8ee1e"
+    },
+    {
+      "family": "F7",
+      "j": 18,
+      "seed": 7512392329097780986,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "a5df5deb73a57941a52ead0b81775eaf98e9975d2ed27a9e2bb659e22f3b69f6"
+    },
+    {
+      "family": "F7",
+      "j": 19,
+      "seed": 6995076231763306337,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "20e2041fd8fce7c6bd9e2799411833289b10a78b983112df2621186d702dfea4"
+    },
+    {
+      "family": "F7",
+      "j": 20,
+      "seed": 12888389472385213283,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "c4c716254cdac5b3da80accba15832f5612e8a9e8d64544001ef6db9cd401b9e"
+    },
+    {
+      "family": "F7",
+      "j": 21,
+      "seed": 16388821672195668220,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "dca7a391220edfc0b975c106a153657a8b0aeec3679081422096d0196012b814"
+    },
+    {
+      "family": "F7",
+      "j": 22,
+      "seed": 1828540189003252166,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "c022b89ac156dd97b8dcf9eb901c04f98c0c283d3ffb520c846b6642134685fb"
+    },
+    {
+      "family": "F7",
+      "j": 23,
+      "seed": 14842754168635989480,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "637d27152979b42038aa1b3262c7343ebe84941b48b1e883b10136192d08b8a2"
+    },
+    {
+      "family": "F7",
+      "j": 24,
+      "seed": 196370245597195600,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "3f2cfb18a0043171abe458e13f395685a4f197aa8738a9a057f3e9615c77a5a4"
+    },
+    {
+      "family": "F7",
+      "j": 25,
+      "seed": 7057046686260641048,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "abeba370dd3579515fca95571ed99395acf9ac3bc98f99cf25b96a56f1b32221"
+    },
+    {
+      "family": "F7",
+      "j": 26,
+      "seed": 2681390271595429483,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "ce37655fe0ad9c44b1afefcdf8b19b081fc6a9413a8ea2d645f0196bf0a89721"
+    },
+    {
+      "family": "F7",
+      "j": 27,
+      "seed": 18146472179754906945,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "05a139ccd6ec484bf03bb529ace9a240901878680116870e64f35127e1ca9bf6"
+    },
+    {
+      "family": "F7",
+      "j": 28,
+      "seed": 7656875585314101838,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "e27802d2fcac2b9fb2f3185e861fd7cab2ae851195fc1d9b7b8b1f4d2b2a965f"
+    },
+    {
+      "family": "F7",
+      "j": 29,
+      "seed": 2774145293918332301,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "b78b52c027a73a362a0177403b4997c6955d02f416459cbf296475b8c629b1ad"
+    },
+    {
+      "family": "F8",
+      "j": 0,
+      "seed": 14192914877948194067,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "6d1f28c4a3fdab8295bd6dc7cf278d7667c29e7036e0590b169196ccbe2b6293"
+    },
+    {
+      "family": "F8",
+      "j": 1,
+      "seed": 8772621274270276655,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "6b7b9d9aa2d7c5e7be9cd424cf8e2ae0862a700fadf5d789fa4f30b9c0cdd8dd"
+    },
+    {
+      "family": "F8",
+      "j": 2,
+      "seed": 17635302426497322028,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "88a4cc56682282ca88512573f7f303940c9abb7801f465b595139fc8374ab5c9"
+    },
+    {
+      "family": "F8",
+      "j": 3,
+      "seed": 13542544497361043846,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "309fede0c416803961bb0f1ca75d42910314675dc0466a694f91b88b87fab0ec"
+    },
+    {
+      "family": "F8",
+      "j": 4,
+      "seed": 11224211766820931075,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "368df317154dce2b3e5aae0363e56a67e22b8ade302b22baaf7125dcbe50db29"
+    },
+    {
+      "family": "F8",
+      "j": 5,
+      "seed": 2080491412274484462,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "8553b0a038f862b54e65b38471959912b0f99df19c743aef2ae2211f1c8a301a"
+    },
+    {
+      "family": "F8",
+      "j": 6,
+      "seed": 14448730771846623356,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "f3b12e609033b584818ba3ea85f4b0cb4b26173ade5955dcd0c9a13c707ec4b9"
+    },
+    {
+      "family": "F8",
+      "j": 7,
+      "seed": 7365709376287238164,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "a452074555e789c57e59bbbb505e9ab2432709a88403feb30032cf4d55bdb8c9"
+    },
+    {
+      "family": "F8",
+      "j": 8,
+      "seed": 2918621937607670889,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "8689c89202627ee3937d71853671f383db4dab31e56b52c84b9cf832053d06fa"
+    },
+    {
+      "family": "F8",
+      "j": 9,
+      "seed": 5094747014951719749,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "1d2c3522c323a1ec5665b10905dc57c6142faa60605ecf906d46b70f6e29f4b3"
+    },
+    {
+      "family": "F8",
+      "j": 10,
+      "seed": 6738872425770142981,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "a1dcb4a879b96f6b91be99ee9800bd4da11c047f62e81a93baa57a3e4c7ff0ab"
+    },
+    {
+      "family": "F8",
+      "j": 11,
+      "seed": 15168531631602963175,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "903da8cc196bd3cf1b6e7899a6fb041dbe65acbe7fb70254f37cd885c8356ed4"
+    },
+    {
+      "family": "F8",
+      "j": 12,
+      "seed": 12391801771505596592,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "be60bf7abd2797d6b62cbde286c0977e9eebe6c526c8803b0ec451b586c3b85e"
+    },
+    {
+      "family": "F8",
+      "j": 13,
+      "seed": 18298048867691522886,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "9afdca2599818a573bda761c61b8e55b494393b5d7788a969db8be49ad446fc9"
+    },
+    {
+      "family": "F8",
+      "j": 14,
+      "seed": 10396276053196871042,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "045f8b6a46de67314f399c8eecbefa6a3d5513a80106e91a2db62d62ae97109e"
+    },
+    {
+      "family": "F8",
+      "j": 15,
+      "seed": 5436196739434631813,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "ddaf0460f3017b7b813a0b37f2d34d25dd258c0263f5aaea30c17e71e1d068db"
+    },
+    {
+      "family": "F8",
+      "j": 16,
+      "seed": 273216752944481177,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "ea6134ea3c3e882320babc46c84c8e5661b864c3a8b79a8d1e42aeba8f54c9b2"
+    },
+    {
+      "family": "F8",
+      "j": 17,
+      "seed": 3519780493215588365,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "2d0172da1db98787a12403426f7396cd5a4b6a7ee7f9866d99b95598970de703"
+    },
+    {
+      "family": "F8",
+      "j": 18,
+      "seed": 1341616432213144927,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "52f185c2bb3513344957ea9dadf3732d3804d5d437ac58d56a781f97b1df4625"
+    },
+    {
+      "family": "F8",
+      "j": 19,
+      "seed": 17126560168408911716,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "e590811978bdbb5c504030681d26693282a86dc4f9e592079095c5426699904a"
+    },
+    {
+      "family": "F8",
+      "j": 20,
+      "seed": 5576081623420704643,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "7a498cde244fa885073d6a25a7cad91cddab2afd7368a6ce81e4b8e7e6791c00"
+    },
+    {
+      "family": "F8",
+      "j": 21,
+      "seed": 3629599792133599996,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "32a83cad66e82aed0f7b0df19f66335c758bf0a6b952ad37baa03b6090d46485"
+    },
+    {
+      "family": "F8",
+      "j": 22,
+      "seed": 16189653647155659752,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "2bd1f59b72f97d48eae775372857beebd9984cfb10d943fe7319c17b194fba2d"
+    },
+    {
+      "family": "F8",
+      "j": 23,
+      "seed": 13117600771979622296,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "9b4747a24e713a8e44e5b5a24d339ba99e5ed365abe2bce9fba640fb7f5d7704"
+    },
+    {
+      "family": "F8",
+      "j": 24,
+      "seed": 15482264759758408401,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "e4444b76658ab2c615cc78569aa101fb40dedf1e557f48e06803327eb9e95b9d"
+    },
+    {
+      "family": "F8",
+      "j": 25,
+      "seed": 2876715817591366461,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "c7ec9a4622edaa596f0eb7e6f9b81cee9c0f03d4332b66e3312196b92a8690ed"
+    },
+    {
+      "family": "F8",
+      "j": 26,
+      "seed": 9613442879181221769,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "be90891efc98208ca7b01b04d8edd6f0fcb8181068825f535260aa7eb558c1fc"
+    },
+    {
+      "family": "F8",
+      "j": 27,
+      "seed": 11419355200174068820,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "2233467b326de2a363f19a822b259f0a5ab5aff3b0967e6146294701a5d9aad1"
+    },
+    {
+      "family": "F8",
+      "j": 28,
+      "seed": 18038872500151154068,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "bd05786f76af2a765ffccb35091a47205332caebe066e648cc110c20d87c8994"
+    },
+    {
+      "family": "F8",
+      "j": 29,
+      "seed": 13538927114720910446,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "fab7044e4a15785a16342a03c0d024cd74c3dd65aa610e12fd0a88db39ad1c7f"
+    },
+    {
+      "family": "F9",
+      "j": 0,
+      "seed": 840702385353729636,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "65506ad813e9724fff31e9fd147af160b8a1ffe1b0a0d81b30172f56b0570fe8"
+    },
+    {
+      "family": "F9",
+      "j": 1,
+      "seed": 13778138651133282354,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "0f8b2f8ff7245328e1a575eae0250780902a213f3a8f7b0df71d4926b4383cf2"
+    },
+    {
+      "family": "F9",
+      "j": 2,
+      "seed": 16225073736551842954,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "59fa5aaeea688bc31cdd7deba3eb8cd869cfa17d454e310fb9c2c628e4935981"
+    },
+    {
+      "family": "F9",
+      "j": 3,
+      "seed": 16360212941862316676,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "e7eb1871f952539bec0ccf77bbacd76f7e15a5b22d68fe356d60c352d70b41b1"
+    },
+    {
+      "family": "F9",
+      "j": 4,
+      "seed": 5068937791312725017,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "1e26ea75c92622d3b4952384cf94fd0fa28b097b71fdc1234c511761ebc7c4ce"
+    },
+    {
+      "family": "F9",
+      "j": 5,
+      "seed": 843684097758039135,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "7cd6dff49aa13f6e347948e64e3c0b54cec5d01665017b8788978d34ab1b1f6b"
+    },
+    {
+      "family": "F9",
+      "j": 6,
+      "seed": 17627331329216452918,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "2d201fa815432587a948325f9146a6f4a7bcd80f639c5ca36b3f924f525db397"
+    },
+    {
+      "family": "F9",
+      "j": 7,
+      "seed": 85879715858856294,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "11da153a621c6b6ae467411a66eef7a9b3b5c9398339877157809052e7d7c6c7"
+    },
+    {
+      "family": "F9",
+      "j": 8,
+      "seed": 9684939704946939944,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "0294801399fcbd58ba6f9ce8dc5035506c8eb31a354c7dd3ca5deaeb8d1fc881"
+    },
+    {
+      "family": "F9",
+      "j": 9,
+      "seed": 18405173050037896185,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "7786aff9e4e7a87a122408157be33bd1fde415e5d6b446bf667ce6b8a0d86230"
+    },
+    {
+      "family": "F9",
+      "j": 10,
+      "seed": 14071411969751741302,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "1b2fdd40c61fc84e57c590021f09daf2161100bef13e6bb3218d4c230b9c7748"
+    },
+    {
+      "family": "F9",
+      "j": 11,
+      "seed": 8914761093997697763,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "f1b462fefcc0aa44cc20f960507704dabb5d98a0a0dad5f801a98f43f568f919"
+    },
+    {
+      "family": "F9",
+      "j": 12,
+      "seed": 919111306575140365,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "d7c9c065e6a4a808408a77714bb3f2cae2b7a6e743978bc2d4d8c61536adc862"
+    },
+    {
+      "family": "F9",
+      "j": 13,
+      "seed": 1052807331988889854,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "57f526a80199d09d8efa1775bdeeec6f696455f8db6c828d4f397d0c4d0cb9f5"
+    },
+    {
+      "family": "F9",
+      "j": 14,
+      "seed": 3210779813251009655,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "2a969116b6897e7531938398d8429a16891e2d5c7d24c3fdab679d84baa2c2a1"
+    },
+    {
+      "family": "F9",
+      "j": 15,
+      "seed": 17393662128338997941,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "5a14a068871d7abca4587251a50fbb6916090573cf4141b6899c221e037e8d95"
+    },
+    {
+      "family": "F9",
+      "j": 16,
+      "seed": 175764792467499621,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "99d008e55813e4bc47c77f9b13cb6b2307bf4116729b462cbd6b3b72deb80c39"
+    },
+    {
+      "family": "F9",
+      "j": 17,
+      "seed": 15268126234962818345,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "23cd7c1f7c2df3c1fbb48e463134ed7043c7b7e2dcb0ba9a27dd099638fc1b26"
+    },
+    {
+      "family": "F9",
+      "j": 18,
+      "seed": 13214659195315425097,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "1de671a171d6ebdbdef49f25d33c73a54e5822bce7d79339da1bcd3800e7664c"
+    },
+    {
+      "family": "F9",
+      "j": 19,
+      "seed": 15564427879663235198,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "aee2a755078e67777c7ffe36cb4507f02fb58406530753c071133fd99fa0eb59"
+    },
+    {
+      "family": "F9",
+      "j": 20,
+      "seed": 15717066187130752908,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "532d621d32c7a5666f074b06f27c94c09bff92a305d7f7a41a3df045178979e2"
+    },
+    {
+      "family": "F9",
+      "j": 21,
+      "seed": 11287991860718013646,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "9567bc913e700fa9f7318cb4a37540e369b480c54d00e1838e48633bc83a89d1"
+    },
+    {
+      "family": "F9",
+      "j": 22,
+      "seed": 4502883031128895071,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "8478d3db7c295b997607f917ab2aaab3b0ae57c47b5cbc1f549a7d85cc0d31b2"
+    },
+    {
+      "family": "F9",
+      "j": 23,
+      "seed": 17763601785188181877,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "29367521133b094186222c4f8dc6e843ddddcbfb285d02dd38b0e5b8e6467400"
+    },
+    {
+      "family": "F9",
+      "j": 24,
+      "seed": 16533966096190235606,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "24c3564a1bcc96f211c1167a6493bc3ad1963d6c309872032c82d81407ee0c2d"
+    },
+    {
+      "family": "F9",
+      "j": 25,
+      "seed": 4662825710279207859,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "dc4926657e0ca5526bc4e13e55e76a59adc4408aa885d16f30292bdfbd90bb7f"
+    },
+    {
+      "family": "F9",
+      "j": 26,
+      "seed": 395742057914745468,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "a1ea5b49a00fa31ad11ca8162e72c747e6b0848e272783f509e1c0b3848f56a8"
+    },
+    {
+      "family": "F9",
+      "j": 27,
+      "seed": 15661281453680583071,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "92b836cf59c45cbb4f4767aa5eace4d5931a2e4cd62899ca97768ddcb1357560"
+    },
+    {
+      "family": "F9",
+      "j": 28,
+      "seed": 12992158698156538867,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "fe8c2c7d94d991b98383fef0a53d12c4d0b150ec034dd5dc3134a3c2997c062f"
+    },
+    {
+      "family": "F9",
+      "j": 29,
+      "seed": 14514428045654532734,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "b281a74d1e5822fbcdc9a7ec603ca59a02d47b5949fc0d76ad874075788d6394"
+    },
+    {
+      "family": "F10",
+      "j": 0,
+      "seed": 6145106868962002026,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "58b8f5e8ada60bcfdefccf10b9623bb61836b4e7c3f719ee1096fbdc73d6c745"
+    },
+    {
+      "family": "F10",
+      "j": 1,
+      "seed": 13583718591154603255,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "c7f7c964602b74ef75e6e859ff34e5e3fa1da9fc245d30f29285bfd10c599563"
+    },
+    {
+      "family": "F10",
+      "j": 2,
+      "seed": 12606267504159293932,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "bf2daff80a7633c1800eed3244bdf287d2bf49534e38c835a71c3c777e39e2be"
+    },
+    {
+      "family": "F10",
+      "j": 3,
+      "seed": 13463361146465320315,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "d023991b91680a758974601e80cbf21fc482d1674693fa137163092e606a1a20"
+    },
+    {
+      "family": "F10",
+      "j": 4,
+      "seed": 2158403341567452396,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "503d7818d8ceaa7ad9680ff58107ba41271347e46906b7c0b8305745c36d9db9"
+    },
+    {
+      "family": "F10",
+      "j": 5,
+      "seed": 14560256785095913386,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "553c4cdb34c1f2c356c87a84cf7adefaf477929837fa67de20fd760bc371fb12"
+    },
+    {
+      "family": "F10",
+      "j": 6,
+      "seed": 6790044699424243365,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "2c1d407f248e19d6237f239244e732d73cc29bf10fc4cde4632c00e19e93cac4"
+    },
+    {
+      "family": "F10",
+      "j": 7,
+      "seed": 7159449891396153189,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "b5365713238611617ff12f1bd3da7d839120c4682ba62f466a86ae0d8df8d5a2"
+    },
+    {
+      "family": "F10",
+      "j": 8,
+      "seed": 2282057418285843227,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "f7733cbc0ffae8fc1de498add1affac9ec8e71219314e32893ce07ec3e22f126"
+    },
+    {
+      "family": "F10",
+      "j": 9,
+      "seed": 7049898635878405046,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "8b3cd7591cacd4b5edbe365ce860f0e1a868f138d9c5ec09d55598b1e2997602"
+    },
+    {
+      "family": "F10",
+      "j": 10,
+      "seed": 5781050421945743716,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "4b0aa2a7e323bc979cd7b0d0e8392ce720488613f86d7da7c2200a401f6680b8"
+    },
+    {
+      "family": "F10",
+      "j": 11,
+      "seed": 2141693690972911778,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "3e53b9d816843025bfbc4139988dce98070b4fa4445c7549bf6ed0cfea5815be"
+    },
+    {
+      "family": "F10",
+      "j": 12,
+      "seed": 18348697211662994663,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "3a4ff09009ecd3b4775ae1af8e39c955bc19ce433766d11dc97cf1670a83a727"
+    },
+    {
+      "family": "F10",
+      "j": 13,
+      "seed": 1641737082308351488,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "47a091ef1b58a979b6f0bc1c2820d1455075130a864ad704a6e028c7ace70957"
+    },
+    {
+      "family": "F10",
+      "j": 14,
+      "seed": 984815817247980748,
+      "timing_range": [
+        0.75,
+        1.25
+      ],
+      "content_sha256": "5313c3fd7e0eac0fe448f17ae475dd48e94ff24d8eeacc8082a291c1af8fd2d3"
+    },
+    {
+      "family": "F10",
+      "j": 15,
+      "seed": 9190309299762863620,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "6e3dab0e88be6528ebbae52bb1b6b8ed355f0b3637c9879437e431a079d0aa2d"
+    },
+    {
+      "family": "F10",
+      "j": 16,
+      "seed": 8028540060103415686,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "5a34f75132e9a82ad357719671bee92e3159783076057071e7590957819a1b9d"
+    },
+    {
+      "family": "F10",
+      "j": 17,
+      "seed": 6816437506194885271,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "414a0a14d52e692fd8dff8ecaae5b54c981b8dc1e9fad403d86f63d7ec382fca"
+    },
+    {
+      "family": "F10",
+      "j": 18,
+      "seed": 9552350827491300929,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "1b4c41009693d66e7405550d50bcb45efebf10d87b141810a969bc7b3e5ccdc3"
+    },
+    {
+      "family": "F10",
+      "j": 19,
+      "seed": 2831941737794310610,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "a5b6c37c1b3832ac36c546c2220d10fc1e92efa862d642ed112f3a8b19d16bc9"
+    },
+    {
+      "family": "F10",
+      "j": 20,
+      "seed": 14732276606749148620,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "6b2da8e371126a24eebd0129c891c4a20369fb773fa48a3c21b87fa80dd7b162"
+    },
+    {
+      "family": "F10",
+      "j": 21,
+      "seed": 11513314473647083070,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "4068333755c5cb78f202fa9cae289f5c302c61d3a792038a79e148864464ea2d"
+    },
+    {
+      "family": "F10",
+      "j": 22,
+      "seed": 7237162640054227293,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "fb564e0858acc52297790793b0e86c96547aa3a51b2df489e05dbc0ff3d11bd8"
+    },
+    {
+      "family": "F10",
+      "j": 23,
+      "seed": 18156812088077372357,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "fdcede63888b7149b8b83d2bcc29d9b9b14c1ea8fc1ed07dbb1302f33588fd85"
+    },
+    {
+      "family": "F10",
+      "j": 24,
+      "seed": 1694548383422540892,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "726001cf7c0516fb633e896a7c24da24413505eaa4462c4d96f82deebbd2662e"
+    },
+    {
+      "family": "F10",
+      "j": 25,
+      "seed": 11146943625151374585,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "2d8e09534adf48340f97b19e096efddb4a917f9cffff6ef698275e1795333463"
+    },
+    {
+      "family": "F10",
+      "j": 26,
+      "seed": 14188898898786212927,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "c0f793f29e7dff91120461bebfebf10d5d6f7306dbf54cfafddf82dc2b230288"
+    },
+    {
+      "family": "F10",
+      "j": 27,
+      "seed": 15247996749572985238,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "81f4f994a74199f9f29f751b7ba9e765c01187308b55559bc55db4c26446d7c5"
+    },
+    {
+      "family": "F10",
+      "j": 28,
+      "seed": 15709141082455573022,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "7d2e4482a00d0d29fd264a49767a44180d7e21a9398ac1a5326e62c911a7421c"
+    },
+    {
+      "family": "F10",
+      "j": 29,
+      "seed": 18268860900893573749,
+      "timing_range": [
+        1.5,
+        2.0
+      ],
+      "content_sha256": "71ffd5909456b57c0f0a42e5f752708f259f4034ec4e2d75d4710325a1055442"
+    }
+  ],
+  "set_sha256": "96b6fd82789375f3e1aa25b37b3ef1fe9c84922f59e11317dc32753bd944f81e",
+  "disjointness": {
+    "named_sets": {
+      "ok": true,
+      "sizes": {
+        "ac3_heldout": 33600,
+        "plan": 1000,
+        "test": 300,
+        "val": 134400
+      },
+      "seed_overlaps": {
+        "ac3_heldout&plan": 0,
+        "ac3_heldout&test": 0,
+        "ac3_heldout&val": 0,
+        "plan&test": 0,
+        "plan&val": 0,
+        "test&val": 0
+      },
+      "content_hash_overlaps": {
+        "ac3_heldout&plan": 0,
+        "ac3_heldout&test": 0,
+        "ac3_heldout&val": 0,
+        "plan&test": 0,
+        "plan&val": 0,
+        "test&val": 0
+      },
+      "duplicates_within": {
+        "test": 0,
+        "val": 0,
+        "plan": 0,
+        "ac3_heldout": 0
+      },
+      "agent_seed_overlap": []
+    },
+    "train": [
+      {
+        "master_seed": 1401,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1402,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1403,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1404,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1405,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1501,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1502,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1503,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1504,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1505,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1506,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1507,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1508,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1509,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      },
+      {
+        "master_seed": 1510,
+        "instances": 240000,
+        "seed_overlap": 0,
+        "content_hash_overlap": 0
+      }
+    ],
+    "train_seeds": [
+      1401,
+      1402,
+      1403,
+      1404,
+      1405,
+      1501,
+      1502,
+      1503,
+      1504,
+      1505,
+      1506,
+      1507,
+      1508,
+      1509,
+      1510
+    ],
+    "train_episodes_per_seed": 240000,
+    "val_index_cap": 16800,
+    "plan_index_cap": 100,
+    "ac3_heldout_index_cap": 16800,
+    "earlier_test_sets": [],
+    "not_enumerated": "training instances of M1-M3 development runs; their seeds come from the domain-separated cdp-13a-train-v1 derivation, so a seed overlap needs a 64-bit SHA-256 collision, and the held-out half also differs in timing"
+  },
+  "valid": true,
+  "generated_at_utc": "2026-11-19T20:01:42.875316+00:00",
+  "git": {
+    "commit": "893210ee534bbf63e1d9a3f1d51a593f3ea89eae",
+    "clean": false,
+    "source": "git rev-parse / git status --porcelain",
+    "dirty_paths": [
+      "docs/DECISIONS.md",
+      "docs/phases/PHASE13A_G3_DECISION_LIST.md",
+      "scripts/phase13a/run_phase13a.py",
+      "tests/unit/test_rl_training_m4.py",
+      "docs/phases/evidence/phase13a_g3_approval_record.json"
+    ]
+  },
+  "runtime_s": 586.4
+}

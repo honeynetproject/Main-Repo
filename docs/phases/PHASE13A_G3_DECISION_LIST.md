@@ -4,8 +4,9 @@
 registry items together with G2: G3-01, G3-02, G3-05 and G3-06, recorded as D-155 to D-159. On 2026-11-19 the owner chose
 direction A for G3-23 (D-193) and the strict EAR margin 0 for G3-24 (D-194), authorized study stage 3b (D-195), and chose
 convergence option (b) for G3-18 (D-196), froze the training configuration and a 240,000-episode budget (D-197), kept the studied ε decay of 96,000 episodes (D-198), set every remaining safety limit to 0 (D-199), froze AC-2b at 95% with a 240,000-episode E0 budget (D-200), and will move the two untracked Phase 10 files out before M5 (D-201). The owner then accepted every
-remaining recommendation (D-202), so **every item is decided**. G3 itself still needs the owner's approval message
-with the nonce N_1. M4 finished on 2026-11-19. Its results and proposals are in `docs/phases/PHASE13A_PREREGISTRATION.md` and
+remaining recommendation (D-202), so **every item is decided**. **G3 was approved on 2026-11-19 (D-203)**; the approval
+record is `docs/phases/evidence/phase13a_g3_approval_record.json`. The sealed test set was derived once
+(D-204, manifest `docs/phases/evidence/phase13a_test_set_manifest.json`). M4 finished on 2026-11-19. Its results and proposals are in `docs/phases/PHASE13A_PREREGISTRATION.md` and
 `docs/phases/evidence/phase13a_m4.json` (SHA-256 `cc2b7757…`, regenerated with stage 3b; it was `d0ecaadd…` before
 D-195), the items marked M4 below cite them, and §6 adds three items raised by
 M4 findings (G3-23 to G3-25). §7 adds three items raised by the owner's 2026-11-19 audit remediation (G3-26 to

@@ -9,6 +9,7 @@
     python3 scripts/phase13a/run_phase13a.py evidence-m2-budget        # AC-2b at 3x the E0 budget (appends)
     python3 scripts/phase13a/run_phase13a.py evidence-m3               # E1, caches, V1-V5, AC-3, AC-14
     python3 scripts/phase13a/run_phase13a.py evidence-m4               # summarises reports/phase13a/m4 (no training)
+    python3 scripts/phase13a/run_phase13a.py seal-test                 # after G3 only: derive the sealed test set once, then verify
 
 Runs go to the git-ignored ``reports/phase13a/``. ``evidence-m1`` writes
 ``docs/phases/evidence/phase13a_m1.json``. Standard library only; runs in either virtualenv. This
@@ -735,6 +736,107 @@ def cmd_evidence_m4(args) -> int:  # noqa: C901 - one block per evidence section
     return 0
 
 
+# ---- sealed test set (spec §12.6; D-203, D-204) ------------------------------------------------------------------
+APPROVAL_RECORD = EVIDENCE / "phase13a_g3_approval_record.json"
+PREREG = ROOT / "docs/phases/PHASE13A_PREREGISTRATION.md"
+TEST_MANIFEST = EVIDENCE / "phase13a_test_set_manifest.json"
+TEST_ACCESS_LOG = EVIDENCE / "phase13a_test_access_log.jsonl"
+TEST_PER_FAMILY, TEST_IN_RANGE = 30, 15          # D-202: max(M_f, M_f^rob) = 30; the first ceil(30/2) in range
+TRAIN_SEEDS_USED = tuple(range(1401, 1406)) + tuple(range(1501, 1511))     # M4 pilots and E0, D-202 T_seeds
+TRAIN_EPISODES_USED = 240_000                    # D-197 and D-200 budgets; the M4 runs used at most this many
+VAL_INDEX_CAP = 2 * 400 * 21                     # AC-3: main [0, 2n); calibration control k < 20: [2n(1+k), 2n(2+k))
+PLAN_INDEX_CAP = 100                             # M4 S_plan baselines (100 per family; M2 used 30)
+
+
+def test_instances(record) -> list:
+    """The k-th sealed test set as pre-registered: every family, j = 0..29, in-range timing for j < 15."""
+    from ai_core.rl_training import personas, splits
+    out = []
+    for fam in personas.FAMILIES:
+        for j in range(TEST_PER_FAMILY):
+            rng = splits.PROPOSED_TIMING["in_range" if j < TEST_IN_RANGE else "held_out"]
+            out.append({"family": fam, "j": j, "timing_range": list(rng),
+                        "instance": personas.generate(fam, splits.derive_test_seed(record, fam, j),
+                                                      split=f"test{record.k}", timing_range=rng)})
+    return out
+
+
+def _train_overlap(args) -> dict:
+    """Training instances that seed ``master`` actually draws (the environments' family choice), against the test
+    seeds and content hashes. Only counts leave the worker."""
+    master, test_seeds, test_hashes = args
+    from ai_core.rl_training import splits
+    from ai_core.rl_training.streams import STREAM_SCENARIO, episode_random
+    fams, seeds, hashes = splits.PROPOSED_TRAINING_FAMILIES, 0, 0
+    for i in range(TRAIN_EPISODES_USED):
+        inst = splits.training_instance(master, i, fams[episode_random(master, STREAM_SCENARIO, i).randrange(len(fams))])
+        seeds += inst.seed in test_seeds
+        hashes += inst.content_sha256 in test_hashes
+    return {"master_seed": master, "instances": TRAIN_EPISODES_USED, "seed_overlap": seeds, "content_hash_overlap": hashes}
+
+
+def _log_test_access(action: str, detail: str) -> None:
+    with open(TEST_ACCESS_LOG, "a") as fh:
+        fh.write(json.dumps({"at_utc": datetime.now(timezone.utc).isoformat(), "action": action, "detail": detail,
+                             "by": "implementing session", "git_commit": git_info()["commit"]}, sort_keys=True) + "\n")
+
+
+def cmd_seal_test(args) -> int:
+    """Derive the sealed test set once and write its manifest; with a manifest present, only verify it."""
+    from concurrent.futures import ProcessPoolExecutor
+    from ai_core.rl_training import personas, splits
+    from ai_core.rl_training.canonical import sha256_json
+    record = splits.load_approval_record(APPROVAL_RECORD, PREREG)
+    insts = test_instances(record)
+    rows = [{"family": x["family"], "j": x["j"], "seed": x["instance"].seed, "timing_range": x["timing_range"],
+             "content_sha256": x["instance"].content_sha256} for x in insts]
+    set_sha = sha256_json(rows)
+    if TEST_MANIFEST.exists():                   # generated once (spec §12.6): later runs only verify
+        man = read_json(TEST_MANIFEST)
+        ok = man["instances"] == rows and man["set_sha256"] == set_sha
+        _log_test_access("verify", f"re-derived from the approval record; matches manifest: {ok}")
+        print("manifest verified" if ok else "MANIFEST MISMATCH")
+        return 0 if ok else 1
+    from ai_core.rl_training import ac3
+    started = time.perf_counter()
+    test = [x["instance"] for x in insts]
+    sets = {"test": test,
+            "val": splits.materialize("val", list(splits.PROPOSED_TRAINING_FAMILIES), VAL_INDEX_CAP),
+            "plan": splits.materialize("plan", list(personas.FAMILIES), PLAN_INDEX_CAP),
+            "ac3_heldout": [i for f in splits.PROPOSED_HELD_OUT_FAMILIES for i in ac3.instances_for(f, VAL_INDEX_CAP)]}
+    small = splits.check_disjoint(sets, agent_seeds=TRAIN_SEEDS_USED)
+    probe = ({i.seed for i in test}, {i.content_sha256 for i in test})
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        train = list(pool.map(_train_overlap, [(m, *probe) for m in TRAIN_SEEDS_USED]))
+    ok = small["ok"] and not any(t["seed_overlap"] or t["content_hash_overlap"] for t in train)
+    man = {"format": "cdp-13a-test-set-manifest-v1", "k": record.k, "domain": splits.DOMAIN_TEST,
+           "decisions": ["D-203", "D-204"],
+           "approval_record": {"path": str(APPROVAL_RECORD.relative_to(ROOT)), "sha256": record.record_sha256},
+           "document": {"path": str(PREREG.relative_to(ROOT)), "sha256": record.document_sha256},
+           "composition": {"families": list(personas.FAMILIES), "per_family": TEST_PER_FAMILY,
+                           "in_range": {"j": [0, TEST_IN_RANGE - 1], "timing_range": list(splits.PROPOSED_TIMING["in_range"])},
+                           "held_out": {"j": [TEST_IN_RANGE, TEST_PER_FAMILY - 1],
+                                        "timing_range": list(splits.PROPOSED_TIMING["held_out"])},
+                           "primary_uses_first": 30, "robustness_uses_first": 30},
+           "instances": rows, "set_sha256": set_sha,
+           "disjointness": {"named_sets": small, "train": train, "train_seeds": list(TRAIN_SEEDS_USED),
+                            "train_episodes_per_seed": TRAIN_EPISODES_USED, "val_index_cap": VAL_INDEX_CAP,
+                            "plan_index_cap": PLAN_INDEX_CAP, "ac3_heldout_index_cap": VAL_INDEX_CAP,
+                            "earlier_test_sets": [],
+                            "not_enumerated": "training instances of M1-M3 development runs; their seeds come from the "
+                                              "domain-separated cdp-13a-train-v1 derivation, so a seed overlap needs a "
+                                              "64-bit SHA-256 collision, and the held-out half also differs in timing"},
+           "valid": ok, "generated_at_utc": datetime.now(timezone.utc).isoformat(), "git": git_info(),
+           "runtime_s": round(time.perf_counter() - started, 1)}
+    TEST_MANIFEST.write_text(json.dumps(man, indent=2) + "\n")
+    _log_test_access("derive", f"derived once from the approval record; manifest written; valid: {ok}")
+    print(json.dumps({"valid": ok, "set_sha256": set_sha, "sizes": small["sizes"],
+                      "named_overlaps": [small["seed_overlaps"], small["content_hash_overlaps"]],
+                      "test_duplicates": small["duplicates_within"]["test"],
+                      "train_overlaps": sum(t["seed_overlap"] + t["content_hash_overlap"] for t in train)}, indent=1))
+    return 0 if ok else 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
@@ -760,6 +862,8 @@ def main(argv=None) -> int:
     p.set_defaults(fn=cmd_evidence_m3)
     p = sub.add_parser("evidence-m4")
     p.set_defaults(fn=cmd_evidence_m4)
+    p = sub.add_parser("seal-test")
+    p.set_defaults(fn=cmd_seal_test)
     args = ap.parse_args(argv)
     return args.fn(args)
 

@@ -50,3 +50,32 @@ def test_stage_3b_takes_the_all_safe_stage2_configurations_that_stage3_did_not_c
     assert M.stage_configs(3) == [tuple(c) for c in cfgs[:3]]
     assert M.stage_configs("3b") == [tuple(cfgs[3])]                                   # safe, not carried; unsafe dropped
     assert M.STAGE_SEEDS["3b"] == M.PILOT_SEEDS
+
+
+def test_sealed_test_composition_and_verify_only_after_first_derivation(tmp_path, monkeypatch):
+    import json
+    import run_phase13a as R
+    from ai_core.rl_training import personas, splits
+    from ai_core.rl_training.canonical import sha256_file, sha256_json
+    doc = tmp_path / "doc.md"
+    doc.write_text("self-test document\n")
+    rec = tmp_path / "rec.json"
+    rec.write_text(json.dumps({"k": 1, "document_sha256": sha256_file(doc), "nonce_hex": "ab" * 16,
+                               "approved_at_utc": "2000-01-01T00:00:00Z", "approver_quote": "self-test"}))
+    insts = R.test_instances(splits.load_approval_record(rec, doc))
+    assert len(insts) == 10 * 30 and {x["family"] for x in insts} == set(personas.FAMILIES)
+    assert all(x["timing_range"] == list(splits.PROPOSED_TIMING["in_range" if x["j"] < 15 else "held_out"])
+               for x in insts)
+    assert len({x["instance"].seed for x in insts}) == 300
+    rows = [{"family": x["family"], "j": x["j"], "seed": x["instance"].seed, "timing_range": x["timing_range"],
+             "content_sha256": x["instance"].content_sha256} for x in insts]
+    man = tmp_path / "manifest.json"
+    man.write_text(json.dumps({"instances": rows, "set_sha256": sha256_json(rows)}))
+    for name, val in (("APPROVAL_RECORD", rec), ("PREREG", doc), ("TEST_MANIFEST", man),
+                      ("TEST_ACCESS_LOG", tmp_path / "log.jsonl")):
+        monkeypatch.setattr(R, name, val)
+    monkeypatch.setattr(R, "git_info", lambda: {"commit": "self-test"})
+    assert R.cmd_seal_test(None) == 0                       # an existing manifest is only verified, never rewritten
+    man.write_text(json.dumps({"instances": rows[1:], "set_sha256": sha256_json(rows)}))
+    assert R.cmd_seal_test(None) == 1
+    assert [json.loads(line)["action"] for line in (tmp_path / "log.jsonl").read_text().splitlines()] == ["verify"] * 2
