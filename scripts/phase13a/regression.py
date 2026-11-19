@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
-BASE_COMMIT = "c509b0392be6400c0627d3a418a6151d22e66926"   # D-183 (2026-11-19): re-based from 071a254 to the audit-remediation commit
+BASE_COMMIT = "1150b356946dcd321bfdcb255082ed8f5c7365cd"   # D-192 (2026-11-19): re-based from c509b03 to the re-audit fix commit (D-183 before)
 MODEL = ROOT / "models/models/RESCUED_checkpoint.pth"
 MODEL_SHA256 = "d2087f59d336150ac07d4a10903862a0467d53f56b6699d21d4199a261bb9ee1"     # docs/MODEL_CONTRACT.md
 PIP_FREEZE_SHA256 = {".venv": "bf63cbbe15172f771767666043abd676d87ccd152bd2186d6c42e1ff054e2f15",
