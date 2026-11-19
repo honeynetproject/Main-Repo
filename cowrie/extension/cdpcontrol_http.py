@@ -63,8 +63,12 @@ class ControlState:
     """Everything the endpoint reads: the registry, the token, pinned facts and counters."""
 
     def __init__(self, *, registry: core.Registry, token: str, deny, templates, info: Optional[dict] = None,
-                 clock: Callable[[], float] = time.monotonic, guard_token: Optional[str] = None):
+                 clock: Callable[[], float] = time.monotonic, guard_token: Optional[str] = None,
+                 transport_finder: Optional[Callable[[str], object]] = None):
         self.registry = registry
+        # Re-audit R-04 (D-189): finds a live session's SSH transport among the reactor's connections when the
+        # session never ran a command (the plugin passes core.find_transport_by_id over reactor.getReaders).
+        self.transport_finder = transport_finder
         self.token = core.check_token_config(token)
         self.guard_token = core.check_token_config(guard_token) if guard_token else None
         if self.guard_token is not None and core.token_ok("Bearer " + self.guard_token, self.token):
@@ -206,6 +210,11 @@ class ControlResource(resource.Resource):
         if not self.state.registry.is_live(sid):
             return self._json(request, 404, {"code": core.CODE_SESSION_NOT_FOUND})
         transport = self.state.registry.transport_of(sid)
+        if transport is None and self.state.transport_finder is not None:
+            try:
+                transport = self.state.transport_finder(sid)      # R-04: a session that never ran a command
+            except Exception:  # noqa: BLE001 - treated as "no transport"
+                transport = None
         if transport is None:
             return self._json(request, 409, {"code": core.CODE_NO_TRANSPORT, "session_id": sid})
         try:

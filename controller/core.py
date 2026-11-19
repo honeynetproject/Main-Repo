@@ -44,7 +44,7 @@ from .adapter import (CODE_ADAPTER_ERROR, CODE_ADAPTER_TIMEOUT, CODE_ADAPTER_UNA
                       AdapterOutcome, UnverifiedCowrieAdapter)
 from .audit import AuditSink, MemoryAuditSink, safe_code
 from .profiles import ProfileBinding, bindings, check_supported, validate_profile
-from .session_status import SESSION_ACTIVE, SESSION_CLOSED, SESSION_STATUSES
+from .session_status import SESSION_ACTIVE, SESSION_CLOSED, SESSION_CONTAINED, SESSION_STATUSES
 
 CONTROLLER_VERSION = "cdp-controller-v1"
 RESULT_SCHEMA_VERSION = "1.0"          # phase0_contracts/schemas/action-result.schema.json
@@ -72,11 +72,13 @@ CODE_SESSION_STATUS_INVALID = "session_status_invalid"
 CODE_PROFILE_UNSUPPORTED = "profile_unsupported"
 CODE_PROFILE_STATE_UNCERTAIN = "profile_state_uncertain"
 CODE_ADAPTER_VERIFICATION_MISMATCH = "adapter_verification_mismatch"
+CODE_SESSION_CONTAINED = "session_contained"     # re-audit R-06 (D-187): the Safety Guard contained the session
 RESULT_CODES = (CODE_NO_OP, CODE_PROFILE_APPLIED, CODE_PROFILE_ALREADY_ACTIVE, CODE_MALFORMED_REQUEST,
                 CODE_DECISION_ID_REUSED, CODE_REQUEST_TIMESTAMP_INVALID, CODE_REQUEST_EXPIRED, CODE_SESSION_UNKNOWN,
                 CODE_SESSION_CLOSED, CODE_SESSION_STATUS_UNAVAILABLE, CODE_SESSION_STATUS_INVALID,
                 CODE_PROFILE_UNSUPPORTED, CODE_PROFILE_STATE_UNCERTAIN, CODE_ADAPTER_ERROR, CODE_ADAPTER_UNAVAILABLE,
-                CODE_ADAPTER_TIMEOUT, CODE_ADAPTER_VERIFICATION_MISMATCH, CODE_SESSION_NOT_FOUND)
+                CODE_ADAPTER_TIMEOUT, CODE_ADAPTER_VERIFICATION_MISMATCH, CODE_SESSION_NOT_FOUND,
+                CODE_SESSION_CONTAINED)
 ROLLBACK_RESTORED = "restored"
 ROLLBACK_FAILED = "failed"
 
@@ -403,6 +405,9 @@ class RLController:
         if status == SESSION_CLOSED:
             self.forget_session(req.session_id)                 # F-10: closed sessions are evicted
             return self._finish(base, STATUS_EXPIRED, CODE_SESSION_CLOSED, "session already closed")
+        if status == SESSION_CONTAINED:                       # re-audit R-06 (D-187): No-op included, nothing applies
+            return self._finish(base, STATUS_REJECTED, CODE_SESSION_CONTAINED,
+                                "session contained by the Safety Guard; deception actions are denied")
         if status != SESSION_ACTIVE or status not in SESSION_STATUSES:
             return self._finish(base, STATUS_REJECTED, CODE_SESSION_STATUS_INVALID, "unexpected session status")
 

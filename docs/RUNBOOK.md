@@ -20,7 +20,20 @@ Residual: name resolution through Docker's embedded resolver happens on the host
 
 Generate each token with `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`. Never reuse one token for
 two roles: `CDP_CONTROL_TOKEN` (controller -> extension, profiles only), `CDP_GUARD_TOKEN` (Safety Guard ->
-extension, disconnect only; must differ), optional `AI_CORE_API_TOKEN`, `CONTROLLER_API_TOKEN`, `GUARD_API_TOKEN`.
+extension, disconnect only; must differ), and the **required** `AI_CORE_API_TOKEN`, `CONTROLLER_API_TOKEN`,
+`GUARD_API_TOKEN` (re-audit R-07, D-191: without its token an API answers 503 to every request; ingestion, the
+pipeline and the guard's detection keep running).
+
+**Token bypass — do not use in the lab.** `AI_CORE_API_ALLOW_NO_TOKEN=1`, `CONTROLLER_API_ALLOW_NO_TOKEN=1` and
+`GUARD_API_ALLOW_NO_TOKEN=1` switch off the fail-closed check for one service, so that API accepts unauthenticated
+requests from anything that can reach it. The consequences: without the AI Core token anyone on `app_plane` or
+`management_plane` can read every session, command, prediction and report; without the controller token anyone on
+`app_plane` can submit deception actions; without the guard token anyone on `app_plane` can ask the guard to contain
+a session and block an attacker-network address. The bypass is off by default, appears in neither `compose.yaml` nor
+`.env.example`, and is meant only for isolated local tests; a deployment that sets it no longer meets R-07. The application
+services use a second, internal network `app_plane` (172.29.0.0/24): confirm it is free (`ip -br addr`) before the
+first `up`. Cowrie is on `control_plane` with only the controller and the guard, which bind their APIs to
+172.29.0.20 and 172.29.0.30.
 `COWRIE_BIND_IP` and `DASHBOARD_BIND_IP` must be set: compose refuses to start otherwise (F-16).
 
 ## 3. Firewall executor (Phase 14, D-034, D-175) **sudo**
@@ -60,6 +73,10 @@ Until the Cowrie image is rebuilt, the controller refuses every profile action (
    (`ssh -N -L 9999:198.51.100.1:80 …`) must give `block_status=verified`, `disconnect_status=verified|not_live`;
    with the executor stopped, the same must give `block_status=failed`, `verified=0` (T11). Unblock with
    `printf '{"op":"unblock_source_ip","ip":"10.77.10.20"}\n' | sudo nc -U /run/cdp-firewall/executor.sock`.
+   The `ssh -N` session never runs a command: the extension finds it among Twisted's open connections (re-audit
+   R-04, D-189). Also check that the containment is enforced only for live attacks: after a guard restart, hits from
+   old log data are recorded with mode `historical` and nothing is blocked (R-05, D-190); and that the controller
+   then answers `rejected / session_contained` for that session (R-06, D-187).
 
 ## 6. Verification
 

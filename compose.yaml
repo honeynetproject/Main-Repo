@@ -108,8 +108,10 @@ services:
       - ./data/app/db:/app/db
       - ./reports:/app/reports
     networks:
-      - control_plane
-      - management_plane
+      # Re-audit R-07 (D-191): AI Core is NOT on Cowrie's control_plane, so the honeypot cannot reach its API.
+      app_plane:
+        ipv4_address: 172.29.0.10
+      management_plane: {}
 
   controller:
     # D-179: the RL controller service (private REST on control_plane). It holds the only Cowrie control token.
@@ -137,11 +139,15 @@ services:
       CDP_CONTROL_URL: http://172.28.0.10:2224
       CDP_CONTROL_TOKEN: ${CDP_CONTROL_TOKEN:-}
       CONTROLLER_API_TOKEN: ${CONTROLLER_API_TOKEN:-}
+      # R-07: the REST API listens only on the app_plane address, never on the control_plane interface Cowrie shares.
+      CONTROLLER_HOST: 172.29.0.20
       STATE_DIR: /app/state
     volumes:
       - ./data/app/state:/app/state
     networks:
-      - control_plane
+      control_plane: {}
+      app_plane:
+        ipv4_address: 172.29.0.20
 
   safety-guard:
     # D-175 (amends D-007): the Safety Guard runs in its own container from the controller image. It follows the
@@ -174,12 +180,16 @@ services:
       CDP_GUARD_TOKEN: ${CDP_GUARD_TOKEN:-}
       FIREWALL_EXECUTOR_SOCKET: /run/cdp-firewall/executor.sock
       GUARD_API_TOKEN: ${GUARD_API_TOKEN:-}
+      # R-07: the operator API listens only on the app_plane address.
+      GUARD_HOST: 172.29.0.30
     volumes:
       - ./data/cowrie/var/log/cowrie:/data/cowrie/logs:ro
       - ./data/app/state/safety_guard:/app/state/safety_guard
       - /run/cdp-firewall:/run/cdp-firewall
     networks:
-      - control_plane
+      control_plane: {}
+      app_plane:
+        ipv4_address: 172.29.0.30
 
   dashboard:
     # D-181: Streamlit, read-only client of the AI Core API, management NIC only (D-008).
@@ -210,8 +220,9 @@ services:
       - management_plane
 
 networks:
-  # AI Core and Controller communicate here. Cowrie's control endpoint (cdp-cowrie-ext-v2, TCP 2224,
-  # token-authenticated) listens only on its static address on this network (D-129, D-134).
+  # Cowrie's network. Only the controller (profiles) and the Safety Guard (disconnect) join it, to reach Cowrie's
+  # control endpoint (cdp-cowrie-ext-v2, TCP 2224, token-authenticated; D-129, D-134); both bind their own APIs to
+  # their app_plane address, so nothing on this network can call them (re-audit R-07, D-191).
   # Fixed subnet: confirm it is free on the VM before the first `up` (docker network inspect);
   # changing ipam on an existing network needs `docker compose down` then `up` (one announced restart).
   control_plane:
@@ -222,6 +233,16 @@ networks:
       config:
         - subnet: 172.28.0.0/24
           gateway: 172.28.0.1
+
+  # Re-audit R-07 (D-191): AI Core <-> controller (and the guard's operator API). Internal: no route out of the VM.
+  # Fixed subnet: confirm it is free on the VM before the first `up`.
+  app_plane:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.29.0.0/24
+          gateway: 172.29.0.1
 
   # Dashboard reaches AI Core through this network. Internal APIs are not
   # published as host ports.

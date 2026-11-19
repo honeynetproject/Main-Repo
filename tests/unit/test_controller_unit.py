@@ -265,7 +265,10 @@ class _Broken:
 @pytest.mark.parametrize("statuses,status,code", [
     ({SID: "closed"}, "expired", "session_closed"),
     ({}, "rejected", "session_unknown"),
-    ({SID: "contained"}, "rejected", "session_status_invalid"),
+    # Re-audit R-06 (D-187): "contained" gained a meaning (Safety Guard containment) and its own code; the
+    # fail-closed check for an unexpected status value keeps its own case.
+    ({SID: "contained"}, "rejected", "session_contained"),
+    ({SID: "suspended"}, "rejected", "session_status_invalid"),
     ({SID: ""}, "rejected", "session_status_invalid"),
     (None, "rejected", "session_status_unavailable"),
 ])

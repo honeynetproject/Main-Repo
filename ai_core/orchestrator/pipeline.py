@@ -2,7 +2,8 @@
 
 1. ``CheckpointPolicy.trigger`` decides whether to classify now (D-072 live policy, D-174);
 2. ``ClassifierRouter.classify`` (model or rule fallback; never raises) -> ``predictions`` row;
-3. no RL decision before the first usable classification (F-21) and none for a closed session;
+3. no RL decision before the first usable classification (F-21), none for a closed session and none for a session
+   the Safety Guard has contained (re-audit R-06, D-187);
 4. ``ObservationBuilder.build`` -> state 0..143 (per-session carry-over memory kept in process);
 5. ``LivePolicy.select`` (frozen table, epsilon 0, masked to the controller's verified actions; F-04)
    -> ``rl_decisions`` row;
@@ -58,7 +59,8 @@ class LivePipeline:
     def __init__(self, conn, *, router_factory: Callable[[], object], policy: LivePolicy,
                  checkpoint: Optional[CheckpointPolicy] = None, controller=None, mode: str = MODE_SHADOW,
                  builder: Optional[ObservationBuilder] = None, clock: Callable[[], str] = _now,
-                 id_factory: Callable[[], str] = lambda: str(uuid.uuid4())):
+                 id_factory: Callable[[], str] = lambda: str(uuid.uuid4()),
+                 containment_lookup: Optional[Callable[[str], Optional[Mapping]]] = None):
         if mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}")
         if mode == MODE_ACT and controller is None:
@@ -76,6 +78,9 @@ class LivePipeline:
         self._memory: Dict[str, SessionMemory] = {}
         self._profile: Dict[str, str] = {}
         self.counters: Dict[str, int] = {}
+        # Re-audit R-06 (D-187): session_id -> the Safety Guard's record (read-only), or None. A session with an
+        # enforce-mode record is contained: it is still classified, but no deception decision is made for it.
+        self._containment_lookup = containment_lookup
 
     # ---- helpers ---------------------------------------------------------------------------------
     @property
@@ -99,6 +104,15 @@ class LivePipeline:
     def _first_usable_seen(self, sid: str) -> bool:
         return self.conn.execute("SELECT 1 FROM predictions WHERE session_id=? AND status IN ('ok','degraded') "
                                  "AND predicted_labels != '[]' LIMIT 1", (sid,)).fetchone() is not None
+
+    def _is_contained(self, sid: str) -> bool:
+        if self._containment_lookup is None:
+            return False
+        try:
+            rec = self._containment_lookup(sid)
+        except Exception:  # noqa: BLE001 - an unreadable guard record means "assume contained": no new action
+            return True
+        return bool(rec) and rec.get("mode") == "enforce"
 
     def supported_actions(self) -> frozenset:
         if self.controller is not None:
@@ -135,6 +149,9 @@ class LivePipeline:
             return
         if not (_usable(result) or self._first_usable_seen(sid)):
             self._count("decisions_skipped_before_first_usable_classification")
+            return
+        if self._is_contained(sid):
+            self._count("decisions_skipped_contained")
             return
         self._decide(session, result)
 

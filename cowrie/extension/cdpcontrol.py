@@ -78,10 +78,14 @@ class Output(cowrie.core.output.Output):
             self._log.error("cdpcontrol: templates rejected, hook not installed: {err}", err=str(e))
             templates = None
         guard_token = CowrieConfig.get(SECTION, "guard_token", fallback="") or None
+
+        def finder(sid):  # re-audit R-04 (D-189): sessions that never ran a command
+            return core.find_transport_by_id(reactor.getReaders, sid)
         try:
             self.state = control_http.ControlState(registry=self.registry, token=token,
                                                    deny=core.PINNED_SAFE_BASELINE_DENY, templates=templates or {},
-                                                   info=info, clock=time.monotonic, guard_token=guard_token)
+                                                   info=info, clock=time.monotonic, guard_token=guard_token,
+                                                   transport_finder=finder)
         except core.ExtensionError as e:      # D-175: an unusable guard token disables only the guard routes
             self._log.error("cdpcontrol: guard token rejected, guard routes disabled: {err}", err=str(e))
             self.state = control_http.ControlState(registry=self.registry, token=token,

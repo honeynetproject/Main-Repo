@@ -4,7 +4,9 @@ Its own Phase 7 follower ingests Cowrie's log into the guard's private database 
 and every committed batch is evaluated by ``GuardEngine``. A small private API on the ``control_plane`` network:
 ``GET /api/v1/health``, ``GET /api/v1/containments`` and ``POST /api/v1/containments`` (an operator's explicit
 request, Phase 0 ``ContainmentRequest``; 202 when recorded, 409 when the session already has a containment, 422
-otherwise). ``GUARD_API_TOKEN``, when set, is required as a bearer token.
+otherwise). ``GUARD_API_TOKEN`` is required as a bearer token: without it every request is refused with 503 unless
+``GUARD_API_ALLOW_NO_TOKEN=1`` opts out (re-audit R-07). Detection and enforcement never depend on the API. At start the
+guard first catches up on the existing log; old hits are recorded as ``historical`` (re-audit R-05, D-190).
 
 Environment: ``GUARD_MODE`` off | detect | enforce (default detect), ``GUARD_CONFIG``
 (default ``deploy/safety/guard_triggers.json``), ``GUARD_STATE_DIR`` (store + private ingest database),
@@ -58,7 +60,7 @@ def validate_request(body) -> dict:
     return body
 
 
-def make_handler(engine: GuardEngine, token=None):
+def make_handler(engine: GuardEngine, token=None, require_token: bool = False):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
         server_version = "cdp-safety-guard"
@@ -78,7 +80,12 @@ def make_handler(engine: GuardEngine, token=None):
             return not token or hmac.compare_digest(self.headers.get("Authorization", "").encode(),
                                                     ("Bearer " + token).encode())
 
+        def _unconfigured(self):
+            return require_token and not token
+
         def do_GET(self):
+            if self._unconfigured():
+                return self._send(503, {"error": "api_token_not_configured"})
             if not self._ok():
                 return self._send(401, {"error": "unauthorized"})
             if self.path == "/api/v1/health":
@@ -89,6 +96,8 @@ def make_handler(engine: GuardEngine, token=None):
             return self._send(404, {"error": "not_found"})
 
         def do_POST(self):
+            if self._unconfigured():
+                return self._send(503, {"error": "api_token_not_configured"})
             if not self._ok():
                 return self._send(401, {"error": "unauthorized"})
             if self.path != "/api/v1/containments":
@@ -138,10 +147,15 @@ def main(argv=None) -> int:
     argparse.ArgumentParser(description="CDP Safety Guard").parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     engine, follower = build_from_env()
+    token = os.environ.get("GUARD_API_TOKEN") or None
+    required = os.environ.get("GUARD_API_ALLOW_NO_TOKEN", "").strip().lower() not in ("1", "true", "yes")
+    if required and not token:
+        log.error("GUARD_API_TOKEN is not set: the guard API refuses every request (503); detection is unaffected")
     srv = ThreadingHTTPServer((os.environ.get("GUARD_HOST", "0.0.0.0"), int(os.environ.get("GUARD_PORT", "9100"))),
-                              make_handler(engine, os.environ.get("GUARD_API_TOKEN") or None))
+                              make_handler(engine, token, require_token=required))
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True, name="guard-api").start()
+    engine.catch_up(follower)                       # re-audit R-05: old log data never triggers enforcement
     stop = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())

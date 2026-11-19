@@ -11,7 +11,8 @@ Private REST API on the ``control_plane`` network (never published):
 
 One worker thread applies requests in arrival order through ``RLController`` (which re-validates everything and
 holds the only adapter). Results, profile states and audit records are durable (``SqliteControllerStore``, F-10).
-``CONTROLLER_API_TOKEN``, when set, is required as a bearer token.
+``CONTROLLER_API_TOKEN`` is required as a bearer token: started from the environment without it, the service refuses
+every request with 503 unless ``CONTROLLER_API_ALLOW_NO_TOKEN=1`` opts out explicitly (re-audit R-07, D-191).
 
 Environment: ``CONTROLLER_HOST`` (0.0.0.0), ``CONTROLLER_PORT`` (9000), ``CDP_CONTROL_URL`` + ``CDP_CONTROL_TOKEN``
 (the Cowrie extension; without them the unverified adapter is used and every profile action is rejected),
@@ -48,10 +49,11 @@ SERVICE_VERSION = "cdp-controller-service-v1"
 
 class ControllerService:
     def __init__(self, controller: RLController, store: Optional[SqliteControllerStore] = None,
-                 token: Optional[str] = None):
+                 token: Optional[str] = None, require_token: bool = False):
         self.controller = controller
         self.store = store
         self.token = token or None
+        self.require_token = bool(require_token)
         self._queue: "queue.Queue" = queue.Queue()
         self._pending: Dict[str, dict] = {}
         self._lock = threading.Lock()
@@ -124,12 +126,17 @@ def make_handler(svc: ControllerService):
             self.end_headers()
             self.wfile.write(data)
 
+        def _unconfigured(self) -> bool:
+            return svc.require_token and not svc.token
+
         def _authorized(self) -> bool:
             if not svc.token:
                 return True
             return hmac.compare_digest(self.headers.get("Authorization", "").encode(), ("Bearer " + svc.token).encode())
 
         def do_GET(self):
+            if self._unconfigured():
+                return self._send(503, {"error": "api_token_not_configured"})
             if not self._authorized():
                 return self._send(401, {"error": "unauthorized"})
             url = urlsplit(self.path)
@@ -145,6 +152,8 @@ def make_handler(svc: ControllerService):
             return self._send(404, {"error": "not_found"})
 
         def do_POST(self):
+            if self._unconfigured():
+                return self._send(503, {"error": "api_token_not_configured"})
             if not self._authorized():
                 return self._send(401, {"error": "unauthorized"})
             if urlsplit(self.path).path.rstrip("/") != "/api/v1/actions":
@@ -174,7 +183,11 @@ def build_from_env(env=None) -> ControllerService:
         status = SQLiteSessionStatus(env.get("DATABASE_PATH", "data/app/db/platform.sqlite3"))
     store = SqliteControllerStore(default_store_path(env))
     controller = RLController(adapter, session_status=status, audit=store, store=store)
-    return ControllerService(controller, store, token=env.get("CONTROLLER_API_TOKEN"))
+    token = env.get("CONTROLLER_API_TOKEN") or None
+    required = env.get("CONTROLLER_API_ALLOW_NO_TOKEN", "").strip().lower() not in ("1", "true", "yes")
+    if required and not token:
+        log.error("CONTROLLER_API_TOKEN is not set: the controller refuses every request (503) until it is configured")
+    return ControllerService(controller, store, token=token, require_token=required)
 
 
 def main(argv=None) -> int:

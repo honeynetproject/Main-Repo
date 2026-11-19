@@ -369,6 +369,33 @@ class Registry:
                 "applied_total": self.applied_total, "purged_total": self.purged_total, "cap": self._cap}
 
 
+def find_transport_by_id(readers_source: Callable[[], object], sid: str):
+    """The SSH transport whose ``transportId`` is ``sid`` among the reactor's open connections, or None.
+
+    Re-audit R-04 (D-189): ``Registry.transport_of`` knows a session only after it ran a shell command, so sessions
+    that never open a shell (``ssh -N -L`` port forwarding, connection floods) could not be closed. ``readers_source``
+    is ``reactor.getReaders`` (Twisted ``IReactorFDSet``): each TCP connection's ``protocol`` is Cowrie's SSH
+    transport (or a protocol wrapper around it), the same object ``getProtoTransport()`` returns in the hook. Any
+    error, or a connection already closed, gives None. Pure lookup: nothing is changed here."""
+    if not valid_session_id(sid):
+        return None
+    try:
+        readers = list(readers_source())
+    except Exception:  # noqa: BLE001 - a reactor without IReactorFDSet: no fallback lookup
+        return None
+    for reader in readers:
+        try:
+            proto = getattr(reader, "protocol", None)
+            for candidate in (proto, getattr(proto, "wrappedProtocol", None)):
+                if candidate is not None and getattr(candidate, "transportId", None) == sid:
+                    if getattr(candidate, "transport", None) is None:
+                        return None
+                    return candidate
+        except Exception:  # noqa: BLE001 - an unreadable connection object is skipped
+            continue
+    return None
+
+
 def safe_resolve(registry: Registry, sid: Optional[str], cmd: str, deny: FrozenSet[str],
                  templates: Mapping[str, bytes]) -> Tuple[object, Optional[str]]:
     """Resolution that can never let a suppressed egress command run on a failure (owner item 2).

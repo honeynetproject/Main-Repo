@@ -101,3 +101,22 @@ tests that were run and pass; the remaining work is owner-only: root on the VM t
 install the executor and egress rule, the Kali lab runs (T10, T11, T13, SAFE_BASELINE path variants on the live
 image), and GitHub credentials to push. F-04, F-20 and F-23 also contain research questions that no code change
 can answer.
+
+## 6. Addendum: re-audit fixes R-02 to R-07 (2026-11-19)
+
+**Input:** `audit/CDP_Project_ReAudit_Report_2026-11-19.pdf` (18 new findings). **Authority:** the owner, in chat,
+"Yes, fix R-02–R-07". Decisions D-186 to D-191; tests `tests/unit/test_reaudit_fixes.py` (20, run and passing) and two new trial cases (added, **not executed** — Twisted is unavailable locally).
+
+| ID | Fix (decision) | Evidence run here |
+|---|---|---|
+| R-02 | `GET /api/v1/sessions/{id}/status` (bounded); `HttpSessionStatus` uses it, oversize replies are explicit errors (D-186) | act-mode end-to-end: the long risky session is now `applied` (was `rejected / session_status_unavailable`) |
+| R-03 | Login-event `message` rewritten as `user/REDACTED`, passwords with `/` or `]` included (D-188) | probe N1: the secret no longer appears in `/events` |
+| R-04 | Guard route finds command-less sessions among `reactor.getReaders()` by `transportId` (D-189) | `test_r04_*` (finder logic). The two new trial cases are **not executed**: Twisted/Cowrie are not installed locally; they first run in the image build or CI and are not reported as passing |
+| R-05 | Guard catch-up at start: old hits recorded `historical`, never enforced (D-190) | `test_r05_*` (old, crashed, current and post-catch-up cases) |
+| R-06 | `contained` status: controller rejects (`session_contained`), pipeline makes no decision (D-187) | probe N3: the controller now sees `contained` |
+| R-07 | API tokens required by the services (503 without); `app_plane` network, Cowrie isolated from the APIs (D-191). The `*_API_ALLOW_NO_TOKEN=1` bypass is off by default, absent from compose and `.env.example`, and re-opens the API if set (RUNBOOK section 2) | `test_r07_*`; `docker compose --profile application config` |
+
+Process note: these edits change files under `ai_core/` and `phase0_contracts/`, which the D-150 compensating control
+(`scripts/phase13a/regression.py`, base `c509b03`) compares byte for byte. After they are committed, its base must
+move to that commit with a dated decision, as D-183 did. Nothing here is deployed; set the three API tokens in `.env`
+before starting the application profile (RUNBOOK section 2).

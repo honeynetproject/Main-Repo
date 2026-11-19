@@ -2,13 +2,15 @@
 
 Endpoints (``phase0_contracts/contracts/openapi.yaml``): ``/api/v1/health``, ``/api/v1/status``,
 ``/api/v1/sessions`` (``status`` = active | closed | contained | all), ``/api/v1/sessions/{id}``,
-``/api/v1/sessions/{id}/decisions``, ``/api/v1/sessions/{id}/events`` (credentials redacted, F-18),
+``/api/v1/sessions/{id}/decisions``, ``/api/v1/sessions/{id}/status`` (small status for the controller, R-02),
+``/api/v1/sessions/{id}/events`` (credentials redacted, F-18, R-03),
 ``/api/v1/predictions``, ``/api/v1/action-results``, ``/api/v1/containments``, ``/api/v1/reports`` and
 ``/api/v1/reports/{report_id}/download?format=pdf|stix``.
 
 Every request opens its own read-only connection (``mode=ro``), so the API never writes the platform database
 and never competes with the single writer (D-042). The server listens only on the container's private networks
-(never published, compose.yaml). ``AI_CORE_API_TOKEN``, when set, is required as a bearer token.
+(never published, compose.yaml). ``AI_CORE_API_TOKEN`` is required as a bearer token; the service refuses every
+request with 503 when it is not configured (``require_token``, re-audit R-07), unless explicitly opted out.
 """
 from __future__ import annotations
 
@@ -58,14 +60,28 @@ class ApiContext:
     """What the handler needs: the database paths and a live-status provider (pipeline, router, controller)."""
 
     def __init__(self, database_path, *, report_dir=None, guard_db_path=None, token: Optional[str] = None,
-                 status_provider: Callable[[], dict] = dict):
+                 status_provider: Callable[[], dict] = dict, require_token: bool = False):
         self.database_path = Path(database_path)
         self.report_dir = Path(report_dir) if report_dir else None
         self.guard_db_path = Path(guard_db_path) if guard_db_path else None
         self.token = token or None
         self.status_provider = status_provider
+        # Re-audit R-07 (D-191): the service requires a token; without one every request is refused (fail closed).
+        self.require_token = bool(require_token)
 
     # ---- queries ------------------------------------------------------------------------------------
+    def containment_of(self, session_id: str) -> Optional[dict]:
+        """The Safety Guard's record for one session (read-only), or None. Re-audit R-06 (D-187)."""
+        if not self.guard_db_path or not self.guard_db_path.is_file():
+            return None
+        try:
+            with _ro(self.guard_db_path) as g:
+                rows = _rows(g, "SELECT * FROM containment_events WHERE session_id=? ORDER BY seq DESC LIMIT 1",
+                             (session_id,))
+        except sqlite3.Error:
+            return None
+        return _json_fields(rows, "detail_json")[0] if rows else None
+
     def contained(self) -> dict:
         """session_id -> latest containment record, from the Safety Guard's own store (read-only)."""
         if not self.guard_db_path or not self.guard_db_path.is_file():
@@ -121,6 +137,8 @@ class Handler(BaseHTTPRequestHandler):
         return hmac.compare_digest(got.encode(), ("Bearer " + self.ctx.token).encode())
 
     def do_GET(self):  # noqa: C901 - one route per branch
+        if self.ctx.require_token and not self.ctx.token:
+            return self._send(503, {"error": "api_token_not_configured"})
         if not self._authorized():
             return self._send(401, {"error": "unauthorized"})
         url = urlsplit(self.path)
@@ -175,6 +193,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"error": "not_found"})
             if route[2:] == ["decisions"]:
                 return self._send(200, {"items": self._decisions(conn, sid)})
+            if route[2:] == ["status"]:
+                # Re-audit R-02/R-06 (D-186, D-187): a small, bounded answer for the controller's status check, whatever
+                # the session's size; "contained" means an enforce-mode Safety Guard record exists.
+                rec = ctx.containment_of(sid)
+                contained = bool(rec) and rec.get("mode") == "enforce"
+                summary = ctx.summary(dict(row), {sid: rec} if rec else {})
+                return self._send(200, {"session_id": sid, "store_status": row["status"], "status": summary["status"],
+                                        "closure_reason": row["closure_reason"], "contained": contained,
+                                        "containment_mode": rec.get("mode") if rec else None})
             if route[2:] == ["events"]:
                 evs = _rows(conn, "SELECT event_uid, source_event_type, timestamp_utc, raw_event FROM events "
                                   "WHERE session_id=? ORDER BY timestamp_us, file_seq, byte_offset_start LIMIT ?",

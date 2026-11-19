@@ -17,6 +17,10 @@ from typing import Dict, Mapping, Optional, Protocol, runtime_checkable
 SESSION_ACTIVE = "active"
 SESSION_CLOSED = "closed"
 SESSION_STATUSES = (SESSION_ACTIVE, SESSION_CLOSED)       # Phase 7 values (sessions.manager)
+# Re-audit R-06 (D-187): an active session the Safety Guard has contained (enforce mode). The controller rejects it:
+# playbook Phase 13 step 2 and Phase 14 step 6 (new deception actions are denied once a session is contained).
+SESSION_CONTAINED = "contained"
+MAX_STATUS_BYTES = 65536
 
 
 class SessionStatusError(RuntimeError):
@@ -70,9 +74,14 @@ class SQLiteSessionStatus:
 
 
 class HttpSessionStatus:
-    """Reads a session's status from the AI Core read API (``GET /api/v1/sessions/{id}``, field ``store_status``):
-    the controller container never opens AI Core's database (D-043, audit F-03). 404 means unknown; any other
-    failure raises ``SessionStatusError`` (the controller then rejects the request: fail closed)."""
+    """Reads a session's status from the AI Core read API (``GET /api/v1/sessions/{id}/status``): the controller
+    container never opens AI Core's database (D-043, audit F-03). 404 means unknown; any other failure raises
+    ``SessionStatusError`` (the controller then rejects the request: fail closed).
+
+    Re-audit R-02 (D-186): the dedicated status route answers a few hundred bytes whatever the session's size; the
+    full session detail (commands, predictions, decisions) used before could exceed the read limit for long sessions
+    and every action for them was rejected. A reply larger than ``MAX_STATUS_BYTES`` is an explicit error, never a
+    truncated parse. Re-audit R-06 (D-187): an active session with an enforce-mode containment is ``contained``."""
 
     def __init__(self, base_url: str, *, token: Optional[str] = None, timeout_s: float = 2.0):
         self._base = base_url.rstrip("/")
@@ -82,19 +91,27 @@ class HttpSessionStatus:
     def status(self, session_id: str) -> Optional[str]:
         if not isinstance(session_id, str) or not session_id:
             return None
-        req = urllib.request.Request(f"{self._base}/api/v1/sessions/{quote(session_id, safe='')}")
+        req = urllib.request.Request(f"{self._base}/api/v1/sessions/{quote(session_id, safe='')}/status")
         if self._token:
             req.add_header("Authorization", "Bearer " + self._token)
         try:
             with urllib.request.urlopen(req, timeout=self._timeout) as resp:
-                payload = json.loads(resp.read(65536).decode("utf-8"))
+                raw = resp.read(MAX_STATUS_BYTES + 1)
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
             raise SessionStatusError(f"AI Core answered {e.code}") from None
-        except (OSError, ValueError) as e:
+        except OSError as e:
             raise SessionStatusError(f"AI Core unreachable: {type(e).__name__}") from None
+        if len(raw) > MAX_STATUS_BYTES:
+            raise SessionStatusError("AI Core status reply too large")
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            raise SessionStatusError("AI Core returned an unreadable status") from None
         value = payload.get("store_status") if isinstance(payload, dict) else None
         if not isinstance(value, str):
             raise SessionStatusError("AI Core returned no session status")
+        if value == SESSION_ACTIVE and payload.get("contained") is True:
+            return SESSION_CONTAINED
         return value

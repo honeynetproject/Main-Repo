@@ -442,6 +442,29 @@ class GuardRouteTests(unittest.TestCase):
         self.assertEqual((status, payload["code"]), (409, core.CODE_NO_TRANSPORT))
 
     @defer.inlineCallbacks
+    def test_guard_closes_a_session_that_never_ran_a_command(self):
+        """Re-audit R-04 (D-189): ``ssh -N -L`` and connection floods never call getCommand, so the registry has no
+        transport reference; the finder locates the SSH transport among the reactor's connections by transportId."""
+        t = _FakeSSHTransport()
+        t.transportId = SID
+
+        class _Reader:
+            protocol = t
+        self.state.transport_finder = lambda sid: core.find_transport_by_id(lambda: [object(), _Reader()], sid)
+        status, _, payload = yield self.send(raw_http("POST", f"/internal/v1/sessions/{SID}/disconnect",
+                                                      body=b"{}", token=GUARD))
+        self.assertEqual((status, payload["close_requested"], t.closed), (200, True, 1))
+
+    @defer.inlineCallbacks
+    def test_the_reactor_finder_runs_on_the_real_reactor(self):
+        """The plugin's finder over ``reactor.getReaders`` works on this reactor and finds no unknown session."""
+        self.state.transport_finder = lambda sid: core.find_transport_by_id(reactor.getReaders, sid)
+        self.assertTrue(callable(getattr(reactor, "getReaders", None)))
+        status, _, payload = yield self.send(raw_http("POST", f"/internal/v1/sessions/{SID}/disconnect",
+                                                      body=b"{}", token=GUARD))
+        self.assertEqual((status, payload["code"]), (409, core.CODE_NO_TRANSPORT))
+
+    @defer.inlineCallbacks
     def test_without_a_guard_token_the_routes_do_not_exist(self):
         self.state.guard_token = None
         status, _, _ = yield self.send(raw_http("POST", f"/internal/v1/sessions/{SID}/disconnect",

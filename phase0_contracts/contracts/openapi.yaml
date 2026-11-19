@@ -83,6 +83,28 @@ paths:
                   items:
                     type: array
                     items: {$ref: '#/components/schemas/ActionStatus'}
+  /api/v1/sessions/{session_id}/status:
+    get:
+      summary: Small session status for the controller (re-audit R-02/R-06, D-186, D-187)
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Store status and containment, bounded in size whatever the session's length
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [session_id, store_status, status, contained]
+                properties:
+                  session_id: {type: string}
+                  store_status: {type: string, enum: [active, closed]}
+                  status: {type: string, enum: [active, closed, contained, timed_out]}
+                  closure_reason: {type: [string, 'null']}
+                  contained: {type: boolean, description: an enforce-mode Safety Guard record exists}
+                  containment_mode: {type: [string, 'null']}
+        '404':
+          description: Unknown session
   /api/v1/reports:
     get:
       summary: List generated reports

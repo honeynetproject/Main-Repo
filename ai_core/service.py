@@ -11,7 +11,8 @@ Environment (validated; invalid values fall back to the default with a logged wa
 * ``POLICY_PATH`` (default ``deploy/policy/rb2_policy_table.json``), ``CHECKPOINT_FIRST_COMMANDS`` (15);
 * ``CONTROLLER_URL`` (e.g. ``http://controller:9000``) and ``CONTROLLER_API_TOKEN``: needed for ``act``;
 * ``REPORTS_ENABLED`` (1), ``REPORT_DIR`` (``reports/generated``);
-* ``API_HOST`` (0.0.0.0), ``API_PORT`` (8000), ``AI_CORE_API_TOKEN`` (optional bearer token);
+* ``API_HOST`` (0.0.0.0), ``API_PORT`` (8000), ``AI_CORE_API_TOKEN`` (bearer token, required: without it the API
+  answers 503 to every request; ``AI_CORE_API_ALLOW_NO_TOKEN=1`` opts out explicitly, re-audit R-07);
 * ``GUARD_DB_PATH``: the Safety Guard's store, mounted read-only, shown by the API and in reports;
 * plus every Phase 7 setting of ``ai_core.config``.
 """
@@ -52,6 +53,7 @@ class ServiceSettings:
     api_host: str = "0.0.0.0"
     api_port: int = 8000
     api_token: Optional[str] = None
+    api_token_required: bool = True          # re-audit R-07 (D-191): fail closed
     guard_db_path: Optional[Path] = None
     warnings: Tuple[str, ...] = field(default=())
 
@@ -87,6 +89,8 @@ class ServiceSettings:
                    report_dir=Path(env.get("REPORT_DIR", "reports/generated")),
                    api_host=env.get("API_HOST", "0.0.0.0"), api_port=integer("API_PORT", 8000, 1, 65535),
                    api_token=env.get("AI_CORE_API_TOKEN") or None,
+                   api_token_required=env.get("AI_CORE_API_ALLOW_NO_TOKEN", "").strip().lower()
+                   not in ("1", "true", "yes"),
                    guard_db_path=Path(env["GUARD_DB_PATH"]) if env.get("GUARD_DB_PATH") else None,
                    warnings=tuple(w))
 
@@ -96,16 +100,18 @@ def build(settings: Settings, svc: ServiceSettings, conn: sqlite3.Connection, *,
     """Wire the components (no threads started). Returns (follower, pipeline, reports, api_context)."""
     if controller is None and svc.controller_url:
         controller = ControllerClient(svc.controller_url, token=svc.controller_token)
+    api_ctx = ApiContext(settings.database_path, report_dir=svc.report_dir, guard_db_path=svc.guard_db_path,
+                         token=svc.api_token, require_token=svc.api_token_required)
     pipeline = None
     if svc.mode != MODE_OFF:
+        # re-audit R-06 (D-187): contained sessions get no deception decision
         pipeline = LivePipeline(conn, router_factory=router_factory, policy=LivePolicy.load(svc.policy_path),
-                                checkpoint=CheckpointPolicy(svc.first_commands), controller=controller, mode=svc.mode)
-    api_ctx = ApiContext(settings.database_path, report_dir=svc.report_dir, guard_db_path=svc.guard_db_path,
-                         token=svc.api_token)
+                                checkpoint=CheckpointPolicy(svc.first_commands), controller=controller, mode=svc.mode,
+                                containment_lookup=api_ctx.containment_of)
     reports = None
     if svc.reports_enabled:
         reports = ReportService(conn, svc.report_dir, require_finalized=pipeline is not None,
-                                containment_lookup=lambda sid: api_ctx.contained().get(sid))
+                                containment_lookup=api_ctx.containment_of)
     hooks = [h.process for h in (pipeline, reports) if h is not None]
 
     def on_commit(session_ids):
@@ -156,6 +162,8 @@ def main(argv=None) -> int:
     if args.once:
         follower.replay()
         return 0
+    if svc.api_token_required and not svc.api_token:
+        log.error("AI_CORE_API_TOKEN is not set: the read API refuses every request (503) until it is configured")
     srv, _ = serve_in_thread(api_ctx, svc.api_host, svc.api_port)
     stop = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
