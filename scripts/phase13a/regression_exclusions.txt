@@ -1,0 +1,18 @@
+# Phase 13A regression scope (D-150): existing tests that 13A never runs, because they read Phase 10
+# TEST-derived or annotation material. One pytest argument per line; lines starting with # are comments.
+# docs/DECISIONS.md D-150 is authoritative; tests/unit/test_rl_training_regression_scope.py checks that this
+# file names exactly the D-150 set. The set may shrink but never grow without a new dated decision.
+--ignore=tests/integration/test_classifier_real.py
+--ignore=tests/integration/test_router_real.py
+--ignore=tests/integration/test_sealed_test_real.py
+--ignore=tests/integration/test_phase10_real.py
+--ignore=tests/integration/test_prefix_gt_real.py
+--ignore=tests/integration/test_prefix_gt_finalize_real.py
+--ignore=tests/integration/test_ai_adjudicate_real.py
+--ignore=tests/integration/test_phase10_gt_model_eval_real.py
+--ignore=tests/integration/test_phase10_prefix_training_real.py
+--ignore=tests/unit/test_ai_adjudicate_sealed.py
+--deselect=tests/unit/test_prefix_labeler.py::test_labeller_agrees_with_the_adjudicated_reference
+--deselect=tests/unit/test_phase10_gt_model_eval.py::test_load_reference_returns_validation_only
+--ignore=tests/unit/test_prefix_gt.py
+--ignore=tests/unit/test_sealed_test.py

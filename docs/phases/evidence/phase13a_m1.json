@@ -1,0 +1,334 @@
+{
+  "phase": "13A",
+  "milestone": "M1",
+  "note": "M1 infrastructure evidence on the eight Phase 12 reference scenarios with uniform outcome rates (development and compatibility configurations; B-F are applied under this model). Not E0/E1, not an evaluation, never eligible for the final bundle, and not evidence of real-world deception effectiveness.",
+  "environment": {
+    "python": "3.14.4",
+    "executable": "python"
+  },
+  "git": {
+    "commit": "071a2541c9b4bfcc83f4cfbe62974fc4cc2d2c77",
+    "clean": false,
+    "dirty_paths": [
+      "docs/DECISIONS.md",
+      "tests/integration/test_controller_pipeline.py",
+      "tests/integration/test_phase11_pipeline.py",
+      "ai_core/rl_training/__init__.py",
+      "ai_core/rl_training/agent_adapter.py",
+      "ai_core/rl_training/canonical.py",
+      "ai_core/rl_training/checkpoint.py",
+      "ai_core/rl_training/config.py",
+      "ai_core/rl_training/environments.py",
+      "ai_core/rl_training/metrics.py",
+      "ai_core/rl_training/outcomes.py",
+      "ai_core/rl_training/provenance.py",
+      "ai_core/rl_training/runner.py",
+      "ai_core/rl_training/schedules.py",
+      "ai_core/rl_training/schemas/cdp-train-config-v1.schema.json",
+      "ai_core/rl_training/streams.py",
+      "ai_core/rl_training/verify.py",
+      "docs/RL_TRAINING.md",
+      "docs/phases/PHASE10_SEALED_TEST_SESSION_SUMMARY.md",
+      "docs/phases/evidence/phase13a_m1.json",
+      "scripts/phase10/test_preregistration.DRAFT.json",
+      "scripts/phase13a/configs/compat_c0_20261116.json",
+      "scripts/phase13a/configs/dev_reference_m1.json",
+      "scripts/phase13a/data_boundary_plugin.py",
+      "scripts/phase13a/regression.py",
+      "scripts/phase13a/regression_exclusions.txt",
+      "scripts/phase13a/run_phase13a.py",
+      "tests/integration/test_phase13a_compat.py",
+      "tests/integration/test_phase13a_runner.py",
+      "tests/unit/test_rl_training_agent_adapter.py",
+      "tests/unit/test_rl_training_boundaries.py",
+      "tests/unit/test_rl_training_checkpoint.py",
+      "tests/unit/test_rl_training_config.py",
+      "tests/unit/test_rl_training_regression_scope.py",
+      "tests/unit/test_rl_training_streams.py",
+      "tests/unit/test_rl_training_verify.py"
+    ]
+  },
+  "agent_contract": {
+    "agent_source": "ai_core/rl/agent.py",
+    "agent_sha256": "6e59fea93d51d28e85b7ccf0103159757baee55fea6ac491b148c89da732d9cb",
+    "rng_type": "random.Random",
+    "params_type": "LearningParams"
+  },
+  "compat": {
+    "config": "scripts/phase13a/configs/compat_c0_20261116.json",
+    "anchor": {
+      "seed": 20261116,
+      "episodes": 1000,
+      "reward_config": "C0",
+      "table_sha256": "b3adf597f63a7740623e653ea10c9f222cfc1c5ec41d87476ed961b62b6fa7a4",
+      "log_sha256": "15f46835f9b6a10f5380b47b8c81edf13a3f8fe71c7b39aa82f271c26addc75c",
+      "source": "docs/phases/evidence/phase12_experiments.json (C0, seed 20261116)"
+    },
+    "result": {
+      "phase12_log_sha256": "15f46835f9b6a10f5380b47b8c81edf13a3f8fe71c7b39aa82f271c26addc75c",
+      "table_sha256": "b3adf597f63a7740623e653ea10c9f222cfc1c5ec41d87476ed961b62b6fa7a4",
+      "anchor": {
+        "seed": 20261116,
+        "episodes": 1000,
+        "reward_config": "C0",
+        "table_sha256": "b3adf597f63a7740623e653ea10c9f222cfc1c5ec41d87476ed961b62b6fa7a4",
+        "log_sha256": "15f46835f9b6a10f5380b47b8c81edf13a3f8fe71c7b39aa82f271c26addc75c",
+        "source": "docs/phases/evidence/phase12_experiments.json (C0, seed 20261116)"
+      },
+      "matches_anchor": true
+    },
+    "runtime_s": 3.22,
+    "log_verification": {
+      "run_id": "run-3e5d8030a0bce67d",
+      "files_checked": 7,
+      "all_sums_ok": true,
+      "transitions_verified": 5625,
+      "terminal_transitions": 1000,
+      "replay_equals_final_table": true
+    }
+  },
+  "ac1": {
+    "config": "scripts/phase13a/configs/dev_reference_m1.json",
+    "run_id": "run-8b41d39faac4be5e",
+    "config_sha256": "8b41d39faac4be5ed66a56b749f4a9d5614369ee74948cc379c1e012912e6a8b",
+    "a_two_runs_identical": {
+      "transition_log": true,
+      "episode_log": true,
+      "table_and_visits": true,
+      "metrics": true
+    },
+    "run_a": {
+      "status": "completed",
+      "episodes": 2000,
+      "global_steps": 11222,
+      "transition_log_sha256": "2fea4876651b8b0581e6c6ac02fa195e884f7112834d057a899593a8e1cca54b",
+      "episode_log_sha256": "6b1104b1c0c8a0309d98744a1734c4c23df6041d358c5dec7dcd6ec98b7a8f34",
+      "table_sha256": "67100fc7a59810c5feb10f0423545f4e714ad723d7164f09867233cb24c59979"
+    },
+    "run_b": {
+      "status": "completed",
+      "episodes": 2000,
+      "global_steps": 11222,
+      "transition_log_sha256": "2fea4876651b8b0581e6c6ac02fa195e884f7112834d057a899593a8e1cca54b",
+      "episode_log_sha256": "6b1104b1c0c8a0309d98744a1734c4c23df6041d358c5dec7dcd6ec98b7a8f34",
+      "table_sha256": "67100fc7a59810c5feb10f0423545f4e714ad723d7164f09867233cb24c59979"
+    },
+    "b_interrupted_and_resumed_identical": {
+      "transition_log": true,
+      "episode_log": true,
+      "table_and_visits": true,
+      "metrics": true
+    },
+    "run_c": {
+      "status": "completed",
+      "episodes": 2000,
+      "global_steps": 11222,
+      "transition_log_sha256": "2fea4876651b8b0581e6c6ac02fa195e884f7112834d057a899593a8e1cca54b",
+      "episode_log_sha256": "6b1104b1c0c8a0309d98744a1734c4c23df6041d358c5dec7dcd6ec98b7a8f34",
+      "table_sha256": "67100fc7a59810c5feb10f0423545f4e714ad723d7164f09867233cb24c59979"
+    },
+    "b_interruptions": {
+      "stopped_at_checkpoint": 400,
+      "injected_crash_at_episode": 900,
+      "crash_raised": true,
+      "resumed_from": [
+        "ckpt-e0000400",
+        "ckpt-e0000800"
+      ]
+    },
+    "wall_clock_excluded": "manifest timestamps only; never in logs, metrics or hashes"
+  },
+  "ac2a": {
+    "compat": {
+      "run_id": "run-3e5d8030a0bce67d",
+      "files_checked": 7,
+      "all_sums_ok": true,
+      "transitions_verified": 5625,
+      "terminal_transitions": 1000,
+      "replay_equals_final_table": true
+    },
+    "dev_run": {
+      "run_id": "run-8b41d39faac4be5e",
+      "files_checked": 52,
+      "all_sums_ok": true,
+      "transitions_verified": 11222,
+      "terminal_transitions": 2000,
+      "replay_equals_final_table": true
+    }
+  },
+  "metrics_dev_run": {
+    "episodes": 2000,
+    "steps": 11222,
+    "mean_return": 15.810663566733343,
+    "mean_abs_dq": 0.3183670624523173,
+    "action_counts": [
+      1456,
+      1429,
+      1433,
+      794,
+      619,
+      2606,
+      796,
+      1300,
+      789
+    ],
+    "outcomes": {
+      "applied": 8646,
+      "null": 1757,
+      "rejected": 406,
+      "failed": 413
+    },
+    "terminal_reasons": {
+      "session_closed": 1757,
+      "safety_guard": 243
+    },
+    "unsupported_bootstrap_share": 0.58295380611581,
+    "windows": [
+      {
+        "window": 0,
+        "first_episode": 0,
+        "last_episode": 199,
+        "episodes": 200,
+        "steps": 1145,
+        "mean_return": 14.240727831500008,
+        "mean_abs_dq": 1.8068203768359836
+      },
+      {
+        "window": 1,
+        "first_episode": 200,
+        "last_episode": 399,
+        "episodes": 200,
+        "steps": 1080,
+        "mean_return": 13.767380860666668,
+        "mean_abs_dq": 0.46767484666310427
+      },
+      {
+        "window": 2,
+        "first_episode": 400,
+        "last_episode": 599,
+        "episodes": 200,
+        "steps": 1102,
+        "mean_return": 14.246784359000014,
+        "mean_abs_dq": 0.21968251291017468
+      },
+      {
+        "window": 3,
+        "first_episode": 600,
+        "last_episode": 799,
+        "episodes": 200,
+        "steps": 1143,
+        "mean_return": 15.021291450833337,
+        "mean_abs_dq": 0.173690928517989
+      },
+      {
+        "window": 4,
+        "first_episode": 800,
+        "last_episode": 999,
+        "episodes": 200,
+        "steps": 1113,
+        "mean_return": 15.347158694666662,
+        "mean_abs_dq": 0.14206341833371097
+      },
+      {
+        "window": 5,
+        "first_episode": 1000,
+        "last_episode": 1199,
+        "episodes": 200,
+        "steps": 1144,
+        "mean_return": 15.996175634000002,
+        "mean_abs_dq": 0.10087559387510939
+      },
+      {
+        "window": 6,
+        "first_episode": 1200,
+        "last_episode": 1399,
+        "episodes": 200,
+        "steps": 1121,
+        "mean_return": 16.199671971666675,
+        "mean_abs_dq": 0.07984122096786121
+      },
+      {
+        "window": 7,
+        "first_episode": 1400,
+        "last_episode": 1599,
+        "episodes": 200,
+        "steps": 1113,
+        "mean_return": 18.422354944500007,
+        "mean_abs_dq": 0.07306635461649182
+      },
+      {
+        "window": 8,
+        "first_episode": 1600,
+        "last_episode": 1799,
+        "episodes": 200,
+        "steps": 1148,
+        "mean_return": 16.72627405866667,
+        "mean_abs_dq": 0.050220089380871594
+      },
+      {
+        "window": 9,
+        "first_episode": 1800,
+        "last_episode": 1999,
+        "episodes": 200,
+        "steps": 1113,
+        "mean_return": 18.13881586183333,
+        "mean_abs_dq": 0.050496280721086424
+      }
+    ],
+    "checkpoints": [
+      {
+        "episode_index": 200,
+        "visited_states": 16,
+        "greedy_changes_since_previous": null
+      },
+      {
+        "episode_index": 400,
+        "visited_states": 16,
+        "greedy_changes_since_previous": 8
+      },
+      {
+        "episode_index": 600,
+        "visited_states": 16,
+        "greedy_changes_since_previous": 7
+      },
+      {
+        "episode_index": 800,
+        "visited_states": 16,
+        "greedy_changes_since_previous": 6
+      },
+      {
+        "episode_index": 1000,
+        "visited_states": 16,
+        "greedy_changes_since_previous": 8
+      },
+      {
+        "episode_index": 1200,
+        "visited_states": 16,
+        "greedy_changes_since_previous": 7
+      },
+      {
+        "episode_index": 1400,
+        "visited_states": 16,
+        "greedy_changes_since_previous": 7
+      },
+      {
+        "episode_index": 1600,
+        "visited_states": 16,
+        "greedy_changes_since_previous": 8
+      },
+      {
+        "episode_index": 1800,
+        "visited_states": 16,
+        "greedy_changes_since_previous": 6
+      },
+      {
+        "episode_index": 2000,
+        "visited_states": 16,
+        "greedy_changes_since_previous": 6
+      }
+    ]
+  },
+  "runs_directory": "reports/phase13a/m1_evidence/20261117T205309Z",
+  "runtime_s": 23.3,
+  "all_checks_pass": true
+}

@@ -1,0 +1,2281 @@
+{
+  "phase": "13A",
+  "milestone": "M3",
+  "note": "M3 evidence: the closed-loop environment E1 under the synthetic response catalogue cdp-response-v1. E1 results are performance under declared simulation assumptions (catalogue hash, regime, grid point), never evidence of real-world attacker behaviour; no reaction rule is empirically validated (V7). The catalogue awaits independent review and owner approval at gate G2. AC-3 values (TV 0.1, n 400, 10,000 permutations, K_nc 20) are proposed and fixed at G3. The model cache is an evaluation-only transfer condition (D-148).",
+  "environment": {
+    "python": "3.14.4",
+    "executable": "python"
+  },
+  "git": {
+    "commit": "071a2541c9b4bfcc83f4cfbe62974fc4cc2d2c77",
+    "clean": false,
+    "dirty_paths": [
+      "docs/DECISIONS.md",
+      "docs/phases/PHASE13A_PROPOSED_DECISIONS.md",
+      "docs/phases/PHASE13A_RL_TRAINING_SPECIFICATION.md",
+      "tests/integration/test_controller_pipeline.py",
+      "tests/integration/test_phase11_pipeline.py",
+      "ai_core/rl_training/__init__.py",
+      "ai_core/rl_training/ac3.py",
+      "ai_core/rl_training/acceptance.py",
+      "ai_core/rl_training/agent_adapter.py",
+      "ai_core/rl_training/apply_timing.py",
+      "ai_core/rl_training/canonical.py",
+      "ai_core/rl_training/checkpoint.py",
+      "ai_core/rl_training/classification.py",
+      "ai_core/rl_training/config.py",
+      "ai_core/rl_training/correctness.py",
+      "ai_core/rl_training/decision.py",
+      "ai_core/rl_training/e1.py",
+      "ai_core/rl_training/environments.py",
+      "ai_core/rl_training/evaluator.py",
+      "ai_core/rl_training/identity.py",
+      "ai_core/rl_training/mechanical.py",
+      "ai_core/rl_training/metrics.py",
+      "ai_core/rl_training/outcomes.py",
+      "ai_core/rl_training/personas.py",
+      "ai_core/rl_training/policies.py",
+      "ai_core/rl_training/policy_table.py",
+      "ai_core/rl_training/provenance.py",
+      "ai_core/rl_training/response_model.py",
+      "ai_core/rl_training/risk_metrics.py",
+      "ai_core/rl_training/runner.py",
+      "ai_core/rl_training/schedules.py",
+      "ai_core/rl_training/schemas/cdp-train-config-v1.schema.json",
+      "ai_core/rl_training/splits.py",
+      "ai_core/rl_training/stepping.py",
+      "ai_core/rl_training/streams.py",
+      "ai_core/rl_training/support.py",
+      "ai_core/rl_training/validator.py",
+      "ai_core/rl_training/verify.py",
+      "docs/RL_RESPONSE_MODEL.md",
+      "docs/RL_TRAINING.md",
+      "docs/phases/PHASE10_SEALED_TEST_SESSION_SUMMARY.md",
+      "docs/phases/PHASE13A_G3_DECISION_LIST.md",
+      "docs/phases/PHASE13A_RESPONSE_CATALOGUE_REVIEW.md",
+      "docs/phases/evidence/phase13a_m1.json",
+      "docs/phases/evidence/phase13a_m2.json",
+      "docs/phases/evidence/phase13a_m3.json",
+      "scripts/phase10/test_preregistration.DRAFT.json",
+      "scripts/phase13a/build_router_cache.py",
+      "scripts/phase13a/configs/compat_c0_20261116.json",
+      "scripts/phase13a/configs/dev_reference_m1.json",
+      "scripts/phase13a/configs/e0_correctness_m2.json",
+      "scripts/phase13a/data_boundary_plugin.py",
+      "scripts/phase13a/lab_replay_v5.py",
+      "scripts/phase13a/regression.py",
+      "scripts/phase13a/regression_exclusions.txt",
+      "scripts/phase13a/run_phase13a.py",
+      "tests/integration/test_phase13a_compat.py",
+      "tests/integration/test_phase13a_e0.py",
+      "tests/integration/test_phase13a_runner.py",
+      "tests/unit/test_rl_training_ac3.py",
+      "tests/unit/test_rl_training_agent_adapter.py",
+      "tests/unit/test_rl_training_apply_timing.py",
+      "tests/unit/test_rl_training_boundaries.py",
+      "tests/unit/test_rl_training_checkpoint.py",
+      "tests/unit/test_rl_training_config.py",
+      "tests/unit/test_rl_training_e1.py",
+      "tests/unit/test_rl_training_personas_splits.py",
+      "tests/unit/test_rl_training_policies.py",
+      "tests/unit/test_rl_training_regression_scope.py",
+      "tests/unit/test_rl_training_reward_identity.py",
+      "tests/unit/test_rl_training_safety_handling.py",
+      "tests/unit/test_rl_training_streams.py",
+      "tests/unit/test_rl_training_support.py",
+      "tests/unit/test_rl_training_v5.py",
+      "tests/unit/test_rl_training_validator.py",
+      "tests/unit/test_rl_training_verify.py"
+    ]
+  },
+  "response_catalogue": {
+    "id": "cdp-response-v1",
+    "sha256": "cbac87dbcfbb0756d90575ba919ca1492a52a88c61199faf9c2af7ad3edf63ee",
+    "grid_points": {
+      "R0": 3,
+      "R-": 27,
+      "R+": 81
+    }
+  },
+  "mechanical": {
+    "id": "cdp-mechanical-v1",
+    "classes": [
+      "stock",
+      "egress_not_found",
+      "template"
+    ],
+    "egress_names": [
+      "/bin/nc",
+      "/bin/netcat",
+      "/usr/bin/curl",
+      "/usr/bin/dget",
+      "/usr/bin/ftpget",
+      "/usr/bin/nc",
+      "/usr/bin/tftp",
+      "/usr/bin/wget",
+      "curl",
+      "dget",
+      "ftpget",
+      "nc",
+      "netcat",
+      "tftp",
+      "wget"
+    ],
+    "template_names": [
+      "/bin/dmesg",
+      "/usr/bin/last",
+      "/usr/bin/lscpu",
+      "/usr/bin/nproc",
+      "/usr/bin/uptime",
+      "/usr/bin/w",
+      "dmesg",
+      "last",
+      "lscpu",
+      "nproc",
+      "uptime",
+      "w"
+    ],
+    "split_operators": [
+      ";",
+      "&&",
+      "||",
+      "|",
+      "&"
+    ],
+    "also": [
+      "$(...) and backtick substitutions run first",
+      "exec/sudo/busybox CMD runs CMD",
+      "bash -c/sh -c run their argument",
+      "nohup and env never run their argument (stock)"
+    ],
+    "egress_not_found_meaning": "the egress program does not run; the visible message depends on the route (shell: command not found; busybox: applet not found; sudo: its usage error)",
+    "routes_v5_only": {
+      "shell": "resolved by Cowrie's shell; cowrie.command.failed on this input",
+      "shell_c": "inside sh -c/bash -c; Cowrie logs the argument as a nested input event",
+      "wrapper": "after sudo/busybox; no Cowrie event (lab terminal-output verdict only)"
+    },
+    "limitation": "commands inside script files are not modelled (personas run payload scripts, class stock)",
+    "category": "E",
+    "source": "D-130; Phase 13 lab (reports/phase13/cowrie_lab_sessions.json, B1-B14, L3.G)"
+  },
+  "caches": {
+    "tokens": {
+      "exit": 0,
+      "out": "/home/honeymind/projects/Main-Repo/reports/phase13a/m3_evidence/20261118T130147Z/tokens.sqlite",
+      "sha256": "c678bb75945447f87b3128d3b082b1fd9ecac385b03f3c5cab12f888e4988d46",
+      "texts": 32322,
+      "max_tokens": 131,
+      "under_128": 32320
+    },
+    "rules": {
+      "exit": 0,
+      "out": "/home/honeymind/projects/Main-Repo/reports/phase13a/m3_evidence/20261118T130147Z/rules.sqlite",
+      "sha256": "cd0ae0ad1c13b0bdedf83175e0b0a314f0d6b9591e09cb48862508e854595781",
+      "variant": "rules",
+      "entries": 64006,
+      "classify_seconds": 8.3
+    },
+    "model": {
+      "exit": 0,
+      "out": "/home/honeymind/projects/Main-Repo/reports/phase13a/m3_evidence/20261118T130147Z/model.sqlite",
+      "sha256": "26e16152ffa5c194a984c67a59665bb7605dea5f85af5a2c13471e6900528c14",
+      "variant": "model",
+      "entries": 3063,
+      "classify_seconds": 119.7
+    },
+    "rules_validate": {
+      "exit": 0,
+      "cache": "/home/honeymind/projects/Main-Repo/reports/phase13a/m3_evidence/20261118T130147Z/rules.sqlite",
+      "cache_sha256": "cd0ae0ad1c13b0bdedf83175e0b0a314f0d6b9591e09cb48862508e854595781",
+      "variant": "rules",
+      "entries": 64006,
+      "schema": "phase0_contracts/schemas/classification-result.schema.json",
+      "schema_sha256": "02f2388f4eea25a4d50cfe584d0717784b6acb9565f6aa5f354a9434905dd837",
+      "invalid": 0,
+      "invalid_keys": [],
+      "method_fallback_status": {
+        "rule_fallback/model_runtime_missing/degraded": 61852,
+        "rule_fallback/model_runtime_missing/uncertain": 2154
+      },
+      "validated_at_utc": "2026-11-18T13:05:41Z",
+      "ok": true
+    },
+    "model_validate": {
+      "exit": 0,
+      "cache": "/home/honeymind/projects/Main-Repo/reports/phase13a/m3_evidence/20261118T130147Z/model.sqlite",
+      "cache_sha256": "26e16152ffa5c194a984c67a59665bb7605dea5f85af5a2c13471e6900528c14",
+      "variant": "model",
+      "entries": 3063,
+      "schema": "phase0_contracts/schemas/classification-result.schema.json",
+      "schema_sha256": "02f2388f4eea25a4d50cfe584d0717784b6acb9565f6aa5f354a9434905dd837",
+      "invalid": 0,
+      "invalid_keys": [],
+      "method_fallback_status": {
+        "distilbert/None/ok": 3063
+      },
+      "validated_at_utc": "2026-11-18T13:05:43Z",
+      "ok": true
+    },
+    "rules_parity": {
+      "exit": 0,
+      "cache": "/home/honeymind/projects/Main-Repo/reports/phase13a/m3_evidence/20261118T130147Z/rules.sqlite",
+      "cache_sha256": "cd0ae0ad1c13b0bdedf83175e0b0a314f0d6b9591e09cb48862508e854595781",
+      "variant": "rules",
+      "sample": 500,
+      "sample_seed": "cdp-13a-cache-parity:cd0ae0ad1c13b0bdedf83175e0b0a314f0d6b9591e09cb48862508e854595781",
+      "excluded_fields": [
+        "session_id",
+        "classification_id",
+        "latency_ms"
+      ],
+      "result_field_mismatches": 0,
+      "derived_observation_mismatches": 0,
+      "examples": [],
+      "checked_at_utc": "2026-11-18T13:06:09Z",
+      "ok": true
+    },
+    "model_parity": {
+      "exit": 0,
+      "cache": "/home/honeymind/projects/Main-Repo/reports/phase13a/m3_evidence/20261118T130147Z/model.sqlite",
+      "cache_sha256": "26e16152ffa5c194a984c67a59665bb7605dea5f85af5a2c13471e6900528c14",
+      "variant": "model",
+      "sample": 500,
+      "sample_seed": "cdp-13a-cache-parity:26e16152ffa5c194a984c67a59665bb7605dea5f85af5a2c13471e6900528c14",
+      "excluded_fields": [
+        "session_id",
+        "classification_id",
+        "latency_ms"
+      ],
+      "result_field_mismatches": 0,
+      "derived_observation_mismatches": 0,
+      "examples": [],
+      "checked_at_utc": "2026-11-18T13:06:37Z",
+      "ok": true
+    },
+    "rules_refused_in_venv_ml": true
+  },
+  "validation": {
+    "V1": {
+      "egress_names_equal_extension": true,
+      "template_names_equal_extension": true
+    },
+    "V2": {
+      "episodes_compared": 480,
+      "identical": 480,
+      "delays": [
+        0,
+        1,
+        2
+      ]
+    },
+    "V3": "tests/unit/test_rl_training_e1.py: test_v3_circularity_guard_api_and_imports (signature, import and source scan), test_v3_persona_state_and_chooser_expose_only_the_documented_inputs, test_v3_every_e1_call_passes_only_the_documented_inputs (runtime check of every react call); spec \u00a77.4 item 3 as amended (A2, F-02)",
+    "V5": {
+      "format": "cdp-13a-v5-replay-v2",
+      "lab_run_at": "2026-11-17T15:59:53Z",
+      "sessions": {
+        "S1": {
+          "session": "0b44b5ce498b",
+          "input_events": 140,
+          "lab_issued_inputs": 135,
+          "nested_input_events": 5,
+          "script_file_inputs_excluded": 2,
+          "inputs_by_profile": {
+            "PROFILE_A": 37,
+            "PROFILE_G": 14,
+            "SAFE_BASELINE": 89
+          },
+          "profile_timeline": [
+            "PROFILE_G",
+            "SAFE_BASELINE",
+            "PROFILE_A"
+          ],
+          "predicted_suppressions": 34,
+          "cowrie_event_channel": {
+            "cowrie_failed_events": 27,
+            "on_lab_issued_inputs": 22,
+            "on_nested_inputs": 5,
+            "inputs_agreeing_with_shell_route_prediction": 138
+          },
+          "lab_terminal_verdict_channel": {
+            "predicted_suppressions_without_own_cowrie_event": 7,
+            "of_which_shell_c_with_nested_cowrie_event": 3,
+            "of_which_wrapper_no_cowrie_event": 4,
+            "note": "lab verdicts are terminal-output comparisons (S1 vs S2), not Cowrie events"
+          },
+          "combined_predicted_suppressions_evidenced": 34,
+          "mismatches": {},
+          "equal": true
+        },
+        "S2": {
+          "session": "6dc92bc78097",
+          "input_events": 122,
+          "lab_issued_inputs": 117,
+          "nested_input_events": 5,
+          "script_file_inputs_excluded": 2,
+          "inputs_by_profile": {
+            "PROFILE_A": 121,
+            "PROFILE_G": 1
+          },
+          "profile_timeline": [
+            "PROFILE_A",
+            "PROFILE_G"
+          ],
+          "predicted_suppressions": 0,
+          "cowrie_event_channel": {
+            "cowrie_failed_events": 0,
+            "on_lab_issued_inputs": 0,
+            "on_nested_inputs": 0,
+            "inputs_agreeing_with_shell_route_prediction": 120
+          },
+          "lab_terminal_verdict_channel": {
+            "predicted_suppressions_without_own_cowrie_event": 0,
+            "of_which_shell_c_with_nested_cowrie_event": 0,
+            "of_which_wrapper_no_cowrie_event": 0,
+            "note": "lab verdicts are terminal-output comparisons (S1 vs S2), not Cowrie events"
+          },
+          "combined_predicted_suppressions_evidenced": 0,
+          "mismatches": {},
+          "equal": true
+        }
+      },
+      "mechanical": "cdp-mechanical-v1",
+      "v5_holds": true,
+      "interpretation": "two channels reported separately: Cowrie cowrie.command.failed events (two-way, shell-route suppressions) and the lab's terminal-output verdicts for predicted suppressions without their own Cowrie event; wrapper verdicts are never Cowrie events",
+      "note": "mechanical layer only; no attacker reaction is validated (V7)"
+    },
+    "V5_interpretation": "spec \u00a77.5 V5 as amended (A1, F-01): Cowrie cowrie.command.failed events and the lab's terminal-output verdicts are separate channels; verdicts are never Cowrie events",
+    "V6_V8_V9": "evaluated at M4-M6 / G2 (grid sensitivity, review, neutral control)",
+    "V7": "no attacker-reaction rule is empirically validated; Phase 19 is where reaction data first appears"
+  },
+  "ac3": {
+    "params": {
+      "alpha": 0.05,
+      "tv_min": 0.1,
+      "tv_plan": 0.2,
+      "n_min": 400,
+      "permutations": 10000,
+      "bootstrap": 2000,
+      "k_nc": 20,
+      "alpha_nc": 0.05
+    },
+    "n_requested": 400,
+    "draw_cap": 800,
+    "tuples": {
+      "AC3-F2-R-": {
+        "tv": 1.0,
+        "null_mean": 0.079512,
+        "tv_bc": 0.920488,
+        "p": 9.999000099990002e-05,
+        "ci95": [
+          0.920488,
+          0.920488
+        ],
+        "ci_degenerate": true,
+        "n": 400,
+        "p_holm": 0.0011998800119988001,
+        "shortfall": false,
+        "passes": true
+      },
+      "AC3-F2-R+": {
+        "tv": 1.0,
+        "null_mean": 0.103019,
+        "tv_bc": 0.896981,
+        "p": 9.999000099990002e-05,
+        "ci95": [
+          0.896981,
+          0.896981
+        ],
+        "ci_degenerate": true,
+        "n": 400,
+        "p_holm": 0.0011998800119988001,
+        "shortfall": false,
+        "passes": true
+      },
+      "AC3-F3-R-": {
+        "tv": 1.0,
+        "null_mean": 0.07676625000000001,
+        "tv_bc": 0.92323375,
+        "p": 9.999000099990002e-05,
+        "ci95": [
+          0.92323375,
+          0.92323375
+        ],
+        "ci_degenerate": true,
+        "n": 400,
+        "p_holm": 0.0011998800119988001,
+        "shortfall": false,
+        "passes": true
+      },
+      "AC3-F3-R+": {
+        "tv": 1.0,
+        "null_mean": 0.0921345,
+        "tv_bc": 0.9078655,
+        "p": 9.999000099990002e-05,
+        "ci95": [
+          0.9078655,
+          0.9078655
+        ],
+        "ci_degenerate": true,
+        "n": 400,
+        "p_holm": 0.0011998800119988001,
+        "shortfall": false,
+        "passes": true
+      },
+      "AC3-F9-R-": {
+        "tv": 1.0,
+        "null_mean": 0.08225575,
+        "tv_bc": 0.91774425,
+        "p": 9.999000099990002e-05,
+        "ci95": [
+          0.91774425,
+          0.91774425
+        ],
+        "ci_degenerate": true,
+        "n": 400,
+        "p_holm": 0.0011998800119988001,
+        "shortfall": false,
+        "passes": true
+      },
+      "AC3-F9-R+": {
+        "tv": 1.0,
+        "null_mean": 0.10151700000000001,
+        "tv_bc": 0.898483,
+        "p": 9.999000099990002e-05,
+        "ci95": [
+          0.898483,
+          0.898483
+        ],
+        "ci_degenerate": true,
+        "n": 400,
+        "p_holm": 0.0011998800119988001,
+        "shortfall": false,
+        "passes": true
+      },
+      "AC3-F10-R-": {
+        "tv": 1.0,
+        "null_mean": 0.07718125,
+        "tv_bc": 0.92281875,
+        "p": 9.999000099990002e-05,
+        "ci95": [
+          0.92281875,
+          0.92281875
+        ],
+        "ci_degenerate": true,
+        "n": 400,
+        "p_holm": 0.0011998800119988001,
+        "shortfall": false,
+        "passes": true
+      },
+      "AC3-F10-R+": {
+        "tv": 1.0,
+        "null_mean": 0.102777,
+        "tv_bc": 0.897223,
+        "p": 9.999000099990002e-05,
+        "ci95": [
+          0.897223,
+          0.897223
+        ],
+        "ci_degenerate": true,
+        "n": 400,
+        "p_holm": 0.0011998800119988001,
+        "shortfall": false,
+        "passes": true
+      },
+      "AC3-F4-R-": {
+        "tv": 1.0,
+        "null_mean": 0.146843,
+        "tv_bc": 0.8531569999999999,
+        "p": 9.999000099990002e-05,
+        "ci95": [
+          0.8531569999999999,
+          0.8531569999999999
+        ],
+        "ci_degenerate": true,
+        "n": 400,
+        "p_holm": 0.0011998800119988001,
+        "shortfall": false,
+        "passes": true
+      },
+      "AC3-F4-R+": {
+        "tv": 1.0,
+        "null_mean": 0.1523315,
+        "tv_bc": 0.8476684999999999,
+        "p": 9.999000099990002e-05,
+        "ci95": [
+          0.8476684999999999,
+          0.8476684999999999
+        ],
+        "ci_degenerate": true,
+        "n": 400,
+        "p_holm": 0.0011998800119988001,
+        "shortfall": false,
+        "passes": true
+      },
+      "AC3-F7-R-": {
+        "tv": 1.0,
+        "null_mean": 0.111453,
+        "tv_bc": 0.888547,
+        "p": 9.999000099990002e-05,
+        "ci95": [
+          0.888547,
+          0.888547
+        ],
+        "ci_degenerate": true,
+        "n": 400,
+        "p_holm": 0.0011998800119988001,
+        "shortfall": false,
+        "passes": true
+      },
+      "AC3-F7-R+": {
+        "tv": 1.0,
+        "null_mean": 0.13088875,
+        "tv_bc": 0.86911125,
+        "p": 9.999000099990002e-05,
+        "ci95": [
+          0.86911125,
+          0.86911125
+        ],
+        "ci_degenerate": true,
+        "n": 400,
+        "p_holm": 0.0011998800119988001,
+        "shortfall": false,
+        "passes": true
+      }
+    },
+    "sampling": {
+      "AC3-F2-R-": {
+        "kind": "main",
+        "family": "F2",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "AC3-F2-R+": {
+        "kind": "main",
+        "family": "F2",
+        "regime": "R+",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "AC3-F3-R-": {
+        "kind": "main",
+        "family": "F3",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "AC3-F3-R+": {
+        "kind": "main",
+        "family": "F3",
+        "regime": "R+",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "AC3-F9-R-": {
+        "kind": "main",
+        "family": "F9",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "AC3-F9-R+": {
+        "kind": "main",
+        "family": "F9",
+        "regime": "R+",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "AC3-F10-R-": {
+        "kind": "main",
+        "family": "F10",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "AC3-F10-R+": {
+        "kind": "main",
+        "family": "F10",
+        "regime": "R+",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "AC3-F4-R-": {
+        "kind": "main",
+        "family": "F4",
+        "regime": "R-",
+        "context": "before_first_template",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 458,
+        "skipped": 58,
+        "shortfall": false
+      },
+      "AC3-F4-R+": {
+        "kind": "main",
+        "family": "F4",
+        "regime": "R+",
+        "context": "before_first_template",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 458,
+        "skipped": 58,
+        "shortfall": false
+      },
+      "AC3-F7-R-": {
+        "kind": "main",
+        "family": "F7",
+        "regime": "R-",
+        "context": "before_first_template",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 458,
+        "skipped": 58,
+        "shortfall": false
+      },
+      "AC3-F7-R+": {
+        "kind": "main",
+        "family": "F7",
+        "regime": "R+",
+        "context": "before_first_template",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 458,
+        "skipped": 58,
+        "shortfall": false
+      },
+      "ID-R0-F2": {
+        "kind": "identity",
+        "family": "F2",
+        "regime": "R0",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "ID-R0-F3": {
+        "kind": "identity",
+        "family": "F3",
+        "regime": "R0",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "ID-R0-F9": {
+        "kind": "identity",
+        "family": "F9",
+        "regime": "R0",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "ID-R0-F10": {
+        "kind": "identity",
+        "family": "F10",
+        "regime": "R0",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "ID-R0-F4": {
+        "kind": "identity",
+        "family": "F4",
+        "regime": "R0",
+        "context": "before_first_template",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 458,
+        "skipped": 58,
+        "shortfall": false
+      },
+      "ID-R0-F7": {
+        "kind": "identity",
+        "family": "F7",
+        "regime": "R0",
+        "context": "before_first_template",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 458,
+        "skipped": 58,
+        "shortfall": false
+      },
+      "ID-F2-R--noop-vs-2": {
+        "kind": "identity",
+        "family": "F2",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "ID-F2-R--noop-vs-5": {
+        "kind": "identity",
+        "family": "F2",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "ID-F2-R+-noop-vs-2": {
+        "kind": "identity",
+        "family": "F2",
+        "regime": "R+",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "ID-F2-R+-noop-vs-5": {
+        "kind": "identity",
+        "family": "F2",
+        "regime": "R+",
+        "context": "before_fetch",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "ID-F4-R--noop-vs-2": {
+        "kind": "identity",
+        "family": "F4",
+        "regime": "R-",
+        "context": "before_first_template",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 458,
+        "skipped": 58,
+        "shortfall": false
+      },
+      "ID-F4-R--noop-vs-5": {
+        "kind": "identity",
+        "family": "F4",
+        "regime": "R-",
+        "context": "before_first_template",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 458,
+        "skipped": 58,
+        "shortfall": false
+      },
+      "ID-F4-R+-noop-vs-2": {
+        "kind": "identity",
+        "family": "F4",
+        "regime": "R+",
+        "context": "before_first_template",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 458,
+        "skipped": 58,
+        "shortfall": false
+      },
+      "ID-F4-R+-noop-vs-5": {
+        "kind": "identity",
+        "family": "F4",
+        "regime": "R+",
+        "context": "before_first_template",
+        "instance_indices": [
+          0,
+          800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 458,
+        "skipped": 58,
+        "shortfall": false
+      },
+      "NC-00": {
+        "kind": "calibration",
+        "family": "F2",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          800,
+          1600
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "NC-01": {
+        "kind": "calibration",
+        "family": "F9",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          1600,
+          2400
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "NC-02": {
+        "kind": "calibration",
+        "family": "F4",
+        "regime": "R-",
+        "context": "before_first_template",
+        "instance_indices": [
+          2400,
+          3200
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 466,
+        "skipped": 66,
+        "shortfall": false
+      },
+      "NC-03": {
+        "kind": "calibration",
+        "family": "F4",
+        "regime": "R+",
+        "context": "before_first_template",
+        "instance_indices": [
+          3200,
+          4000
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 467,
+        "skipped": 67,
+        "shortfall": false
+      },
+      "NC-04": {
+        "kind": "calibration",
+        "family": "F7",
+        "regime": "R-",
+        "context": "before_first_template",
+        "instance_indices": [
+          4000,
+          4800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 450,
+        "skipped": 50,
+        "shortfall": false
+      },
+      "NC-05": {
+        "kind": "calibration",
+        "family": "F7",
+        "regime": "R+",
+        "context": "before_first_template",
+        "instance_indices": [
+          4800,
+          5600
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 486,
+        "skipped": 86,
+        "shortfall": false
+      },
+      "NC-06": {
+        "kind": "calibration",
+        "family": "F2",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          5600,
+          6400
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "NC-07": {
+        "kind": "calibration",
+        "family": "F9",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          6400,
+          7200
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "NC-08": {
+        "kind": "calibration",
+        "family": "F4",
+        "regime": "R-",
+        "context": "before_first_template",
+        "instance_indices": [
+          7200,
+          8000
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 453,
+        "skipped": 53,
+        "shortfall": false
+      },
+      "NC-09": {
+        "kind": "calibration",
+        "family": "F4",
+        "regime": "R+",
+        "context": "before_first_template",
+        "instance_indices": [
+          8000,
+          8800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 464,
+        "skipped": 64,
+        "shortfall": false
+      },
+      "NC-10": {
+        "kind": "calibration",
+        "family": "F7",
+        "regime": "R-",
+        "context": "before_first_template",
+        "instance_indices": [
+          8800,
+          9600
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 458,
+        "skipped": 58,
+        "shortfall": false
+      },
+      "NC-11": {
+        "kind": "calibration",
+        "family": "F7",
+        "regime": "R+",
+        "context": "before_first_template",
+        "instance_indices": [
+          9600,
+          10400
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 466,
+        "skipped": 66,
+        "shortfall": false
+      },
+      "NC-12": {
+        "kind": "calibration",
+        "family": "F2",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          10400,
+          11200
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "NC-13": {
+        "kind": "calibration",
+        "family": "F9",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          11200,
+          12000
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "NC-14": {
+        "kind": "calibration",
+        "family": "F4",
+        "regime": "R-",
+        "context": "before_first_template",
+        "instance_indices": [
+          12000,
+          12800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 455,
+        "skipped": 55,
+        "shortfall": false
+      },
+      "NC-15": {
+        "kind": "calibration",
+        "family": "F4",
+        "regime": "R+",
+        "context": "before_first_template",
+        "instance_indices": [
+          12800,
+          13600
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 463,
+        "skipped": 63,
+        "shortfall": false
+      },
+      "NC-16": {
+        "kind": "calibration",
+        "family": "F7",
+        "regime": "R-",
+        "context": "before_first_template",
+        "instance_indices": [
+          13600,
+          14400
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 466,
+        "skipped": 66,
+        "shortfall": false
+      },
+      "NC-17": {
+        "kind": "calibration",
+        "family": "F7",
+        "regime": "R+",
+        "context": "before_first_template",
+        "instance_indices": [
+          14400,
+          15200
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 464,
+        "skipped": 64,
+        "shortfall": false
+      },
+      "NC-18": {
+        "kind": "calibration",
+        "family": "F2",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          15200,
+          16000
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      },
+      "NC-19": {
+        "kind": "calibration",
+        "family": "F9",
+        "regime": "R-",
+        "context": "before_fetch",
+        "instance_indices": [
+          16000,
+          16800
+        ],
+        "target": 400,
+        "draw_cap": 800,
+        "pairs": 400,
+        "examined": 400,
+        "skipped": 0,
+        "shortfall": false
+      }
+    },
+    "skips": {
+      "by_tuple": {
+        "AC3-F2-R-": 0,
+        "AC3-F2-R+": 0,
+        "AC3-F3-R-": 0,
+        "AC3-F3-R+": 0,
+        "AC3-F9-R-": 0,
+        "AC3-F9-R+": 0,
+        "AC3-F10-R-": 0,
+        "AC3-F10-R+": 0,
+        "AC3-F4-R-": 58,
+        "AC3-F4-R+": 58,
+        "AC3-F7-R-": 58,
+        "AC3-F7-R+": 58,
+        "ID-R0-F2": 0,
+        "ID-R0-F3": 0,
+        "ID-R0-F9": 0,
+        "ID-R0-F10": 0,
+        "ID-R0-F4": 58,
+        "ID-R0-F7": 58,
+        "ID-F2-R--noop-vs-2": 0,
+        "ID-F2-R--noop-vs-5": 0,
+        "ID-F2-R+-noop-vs-2": 0,
+        "ID-F2-R+-noop-vs-5": 0,
+        "ID-F4-R--noop-vs-2": 58,
+        "ID-F4-R--noop-vs-5": 58,
+        "ID-F4-R+-noop-vs-2": 58,
+        "ID-F4-R+-noop-vs-5": 58,
+        "NC-00": 0,
+        "NC-01": 0,
+        "NC-02": 66,
+        "NC-03": 67,
+        "NC-04": 50,
+        "NC-05": 86,
+        "NC-06": 0,
+        "NC-07": 0,
+        "NC-08": 53,
+        "NC-09": 64,
+        "NC-10": 58,
+        "NC-11": 66,
+        "NC-12": 0,
+        "NC-13": 0,
+        "NC-14": 55,
+        "NC-15": 63,
+        "NC-16": 66,
+        "NC-17": 64,
+        "NC-18": 0,
+        "NC-19": 0
+      },
+      "by_family": {
+        "main": {
+          "F2": {
+            "examined": 800,
+            "skipped": 0
+          },
+          "F3": {
+            "examined": 800,
+            "skipped": 0
+          },
+          "F9": {
+            "examined": 800,
+            "skipped": 0
+          },
+          "F10": {
+            "examined": 800,
+            "skipped": 0
+          },
+          "F4": {
+            "examined": 916,
+            "skipped": 116
+          },
+          "F7": {
+            "examined": 916,
+            "skipped": 116
+          }
+        },
+        "identity": {
+          "F2": {
+            "examined": 2000,
+            "skipped": 0
+          },
+          "F3": {
+            "examined": 400,
+            "skipped": 0
+          },
+          "F9": {
+            "examined": 400,
+            "skipped": 0
+          },
+          "F10": {
+            "examined": 400,
+            "skipped": 0
+          },
+          "F4": {
+            "examined": 2290,
+            "skipped": 290
+          },
+          "F7": {
+            "examined": 458,
+            "skipped": 58
+          }
+        },
+        "calibration": {
+          "F2": {
+            "examined": 1600,
+            "skipped": 0
+          },
+          "F9": {
+            "examined": 1600,
+            "skipped": 0
+          },
+          "F4": {
+            "examined": 2768,
+            "skipped": 368
+          },
+          "F7": {
+            "examined": 2790,
+            "skipped": 390
+          }
+        }
+      },
+      "by_regime": {
+        "main": {
+          "R-": {
+            "examined": 2516,
+            "skipped": 116
+          },
+          "R+": {
+            "examined": 2516,
+            "skipped": 116
+          }
+        },
+        "identity": {
+          "R0": {
+            "examined": 2516,
+            "skipped": 116
+          },
+          "R-": {
+            "examined": 1716,
+            "skipped": 116
+          },
+          "R+": {
+            "examined": 1716,
+            "skipped": 116
+          }
+        },
+        "calibration": {
+          "R-": {
+            "examined": 5948,
+            "skipped": 348
+          },
+          "R+": {
+            "examined": 2810,
+            "skipped": 410
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "note": "reported for G3 decisions; never part of the pass criterion",
+      "component_permutations": 2000,
+      "tuples": {
+        "AC3-F2-R-": {
+          "closing_share_arm1": 0.845,
+          "closing_share_arm2": 0.0,
+          "components": {
+            "state": {
+              "tv": 0.0375,
+              "tv_bc": -0.027893750000000002,
+              "p": 0.9460269865067467
+            },
+            "commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.9608725,
+              "p": 0.0004997501249375312
+            },
+            "branch": {
+              "tv": 1.0,
+              "tv_bc": 0.9602875,
+              "p": 0.0004997501249375312
+            },
+            "state_and_commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.9024975,
+              "p": 0.0004997501249375312
+            },
+            "closing": {
+              "tv": 0.845,
+              "tv_bc": 0.8087225,
+              "p": 0.0004997501249375312
+            },
+            "x_without_branch": {
+              "tv": 1.0,
+              "tv_bc": 0.91887,
+              "p": 0.0004997501249375312
+            }
+          },
+          "x_literal": {
+            "tv": 1.0,
+            "tv_bc": 0.902145,
+            "p": 0.0004997501249375312,
+            "differs_from_x": true
+          }
+        },
+        "AC3-F2-R+": {
+          "closing_share_arm1": 0.11,
+          "closing_share_arm2": 0.0,
+          "components": {
+            "state": {
+              "tv": 0.07499999999999998,
+              "tv_bc": 0.006853749999999992,
+              "p": 0.3488255872063968
+            },
+            "commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.9602675,
+              "p": 0.0004997501249375312
+            },
+            "branch": {
+              "tv": 1.0,
+              "tv_bc": 0.9609475,
+              "p": 0.0004997501249375312
+            },
+            "state_and_commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.90106375,
+              "p": 0.0004997501249375312
+            },
+            "closing": {
+              "tv": 0.10999999999999999,
+              "tv_bc": 0.09655,
+              "p": 0.0004997501249375312
+            },
+            "x_without_branch": {
+              "tv": 1.0,
+              "tv_bc": 0.897305,
+              "p": 0.0004997501249375312
+            }
+          },
+          "x_literal": {
+            "tv": 1.0,
+            "tv_bc": 0.90174625,
+            "p": 0.0004997501249375312,
+            "differs_from_x": true
+          }
+        },
+        "AC3-F3-R-": {
+          "closing_share_arm1": 0.8475,
+          "closing_share_arm2": 0.0,
+          "components": {
+            "state": {
+              "tv": 0.05249999999999998,
+              "tv_bc": -0.004581250000000023,
+              "p": 0.5647176411794103
+            },
+            "commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.9601925,
+              "p": 0.0004997501249375312
+            },
+            "branch": {
+              "tv": 1.0,
+              "tv_bc": 0.960255,
+              "p": 0.0004997501249375312
+            },
+            "state_and_commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.91242,
+              "p": 0.0004997501249375312
+            },
+            "closing": {
+              "tv": 0.8475,
+              "tv_bc": 0.8112525,
+              "p": 0.0004997501249375312
+            },
+            "x_without_branch": {
+              "tv": 1.0,
+              "tv_bc": 0.9223625,
+              "p": 0.0004997501249375312
+            }
+          },
+          "x_literal": {
+            "tv": 1.0,
+            "tv_bc": 0.9119825,
+            "p": 0.0004997501249375312,
+            "differs_from_x": true
+          }
+        },
+        "AC3-F3-R+": {
+          "closing_share_arm1": 0.1175,
+          "closing_share_arm2": 0.0,
+          "components": {
+            "state": {
+              "tv": 0.07749999999999997,
+              "tv_bc": 0.02075874999999998,
+              "p": 0.1679160419790105
+            },
+            "commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.9602975,
+              "p": 0.0004997501249375312
+            },
+            "branch": {
+              "tv": 1.0,
+              "tv_bc": 0.96046,
+              "p": 0.0004997501249375312
+            },
+            "state_and_commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.9109125,
+              "p": 0.0004997501249375312
+            },
+            "closing": {
+              "tv": 0.11750000000000002,
+              "tv_bc": 0.10338000000000003,
+              "p": 0.0004997501249375312
+            },
+            "x_without_branch": {
+              "tv": 1.0,
+              "tv_bc": 0.90784625,
+              "p": 0.0004997501249375312
+            }
+          },
+          "x_literal": {
+            "tv": 1.0,
+            "tv_bc": 0.910545,
+            "p": 0.0004997501249375312,
+            "differs_from_x": true
+          }
+        },
+        "AC3-F9-R-": {
+          "closing_share_arm1": 0.8275,
+          "closing_share_arm2": 0.0,
+          "components": {
+            "state": {
+              "tv": 0.0,
+              "tv_bc": 0.0,
+              "p": 1.0
+            },
+            "commands_added": {
+              "tv": 0.0,
+              "tv_bc": 0.0,
+              "p": 1.0
+            },
+            "branch": {
+              "tv": 1.0,
+              "tv_bc": 0.959985,
+              "p": 0.0004997501249375312
+            },
+            "state_and_commands_added": {
+              "tv": 0.0,
+              "tv_bc": 0.0,
+              "p": 1.0
+            },
+            "closing": {
+              "tv": 0.8275,
+              "tv_bc": 0.7912025,
+              "p": 0.0004997501249375312
+            },
+            "x_without_branch": {
+              "tv": 0.8275,
+              "tv_bc": 0.76405375,
+              "p": 0.0004997501249375312
+            }
+          },
+          "x_literal": {
+            "tv": 1.0,
+            "tv_bc": 0.8999375000000001,
+            "p": 0.0004997501249375312,
+            "differs_from_x": true
+          }
+        },
+        "AC3-F9-R+": {
+          "closing_share_arm1": 0.0,
+          "closing_share_arm2": 0.0,
+          "components": {
+            "state": {
+              "tv": 0.04999999999999998,
+              "tv_bc": -0.014745000000000015,
+              "p": 0.7901049475262368
+            },
+            "commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.9586275,
+              "p": 0.0004997501249375312
+            },
+            "branch": {
+              "tv": 1.0,
+              "tv_bc": 0.9594,
+              "p": 0.0004997501249375312
+            },
+            "state_and_commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.89868125,
+              "p": 0.0004997501249375312
+            },
+            "closing": {
+              "tv": 0.0,
+              "tv_bc": 0.0,
+              "p": 1.0
+            },
+            "x_without_branch": {
+              "tv": 1.0,
+              "tv_bc": 0.8978,
+              "p": 0.0004997501249375312
+            }
+          },
+          "x_literal": {
+            "tv": 1.0,
+            "tv_bc": 0.8991,
+            "p": 0.0004997501249375312,
+            "differs_from_x": false
+          }
+        },
+        "AC3-F10-R-": {
+          "closing_share_arm1": 0.8575,
+          "closing_share_arm2": 0.0,
+          "components": {
+            "state": {
+              "tv": 0.07000000000000003,
+              "tv_bc": 0.001050000000000037,
+              "p": 0.4672663668165917
+            },
+            "commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.9608625,
+              "p": 0.0004997501249375312
+            },
+            "branch": {
+              "tv": 1.0,
+              "tv_bc": 0.95899,
+              "p": 0.0004997501249375312
+            },
+            "state_and_commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.90324875,
+              "p": 0.0004997501249375312
+            },
+            "closing": {
+              "tv": 0.8575,
+              "tv_bc": 0.8212475,
+              "p": 0.0004997501249375312
+            },
+            "x_without_branch": {
+              "tv": 1.0,
+              "tv_bc": 0.9227425,
+              "p": 0.0004997501249375312
+            }
+          },
+          "x_literal": {
+            "tv": 1.0,
+            "tv_bc": 0.903275,
+            "p": 0.0004997501249375312,
+            "differs_from_x": true
+          }
+        },
+        "AC3-F10-R+": {
+          "closing_share_arm1": 0.1625,
+          "closing_share_arm2": 0.0,
+          "components": {
+            "state": {
+              "tv": 0.9725,
+              "tv_bc": 0.875575,
+              "p": 0.0004997501249375312
+            },
+            "commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.9608825,
+              "p": 0.0004997501249375312
+            },
+            "branch": {
+              "tv": 1.0,
+              "tv_bc": 0.9584975,
+              "p": 0.0004997501249375312
+            },
+            "state_and_commands_added": {
+              "tv": 1.0,
+              "tv_bc": 0.90065375,
+              "p": 0.0004997501249375312
+            },
+            "closing": {
+              "tv": 0.16249999999999998,
+              "tv_bc": 0.14655999999999997,
+              "p": 0.0004997501249375312
+            },
+            "x_without_branch": {
+              "tv": 1.0,
+              "tv_bc": 0.89691625,
+              "p": 0.0004997501249375312
+            }
+          },
+          "x_literal": {
+            "tv": 1.0,
+            "tv_bc": 0.90071875,
+            "p": 0.0004997501249375312,
+            "differs_from_x": true
+          }
+        },
+        "AC3-F4-R-": {
+          "closing_share_arm1": 0.3325,
+          "closing_share_arm2": 0.03,
+          "components": {
+            "state": {
+              "tv": 0.03499999999999999,
+              "tv_bc": 0.01048749999999999,
+              "p": 0.08845577211394302
+            },
+            "commands_added": {
+              "tv": 0.10500000000000004,
+              "tv_bc": 0.09224000000000004,
+              "p": 0.0004997501249375312
+            },
+            "branch": {
+              "tv": 1.0,
+              "tv_bc": 0.95953,
+              "p": 0.0004997501249375312
+            },
+            "state_and_commands_added": {
+              "tv": 0.10500000000000001,
+              "tv_bc": 0.06855875000000002,
+              "p": 0.0004997501249375312
+            },
+            "closing": {
+              "tv": 0.3025,
+              "tv_bc": 0.2808575,
+              "p": 0.0004997501249375312
+            },
+            "x_without_branch": {
+              "tv": 0.3025,
+              "tv_bc": 0.24159749999999997,
+              "p": 0.0004997501249375312
+            }
+          },
+          "x_literal": {
+            "tv": 1.0,
+            "tv_bc": 0.83973375,
+            "p": 0.0004997501249375312,
+            "differs_from_x": true
+          }
+        },
+        "AC3-F4-R+": {
+          "closing_share_arm1": 0.03,
+          "closing_share_arm2": 0.03,
+          "components": {
+            "state": {
+              "tv": 0.32,
+              "tv_bc": 0.25230375000000005,
+              "p": 0.0004997501249375312
+            },
+            "commands_added": {
+              "tv": 0.5975,
+              "tv_bc": 0.5601725,
+              "p": 0.0004997501249375312
+            },
+            "branch": {
+              "tv": 1.0,
+              "tv_bc": 0.9600925,
+              "p": 0.0004997501249375312
+            },
+            "state_and_commands_added": {
+              "tv": 0.5975,
+              "tv_bc": 0.49534,
+              "p": 0.0004997501249375312
+            },
+            "closing": {
+              "tv": 0.0,
+              "tv_bc": 0.0,
+              "p": 1.0
+            },
+            "x_without_branch": {
+              "tv": 0.5975,
+              "tv_bc": 0.49353625,
+              "p": 0.0004997501249375312
+            }
+          },
+          "x_literal": {
+            "tv": 1.0,
+            "tv_bc": 0.8484625,
+            "p": 0.0004997501249375312,
+            "differs_from_x": true
+          }
+        },
+        "AC3-F7-R-": {
+          "closing_share_arm1": 0.32,
+          "closing_share_arm2": 0.0225,
+          "components": {
+            "state": {
+              "tv": 0.0,
+              "tv_bc": 0.0,
+              "p": 1.0
+            },
+            "commands_added": {
+              "tv": 0.0,
+              "tv_bc": 0.0,
+              "p": 1.0
+            },
+            "branch": {
+              "tv": 1.0,
+              "tv_bc": 0.96038,
+              "p": 0.0004997501249375312
+            },
+            "state_and_commands_added": {
+              "tv": 0.0,
+              "tv_bc": 0.0,
+              "p": 1.0
+            },
+            "closing": {
+              "tv": 0.2975,
+              "tv_bc": 0.2753075,
+              "p": 0.0004997501249375312
+            },
+            "x_without_branch": {
+              "tv": 0.2975,
+              "tv_bc": 0.25652624999999996,
+              "p": 0.0004997501249375312
+            }
+          },
+          "x_literal": {
+            "tv": 1.0,
+            "tv_bc": 0.889575,
+            "p": 0.0004997501249375312,
+            "differs_from_x": true
+          }
+        },
+        "AC3-F7-R+": {
+          "closing_share_arm1": 0.0225,
+          "closing_share_arm2": 0.0225,
+          "components": {
+            "state": {
+              "tv": 0.2625,
+              "tv_bc": 0.20145625,
+              "p": 0.0004997501249375312
+            },
+            "commands_added": {
+              "tv": 0.5925,
+              "tv_bc": 0.562315,
+              "p": 0.0004997501249375312
+            },
+            "branch": {
+              "tv": 1.0,
+              "tv_bc": 0.9601175,
+              "p": 0.0004997501249375312
+            },
+            "state_and_commands_added": {
+              "tv": 0.5925,
+              "tv_bc": 0.5081325,
+              "p": 0.0004997501249375312
+            },
+            "closing": {
+              "tv": 0.0,
+              "tv_bc": 0.0,
+              "p": 1.0
+            },
+            "x_without_branch": {
+              "tv": 0.5925,
+              "tv_bc": 0.5053000000000001,
+              "p": 0.0004997501249375312
+            }
+          },
+          "x_literal": {
+            "tv": 1.0,
+            "tv_bc": 0.86899625,
+            "p": 0.0004997501249375312,
+            "differs_from_x": true
+          }
+        }
+      }
+    },
+    "n_reached_everywhere": true,
+    "shortfalls": [],
+    "min_n": 400,
+    "family_has_passing_tuple": {
+      "F10": true,
+      "F2": true,
+      "F3": true,
+      "F4": true,
+      "F7": true,
+      "F9": true
+    },
+    "identity_controls": {
+      "ID-R0-F2": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "R0 tuple"
+      },
+      "ID-R0-F3": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "R0 tuple"
+      },
+      "ID-R0-F9": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "R0 tuple"
+      },
+      "ID-R0-F10": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "R0 tuple"
+      },
+      "ID-R0-F4": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "R0 tuple"
+      },
+      "ID-R0-F7": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "R0 tuple"
+      },
+      "ID-F2-R--noop-vs-2": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "same effective profile"
+      },
+      "ID-F2-R--noop-vs-5": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "B-F rejected"
+      },
+      "ID-F2-R+-noop-vs-2": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "same effective profile"
+      },
+      "ID-F2-R+-noop-vs-5": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "B-F rejected"
+      },
+      "ID-F4-R--noop-vs-2": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "same effective profile"
+      },
+      "ID-F4-R--noop-vs-5": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "B-F rejected"
+      },
+      "ID-F4-R+-noop-vs-2": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "same effective profile"
+      },
+      "ID-F4-R+-noop-vs-5": {
+        "n": 400,
+        "tv": 0.0,
+        "all_pairs_identical": true,
+        "shortfall": false,
+        "kind": "B-F rejected"
+      }
+    },
+    "identity_controls_all_zero": true,
+    "identity_controls_ok": true,
+    "calibration_controls": {
+      "NC-00": {
+        "n": 400,
+        "p": 0.42855714428557146,
+        "rejects": false,
+        "differing_pairs": 112,
+        "shortfall": false
+      },
+      "NC-01": {
+        "n": 400,
+        "p": 0.48325167483251674,
+        "rejects": false,
+        "differing_pairs": 125,
+        "shortfall": false
+      },
+      "NC-02": {
+        "n": 400,
+        "p": 0.7578242175782421,
+        "rejects": false,
+        "differing_pairs": 166,
+        "shortfall": false
+      },
+      "NC-03": {
+        "n": 400,
+        "p": 0.09809019098090191,
+        "rejects": false,
+        "differing_pairs": 189,
+        "shortfall": false
+      },
+      "NC-04": {
+        "n": 400,
+        "p": 0.45255474452554745,
+        "rejects": false,
+        "differing_pairs": 175,
+        "shortfall": false
+      },
+      "NC-05": {
+        "n": 400,
+        "p": 0.769023097690231,
+        "rejects": false,
+        "differing_pairs": 187,
+        "shortfall": false
+      },
+      "NC-06": {
+        "n": 400,
+        "p": 0.23097690230976903,
+        "rejects": false,
+        "differing_pairs": 108,
+        "shortfall": false
+      },
+      "NC-07": {
+        "n": 400,
+        "p": 0.23677632236776322,
+        "rejects": false,
+        "differing_pairs": 125,
+        "shortfall": false
+      },
+      "NC-08": {
+        "n": 400,
+        "p": 0.5834416558344165,
+        "rejects": false,
+        "differing_pairs": 171,
+        "shortfall": false
+      },
+      "NC-09": {
+        "n": 400,
+        "p": 0.32786721327867213,
+        "rejects": false,
+        "differing_pairs": 181,
+        "shortfall": false
+      },
+      "NC-10": {
+        "n": 400,
+        "p": 0.06239376062393761,
+        "rejects": false,
+        "differing_pairs": 169,
+        "shortfall": false
+      },
+      "NC-11": {
+        "n": 400,
+        "p": 0.6381361863813618,
+        "rejects": false,
+        "differing_pairs": 185,
+        "shortfall": false
+      },
+      "NC-12": {
+        "n": 400,
+        "p": 0.3945605439456054,
+        "rejects": false,
+        "differing_pairs": 106,
+        "shortfall": false
+      },
+      "NC-13": {
+        "n": 400,
+        "p": 0.40285971402859716,
+        "rejects": false,
+        "differing_pairs": 125,
+        "shortfall": false
+      },
+      "NC-14": {
+        "n": 400,
+        "p": 0.5975402459754025,
+        "rejects": false,
+        "differing_pairs": 173,
+        "shortfall": false
+      },
+      "NC-15": {
+        "n": 400,
+        "p": 0.0314968503149685,
+        "rejects": true,
+        "differing_pairs": 168,
+        "shortfall": false
+      },
+      "NC-16": {
+        "n": 400,
+        "p": 0.45055494450554945,
+        "rejects": false,
+        "differing_pairs": 167,
+        "shortfall": false
+      },
+      "NC-17": {
+        "n": 400,
+        "p": 0.8766123387661234,
+        "rejects": false,
+        "differing_pairs": 193,
+        "shortfall": false
+      },
+      "NC-18": {
+        "n": 400,
+        "p": 0.0877912208779122,
+        "rejects": false,
+        "differing_pairs": 108,
+        "shortfall": false
+      },
+      "NC-19": {
+        "n": 400,
+        "p": 0.23987601239876014,
+        "rejects": false,
+        "differing_pairs": 125,
+        "shortfall": false
+      }
+    },
+    "calibration_rejections": 1,
+    "calibration_bound": 3,
+    "calibration_informative": true,
+    "calibration_ok": true,
+    "ac3_pass": true,
+    "failures": [],
+    "runtime_s": 88.4,
+    "classification": "scripted (development); final AC-3 runs under the primary classifier mode (G3)",
+    "instance_source": "validation generator S_val for validation families; held-out families F3 and F10 are never in S_val, so their tuples draw from the dedicated domain 'cdp-13a-ac3-heldout-v1' (D-156)"
+  },
+  "e1_training": [
+    {
+      "cadence": "every_snapshot",
+      "run_id": "run-bd8d84b3de225130",
+      "steps": 16629,
+      "verify": {
+        "run_id": "run-bd8d84b3de225130",
+        "files_checked": 17,
+        "all_sums_ok": true,
+        "transitions_verified": 16629,
+        "terminal_transitions": 3000,
+        "replay_equals_final_table": true
+      },
+      "v4_fields_present": true,
+      "fired_rules": {
+        "SA-01": 78,
+        "SA-03": 39,
+        "SA-05": 48
+      },
+      "unclassified_decisions": 1473
+    },
+    {
+      "cadence": "d072_provisional",
+      "run_id": "run-77695b9bc72b4bc0",
+      "steps": 16601,
+      "verify": {
+        "run_id": "run-77695b9bc72b4bc0",
+        "files_checked": 17,
+        "all_sums_ok": true,
+        "transitions_verified": 16601,
+        "terminal_transitions": 3000,
+        "replay_equals_final_table": true
+      },
+      "v4_fields_present": true,
+      "fired_rules": {
+        "SA-01": 222,
+        "SA-03": 111,
+        "SA-05": 44
+      },
+      "unclassified_decisions": 12978
+    }
+  ],
+  "checks": {
+    "token_table_built": true,
+    "rules_cache_built_in_venv": true,
+    "model_cache_built_in_venv_ml": true,
+    "schema_valid_100pct": true,
+    "rules_entries_rule_fallback_model_runtime_missing": true,
+    "rules_parity": true,
+    "model_parity": true,
+    "rules_build_refused_in_venv_ml": true,
+    "v1": true,
+    "v2": true,
+    "v5": true,
+    "ac3_every_family_passes_provisional": true,
+    "ac3_n_reached_everywhere": true,
+    "ac3_pass_provisional": true,
+    "ac3_identity_controls_zero": true,
+    "ac3_calibration_informative": true,
+    "ac3_calibration_ok": true,
+    "e1_runs_verified": true,
+    "v4_fields_logged": true
+  },
+  "runtime_s": 403.9,
+  "runs_directory": "reports/phase13a/m3_evidence/20261118T130147Z"
+}

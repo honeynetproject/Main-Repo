@@ -45,7 +45,8 @@ PROTECTED = {
     "tests/unit/test_qtable_store.py": "a9df6a9161fdd631a4c1a4a5cc0cc366fe78f872001a33c59643fbffd73e46e2",
     "tests/unit/test_simulator.py": "ab8226cac146cb6a0cfa9a7d477f2ecd6b9eea73ab8a42b1fb0d440f2a9bb469",
     "tests/unit/test_phase11_schemas.py": "abacf442e5137e3e13f0e776413440155dce33f466d39d21ede3a87663a4e0d7",
-    "tests/integration/test_phase11_pipeline.py": "9764f11f10d096e6415651cc5cbcbacd00bef420ec555e05766cdb59eed1805e",
+    # D-151 (2026-11-17): revised pin after the guard exemption for ai_core/rl_training/ (was 9764f11f...).
+    "tests/integration/test_phase11_pipeline.py": "2f1d195e2d0ff6031405d9d2aead37438fcae945142c704cbb0f8bb528407329",
 }
 
 

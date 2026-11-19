@@ -125,7 +125,7 @@ RT-01 to RT-10 are the ten topics the owner requested. RT-11 to RT-14 are additi
   - **E2 (lab replay)** is a realism and decision audit only.
   - Every E1 element is labelled **E** (empirically supported), **S** (synthetic assumption) or **H** (hypothetical dynamics).
   - **E1 results demonstrate performance under the declared simulation assumptions, not real-world attacker effectiveness.** Every E1 statement names the catalogue hash, regime and grid point.
-  - A **circularity guard** applies (kept): the reaction layer reads only command response classes, never the reward, the alignment, risk or overhead tables, state features or action IDs.
+  - A **circularity guard** applies (kept): the reaction layer reads only command response classes, never the reward, the alignment, risk or overhead tables, state features or action IDs. *(G2 amendment A2, approved 2026-11-18, D-161: the per-step inputs are the persona's own command, its response class, the persona's own state and a dedicated `reaction`-stream draw; see spec §7.4 item 3.)*
   - **Strengthened E1 validation** (detailed in RT-04): independent catalogue review; neutral, adverse and favourable response regimes; full-grid sensitivity; the neutral negative control; the AC-3 statistical test (spec §17.1).
 - **Alternatives:**
   1. Stay open-loop and accept a contextual bandit, whose outcome is RB-2 (an owner option; then RL training adds nothing over the rule).

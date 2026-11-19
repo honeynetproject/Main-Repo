@@ -1,0 +1,14 @@
+{
+  "schema": "cdp-train-config-v1",
+  "environment": {"id": "E0", "scenario_catalogue": "cdp-personas-v1", "apply_delay": 0},
+  "support_model": {"id": "cdp-support-v1", "expire_rate": 0.0, "fail_rate": 0.0},
+  "classification": {"mode": "scripted", "cadence": "every_snapshot"},
+  "learning": {"gamma": 0.9, "alpha": {"kind": "visit_count", "omega": 0.8},
+               "epsilon": {"kind": "linear_decay", "start": 1.0, "end": 0.1, "decay_episodes": 10000},
+               "max_steps": 50},
+  "budget": {"stopping_rule": {"kind": "fixed_episodes"}, "hard_cap_episodes": 20000, "checkpoint_interval": 5000},
+  "seeds": {"master_seed": 1301},
+  "metrics": {"window_episodes": 1000},
+  "logging": {"compress": true},
+  "output": {"root": "reports/phase13a/runs"}
+}

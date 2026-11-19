@@ -1,0 +1,577 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cdp-train-config-v1",
+  "title": "Phase 13A training configuration (cdp-train-config-v1)",
+  "description": "Structural schema of a training configuration document, before or after resolution. The standard-library validator ai_core/rl_training/config.py is authoritative; it also enforces the cross-field rules this schema cannot express: rates sum <= 1, epsilon decay start >= end and end > 0 for an exponential decay, checkpoint_interval <= hard_cap_episodes, router-cache needs a variant and a cache hash, reward.config_sha256 must equal RewardConfig C0, jitter only for phase12-reference-v1 and families only for cdp-personas-v1 (never held-out families), apply_delay 0 for phase12-reference-v1, expire_rate only for cdp-support-v1 and reject_rate 0 for it, the compatibility-mode rules, and the milestone capability check. docs/RL_TRAINING.md documents every field.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "budget",
+    "seeds"
+  ],
+  "properties": {
+    "schema": {
+      "const": "cdp-train-config-v1"
+    },
+    "compat_phase12": {
+      "type": "boolean"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "enum": [
+            "E0",
+            "E1"
+          ]
+        },
+        "scenario_catalogue": {
+          "enum": [
+            "phase12-reference-v1",
+            "cdp-personas-v1"
+          ]
+        },
+        "jitter": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 1
+            }
+          ]
+        },
+        "response_model": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version",
+                "regime"
+              ],
+              "properties": {
+                "version": {
+                  "const": "cdp-response-v1"
+                },
+                "regime": {
+                  "enum": [
+                    "R0",
+                    "R-",
+                    "R+"
+                  ]
+                },
+                "h_point": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                },
+                "catalogue_sha256": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "apply_delay": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "families": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "F1",
+                  "F2",
+                  "F3",
+                  "F4",
+                  "F5",
+                  "F6",
+                  "F7",
+                  "F8",
+                  "F9",
+                  "F10"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "support_model": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "enum": [
+            "uniform-rates-v1",
+            "cdp-support-v1"
+          ]
+        },
+        "reject_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fail_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "expire_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "scripted",
+            "router-cache"
+          ]
+        },
+        "variant": {
+          "enum": [
+            null,
+            "rules",
+            "model"
+          ]
+        },
+        "cadence": {
+          "enum": [
+            "every_snapshot",
+            "d072_provisional"
+          ]
+        },
+        "cache_sha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "token_table_sha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        }
+      }
+    },
+    "reward": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "cdp-reward-v1"
+        },
+        "config_name": {
+          "enum": [
+            "C0"
+          ]
+        },
+        "config_sha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        }
+      }
+    },
+    "split": {
+      "enum": [
+        "train"
+      ]
+    },
+    "learning": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gamma": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "alpha": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "value"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "constant"
+                },
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "omega"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "visit_count"
+                },
+                "omega": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          ]
+        },
+        "epsilon": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "value"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "constant"
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "start",
+                "end",
+                "decay_episodes"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "linear_decay",
+                    "exponential_decay"
+                  ]
+                },
+                "start": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "end": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "decay_episodes": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          ]
+        },
+        "initial_table": {
+          "const": "zeros"
+        },
+        "max_steps": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hard_cap_episodes"
+      ],
+      "properties": {
+        "stopping_rule": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "fixed_episodes",
+                "convergence"
+              ]
+            },
+            "wall_clock_cap_s": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "W": {
+              "type": "integer",
+              "minimum": 3
+            },
+            "delta": {
+              "type": "number"
+            },
+            "span_fraction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "budget_factor": {
+              "type": "number"
+            },
+            "n_min": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "k_min": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "coverage_target": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "level": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "reachable_states": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 143
+              }
+            },
+            "validation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "per_family",
+                "eval_seed",
+                "bootstrap",
+                "nim"
+              ],
+              "properties": {
+                "per_family": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "eval_seed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "bootstrap": {
+                  "type": "integer",
+                  "minimum": 100
+                },
+                "nim": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "fraction_of_rb2",
+                        "absolute"
+                      ]
+                    },
+                    "value": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            },
+            "safety": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ear_margin",
+                "raf_margin"
+              ],
+              "properties": {
+                "ear_margin": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "raf_margin": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "hard_cap_episodes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "checkpoint_interval": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ]
+        }
+      }
+    },
+    "seeds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "master_seed"
+      ],
+      "properties": {
+        "master_seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "agent_seed": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "window_episodes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "logging": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "compress": {
+          "type": "boolean"
+        },
+        "transitions": {
+          "type": "boolean"
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "router_cache": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "token_table": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        }
+      }
+    }
+  }
+}

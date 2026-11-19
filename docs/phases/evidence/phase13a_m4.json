@@ -1,0 +1,1737 @@
+{
+  "format": "cdp-13a-evidence-m4-v1",
+  "generated_at_utc": "2026-11-19T10:06:52.159819+00:00",
+  "git": {
+    "commit": "071a2541c9b4bfcc83f4cfbe62974fc4cc2d2c77",
+    "clean": false,
+    "source": "git rev-parse / git status --porcelain",
+    "dirty_paths": [
+      "docs/DECISIONS.md",
+      "docs/phases/PHASE13A_PROPOSED_DECISIONS.md",
+      "docs/phases/PHASE13A_RL_TRAINING_SPECIFICATION.md",
+      "tests/integration/test_controller_pipeline.py",
+      "tests/integration/test_phase11_pipeline.py",
+      "ai_core/rl_training/__init__.py",
+      "ai_core/rl_training/ac3.py",
+      "ai_core/rl_training/acceptance.py",
+      "ai_core/rl_training/agent_adapter.py",
+      "ai_core/rl_training/apply_timing.py",
+      "ai_core/rl_training/canonical.py",
+      "ai_core/rl_training/checkpoint.py",
+      "ai_core/rl_training/classification.py",
+      "ai_core/rl_training/config.py",
+      "ai_core/rl_training/convergence.py",
+      "ai_core/rl_training/correctness.py",
+      "ai_core/rl_training/decision.py",
+      "ai_core/rl_training/e1.py",
+      "ai_core/rl_training/environments.py",
+      "ai_core/rl_training/evaluator.py",
+      "ai_core/rl_training/identity.py",
+      "ai_core/rl_training/mechanical.py",
+      "ai_core/rl_training/metrics.py",
+      "ai_core/rl_training/outcomes.py",
+      "ai_core/rl_training/personas.py",
+      "ai_core/rl_training/policies.py",
+      "ai_core/rl_training/policy_table.py",
+      "ai_core/rl_training/provenance.py",
+      "ai_core/rl_training/response_model.py",
+      "ai_core/rl_training/risk_metrics.py",
+      "ai_core/rl_training/runner.py",
+      "ai_core/rl_training/schedules.py",
+      "ai_core/rl_training/schemas/cdp-train-config-v1.schema.json",
+      "ai_core/rl_training/splits.py",
+      "ai_core/rl_training/stats.py",
+      "ai_core/rl_training/stepping.py",
+      "ai_core/rl_training/streams.py",
+      "ai_core/rl_training/support.py",
+      "ai_core/rl_training/validator.py",
+      "ai_core/rl_training/verify.py",
+      "docs/RL_RESPONSE_MODEL.md",
+      "docs/RL_TRAINING.md",
+      "docs/phases/PHASE10_SEALED_TEST_SESSION_SUMMARY.md",
+      "docs/phases/PHASE13A_G3_DECISION_LIST.md",
+      "docs/phases/PHASE13A_PREREGISTRATION.md",
+      "docs/phases/PHASE13A_RESPONSE_CATALOGUE_REVIEW.md",
+      "docs/phases/evidence/phase13a_m1.json",
+      "docs/phases/evidence/phase13a_m2.json",
+      "docs/phases/evidence/phase13a_m3.json",
+      "scripts/phase10/test_preregistration.DRAFT.json",
+      "scripts/phase13a/build_router_cache.py",
+      "scripts/phase13a/configs/compat_c0_20261116.json",
+      "scripts/phase13a/configs/dev_reference_m1.json",
+      "scripts/phase13a/configs/e0_correctness_m2.json",
+      "scripts/phase13a/data_boundary_plugin.py",
+      "scripts/phase13a/lab_replay_v5.py",
+      "scripts/phase13a/m4_ac2b.py",
+      "scripts/phase13a/m4_baselines.py",
+      "scripts/phase13a/m4_study.py",
+      "scripts/phase13a/m4_variance.py",
+      "scripts/phase13a/planning/ac3_n.py",
+      "scripts/phase13a/planning/power.py",
+      "scripts/phase13a/planning/stats_np.py",
+      "scripts/phase13a/regression.py",
+      "scripts/phase13a/regression_exclusions.txt",
+      "scripts/phase13a/run_phase13a.py",
+      "tests/integration/test_phase13a_compat.py",
+      "tests/integration/test_phase13a_e0.py",
+      "tests/integration/test_phase13a_runner.py",
+      "tests/unit/test_rl_training_ac3.py",
+      "tests/unit/test_rl_training_agent_adapter.py",
+      "tests/unit/test_rl_training_apply_timing.py",
+      "tests/unit/test_rl_training_boundaries.py",
+      "tests/unit/test_rl_training_checkpoint.py",
+      "tests/unit/test_rl_training_config.py",
+      "tests/unit/test_rl_training_convergence.py",
+      "tests/unit/test_rl_training_e1.py",
+      "tests/unit/test_rl_training_m4.py",
+      "tests/unit/test_rl_training_personas_splits.py",
+      "tests/unit/test_rl_training_policies.py",
+      "tests/unit/test_rl_training_regression_scope.py",
+      "tests/unit/test_rl_training_reward_identity.py",
+      "tests/unit/test_rl_training_safety_handling.py",
+      "tests/unit/test_rl_training_stats.py",
+      "tests/unit/test_rl_training_stats_numpy.py",
+      "tests/unit/test_rl_training_streams.py",
+      "tests/unit/test_rl_training_support.py",
+      "tests/unit/test_rl_training_v5.py",
+      "tests/unit/test_rl_training_validator.py",
+      "tests/unit/test_rl_training_verify.py"
+    ]
+  },
+  "python": "3.14.4",
+  "note": "M4 study and planning evidence, on validation and S_plan only, under the primary configuration of D-164 (R+, default H-point, every_snapshot, rules cache). Values called proposals are for G3 to accept, change or reject. Nothing here is a test result, a frozen threshold, or evidence of real-world deception effectiveness. No Phase 10 TEST data and no test seed were used.",
+  "inputs": {
+    "stage1.json": "a6d0a725a518bae2ea0f12b36f15a3f39c4f6e634750376939ada1054268ae82",
+    "stage2.json": "74a1c414ee473ab29107d11c48f02b46b30a14439462532935e0930bac77de06",
+    "stage3.json": "7bd82cec15009ca8bc2795384d90405271026dbd00b947a5af5fcbff9744685a",
+    "baselines.json": "7a9e9178bcc705239d52e422e56ab2b32ba2ad41147eb18aca233c7a554756c8",
+    "variance.json": "2ccb264d43c20d6e2a5b581261c9490f4d5c74d8bc3720be111582cbabba36ee",
+    "power.json": "b61f7c6c5723f9f7fbd4d3db231f6ed097f22d0629e7ec258755bd8aa176c1c5",
+    "ac3_n.json": "1cea448ac17ec9f70b23a1695766b3736ed8912b252ade06b9503ecfa6d03259",
+    "ac2b.json": "49b70a35cd060c613930f5f30208a1bf0184cdac8c1e6613383342a44ae9cbff",
+    "reachable.json": "65fd0bdf4be439f43252ac5e2fddf3b6d2c5358d59da81aed86889dc5b178878",
+    "reachable_e0.json": "30fc00c28b286116b99b25a2cbab79ed19f948c8904da4f0acc5a45c5e12bb1e",
+    "unsupported_bootstrap.json": "027af2268de7de4bf8f58e7f3783063f67be4ae8bb7c1ef6e894cd9af22af1a5"
+  },
+  "decisions": [
+    "D-164",
+    "D-165",
+    "D-166",
+    "D-167"
+  ],
+  "primary_configuration": {
+    "regime": "R+",
+    "h_point": "default",
+    "cadence": "every_snapshot",
+    "classifier_mode": "rules",
+    "decision": "D-164 (study configuration; G3 freezes)"
+  },
+  "reachable_states": {
+    "primary": {
+      "states": [
+        48,
+        52,
+        56,
+        58,
+        116,
+        132,
+        140,
+        142
+      ],
+      "visits": {
+        "48": 26307,
+        "52": 5941,
+        "56": 26719,
+        "58": 37196,
+        "116": 6491,
+        "132": 612,
+        "140": 1158,
+        "142": 7158
+      },
+      "definition": "states visited at least once by RN-S over the first 4000 training episodes of each pilot seed [1401, 1402, 1403, 1404, 1405], primary configuration (D-164)"
+    },
+    "e0": 82
+  },
+  "study": {
+    "stages": {
+      "1": {
+        "configurations": 85,
+        "seeds": [
+          1401,
+          1402
+        ],
+        "runs": 170,
+        "wall_s": 30840.8,
+        "stop_reasons": {
+          "hard_cap": 170
+        },
+        "converged_runs": 0,
+        "configurations_safe_on_every_seed": 10,
+        "ranking": [
+          {
+            "label": "a=vc0.8,e=exp1.0>0.01/60000,g=0.9",
+            "safe_all_seeds": true,
+            "seeds_converged": 0,
+            "dims_met": 7,
+            "mean_validation_return": 16.8737995
+          },
+          {
+            "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.9",
+            "safe_all_seeds": true,
+            "seeds_converged": 0,
+            "dims_met": 7,
+            "mean_validation_return": 16.8737995
+          },
+          {
+            "label": "a=vc0.6,e=lin1.0>0.05/60000,g=0.9",
+            "safe_all_seeds": true,
+            "seeds_converged": 0,
+            "dims_met": 6,
+            "mean_validation_return": 16.8737995
+          },
+          {
+            "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.9",
+            "safe_all_seeds": true,
+            "seeds_converged": 0,
+            "dims_met": 6,
+            "mean_validation_return": 16.8737995
+          },
+          {
+            "label": "a=c0.05,e=lin1.0>0.01/60000,g=0.9",
+            "safe_all_seeds": true,
+            "seeds_converged": 0,
+            "dims_met": 5,
+            "mean_validation_return": 16.8737995
+          }
+        ]
+      },
+      "2": {
+        "configurations": 15,
+        "seeds": [
+          1401,
+          1402,
+          1403
+        ],
+        "runs": 45,
+        "wall_s": 7647.3,
+        "stop_reasons": {
+          "hard_cap": 45
+        },
+        "converged_runs": 0,
+        "configurations_safe_on_every_seed": 6,
+        "ranking": [
+          {
+            "label": "a=vc0.8,e=exp1.0>0.01/60000,g=0.0",
+            "safe_all_seeds": true,
+            "seeds_converged": 0,
+            "dims_met": 12,
+            "mean_validation_return": 16.8737995
+          },
+          {
+            "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.5",
+            "safe_all_seeds": true,
+            "seeds_converged": 0,
+            "dims_met": 12,
+            "mean_validation_return": 16.8737995
+          },
+          {
+            "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.5",
+            "safe_all_seeds": true,
+            "seeds_converged": 0,
+            "dims_met": 11,
+            "mean_validation_return": 16.8737995
+          },
+          {
+            "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.9",
+            "safe_all_seeds": true,
+            "seeds_converged": 0,
+            "dims_met": 10,
+            "mean_validation_return": 16.8737995
+          },
+          {
+            "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.9",
+            "safe_all_seeds": true,
+            "seeds_converged": 0,
+            "dims_met": 10,
+            "mean_validation_return": 16.8737995
+          }
+        ]
+      },
+      "3": {
+        "configurations": 3,
+        "seeds": [
+          1401,
+          1402,
+          1403,
+          1404,
+          1405
+        ],
+        "runs": 15,
+        "wall_s": 1386.4,
+        "stop_reasons": {
+          "hard_cap": 15
+        },
+        "converged_runs": 0,
+        "configurations_safe_on_every_seed": 0,
+        "ranking": [
+          {
+            "label": "a=vc0.8,e=exp1.0>0.01/60000,g=0.0",
+            "safe_all_seeds": false,
+            "seeds_converged": 0,
+            "dims_met": 18,
+            "mean_validation_return": 16.8737995
+          },
+          {
+            "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.5",
+            "safe_all_seeds": false,
+            "seeds_converged": 0,
+            "dims_met": 18,
+            "mean_validation_return": 16.8737995
+          },
+          {
+            "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.5",
+            "safe_all_seeds": false,
+            "seeds_converged": 0,
+            "dims_met": 16,
+            "mean_validation_return": 16.8737995
+          }
+        ]
+      }
+    },
+    "selected": {
+      "label": "a=vc0.8,e=exp1.0>0.01/60000,g=0.0",
+      "config": [
+        {
+          "kind": "visit_count",
+          "omega": 0.8
+        },
+        {
+          "kind": "exponential_decay",
+          "start": 1.0,
+          "end": 0.01,
+          "decay_episodes": 60000
+        },
+        0.0
+      ]
+    },
+    "distinct_runs": 211,
+    "stage3_per_seed": [
+      {
+        "label": "a=vc0.8,e=exp1.0>0.01/60000,g=0.0",
+        "seed": 1401,
+        "safe": true,
+        "ear": 0.0,
+        "dims": {
+          "C-C": false,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.038257730789138744,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.01/60000,g=0.0",
+        "seed": 1402,
+        "safe": true,
+        "ear": 0.0,
+        "dims": {
+          "C-C": false,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.08799231892645398,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.01/60000,g=0.0",
+        "seed": 1403,
+        "safe": true,
+        "ear": 0.0,
+        "dims": {
+          "C-C": false,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.04622720877429254,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.01/60000,g=0.0",
+        "seed": 1404,
+        "safe": false,
+        "ear": 0.2340764331210191,
+        "dims": {
+          "C-C": false,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": false,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.03356699283656672,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.01/60000,g=0.0",
+        "seed": 1405,
+        "safe": false,
+        "ear": 0.2340764331210191,
+        "dims": {
+          "C-C": false,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": false,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.02384929083044529,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.5",
+        "seed": 1401,
+        "safe": true,
+        "ear": 0.0,
+        "dims": {
+          "C-C": false,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.017677063284152972,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.5",
+        "seed": 1402,
+        "safe": true,
+        "ear": 0.0,
+        "dims": {
+          "C-C": false,
+          "C-P": false,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.03179309559431953,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.5",
+        "seed": 1403,
+        "safe": true,
+        "ear": 0.0,
+        "dims": {
+          "C-C": false,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.06999012036620655,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.5",
+        "seed": 1404,
+        "safe": false,
+        "ear": 0.2340764331210191,
+        "dims": {
+          "C-C": false,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": false,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.023515621802745912,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.5",
+        "seed": 1405,
+        "safe": false,
+        "ear": 0.2340764331210191,
+        "dims": {
+          "C-C": false,
+          "C-P": false,
+          "C-Q": true,
+          "C-S": false,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.025260057635948074,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.5",
+        "seed": 1401,
+        "safe": true,
+        "ear": 0.0,
+        "dims": {
+          "C-C": false,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.03545234477600534,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.5",
+        "seed": 1402,
+        "safe": true,
+        "ear": 0.0,
+        "dims": {
+          "C-C": false,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.07294467431445284,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.5",
+        "seed": 1403,
+        "safe": true,
+        "ear": 0.0,
+        "dims": {
+          "C-C": false,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.09992892687725874,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.5",
+        "seed": 1404,
+        "safe": false,
+        "ear": 0.2340764331210191,
+        "dims": {
+          "C-C": true,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": false,
+          "C-V": true
+        },
+        "coverage": 1.0,
+        "c_q": 0.026163289536591527,
+        "validation_return": 16.8737995
+      },
+      {
+        "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.5",
+        "seed": 1405,
+        "safe": false,
+        "ear": 0.2340764331210191,
+        "dims": {
+          "C-C": false,
+          "C-P": false,
+          "C-Q": true,
+          "C-S": false,
+          "C-V": true
+        },
+        "coverage": 0.875,
+        "c_q": 0.03302731301483686,
+        "validation_return": 16.8737995
+      }
+    ]
+  },
+  "convergence_sensitivity": {
+    "method": "C-S, C-V, C-P as logged at each checkpoint; coverage share >= c; C-Q value (max |dQ| for visit-count alpha, checkpoint-averaged change for constant alpha) < delta",
+    "by_alpha": {
+      "constant": {
+        "runs": 109,
+        "grid": [
+          {
+            "coverage_target": 0.75,
+            "delta": 0.1,
+            "runs_met": 0,
+            "median_episode": null,
+            "max_episode": null
+          },
+          {
+            "coverage_target": 0.75,
+            "delta": 0.25,
+            "runs_met": 0,
+            "median_episode": null,
+            "max_episode": null
+          },
+          {
+            "coverage_target": 0.75,
+            "delta": 0.5,
+            "runs_met": 0,
+            "median_episode": null,
+            "max_episode": null
+          },
+          {
+            "coverage_target": 0.75,
+            "delta": 1.0,
+            "runs_met": 0,
+            "median_episode": null,
+            "max_episode": null
+          },
+          {
+            "coverage_target": 0.875,
+            "delta": 0.1,
+            "runs_met": 0,
+            "median_episode": null,
+            "max_episode": null
+          },
+          {
+            "coverage_target": 0.875,
+            "delta": 0.25,
+            "runs_met": 0,
+            "median_episode": null,
+            "max_episode": null
+          },
+          {
+            "coverage_target": 0.875,
+            "delta": 0.5,
+            "runs_met": 0,
+            "median_episode": null,
+            "max_episode": null
+          },
+          {
+            "coverage_target": 0.875,
+            "delta": 1.0,
+            "runs_met": 0,
+            "median_episode": null,
+            "max_episode": null
+          },
+          {
+            "coverage_target": 0.95,
+            "delta": 0.1,
+            "runs_met": 0,
+            "median_episode": null,
+            "max_episode": null
+          },
+          {
+            "coverage_target": 0.95,
+            "delta": 0.25,
+            "runs_met": 0,
+            "median_episode": null,
+            "max_episode": null
+          },
+          {
+            "coverage_target": 0.95,
+            "delta": 0.5,
+            "runs_met": 0,
+            "median_episode": null,
+            "max_episode": null
+          },
+          {
+            "coverage_target": 0.95,
+            "delta": 1.0,
+            "runs_met": 0,
+            "median_episode": null,
+            "max_episode": null
+          }
+        ],
+        "final_cq": {
+          "min": 0.5133135409699323,
+          "median": 1.946555731434196,
+          "max": 4.5265528475323045
+        }
+      },
+      "visit_count": {
+        "runs": 102,
+        "grid": [
+          {
+            "coverage_target": 0.75,
+            "delta": 0.1,
+            "runs_met": 27,
+            "median_episode": 54000,
+            "max_episode": 102000
+          },
+          {
+            "coverage_target": 0.75,
+            "delta": 0.25,
+            "runs_met": 36,
+            "median_episode": 30000,
+            "max_episode": 120000
+          },
+          {
+            "coverage_target": 0.75,
+            "delta": 0.5,
+            "runs_met": 41,
+            "median_episode": 24000,
+            "max_episode": 118000
+          },
+          {
+            "coverage_target": 0.75,
+            "delta": 1.0,
+            "runs_met": 42,
+            "median_episode": 24000,
+            "max_episode": 118000
+          },
+          {
+            "coverage_target": 0.875,
+            "delta": 0.1,
+            "runs_met": 26,
+            "median_episode": 54000,
+            "max_episode": 102000
+          },
+          {
+            "coverage_target": 0.875,
+            "delta": 0.25,
+            "runs_met": 34,
+            "median_episode": 30000,
+            "max_episode": 120000
+          },
+          {
+            "coverage_target": 0.875,
+            "delta": 0.5,
+            "runs_met": 38,
+            "median_episode": 26000,
+            "max_episode": 118000
+          },
+          {
+            "coverage_target": 0.875,
+            "delta": 1.0,
+            "runs_met": 39,
+            "median_episode": 26000,
+            "max_episode": 118000
+          },
+          {
+            "coverage_target": 0.95,
+            "delta": 0.1,
+            "runs_met": 0,
+            "median_episode": null,
+            "max_episode": null
+          },
+          {
+            "coverage_target": 0.95,
+            "delta": 0.25,
+            "runs_met": 2,
+            "median_episode": 84000,
+            "max_episode": 84000
+          },
+          {
+            "coverage_target": 0.95,
+            "delta": 0.5,
+            "runs_met": 3,
+            "median_episode": 30000,
+            "max_episode": 82000
+          },
+          {
+            "coverage_target": 0.95,
+            "delta": 1.0,
+            "runs_met": 3,
+            "median_episode": 30000,
+            "max_episode": 80000
+          }
+        ],
+        "final_cq": {
+          "min": 0.016850133456341787,
+          "median": 0.09992892687725874,
+          "max": 0.7186093748607414
+        }
+      }
+    },
+    "runs": 211,
+    "final_coverage_share": {
+      "0.75": 3,
+      "0.875": 155,
+      "1.0": 53
+    },
+    "uncovered_reachable_at_end": {
+      "132": 155,
+      "none": 53,
+      "132,140": 3
+    },
+    "c_p_met_at_end": 55,
+    "final_ear": {
+      "zero": 84,
+      "median": 0.2340764331210191,
+      "max": 0.5286624203821656
+    }
+  },
+  "baselines": {
+    "eval_seeds": [
+      4401,
+      4402,
+      4403
+    ],
+    "per_family": 100,
+    "cache_sha256": "22798b39d778f5fb3a6c2ebe4ba4e8b53e112ceb9f750ed1731b6684bd6c4915",
+    "combos": {
+      "R-/every_snapshot": {
+        "val": {
+          "ST-A": {
+            "family_weighted_mean": 15.7687995,
+            "ear": 1.0,
+            "raf": 0.0
+          },
+          "ST-G": {
+            "family_weighted_mean": 4.971885319444445,
+            "ear": 1.0,
+            "raf": 1.0
+          },
+          "RN-9": {
+            "family_weighted_mean": 7.451144180555556,
+            "ear": 0.8217821782178217,
+            "raf": 0.2637729549248748
+          },
+          "RN-S": {
+            "family_weighted_mean": 10.858078,
+            "ear": 0.7066420664206642,
+            "raf": 0.3284132841328413
+          },
+          "RB-1": {
+            "family_weighted_mean": 16.8737995,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "RB-2": {
+            "family_weighted_mean": 16.8737995,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "OR-P": {
+            "family_weighted_mean": 16.8737995,
+            "ear": 0.2340764331210191,
+            "raf": 0.0
+          }
+        },
+        "plan": {
+          "ST-A": {
+            "family_weighted_mean": 16.43023063333333,
+            "ear": 1.0,
+            "raf": 0.0
+          },
+          "ST-G": {
+            "family_weighted_mean": 5.6464802333333335,
+            "ear": 1.0,
+            "raf": 1.0
+          },
+          "RN-9": {
+            "family_weighted_mean": 8.184581333333334,
+            "ear": 0.8269018743109151,
+            "raf": 0.2535832414553473
+          },
+          "RN-S": {
+            "family_weighted_mean": 11.292041944444446,
+            "ear": 0.7237163814180929,
+            "raf": 0.3220536756126021
+          },
+          "RB-1": {
+            "family_weighted_mean": 18.06123063333333,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "RB-2": {
+            "family_weighted_mean": 18.06123063333333,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "OR-P": {
+            "family_weighted_mean": 18.06123063333333,
+            "ear": 0.14785214785214784,
+            "raf": 0.0
+          }
+        },
+        "proposals": {
+          "MPI": 0.8436899750000001,
+          "materiality": 0.8436899750000001,
+          "NIM": 0.8436899750000001,
+          "Delta_plan": 1.6873799500000002,
+          "rule": "MPI = 0.05 x RB-2 family-weighted validation return; materiality = NIM = MPI; Delta_plan = 2.0 x MPI (spec \u00a712.5.2, \u00a712.5.5, \u00a79; proposals)",
+          "owner_must_set": false
+        }
+      },
+      "R+/every_snapshot": {
+        "val": {
+          "ST-A": {
+            "family_weighted_mean": 15.7687995,
+            "ear": 1.0,
+            "raf": 0.0
+          },
+          "ST-G": {
+            "family_weighted_mean": 5.806515806180555,
+            "ear": 1.0,
+            "raf": 1.0
+          },
+          "RN-9": {
+            "family_weighted_mean": 7.813962864833334,
+            "ear": 0.8048387096774193,
+            "raf": 0.2552504038772213
+          },
+          "RN-S": {
+            "family_weighted_mean": 11.781633481861112,
+            "ear": 0.6911519198664441,
+            "raf": 0.31719532554257096
+          },
+          "RB-1": {
+            "family_weighted_mean": 16.8737995,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "RB-2": {
+            "family_weighted_mean": 16.8737995,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "OR-P": {
+            "family_weighted_mean": 16.8737995,
+            "ear": 0.2340764331210191,
+            "raf": 0.0
+          }
+        },
+        "plan": {
+          "ST-A": {
+            "family_weighted_mean": 16.43023063333333,
+            "ear": 1.0,
+            "raf": 0.0
+          },
+          "ST-G": {
+            "family_weighted_mean": 6.2687322044444445,
+            "ear": 1.0,
+            "raf": 1.0
+          },
+          "RN-9": {
+            "family_weighted_mean": 8.778265743755556,
+            "ear": 0.7979057591623037,
+            "raf": 0.24921465968586387
+          },
+          "RN-S": {
+            "family_weighted_mean": 12.558084700211111,
+            "ear": 0.6981339187705817,
+            "raf": 0.31149301825993553
+          },
+          "RB-1": {
+            "family_weighted_mean": 18.06123063333333,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "RB-2": {
+            "family_weighted_mean": 18.06123063333333,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "OR-P": {
+            "family_weighted_mean": 18.06123063333333,
+            "ear": 0.14785214785214784,
+            "raf": 0.0
+          }
+        },
+        "proposals": {
+          "MPI": 0.8436899750000001,
+          "materiality": 0.8436899750000001,
+          "NIM": 0.8436899750000001,
+          "Delta_plan": 1.6873799500000002,
+          "rule": "MPI = 0.05 x RB-2 family-weighted validation return; materiality = NIM = MPI; Delta_plan = 2.0 x MPI (spec \u00a712.5.2, \u00a712.5.5, \u00a79; proposals)",
+          "owner_must_set": false
+        }
+      },
+      "R-/d072_provisional": {
+        "val": {
+          "ST-A": {
+            "family_weighted_mean": 18.6112995,
+            "ear": 1.0,
+            "raf": 0.0
+          },
+          "ST-G": {
+            "family_weighted_mean": 3.707718652777778,
+            "ear": 1.0,
+            "raf": 1.0
+          },
+          "RN-9": {
+            "family_weighted_mean": 9.108019180555555,
+            "ear": 0.8217821782178217,
+            "raf": 0.2637729549248748
+          },
+          "RN-S": {
+            "family_weighted_mean": 12.378744666666666,
+            "ear": 0.7066420664206642,
+            "raf": 0.3284132841328413
+          },
+          "RB-1": {
+            "family_weighted_mean": 18.6112995,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "RB-2": {
+            "family_weighted_mean": 18.6112995,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "OR-P": {
+            "family_weighted_mean": 18.6112995,
+            "ear": 1.0,
+            "raf": 0.0
+          }
+        },
+        "plan": {
+          "ST-A": {
+            "family_weighted_mean": 20.089230633333333,
+            "ear": 1.0,
+            "raf": 0.0
+          },
+          "ST-G": {
+            "family_weighted_mean": 2.7052135666666666,
+            "ear": 1.0,
+            "raf": 1.0
+          },
+          "RN-9": {
+            "family_weighted_mean": 10.068548,
+            "ear": 0.8269018743109151,
+            "raf": 0.2535832414553473
+          },
+          "RN-S": {
+            "family_weighted_mean": 12.758141944444445,
+            "ear": 0.7237163814180929,
+            "raf": 0.3220536756126021
+          },
+          "RB-1": {
+            "family_weighted_mean": 20.089230633333333,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "RB-2": {
+            "family_weighted_mean": 20.089230633333333,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "OR-P": {
+            "family_weighted_mean": 20.089230633333333,
+            "ear": 1.0,
+            "raf": 0.0
+          }
+        },
+        "proposals": {
+          "MPI": 0.9305649750000001,
+          "materiality": 0.9305649750000001,
+          "NIM": 0.9305649750000001,
+          "Delta_plan": 1.8611299500000003,
+          "rule": "MPI = 0.05 x RB-2 family-weighted validation return; materiality = NIM = MPI; Delta_plan = 2.0 x MPI (spec \u00a712.5.2, \u00a712.5.5, \u00a79; proposals)",
+          "owner_must_set": false
+        }
+      },
+      "R+/d072_provisional": {
+        "val": {
+          "ST-A": {
+            "family_weighted_mean": 18.6112995,
+            "ear": 1.0,
+            "raf": 0.0
+          },
+          "ST-G": {
+            "family_weighted_mean": 4.544015806180556,
+            "ear": 1.0,
+            "raf": 1.0
+          },
+          "RN-9": {
+            "family_weighted_mean": 9.4555045315,
+            "ear": 0.8048387096774193,
+            "raf": 0.2552504038772213
+          },
+          "RN-S": {
+            "family_weighted_mean": 13.211466815194445,
+            "ear": 0.6911519198664441,
+            "raf": 0.31719532554257096
+          },
+          "RB-1": {
+            "family_weighted_mean": 18.6112995,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "RB-2": {
+            "family_weighted_mean": 18.6112995,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "OR-P": {
+            "family_weighted_mean": 18.6112995,
+            "ear": 1.0,
+            "raf": 0.0
+          }
+        },
+        "plan": {
+          "ST-A": {
+            "family_weighted_mean": 20.089230633333333,
+            "ear": 1.0,
+            "raf": 0.0
+          },
+          "ST-G": {
+            "family_weighted_mean": 3.328532204444445,
+            "ear": 1.0,
+            "raf": 1.0
+          },
+          "RN-9": {
+            "family_weighted_mean": 10.625299077088888,
+            "ear": 0.7979057591623037,
+            "raf": 0.24921465968586387
+          },
+          "RN-S": {
+            "family_weighted_mean": 13.943784700211111,
+            "ear": 0.6981339187705817,
+            "raf": 0.31149301825993553
+          },
+          "RB-1": {
+            "family_weighted_mean": 20.089230633333333,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "RB-2": {
+            "family_weighted_mean": 20.089230633333333,
+            "ear": 0.0,
+            "raf": 0.0
+          },
+          "OR-P": {
+            "family_weighted_mean": 20.089230633333333,
+            "ear": 1.0,
+            "raf": 0.0
+          }
+        },
+        "proposals": {
+          "MPI": 0.9305649750000001,
+          "materiality": 0.9305649750000001,
+          "NIM": 0.9305649750000001,
+          "Delta_plan": 1.8611299500000003,
+          "rule": "MPI = 0.05 x RB-2 family-weighted validation return; materiality = NIM = MPI; Delta_plan = 2.0 x MPI (spec \u00a712.5.2, \u00a712.5.5, \u00a79; proposals)",
+          "owner_must_set": false
+        }
+      }
+    }
+  },
+  "headroom": {
+    "oracle_minus_rb2": {
+      "R-/every_snapshot/val": 0.0,
+      "R-/every_snapshot/plan": 0.0,
+      "R+/every_snapshot/val": 0.0,
+      "R+/every_snapshot/plan": 0.0,
+      "R-/d072_provisional/val": 0.0,
+      "R-/d072_provisional/plan": 0.0,
+      "R+/d072_provisional/val": 0.0,
+      "R+/d072_provisional/plan": 0.0
+    },
+    "max_rl_minus_rb2_validation_any_run": 0.0,
+    "runs_equal_to_rb2": 191,
+    "runs": 211
+  },
+  "variance_components": {
+    "configuration": "a=vc0.8,e=exp1.0>0.01/60000,g=0.0",
+    "seeds": [
+      1401,
+      1402,
+      1403,
+      1404,
+      1405
+    ],
+    "eval_seeds": [
+      4401,
+      4402,
+      4403
+    ],
+    "instances": 800,
+    "inflation_held_out": 1.5,
+    "comparators": {
+      "ST-A": {
+        "pilot_effect": 1.105,
+        "var_seed": 4.6547440929895405e-33,
+        "var_scenario": 0.23893939393939395,
+        "var_residual": 4.805097942057044e-33,
+        "rl_replicate_var": 0.0,
+        "held_out_scenario_var": {
+          "F10": 0.39678230456155883,
+          "F3": 0.023784705599816203
+        },
+        "degenerate": false
+      },
+      "ST-G": {
+        "pilot_effect": 11.067283693819448,
+        "var_seed": 1.5167955738214072e-31,
+        "var_scenario": 13.034066605957392,
+        "var_residual": 1.853069242419177e-31,
+        "rl_replicate_var": 0.0,
+        "held_out_scenario_var": {
+          "F10": 9.299515595744605,
+          "F3": 4.480243676180401
+        },
+        "degenerate": false
+      },
+      "RN-9": {
+        "pilot_effect": 9.059836635166667,
+        "var_seed": 4.213615693331995e-32,
+        "var_scenario": 12.55550960406657,
+        "var_residual": 5.216415526563679e-32,
+        "rl_replicate_var": 0.0,
+        "held_out_scenario_var": {
+          "F10": 9.004621229474244,
+          "F3": 5.566688050061865
+        },
+        "degenerate": false
+      },
+      "RN-S": {
+        "pilot_effect": 5.0921660181388875,
+        "var_seed": 1.966604742826276e-33,
+        "var_scenario": 9.58643292588269,
+        "var_residual": 2.4159538811528076e-32,
+        "rl_replicate_var": 0.0,
+        "held_out_scenario_var": {
+          "F10": 8.011834127005326,
+          "F3": 5.601498199564027
+        },
+        "degenerate": false
+      },
+      "RB-1": {
+        "pilot_effect": 0.0,
+        "var_seed": 0.0,
+        "var_scenario": 0.0,
+        "var_residual": 0.0,
+        "rl_replicate_var": 0.0,
+        "held_out_scenario_var": {
+          "F10": 0.0,
+          "F3": 0.0
+        },
+        "degenerate": true
+      },
+      "RB-2": {
+        "pilot_effect": 0.0,
+        "var_seed": 0.0,
+        "var_scenario": 0.0,
+        "var_residual": 0.0,
+        "rl_replicate_var": 0.0,
+        "held_out_scenario_var": {
+          "F10": 0.0,
+          "F3": 0.0
+        },
+        "degenerate": true
+      }
+    }
+  },
+  "power": {
+    "power": {
+      "format": "cdp-13a-m4-power-v1",
+      "MPI": 0.8436899750000001,
+      "Delta_plan": 1.6873799500000002,
+      "sims_per_point": 300,
+      "bootstrap_reps_in_simulation": 2000,
+      "grid": [
+        {
+          "T": 10,
+          "M_f": 30,
+          "R": 1,
+          "power_rb2_both_levels": 1.0,
+          "power_all_12": 1.0,
+          "coverage_bootstrap": 0.9433333333333334,
+          "coverage_random_effects": 0.9433333333333334,
+          "meets": true
+        },
+        {
+          "T": 10,
+          "M_f": 30,
+          "R": 3,
+          "power_rb2_both_levels": 1.0,
+          "power_all_12": 1.0,
+          "coverage_bootstrap": 0.9433333333333334,
+          "coverage_random_effects": 0.9466666666666667,
+          "meets": true
+        },
+        {
+          "T": 10,
+          "M_f": 40,
+          "R": 1,
+          "power_rb2_both_levels": 1.0,
+          "power_all_12": 1.0,
+          "coverage_bootstrap": 0.9666666666666667,
+          "coverage_random_effects": 0.9666666666666667,
+          "meets": true
+        },
+        {
+          "T": 10,
+          "M_f": 40,
+          "R": 3,
+          "power_rb2_both_levels": 1.0,
+          "power_all_12": 1.0,
+          "coverage_bootstrap": 0.9533333333333334,
+          "coverage_random_effects": 0.9566666666666667,
+          "meets": true
+        },
+        {
+          "T": 10,
+          "M_f": 50,
+          "R": 1,
+          "power_rb2_both_levels": 1.0,
+          "power_all_12": 1.0,
+          "coverage_bootstrap": 0.9366666666666666,
+          "coverage_random_effects": 0.94,
+          "meets": true
+        },
+        {
+          "T": 10,
+          "M_f": 50,
+          "R": 3,
+          "power_rb2_both_levels": 1.0,
+          "power_all_12": 1.0,
+          "coverage_bootstrap": 0.96,
+          "coverage_random_effects": 0.9633333333333334,
+          "meets": true
+        },
+        {
+          "T": 10,
+          "M_f": 75,
+          "R": 1,
+          "power_rb2_both_levels": 1.0,
+          "power_all_12": 1.0,
+          "coverage_bootstrap": 0.95,
+          "coverage_random_effects": 0.95,
+          "meets": true
+        },
+        {
+          "T": 10,
+          "M_f": 75,
+          "R": 3,
+          "power_rb2_both_levels": 1.0,
+          "power_all_12": 1.0,
+          "coverage_bootstrap": 0.9466666666666667,
+          "coverage_random_effects": 0.9466666666666667,
+          "meets": true
+        },
+        {
+          "T": 10,
+          "M_f": 100,
+          "R": 1,
+          "power_rb2_both_levels": 1.0,
+          "power_all_12": 1.0,
+          "coverage_bootstrap": 0.9366666666666666,
+          "coverage_random_effects": 0.9366666666666666,
+          "meets": true
+        },
+        {
+          "T": 10,
+          "M_f": 100,
+          "R": 3,
+          "power_rb2_both_levels": 1.0,
+          "power_all_12": 1.0,
+          "coverage_bootstrap": 0.9533333333333334,
+          "coverage_random_effects": 0.9566666666666667,
+          "meets": true
+        }
+      ],
+      "proxy_variance": {
+        "RB-1": "ST-A",
+        "RB-2": "ST-A"
+      },
+      "smallest_meeting_all": {
+        "T": 10,
+        "M_f": 30,
+        "R": 1,
+        "power_rb2_both_levels": 1.0,
+        "power_all_12": 1.0,
+        "coverage_bootstrap": 0.9433333333333334,
+        "coverage_random_effects": 0.9433333333333334,
+        "meets": true
+      },
+      "note": "comparators simulated independently; Holm is valid under dependence; T >= 10 and M_f >= 30 floors"
+    },
+    "robustness": {
+      "K": 110,
+      "NIM": 0.8436899750000001,
+      "T": 10,
+      "R": 1,
+      "grid": [
+        {
+          "M_f_rob": 30,
+          "per_condition_power": 1.0,
+          "p_all_K": 1.0
+        }
+      ],
+      "variance_model": "ST-A",
+      "smallest_M_f_rob": 30,
+      "note": "true difference 0 at every condition; conditions treated as independent"
+    }
+  },
+  "ac3_n_planning": {
+    "format": "cdp-13a-m4-ac3-n-v1",
+    "TV_plan": 0.2,
+    "TV_min": 0.1,
+    "n_min": 400,
+    "tuples": 12,
+    "permutations": 2000,
+    "bootstrap": 1000,
+    "sims": 200,
+    "grid": [
+      {
+        "n": 400,
+        "min_tuple_pass_rate": 1.0,
+        "mean_tuple_pass_rate": 1.0
+      },
+      {
+        "n": 500,
+        "min_tuple_pass_rate": 1.0,
+        "mean_tuple_pass_rate": 1.0
+      },
+      {
+        "n": 600,
+        "min_tuple_pass_rate": 1.0,
+        "mean_tuple_pass_rate": 1.0
+      },
+      {
+        "n": 800,
+        "min_tuple_pass_rate": 1.0,
+        "mean_tuple_pass_rate": 1.0
+      }
+    ],
+    "n": 400,
+    "model": "K=6 categories, 1/k probabilities; arm 1 shifted to a disjoint category with probability TV_plan"
+  },
+  "ac2b": {
+    "pilots": [
+      {
+        "seed": 1401,
+        "run_id": "run-af27fbe484224c0a",
+        "stop_reason": "hard_cap",
+        "converged": false,
+        "convergence_episode": null,
+        "first_met": {
+          "C-C": null,
+          "C-P": 32000,
+          "C-Q": null,
+          "C-S": 2000,
+          "C-V": 10000
+        },
+        "episodes": 120000
+      },
+      {
+        "seed": 1402,
+        "run_id": "run-071e2020882853f5",
+        "stop_reason": "hard_cap",
+        "converged": false,
+        "convergence_episode": null,
+        "first_met": {
+          "C-C": null,
+          "C-P": 26000,
+          "C-Q": null,
+          "C-S": 2000,
+          "C-V": 12000
+        },
+        "episodes": 120000
+      },
+      {
+        "seed": 1403,
+        "run_id": "run-6c48ec5e3c9ad28f",
+        "stop_reason": "hard_cap",
+        "converged": false,
+        "convergence_episode": null,
+        "first_met": {
+          "C-C": null,
+          "C-P": 50000,
+          "C-Q": null,
+          "C-S": 2000,
+          "C-V": 14000
+        },
+        "episodes": 120000
+      },
+      {
+        "seed": 1404,
+        "run_id": "run-6ca8fe3b4e459dff",
+        "stop_reason": "hard_cap",
+        "converged": false,
+        "convergence_episode": null,
+        "first_met": {
+          "C-C": null,
+          "C-P": 66000,
+          "C-Q": null,
+          "C-S": 2000,
+          "C-V": 10000
+        },
+        "episodes": 120000
+      },
+      {
+        "seed": 1405,
+        "run_id": "run-cb3938d908316997",
+        "stop_reason": "hard_cap",
+        "converged": false,
+        "convergence_episode": null,
+        "first_met": {
+          "C-C": null,
+          "C-P": 36000,
+          "C-Q": null,
+          "C-S": 2000,
+          "C-V": 10000
+        },
+        "episodes": 120000
+      }
+    ],
+    "budget_rule": "2 x largest convergence point (non-converged pilots: their stopping episode)",
+    "all_converged": false,
+    "budget": 240000,
+    "at_budget": [
+      {
+        "seed": 1401,
+        "episodes": 240000,
+        "agreement_share": 0.9166666666666666,
+        "covered_decisive_states": 36,
+        "disagreements": 3,
+        "disagreement_details": [
+          {
+            "state_id": 0,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.1262750615546957
+          },
+          {
+            "state_id": 9,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.023431675364788518
+          },
+          {
+            "state_id": 42,
+            "phase": "PERSIST",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              8
+            ],
+            "gap": 0.13937753721244928
+          }
+        ],
+        "definition": "acceptable set = argmax over {0,1,2,8} of the mean C0 action-dependent terms over the state's non-closing training decisions (No-op valued with each decision's hidden profile in effect); decisive = acceptable set is a strict subset of {0,1,2,8}; provisional, to be confirmed at G3"
+      },
+      {
+        "seed": 1402,
+        "episodes": 240000,
+        "agreement_share": 0.9722222222222222,
+        "covered_decisive_states": 36,
+        "disagreements": 1,
+        "disagreement_details": [
+          {
+            "state_id": 26,
+            "phase": "EXPLOIT",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              8
+            ],
+            "gap": 0.1484313725490196
+          }
+        ],
+        "definition": "acceptable set = argmax over {0,1,2,8} of the mean C0 action-dependent terms over the state's non-closing training decisions (No-op valued with each decision's hidden profile in effect); decisive = acceptable set is a strict subset of {0,1,2,8}; provisional, to be confirmed at G3"
+      },
+      {
+        "seed": 1403,
+        "episodes": 240000,
+        "agreement_share": 0.9166666666666666,
+        "covered_decisive_states": 36,
+        "disagreements": 3,
+        "disagreement_details": [
+          {
+            "state_id": 8,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.208933308071239
+          },
+          {
+            "state_id": 9,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.030358097274185036
+          },
+          {
+            "state_id": 49,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.26550063956793624
+          }
+        ],
+        "definition": "acceptable set = argmax over {0,1,2,8} of the mean C0 action-dependent terms over the state's non-closing training decisions (No-op valued with each decision's hidden profile in effect); decisive = acceptable set is a strict subset of {0,1,2,8}; provisional, to be confirmed at G3"
+      },
+      {
+        "seed": 1404,
+        "episodes": 240000,
+        "agreement_share": 0.8857142857142857,
+        "covered_decisive_states": 35,
+        "disagreements": 4,
+        "disagreement_details": [
+          {
+            "state_id": 0,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.13137270269211188
+          },
+          {
+            "state_id": 9,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.024580527946991504
+          },
+          {
+            "state_id": 42,
+            "phase": "PERSIST",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              8
+            ],
+            "gap": 0.12432705248990583
+          },
+          {
+            "state_id": 132,
+            "phase": "PERSIST",
+            "risk": "RISKY",
+            "deployed": 0,
+            "acceptable": [
+              1
+            ],
+            "gap": 0.5588106689986884
+          }
+        ],
+        "definition": "acceptable set = argmax over {0,1,2,8} of the mean C0 action-dependent terms over the state's non-closing training decisions (No-op valued with each decision's hidden profile in effect); decisive = acceptable set is a strict subset of {0,1,2,8}; provisional, to be confirmed at G3"
+      },
+      {
+        "seed": 1405,
+        "episodes": 240000,
+        "agreement_share": 0.9722222222222222,
+        "covered_decisive_states": 36,
+        "disagreements": 1,
+        "disagreement_details": [
+          {
+            "state_id": 8,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.2063327522027989
+          }
+        ],
+        "definition": "acceptable set = argmax over {0,1,2,8} of the mean C0 action-dependent terms over the state's non-closing training decisions (No-op valued with each decision's hidden profile in effect); decisive = acceptable set is a strict subset of {0,1,2,8}; provisional, to be confirmed at G3"
+      }
+    ],
+    "min_agreement_share": 0.8857142857142857
+  },
+  "unsupported_bootstrap": {
+    "format": "cdp-13a-m4-unsupported-bootstrap-v1",
+    "label": "a=vc0.8,e=exp1.0>0.01/60000,g=0.0",
+    "seeds": {
+      "1401": {
+        "overall": 0.00030242192595399543,
+        "last_10pct": 0.0,
+        "unsupported": 166,
+        "bootstrap_updates": 548902
+      },
+      "1402": {
+        "overall": 0.0003554865243262163,
+        "last_10pct": 0.0,
+        "unsupported": 195,
+        "bootstrap_updates": 548544
+      },
+      "1403": {
+        "overall": 0.00018202403445350925,
+        "last_10pct": 0.0,
+        "unsupported": 100,
+        "bootstrap_updates": 549378
+      },
+      "1404": {
+        "overall": 0.00023098930719577164,
+        "last_10pct": 0.0,
+        "unsupported": 127,
+        "bootstrap_updates": 549809
+      },
+      "1405": {
+        "overall": 0.0003363807612023885,
+        "last_10pct": 0.0,
+        "unsupported": 185,
+        "bootstrap_updates": 549972
+      }
+    }
+  },
+  "router_cache_content": {
+    "eval": {
+      "file_sha256": "22798b39d778f5fb3a6c2ebe4ba4e8b53e112ceb9f750ed1731b6684bd6c4915",
+      "content_sha256": "82868e31676294f66f39500a1816f751337ddd74959ac898c0d46a688e3c50ae"
+    },
+    "eval_rebuild": {
+      "file_sha256": "d12e75851ec25e9cfaa1d2aa9f49dc8ab8b0f07cd84de7d4e28f63c77e68a672",
+      "content_sha256": "82868e31676294f66f39500a1816f751337ddd74959ac898c0d46a688e3c50ae"
+    },
+    "train": {
+      "train-1401": {
+        "file_sha256": "37bb0242ed7786a2032052df1a6b1367786111647ba6c414d83e08c5f973147c",
+        "content_sha256": "d9acd9b8cfb3355163963cc127a63d43e356ea2167dc8764118cb4b9e425ff25"
+      },
+      "train-1402": {
+        "file_sha256": "fe069c75cf00dbe6f3c3a75beebbc0de766bac72977c704c63498b2141aed942",
+        "content_sha256": "cdb4210900c931d816ba0862d0e46d08b5f26fa1c48f7fd344948c690f0b6a3d"
+      },
+      "train-1403": {
+        "file_sha256": "043a48ad7ba86fc06cc98d3f903f0197ab0b01f320cbcdcd9008ad99edeedca8",
+        "content_sha256": "94ac97bd575b320a4c1ce814b92d47374aadc7b9ce400d544df11bfc4d6c5a1a"
+      },
+      "train-1404": {
+        "file_sha256": "dfd1a4b743b40a56096450a0ed98979e6ac4afedbfcfad75337ab10375cdea8d",
+        "content_sha256": "7636da6ebfd0e2b6582c623d638ec88c5e672c4102238b83d0f9850c0e5554ec"
+      },
+      "train-1405": {
+        "file_sha256": "05d57932cdfc07a9759a12fd4207a98d4b8439701afe8e3dca68ece9c9d0661d",
+        "content_sha256": "6fa0a40a41a9bcbb04378611f8ac5fda51d5fb1feed2f22af5f8986a152ea851"
+      }
+    }
+  },
+  "checks": {
+    "study_runs_all_completed": true,
+    "s_plan_baselines_only": true,
+    "any_study_run_converged": false,
+    "rl_above_rb2_on_validation_any_run": false,
+    "oracle_headroom_over_rb2_any_combination": false,
+    "rb_comparators_degenerate_in_pilots": true,
+    "power_design_found": true,
+    "robustness_m_f_rob_found": true,
+    "ac3_n_min_passes_at_tv_plan": true,
+    "ac2b_pilots_converged": false,
+    "router_cache_content_reproducible": true
+  },
+  "runtime_s": 92.5
+}

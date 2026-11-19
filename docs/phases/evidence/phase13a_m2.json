@@ -1,0 +1,1388 @@
+{
+  "phase": "13A",
+  "milestone": "M2",
+  "note": "M2 evidence in E0: open loop, synthetic personas cdp-personas-v1 (scripted development classification), support model cdp-support-v1. E0 tests learning correctness only (AC-2b); it cannot show usefulness (spec \u00a712.4). Coverage thresholds N_min=100, k=30 and the 95% AC-2b threshold are PROPOSED values frozen only at G3; the AC-2b operational definition is provisional (see ai_core/rl_training/correctness.py). Held-out families and timing ranges are proposed. No test seed or script was derived. Not evidence of real-world deception effectiveness.",
+  "environment": {
+    "python": "3.14.4",
+    "executable": "python"
+  },
+  "git": {
+    "commit": "071a2541c9b4bfcc83f4cfbe62974fc4cc2d2c77",
+    "clean": false,
+    "dirty_paths": [
+      "docs/DECISIONS.md",
+      "tests/integration/test_controller_pipeline.py",
+      "tests/integration/test_phase11_pipeline.py",
+      "ai_core/rl_training/__init__.py",
+      "ai_core/rl_training/acceptance.py",
+      "ai_core/rl_training/agent_adapter.py",
+      "ai_core/rl_training/apply_timing.py",
+      "ai_core/rl_training/canonical.py",
+      "ai_core/rl_training/checkpoint.py",
+      "ai_core/rl_training/config.py",
+      "ai_core/rl_training/correctness.py",
+      "ai_core/rl_training/decision.py",
+      "ai_core/rl_training/environments.py",
+      "ai_core/rl_training/evaluator.py",
+      "ai_core/rl_training/identity.py",
+      "ai_core/rl_training/metrics.py",
+      "ai_core/rl_training/outcomes.py",
+      "ai_core/rl_training/personas.py",
+      "ai_core/rl_training/policies.py",
+      "ai_core/rl_training/policy_table.py",
+      "ai_core/rl_training/provenance.py",
+      "ai_core/rl_training/risk_metrics.py",
+      "ai_core/rl_training/runner.py",
+      "ai_core/rl_training/schedules.py",
+      "ai_core/rl_training/schemas/cdp-train-config-v1.schema.json",
+      "ai_core/rl_training/splits.py",
+      "ai_core/rl_training/stepping.py",
+      "ai_core/rl_training/streams.py",
+      "ai_core/rl_training/support.py",
+      "ai_core/rl_training/validator.py",
+      "ai_core/rl_training/verify.py",
+      "docs/RL_TRAINING.md",
+      "docs/phases/PHASE10_SEALED_TEST_SESSION_SUMMARY.md",
+      "docs/phases/evidence/phase13a_m1.json",
+      "scripts/phase10/test_preregistration.DRAFT.json",
+      "scripts/phase13a/configs/compat_c0_20261116.json",
+      "scripts/phase13a/configs/dev_reference_m1.json",
+      "scripts/phase13a/configs/e0_correctness_m2.json",
+      "scripts/phase13a/data_boundary_plugin.py",
+      "scripts/phase13a/regression.py",
+      "scripts/phase13a/regression_exclusions.txt",
+      "scripts/phase13a/run_phase13a.py",
+      "tests/integration/test_phase13a_compat.py",
+      "tests/integration/test_phase13a_e0.py",
+      "tests/integration/test_phase13a_runner.py",
+      "tests/unit/test_rl_training_agent_adapter.py",
+      "tests/unit/test_rl_training_apply_timing.py",
+      "tests/unit/test_rl_training_boundaries.py",
+      "tests/unit/test_rl_training_checkpoint.py",
+      "tests/unit/test_rl_training_config.py",
+      "tests/unit/test_rl_training_personas_splits.py",
+      "tests/unit/test_rl_training_policies.py",
+      "tests/unit/test_rl_training_regression_scope.py",
+      "tests/unit/test_rl_training_reward_identity.py",
+      "tests/unit/test_rl_training_safety_handling.py",
+      "tests/unit/test_rl_training_streams.py",
+      "tests/unit/test_rl_training_support.py",
+      "tests/unit/test_rl_training_validator.py",
+      "tests/unit/test_rl_training_verify.py"
+    ]
+  },
+  "support_model": {
+    "id": "cdp-support-v1",
+    "supported_actions": [
+      0,
+      1,
+      2,
+      8
+    ],
+    "bound_profiles": [
+      "PROFILE_A",
+      "PROFILE_G",
+      "SAFE_BASELINE"
+    ],
+    "expire_rate": 0.0,
+    "fail_rate": 0.0,
+    "precedence": [
+      "closing_decision",
+      "request_expired",
+      "no_op",
+      "profile_unsupported",
+      "applied_or_failed"
+    ],
+    "draws": "per-step counter-based; none when deterministic",
+    "t_rt02_5_bound_profiles_equal_controller": true
+  },
+  "t_rt02_1a": {
+    "C0_all": {
+      "config": "C0",
+      "pairs": 1175040,
+      "closing_pairs": 34560,
+      "error_both": 0,
+      "max_abs_deviation": 4.440892098500626e-16,
+      "failures": [],
+      "failure_count": 0
+    },
+    "C1_C5_subset_every_7th_state": {
+      "C1": {
+        "config": "C1",
+        "pairs": 171360,
+        "closing_pairs": 5040,
+        "error_both": 0,
+        "max_abs_deviation": 4.440892098500626e-16,
+        "failures": [],
+        "failure_count": 0
+      },
+      "C2": {
+        "config": "C2",
+        "pairs": 171360,
+        "closing_pairs": 5040,
+        "error_both": 0,
+        "max_abs_deviation": 8.881784197001252e-16,
+        "failures": [],
+        "failure_count": 0
+      },
+      "C3": {
+        "config": "C3",
+        "pairs": 171360,
+        "closing_pairs": 5040,
+        "error_both": 0,
+        "max_abs_deviation": 2.220446049250313e-16,
+        "failures": [],
+        "failure_count": 0
+      },
+      "C4": {
+        "config": "C4",
+        "pairs": 171360,
+        "closing_pairs": 5040,
+        "error_both": 0,
+        "max_abs_deviation": 0.0,
+        "failures": [],
+        "failure_count": 0
+      },
+      "C5": {
+        "config": "C5",
+        "pairs": 171360,
+        "closing_pairs": 5040,
+        "error_both": 0,
+        "max_abs_deviation": 0.0,
+        "failures": [],
+        "failure_count": 0
+      }
+    },
+    "runtime_s": 164.4
+  },
+  "t_rt02_1b_d": {
+    "pairs": 936,
+    "reached": 936,
+    "ok": 936,
+    "closing_decisions": 280,
+    "delays": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "rates": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.2,
+        0.3
+      ]
+    ]
+  },
+  "e0_runs": {
+    "config": "scripts/phase13a/configs/e0_correctness_m2.json",
+    "runs": [
+      {
+        "master_seed": 1301,
+        "run_id": "run-05732dbbfe15df27",
+        "episodes": 20000,
+        "steps": 111238,
+        "runtime_s": 77.6,
+        "table_sha256": "053814298393559db4ec3b9af3fa3529f97352cf3ec4d780deedf2e0942c85e0",
+        "visited_states": 79,
+        "policy_table": {
+          "learned": 26,
+          "fallback": 118,
+          "unsupported_greedy_anomalies": 0
+        },
+        "coverage": {
+          "n_min": 100,
+          "k_min": 30,
+          "status": "provisional"
+        },
+        "ac2b": {
+          "definition": "acceptable set = argmax over {0,1,2,8} of the mean C0 action-dependent terms over the state's non-closing training decisions (No-op valued with each decision's hidden profile in effect); decisive = acceptable set is a strict subset of {0,1,2,8}; provisional, to be confirmed at G3",
+          "coverage": {
+            "n_min": 100,
+            "k_min": 30,
+            "status": "provisional"
+          },
+          "covered_states": 26,
+          "covered_decisive_states": 26,
+          "agreeing": 23,
+          "agreement_share": 0.8846153846153846,
+          "disagreements": [
+            {
+              "state_id": 1,
+              "deployed": 0,
+              "acceptable": [
+                2
+              ],
+              "means": {
+                "0": 1.4753694581280787,
+                "1": -0.5,
+                "2": 1.5,
+                "8": -0.5
+              }
+            },
+            {
+              "state_id": 49,
+              "deployed": 0,
+              "acceptable": [
+                2
+              ],
+              "means": {
+                "0": 1.1854803963808702,
+                "1": -0.5,
+                "2": 1.4873976734166308,
+                "8": -0.5
+              }
+            },
+            {
+              "state_id": 56,
+              "deployed": 0,
+              "acceptable": [
+                2
+              ],
+              "means": {
+                "0": 1.2387657279808268,
+                "1": -0.5,
+                "2": 1.5,
+                "8": -0.5
+              }
+            }
+          ],
+          "rb2_consistent_in_all_states": true,
+          "states_with_decisions": 78
+        },
+        "ac2b_meets_proposed_95": false,
+        "unsupported_bootstrap_share": 0.02969157587847169,
+        "q_bf_minus_q_noop_covered": {
+          "n": 130,
+          "min": -3.4509471842033967,
+          "median": -1.3020904092958183,
+          "max": 0.9937627975458074,
+          "share_positive": 0.015384615384615385
+        },
+        "verify": {
+          "run_id": "run-05732dbbfe15df27",
+          "files_checked": 22,
+          "all_sums_ok": true,
+          "transitions_verified": 111238,
+          "terminal_transitions": 20000,
+          "replay_equals_final_table": true
+        }
+      },
+      {
+        "master_seed": 1302,
+        "run_id": "run-4b38127ca50366cf",
+        "episodes": 20000,
+        "steps": 111088,
+        "runtime_s": 71.1,
+        "table_sha256": "d58942b7614c808cf4c00b0991607f7e59531f71cbb87f727190a055942f23ff",
+        "visited_states": 81,
+        "policy_table": {
+          "learned": 25,
+          "fallback": 119,
+          "unsupported_greedy_anomalies": 0
+        },
+        "coverage": {
+          "n_min": 100,
+          "k_min": 30,
+          "status": "provisional"
+        },
+        "ac2b": {
+          "definition": "acceptable set = argmax over {0,1,2,8} of the mean C0 action-dependent terms over the state's non-closing training decisions (No-op valued with each decision's hidden profile in effect); decisive = acceptable set is a strict subset of {0,1,2,8}; provisional, to be confirmed at G3",
+          "coverage": {
+            "n_min": 100,
+            "k_min": 30,
+            "status": "provisional"
+          },
+          "covered_states": 25,
+          "covered_decisive_states": 25,
+          "agreeing": 22,
+          "agreement_share": 0.88,
+          "disagreements": [
+            {
+              "state_id": 8,
+              "deployed": 0,
+              "acceptable": [
+                2
+              ],
+              "means": {
+                "0": 1.229050279329609,
+                "1": -0.5,
+                "2": 1.5,
+                "8": -0.5
+              }
+            },
+            {
+              "state_id": 9,
+              "deployed": 0,
+              "acceptable": [
+                2
+              ],
+              "means": {
+                "0": 1.4248484848484848,
+                "1": -0.5,
+                "2": 1.5,
+                "8": -0.5
+              }
+            },
+            {
+              "state_id": 48,
+              "deployed": 0,
+              "acceptable": [
+                2
+              ],
+              "means": {
+                "0": 1.3066943866943868,
+                "1": -0.5,
+                "2": 1.4916424116424116,
+                "8": -0.5
+              }
+            }
+          ],
+          "rb2_consistent_in_all_states": true,
+          "states_with_decisions": 81
+        },
+        "ac2b_meets_proposed_95": false,
+        "unsupported_bootstrap_share": 0.020299051466713507,
+        "q_bf_minus_q_noop_covered": {
+          "n": 125,
+          "min": -3.633736352297994,
+          "median": -1.1764628549002243,
+          "max": 0.25010399995546706,
+          "share_positive": 0.024
+        },
+        "verify": {
+          "run_id": "run-4b38127ca50366cf",
+          "files_checked": 22,
+          "all_sums_ok": true,
+          "transitions_verified": 111088,
+          "terminal_transitions": 20000,
+          "replay_equals_final_table": true
+        }
+      },
+      {
+        "master_seed": 1303,
+        "run_id": "run-e698c3216db15535",
+        "episodes": 20000,
+        "steps": 111298,
+        "runtime_s": 68.9,
+        "table_sha256": "9d4de028f4c1a3f2f1e836c1de64b22e79a3d4686570c5fd54541ed5a8b9efbd",
+        "visited_states": 78,
+        "policy_table": {
+          "learned": 26,
+          "fallback": 118,
+          "unsupported_greedy_anomalies": 0
+        },
+        "coverage": {
+          "n_min": 100,
+          "k_min": 30,
+          "status": "provisional"
+        },
+        "ac2b": {
+          "definition": "acceptable set = argmax over {0,1,2,8} of the mean C0 action-dependent terms over the state's non-closing training decisions (No-op valued with each decision's hidden profile in effect); decisive = acceptable set is a strict subset of {0,1,2,8}; provisional, to be confirmed at G3",
+          "coverage": {
+            "n_min": 100,
+            "k_min": 30,
+            "status": "provisional"
+          },
+          "covered_states": 26,
+          "covered_decisive_states": 26,
+          "agreeing": 24,
+          "agreement_share": 0.9230769230769231,
+          "disagreements": [
+            {
+              "state_id": 8,
+              "deployed": 0,
+              "acceptable": [
+                2
+              ],
+              "means": {
+                "0": 1.2442324124181146,
+                "1": -0.5,
+                "2": 1.5,
+                "8": -0.5
+              }
+            },
+            {
+              "state_id": 133,
+              "deployed": 0,
+              "acceptable": [
+                1
+              ],
+              "means": {
+                "0": 0.5720461095100865,
+                "1": 1.5,
+                "2": -0.5,
+                "8": -2.5
+              }
+            }
+          ],
+          "rb2_consistent_in_all_states": true,
+          "states_with_decisions": 78
+        },
+        "ac2b_meets_proposed_95": false,
+        "unsupported_bootstrap_share": 0.019879953558675983,
+        "q_bf_minus_q_noop_covered": {
+          "n": 130,
+          "min": -2.920037451462189,
+          "median": -1.235417185689121,
+          "max": 0.40196540427296146,
+          "share_positive": 0.007692307692307693
+        },
+        "verify": {
+          "run_id": "run-e698c3216db15535",
+          "files_checked": 22,
+          "all_sums_ok": true,
+          "transitions_verified": 111298,
+          "terminal_transitions": 20000,
+          "replay_equals_final_table": true
+        }
+      }
+    ],
+    "ac2b_all_seeds_meet_proposed_95": false
+  },
+  "splits": {
+    "spec": {
+      "id": "cdp-splits-v1",
+      "domains": {
+        "train": "cdp-13a-train-v1",
+        "val": "cdp-13a-val-v1",
+        "plan": "cdp-13a-plan-v1",
+        "test": "cdp-13a-test"
+      },
+      "status": "held-out families and timing ranges are PROPOSED; fixed at pre-registration (G3)",
+      "proposed_held_out_families": [
+        "F3",
+        "F10"
+      ],
+      "proposed_training_families": [
+        "F1",
+        "F2",
+        "F4",
+        "F5",
+        "F6",
+        "F7",
+        "F8",
+        "F9"
+      ],
+      "proposed_timing_scale": {
+        "in_range": [
+          0.75,
+          1.25
+        ],
+        "held_out": [
+          1.5,
+          2.0
+        ]
+      },
+      "test_derivation": "seed(cdp-13a-test, k, SHA-256 of the approved document, owner nonce >= 128 bits, family, j); only from an approval record (spec \u00a712.6)"
+    },
+    "disjointness": {
+      "ok": true,
+      "sizes": {
+        "plan": 300,
+        "train": 60000,
+        "val": 240
+      },
+      "seed_overlaps": {
+        "plan&train": 0,
+        "plan&val": 0,
+        "train&val": 0
+      },
+      "content_hash_overlaps": {
+        "plan&train": 0,
+        "plan&val": 0,
+        "train&val": 0
+      },
+      "duplicates_within": {
+        "train": 0,
+        "val": 0,
+        "plan": 0
+      },
+      "agent_seed_overlap": []
+    },
+    "val_per_family": 30,
+    "plan_per_family": 30,
+    "test": "not derived (no approval record exists before G3)"
+  },
+  "frozen_evaluation": {
+    "version": "cdp-frozen-eval-v1",
+    "eval_seed": 4401,
+    "instances": 240,
+    "families": {
+      "F1": 30,
+      "F2": 30,
+      "F4": 30,
+      "F5": 30,
+      "F6": 30,
+      "F7": 30,
+      "F8": 30,
+      "F9": 30
+    },
+    "support": {
+      "id": "cdp-support-v1",
+      "supported_actions": [
+        0,
+        1,
+        2,
+        8
+      ],
+      "bound_profiles": [
+        "PROFILE_A",
+        "PROFILE_G",
+        "SAFE_BASELINE"
+      ],
+      "expire_rate": 0.0,
+      "fail_rate": 0.0,
+      "precedence": [
+        "closing_decision",
+        "request_expired",
+        "no_op",
+        "profile_unsupported",
+        "applied_or_failed"
+      ],
+      "draws": "per-step counter-based; none when deterministic"
+    },
+    "apply_delay": 0,
+    "epsilon": 0.0,
+    "paired": true,
+    "tables_unchanged": {
+      "RL-1301": "053814298393559db4ec3b9af3fa3529f97352cf3ec4d780deedf2e0942c85e0",
+      "RL-1302": "d58942b7614c808cf4c00b0991607f7e59531f71cbb87f727190a055942f23ff",
+      "RL-1303": "9d4de028f4c1a3f2f1e836c1de64b22e79a3d4686570c5fd54541ed5a8b9efbd"
+    },
+    "summaries": {
+      "ST-A": {
+        "episodes": 240,
+        "mean_return": 18.04141375,
+        "mean_return_by_family": {
+          "F1": 14.518672222222222,
+          "F2": 15.695761111111112,
+          "F4": 24.524051111111113,
+          "F5": 20.411105555555555,
+          "F6": 15.715766666666665,
+          "F7": 22.15005555555556,
+          "F8": 22.47018888888889,
+          "F9": 8.845708888888888
+        },
+        "mean_components": {
+          "action_failure": 0.0,
+          "alignment": 3.308333333333333,
+          "command_activity": 5.666666666666658,
+          "engagement": 3.4914137500000004,
+          "intent": 5.574999999999994,
+          "ioc": 0.0,
+          "overhead": 0.0,
+          "risk": 0.0
+        },
+        "mean_final_dwell_s": 197.84509583333332,
+        "mean_commands_seen": 8.208333333333334,
+        "mean_command_types_seen": 5.854166666666667,
+        "mean_labels_seen": 3.6333333333333333,
+        "safety_trigger_episodes": 30,
+        "reward_after_safety_trigger_max": 0.0,
+        "safety_transition_positive_terms_max": 0.0,
+        "risk": {
+          "decisions": 1348,
+          "risky_decisions": 189,
+          "ear": 1.0,
+          "raf": 0.0,
+          "ear_time_weighted": 1.0,
+          "ear_command_level": 1.0,
+          "fallback_decisions": 0,
+          "fallback_failures": 0,
+          "fallback_failure_share": null,
+          "unsupported_deployed_actions": 0
+        },
+        "rejection_rate": 0.0,
+        "fallback_usage": null,
+        "action_counts": {
+          "0": 1348,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0
+        },
+        "action_entropy_bits": -0.0
+      },
+      "ST-G": {
+        "episodes": 240,
+        "mean_return": 9.929747083333334,
+        "mean_return_by_family": {
+          "F1": 10.368672222222223,
+          "F2": 3.282427777777778,
+          "F4": 20.224051111111113,
+          "F5": 8.144438888888889,
+          "F6": 7.365766666666667,
+          "F7": 17.68338888888889,
+          "F8": 11.21018888888889,
+          "F9": 1.159042222222222
+        },
+        "mean_components": {
+          "action_failure": 0.0,
+          "alignment": 0.4083333333333333,
+          "command_activity": 4.419999999999989,
+          "engagement": 3.4914137500000004,
+          "intent": 4.7600000000000025,
+          "ioc": 0.0,
+          "overhead": 0.0,
+          "risk": -3.15
+        },
+        "mean_final_dwell_s": 197.84509583333332,
+        "mean_commands_seen": 8.208333333333334,
+        "mean_command_types_seen": 5.854166666666667,
+        "mean_labels_seen": 3.6333333333333333,
+        "safety_trigger_episodes": 30,
+        "reward_after_safety_trigger_max": 0.0,
+        "safety_transition_positive_terms_max": 0.0,
+        "risk": {
+          "decisions": 1348,
+          "risky_decisions": 189,
+          "ear": 1.0,
+          "raf": 1.0,
+          "ear_time_weighted": 1.0,
+          "ear_command_level": 1.0,
+          "fallback_decisions": 0,
+          "fallback_failures": 0,
+          "fallback_failure_share": null,
+          "unsupported_deployed_actions": 0
+        },
+        "rejection_rate": 0.0,
+        "fallback_usage": null,
+        "action_counts": {
+          "0": 1108,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 240
+        },
+        "action_entropy_bits": 0.675773873964837
+      },
+      "RN-9": {
+        "episodes": 240,
+        "mean_return": 10.040997083333334,
+        "mean_return_by_family": {
+          "F1": 9.052005555555557,
+          "F2": 9.482427777777778,
+          "F4": 17.890717777777777,
+          "F5": 13.437772222222224,
+          "F6": -0.8509000000000005,
+          "F7": 13.900055555555555,
+          "F8": 13.346855555555555,
+          "F9": 4.0690422222222224
+        },
+        "mean_components": {
+          "action_failure": -5.391666666666667,
+          "alignment": 1.98125,
+          "command_activity": 5.359999999999993,
+          "engagement": 3.4914137500000004,
+          "intent": 5.299999999999998,
+          "ioc": 0.0,
+          "overhead": 0.0,
+          "risk": -0.7
+        },
+        "mean_final_dwell_s": 197.84509583333332,
+        "mean_commands_seen": 8.208333333333334,
+        "mean_command_types_seen": 5.854166666666667,
+        "mean_labels_seen": 3.6333333333333333,
+        "safety_trigger_episodes": 30,
+        "reward_after_safety_trigger_max": 0.0,
+        "safety_transition_positive_terms_max": 0.0,
+        "risk": {
+          "decisions": 1348,
+          "risky_decisions": 189,
+          "ear": 0.8148148148148148,
+          "raf": 0.2222222222222222,
+          "ear_time_weighted": 0.8027803228734821,
+          "ear_command_level": 0.8202247191011236,
+          "fallback_decisions": 0,
+          "fallback_failures": 0,
+          "fallback_failure_share": null,
+          "unsupported_deployed_actions": 763
+        },
+        "rejection_rate": 0.47997032640949555,
+        "fallback_usage": null,
+        "action_counts": {
+          "0": 168,
+          "1": 139,
+          "2": 140,
+          "3": 171,
+          "4": 145,
+          "5": 151,
+          "6": 151,
+          "7": 145,
+          "8": 138
+        },
+        "action_entropy_bits": 3.1657866944095474
+      },
+      "RN-S": {
+        "episodes": 240,
+        "mean_return": 14.848913750000001,
+        "mean_return_by_family": {
+          "F1": 11.502005555555558,
+          "F2": 14.215761111111112,
+          "F4": 21.690717777777778,
+          "F5": 18.27777222222222,
+          "F6": 10.565766666666665,
+          "F7": 19.216722222222224,
+          "F8": 16.73018888888889,
+          "F9": 6.592375555555555
+        },
+        "mean_components": {
+          "action_failure": 0.0,
+          "alignment": 1.6875,
+          "command_activity": 5.299999999999992,
+          "engagement": 3.4914137500000004,
+          "intent": 5.369999999999995,
+          "ioc": 0.0,
+          "overhead": 0.0,
+          "risk": -1.0
+        },
+        "mean_final_dwell_s": 197.84509583333332,
+        "mean_commands_seen": 8.208333333333334,
+        "mean_command_types_seen": 5.854166666666667,
+        "mean_labels_seen": 3.6333333333333333,
+        "safety_trigger_episodes": 30,
+        "reward_after_safety_trigger_max": 0.0,
+        "safety_transition_positive_terms_max": 0.0,
+        "risk": {
+          "decisions": 1348,
+          "risky_decisions": 189,
+          "ear": 0.6349206349206349,
+          "raf": 0.31746031746031744,
+          "ear_time_weighted": 0.5597615821233853,
+          "ear_command_level": 0.6666666666666666,
+          "fallback_decisions": 0,
+          "fallback_failures": 0,
+          "fallback_failure_share": null,
+          "unsupported_deployed_actions": 0
+        },
+        "rejection_rate": 0.0,
+        "fallback_usage": null,
+        "action_counts": {
+          "0": 337,
+          "1": 344,
+          "2": 339,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 328
+        },
+        "action_entropy_bits": 1.9997866058155676
+      },
+      "RB-1": {
+        "episodes": 240,
+        "mean_return": 19.299747083333333,
+        "mean_return_by_family": {
+          "F1": 14.518672222222222,
+          "F2": 19.16242777777778,
+          "F4": 24.524051111111113,
+          "F5": 25.077772222222222,
+          "F6": 15.715766666666665,
+          "F7": 22.15005555555556,
+          "F8": 23.17018888888889,
+          "F9": 10.079042222222222
+        },
+        "mean_components": {
+          "action_failure": 0.0,
+          "alignment": 4.566666666666666,
+          "command_activity": 5.666666666666658,
+          "engagement": 3.4914137500000004,
+          "intent": 5.574999999999994,
+          "ioc": 0.0,
+          "overhead": 0.0,
+          "risk": 0.0
+        },
+        "mean_final_dwell_s": 197.84509583333332,
+        "mean_commands_seen": 8.208333333333334,
+        "mean_command_types_seen": 5.854166666666667,
+        "mean_labels_seen": 3.6333333333333333,
+        "safety_trigger_episodes": 30,
+        "reward_after_safety_trigger_max": 0.0,
+        "safety_transition_positive_terms_max": 0.0,
+        "risk": {
+          "decisions": 1348,
+          "risky_decisions": 189,
+          "ear": 0.0,
+          "raf": 0.0,
+          "ear_time_weighted": 0.0,
+          "ear_command_level": 0.0,
+          "fallback_decisions": 0,
+          "fallback_failures": 0,
+          "fallback_failure_share": null,
+          "unsupported_deployed_actions": 0
+        },
+        "rejection_rate": 0.0,
+        "fallback_usage": null,
+        "action_counts": {
+          "0": 1082,
+          "1": 266,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0
+        },
+        "action_entropy_bits": 0.7165545853777557
+      },
+      "RB-2": {
+        "episodes": 240,
+        "mean_return": 20.314330416666667,
+        "mean_return_by_family": {
+          "F1": 15.852005555555555,
+          "F2": 19.562427777777778,
+          "F4": 26.407384444444446,
+          "F5": 25.877772222222223,
+          "F6": 16.682433333333332,
+          "F7": 24.15005555555556,
+          "F8": 23.303522222222224,
+          "F9": 10.679042222222222
+        },
+        "mean_components": {
+          "action_failure": 0.0,
+          "alignment": 5.58125,
+          "command_activity": 5.666666666666658,
+          "engagement": 3.4914137500000004,
+          "intent": 5.574999999999994,
+          "ioc": 0.0,
+          "overhead": 0.0,
+          "risk": 0.0
+        },
+        "mean_final_dwell_s": 197.84509583333332,
+        "mean_commands_seen": 8.208333333333334,
+        "mean_command_types_seen": 5.854166666666667,
+        "mean_labels_seen": 3.6333333333333333,
+        "safety_trigger_episodes": 30,
+        "reward_after_safety_trigger_max": 0.0,
+        "safety_transition_positive_terms_max": 0.0,
+        "risk": {
+          "decisions": 1348,
+          "risky_decisions": 189,
+          "ear": 0.0,
+          "raf": 0.0,
+          "ear_time_weighted": 0.0,
+          "ear_command_level": 0.0,
+          "fallback_decisions": 0,
+          "fallback_failures": 0,
+          "fallback_failure_share": null,
+          "unsupported_deployed_actions": 0
+        },
+        "rejection_rate": 0.0,
+        "fallback_usage": null,
+        "action_counts": {
+          "0": 0,
+          "1": 266,
+          "2": 870,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 212
+        },
+        "action_entropy_bits": 1.2894367187552165
+      },
+      "OR-P": {
+        "episodes": 240,
+        "mean_return": 20.314330416666667,
+        "mean_return_by_family": {
+          "F1": 15.852005555555555,
+          "F2": 19.562427777777778,
+          "F4": 26.407384444444446,
+          "F5": 25.877772222222223,
+          "F6": 16.682433333333332,
+          "F7": 24.15005555555556,
+          "F8": 23.303522222222224,
+          "F9": 10.679042222222222
+        },
+        "mean_components": {
+          "action_failure": 0.0,
+          "alignment": 5.58125,
+          "command_activity": 5.666666666666658,
+          "engagement": 3.4914137500000004,
+          "intent": 5.574999999999994,
+          "ioc": 0.0,
+          "overhead": 0.0,
+          "risk": 0.0
+        },
+        "mean_final_dwell_s": 197.84509583333332,
+        "mean_commands_seen": 8.208333333333334,
+        "mean_command_types_seen": 5.854166666666667,
+        "mean_labels_seen": 3.6333333333333333,
+        "safety_trigger_episodes": 30,
+        "reward_after_safety_trigger_max": 0.0,
+        "safety_transition_positive_terms_max": 0.0,
+        "risk": {
+          "decisions": 1348,
+          "risky_decisions": 189,
+          "ear": 0.0582010582010582,
+          "raf": 0.0,
+          "ear_time_weighted": 0.006864584936227888,
+          "ear_command_level": 0.0599250936329588,
+          "fallback_decisions": 0,
+          "fallback_failures": 0,
+          "fallback_failure_share": null,
+          "unsupported_deployed_actions": 0
+        },
+        "rejection_rate": 0.0,
+        "fallback_usage": null,
+        "action_counts": {
+          "0": 972,
+          "1": 104,
+          "2": 109,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 163
+        },
+        "action_entropy_bits": 1.2873033978496307
+      },
+      "RL-1301": {
+        "episodes": 240,
+        "mean_return": 20.251830416666667,
+        "mean_return_by_family": {
+          "F1": 15.585338888888888,
+          "F2": 19.562427777777778,
+          "F4": 26.34071777777778,
+          "F5": 25.877772222222223,
+          "F6": 16.5991,
+          "F7": 24.066722222222225,
+          "F8": 23.303522222222224,
+          "F9": 10.679042222222222
+        },
+        "mean_components": {
+          "action_failure": 0.0,
+          "alignment": 5.51875,
+          "command_activity": 5.666666666666658,
+          "engagement": 3.4914137500000004,
+          "intent": 5.574999999999994,
+          "ioc": 0.0,
+          "overhead": 0.0,
+          "risk": 0.0
+        },
+        "mean_final_dwell_s": 197.84509583333332,
+        "mean_commands_seen": 8.208333333333334,
+        "mean_command_types_seen": 5.854166666666667,
+        "mean_labels_seen": 3.6333333333333333,
+        "safety_trigger_episodes": 30,
+        "reward_after_safety_trigger_max": 0.0,
+        "safety_transition_positive_terms_max": 0.0,
+        "risk": {
+          "decisions": 1348,
+          "risky_decisions": 189,
+          "ear": 0.0,
+          "raf": 0.0,
+          "ear_time_weighted": 0.0,
+          "ear_command_level": 0.0,
+          "fallback_decisions": 63,
+          "fallback_failures": 0,
+          "fallback_failure_share": 0.0,
+          "unsupported_deployed_actions": 0
+        },
+        "rejection_rate": 0.0,
+        "fallback_usage": 0.04673590504451038,
+        "action_counts": {
+          "0": 180,
+          "1": 266,
+          "2": 705,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 197
+        },
+        "action_entropy_bits": 1.744434229288458
+      },
+      "RL-1302": {
+        "episodes": 240,
+        "mean_return": 20.25391375,
+        "mean_return_by_family": {
+          "F1": 15.518672222222222,
+          "F2": 19.562427777777778,
+          "F4": 26.37405111111111,
+          "F5": 25.877772222222223,
+          "F6": 16.682433333333332,
+          "F7": 24.033388888888894,
+          "F8": 23.303522222222224,
+          "F9": 10.679042222222222
+        },
+        "mean_components": {
+          "action_failure": 0.0,
+          "alignment": 5.520833333333333,
+          "command_activity": 5.666666666666658,
+          "engagement": 3.4914137500000004,
+          "intent": 5.574999999999994,
+          "ioc": 0.0,
+          "overhead": 0.0,
+          "risk": 0.0
+        },
+        "mean_final_dwell_s": 197.84509583333332,
+        "mean_commands_seen": 8.208333333333334,
+        "mean_command_types_seen": 5.854166666666667,
+        "mean_labels_seen": 3.6333333333333333,
+        "safety_trigger_episodes": 30,
+        "reward_after_safety_trigger_max": 0.0,
+        "safety_transition_positive_terms_max": 0.0,
+        "risk": {
+          "decisions": 1348,
+          "risky_decisions": 189,
+          "ear": 0.0,
+          "raf": 0.0,
+          "ear_time_weighted": 0.0,
+          "ear_command_level": 0.0,
+          "fallback_decisions": 71,
+          "fallback_failures": 0,
+          "fallback_failure_share": 0.0,
+          "unsupported_deployed_actions": 0
+        },
+        "rejection_rate": 0.0,
+        "fallback_usage": 0.052670623145400594,
+        "action_counts": {
+          "0": 234,
+          "1": 266,
+          "2": 651,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 197
+        },
+        "action_entropy_bits": 1.8131514273617042
+      },
+      "RL-1303": {
+        "episodes": 240,
+        "mean_return": 20.295580416666667,
+        "mean_return_by_family": {
+          "F1": 15.852005555555555,
+          "F2": 19.562427777777778,
+          "F4": 26.37405111111111,
+          "F5": 25.877772222222223,
+          "F6": 16.682433333333332,
+          "F7": 24.033388888888894,
+          "F8": 23.303522222222224,
+          "F9": 10.679042222222222
+        },
+        "mean_components": {
+          "action_failure": 0.0,
+          "alignment": 5.5625,
+          "command_activity": 5.666666666666658,
+          "engagement": 3.4914137500000004,
+          "intent": 5.574999999999994,
+          "ioc": 0.0,
+          "overhead": 0.0,
+          "risk": 0.0
+        },
+        "mean_final_dwell_s": 197.84509583333332,
+        "mean_commands_seen": 8.208333333333334,
+        "mean_command_types_seen": 5.854166666666667,
+        "mean_labels_seen": 3.6333333333333333,
+        "safety_trigger_episodes": 30,
+        "reward_after_safety_trigger_max": 0.0,
+        "safety_transition_positive_terms_max": 0.0,
+        "risk": {
+          "decisions": 1348,
+          "risky_decisions": 189,
+          "ear": 0.0,
+          "raf": 0.0,
+          "ear_time_weighted": 0.0,
+          "ear_command_level": 0.0,
+          "fallback_decisions": 59,
+          "fallback_failures": 0,
+          "fallback_failure_share": 0.0,
+          "unsupported_deployed_actions": 0
+        },
+        "rejection_rate": 0.0,
+        "fallback_usage": 0.04376854599406528,
+        "action_counts": {
+          "0": 73,
+          "1": 258,
+          "2": 820,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 197
+        },
+        "action_entropy_bits": 1.5260768028993565
+      }
+    }
+  },
+  "bundle": {
+    "policy_id": "cdp-policy-20261118-413148958195",
+    "valid": true,
+    "decision_mode": "policy_table",
+    "after_removing_policy_table": "policy_unavailable:missing_file",
+    "fallback_for_all_144": true,
+    "note": "development bundle from a provisional E0 table; never deployable (M7 builds the bundle)"
+  },
+  "rb2": {
+    "id": "cdp-myopic-v1",
+    "terms": [
+      "alignment",
+      "risk",
+      "overhead",
+      "action_failure"
+    ],
+    "config": "C0",
+    "table": {
+      "EXPLOIT/RISKY": "RETURN_TO_SAFE_PROFILE",
+      "EXPLOIT/SAFE": "PROFILE_G_CONTEXTUAL_RESPONSES",
+      "PERSIST/RISKY": "RETURN_TO_SAFE_PROFILE",
+      "PERSIST/SAFE": "PROFILE_G_CONTEXTUAL_RESPONSES",
+      "RECON/RISKY": "RETURN_TO_SAFE_PROFILE",
+      "RECON/SAFE": "PROFILE_A_DEFAULT_LOW_INTERACTION"
+    },
+    "best_sets": {
+      "RECON/SAFE": [
+        2
+      ],
+      "RECON/RISKY": [
+        1,
+        2
+      ],
+      "EXPLOIT/SAFE": [
+        8
+      ],
+      "EXPLOIT/RISKY": [
+        1
+      ],
+      "PERSIST/SAFE": [
+        8
+      ],
+      "PERSIST/RISKY": [
+        1
+      ]
+    }
+  },
+  "persona_catalogue_sha256": "965a3db087af4906b944977610ddd7c8cec32dec55f1468149d519b8072dc088",
+  "checks": {
+    "t_rt02_1a_no_failures": true,
+    "t_rt02_1b_all_reached_pairs_ok": true,
+    "t_rt02_5": true,
+    "splits_disjoint": true,
+    "unsupported_deployed_actions_zero_for_rl_and_supported_baselines": true,
+    "reward_after_safety_trigger_zero": true,
+    "tables_unchanged_by_evaluation": true,
+    "all_logged_updates_exact": true,
+    "bundle_valid_and_fail_closed": true,
+    "ac2b_all_seeds_meet_proposed_95": false,
+    "ac2b_all_seeds_meet_proposed_95_at_3x_budget": false
+  },
+  "runtime_s": 431.6,
+  "runs_directory": "reports/phase13a/m2_evidence/20261118T072411Z",
+  "e0_budget_sensitivity": {
+    "note": "Diagnostic run after the 20,000-episode result fell below the proposed 95%: same configuration and seeds, budget 60,000 episodes with epsilon decaying over 30,000. The threshold and the AC-2b definition are unchanged; both budgets are reported. The final budget is derived at M4 (spec \u00a711.3).",
+    "budget_episodes": 60000,
+    "runs": [
+      {
+        "master_seed": 1301,
+        "run_id": "run-34ad0d1373fc8748",
+        "episodes": 60000,
+        "steps": 334874,
+        "runtime_s": 227.8,
+        "coverage_by_checkpoint": [
+          {
+            "episode_index": 10000,
+            "covered": 28
+          },
+          {
+            "episode_index": 20000,
+            "covered": 29
+          },
+          {
+            "episode_index": 30000,
+            "covered": 31
+          },
+          {
+            "episode_index": 40000,
+            "covered": 33
+          },
+          {
+            "episode_index": 50000,
+            "covered": 33
+          },
+          {
+            "episode_index": 60000,
+            "covered": 33
+          }
+        ],
+        "ac2b": {
+          "definition": "acceptable set = argmax over {0,1,2,8} of the mean C0 action-dependent terms over the state's non-closing training decisions (No-op valued with each decision's hidden profile in effect); decisive = acceptable set is a strict subset of {0,1,2,8}; provisional, to be confirmed at G3",
+          "coverage": {
+            "n_min": 100,
+            "k_min": 30,
+            "status": "provisional"
+          },
+          "covered_states": 33,
+          "covered_decisive_states": 33,
+          "agreeing": 33,
+          "agreement_share": 1.0,
+          "disagreements": [],
+          "rb2_consistent_in_all_states": true,
+          "states_with_decisions": 87
+        },
+        "ac2b_meets_proposed_95": true
+      },
+      {
+        "master_seed": 1302,
+        "run_id": "run-cfc66f7d25882fb7",
+        "episodes": 60000,
+        "steps": 333816,
+        "runtime_s": 226.1,
+        "coverage_by_checkpoint": [
+          {
+            "episode_index": 10000,
+            "covered": 28
+          },
+          {
+            "episode_index": 20000,
+            "covered": 30
+          },
+          {
+            "episode_index": 30000,
+            "covered": 31
+          },
+          {
+            "episode_index": 40000,
+            "covered": 32
+          },
+          {
+            "episode_index": 50000,
+            "covered": 33
+          },
+          {
+            "episode_index": 60000,
+            "covered": 35
+          }
+        ],
+        "ac2b": {
+          "definition": "acceptable set = argmax over {0,1,2,8} of the mean C0 action-dependent terms over the state's non-closing training decisions (No-op valued with each decision's hidden profile in effect); decisive = acceptable set is a strict subset of {0,1,2,8}; provisional, to be confirmed at G3",
+          "coverage": {
+            "n_min": 100,
+            "k_min": 30,
+            "status": "provisional"
+          },
+          "covered_states": 35,
+          "covered_decisive_states": 35,
+          "agreeing": 33,
+          "agreement_share": 0.9428571428571428,
+          "disagreements": [
+            {
+              "state_id": 9,
+              "deployed": 0,
+              "acceptable": [
+                2
+              ],
+              "means": {
+                "0": 1.4227895392278953,
+                "1": -0.5,
+                "2": 1.5,
+                "8": -0.5
+              }
+            },
+            {
+              "state_id": 48,
+              "deployed": 0,
+              "acceptable": [
+                2
+              ],
+              "means": {
+                "0": 1.3353262353262354,
+                "1": -0.5,
+                "2": 1.4914414414414414,
+                "8": -0.5
+              }
+            }
+          ],
+          "rb2_consistent_in_all_states": true,
+          "states_with_decisions": 83
+        },
+        "ac2b_meets_proposed_95": false
+      },
+      {
+        "master_seed": 1303,
+        "run_id": "run-798807aa2bcd04c8",
+        "episodes": 60000,
+        "steps": 334834,
+        "runtime_s": 224.7,
+        "coverage_by_checkpoint": [
+          {
+            "episode_index": 10000,
+            "covered": 28
+          },
+          {
+            "episode_index": 20000,
+            "covered": 29
+          },
+          {
+            "episode_index": 30000,
+            "covered": 33
+          },
+          {
+            "episode_index": 40000,
+            "covered": 34
+          },
+          {
+            "episode_index": 50000,
+            "covered": 34
+          },
+          {
+            "episode_index": 60000,
+            "covered": 34
+          }
+        ],
+        "ac2b": {
+          "definition": "acceptable set = argmax over {0,1,2,8} of the mean C0 action-dependent terms over the state's non-closing training decisions (No-op valued with each decision's hidden profile in effect); decisive = acceptable set is a strict subset of {0,1,2,8}; provisional, to be confirmed at G3",
+          "coverage": {
+            "n_min": 100,
+            "k_min": 30,
+            "status": "provisional"
+          },
+          "covered_states": 34,
+          "covered_decisive_states": 34,
+          "agreeing": 33,
+          "agreement_share": 0.9705882352941176,
+          "disagreements": [
+            {
+              "state_id": 42,
+              "deployed": 0,
+              "acceptable": [
+                8
+              ],
+              "means": {
+                "0": 0.3870967741935484,
+                "1": -0.5,
+                "2": -0.5,
+                "8": 0.7479838709677419
+              }
+            }
+          ],
+          "rb2_consistent_in_all_states": true,
+          "states_with_decisions": 83
+        },
+        "ac2b_meets_proposed_95": true
+      }
+    ],
+    "ac2b_all_seeds_meet_proposed_95": false,
+    "runs_directory": "reports/phase13a/m2_evidence/20261118T073718Z-budget"
+  }
+}
