@@ -1,0 +1,30 @@
+# Audit F-02 (D-034): the only component with firewall rights. Fixed operations over a protected Unix socket.
+# Install: sudo deploy/firewall-executor/install.sh
+[Unit]
+Description=CDP firewall executor (fixed block/unblock of sources at Cowrie's published SSH port)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I /usr/local/lib/cdp/cdp_firewall_executor.py --socket /run/cdp-firewall/executor.sock --group cdp-firewall --audit /var/log/cdp-firewall/executor.jsonl
+RuntimeDirectory=cdp-firewall
+RuntimeDirectoryMode=0755
+LogsDirectory=cdp-firewall
+Restart=on-failure
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW CAP_CHOWN
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=no
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET AF_INET6
+SystemCallArchitectures=native
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target

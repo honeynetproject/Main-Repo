@@ -3,7 +3,7 @@
 **Project:** Autonomous Cyber Deception Platform Using Reinforcement Learning for Adaptive Honeynet Orchestration  
 **Document status:** Project context baseline  
 **Prepared:** 5 November 2026  
-**Primary implementation reference:** `docs/IMPLEMENTATION_PLAYBOOK.docx`
+**Primary implementation reference:** `docs/Autonomous_Cyber_Deception_Full_Implementation_Playbook.docx` (corrected 2026-11-19, audit F-26; the earlier name `docs/IMPLEMENTATION_PLAYBOOK.docx` never existed)
 
 ## 1. Project overview
 
@@ -109,7 +109,7 @@ The project repository is maintained at `~/projects/Main-Repo` on the Ubuntu VM.
 
 The user has completed the Cowrie deployment and controlled-session capture work for Phases 5 and 6 and reports that the test sessions were recorded. Captured telemetry includes Cowrie session connection, login, command-input, and session-close events. The normalizer must still verify event names and available fields against the actual captured fixtures and pinned Cowrie image/version; do not rely only on this summary.
 
-Phase 7—Event Normalizer and Session Manager—is the next implementation phase described by this documentation set.
+*Status update 2026-11-19 (audit remediation, D-168 to D-185):* Phases 7–13 are implemented; Phase 13A (offline RL training) is committed in progress (M1–M4, G3 pending). The audit remediation wired the live vertical slice (`ai_core/orchestrator`, `ai_core/service.py`), added the read API, the controller service, the Safety Guard with the firewall executor, STIX/PDF reports and the Streamlit dashboard, and fixed the audited defects. All phases are paused by the owner. Current state and how to run it: `README.md`, `docs/RUNBOOK.md`, `docs/phases/AUDIT_REMEDIATION_REPORT.md`.
 
 ## 8. Engineering and security principles
 

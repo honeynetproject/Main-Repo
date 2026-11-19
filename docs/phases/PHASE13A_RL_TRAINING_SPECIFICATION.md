@@ -1,12 +1,12 @@
 # Phase 13A Specification — Offline Reinforcement Learning Training, Policy Optimization, and Evaluation
 
 **Project:** Autonomous Cyber Deception Platform Using Reinforcement Learning for Adaptive Honeynet Orchestration
-**Phase:** 13A, an inserted phase between Phase 13 and the playbook's Phase 14. The label is *proposed* (RT-01) and not yet approved.
+**Phase:** 13A, an inserted phase between Phase 13 and the playbook's Phase 14 (approved as RT-01 = D-136).
 **Proposed branch:** `phase13a-rl-training`
-**Base:** the commit that contains the Phase 13 second pass (Phase 13 report decision READY, 2026-11-17). It is not committed at the time of writing.
-**Status:** **PROPOSED — NOT APPROVED.** Specification only. Implementation and training both need the project owner's explicit authorization.
+**Base:** `071a254`, the commit that contains the Phase 13 second pass (Phase 13 report decision READY, 2026-11-17). The 13A work through M4 is committed as `3bcddc0` (2026-11-19).
+**Status:** **Approved and in progress** (D-136 to D-167; M1–M4 done, G2 passed, G3 pending the owner). Paused by the owner on 2026-11-19 during the audit remediation (D-168 to D-185).
 **Revision:** 4 (2026-11-17), amended after the independent verification of revision 3; G2 amendments A1–A2 (approved 2026-11-18, D-160, D-161) and A3 (owner decisions D-155 to D-159); **gate G2 passed 2026-11-18 (D-162)**; final-verification clarifications D-163. Revision history is in §22.
-**Proposed decisions:** `docs/phases/PHASE13A_PROPOSED_DECISIONS.md` (RT-01 to RT-14). None of them is in `docs/DECISIONS.md`.
+**Decisions:** `docs/phases/PHASE13A_PROPOSED_DECISIONS.md` (RT-01 to RT-14) were recorded in `docs/DECISIONS.md` as D-136 to D-149 (2026-11-17); later 13A decisions are D-150 to D-167.
 
 ---
 

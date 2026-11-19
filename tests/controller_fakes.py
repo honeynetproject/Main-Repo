@@ -123,7 +123,7 @@ class FakeExtensionServer:
     ``live`` and ``entries`` model the extension registry; ``next_status`` forces one status code on
     the next POST; ``read_back`` forces the profile reported by GET; ``delay_s`` delays every answer."""
 
-    def __init__(self, token=FAKE_TOKEN, *, hook_ok=True, instance_id="ext-1", extension_version="cdp-cowrie-ext-v1"):
+    def __init__(self, token=FAKE_TOKEN, *, hook_ok=True, instance_id="ext-1", extension_version="cdp-cowrie-ext-v2"):
         self.token, self.hook_ok, self.instance_id, self.extension_version = token, hook_ok, instance_id, extension_version
         self.live = set()
         self.entries = {}

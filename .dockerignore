@@ -47,6 +47,8 @@ docs/
 commands.txt
 README*.md
 
-# Not needed inside images
+# Not needed inside images (except the frozen live policy and the guard triggers, D-178/D-174)
 tests/
 deploy/
+!deploy/policy/
+!deploy/safety/

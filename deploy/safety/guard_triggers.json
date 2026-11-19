@@ -1,0 +1,13 @@
+{
+  "version": "cdp-guard-triggers-v1",
+  "comment": "D-185 (2026-11-19): explicit, provisional containment triggers for the isolated lab. Change only with a dated DECISIONS.md entry.",
+  "triggers": {
+    "port_forward": {"enabled": true},
+    "connection_flood": {"count": 30, "window_s": 60},
+    "command_flood": {"per_minute": 600},
+    "blocklist": []
+  },
+  "attacker_networks": ["10.77.10.0/24"],
+  "protected": ["10.77.10.1/32", "10.77.10.10/32", "10.77.20.0/24", "172.28.0.0/24", "192.168.23.0/24", "127.0.0.0/8"],
+  "verify_timeout_s": 5
+}

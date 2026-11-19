@@ -129,10 +129,12 @@ def test_ip_is_never_a_session_key(conn):
     assert conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
 
 
-def test_downloads_unknown_not_invented(conn):
+def test_downloads_are_counted_only_from_verified_download_events(conn):
+    # D-169 (2026-11-19, audit F-12) replaces the Phase 7 "unknown, not invented" placeholder now that the
+    # Cowrie 3.1.5 event id is verified: typing a download command is never a download by itself.
     ingest_dicts(conn, [cmd("A", "2026-11-04T10:00:01.000000Z", "wget http://x/y")])
     s = get_session(conn, "A")
-    assert s["has_downloads"] is None and s["download_count"] is None
+    assert s["has_downloads"] == 0 and s["download_count"] == 0
 
 
 def test_restart_reconstructs_same_snapshot_without_duplicates(tmp_path):

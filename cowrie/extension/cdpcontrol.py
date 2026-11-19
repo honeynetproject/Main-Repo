@@ -23,6 +23,7 @@ overridden by ``COWRIE_OUTPUT_CDPCONTROL_<OPTION>``):
     listen_endpoints = tcp:2224:interface=172.28.0.10
     templates_path = cdp/templates/profile_g
     token =            ; set through COWRIE_OUTPUT_CDPCONTROL_TOKEN (>= 32 characters)
+    guard_token =      ; optional, COWRIE_OUTPUT_CDPCONTROL_GUARD_TOKEN: Safety Guard disconnect only (D-175)
 """
 from __future__ import annotations
 
@@ -76,8 +77,16 @@ class Output(cowrie.core.output.Output):
         except core.TemplateError as e:
             self._log.error("cdpcontrol: templates rejected, hook not installed: {err}", err=str(e))
             templates = None
-        self.state = control_http.ControlState(registry=self.registry, token=token, deny=core.PINNED_SAFE_BASELINE_DENY,
-                                               templates=templates or {}, info=info, clock=time.monotonic)
+        guard_token = CowrieConfig.get(SECTION, "guard_token", fallback="") or None
+        try:
+            self.state = control_http.ControlState(registry=self.registry, token=token,
+                                                   deny=core.PINNED_SAFE_BASELINE_DENY, templates=templates or {},
+                                                   info=info, clock=time.monotonic, guard_token=guard_token)
+        except core.ExtensionError as e:      # D-175: an unusable guard token disables only the guard routes
+            self._log.error("cdpcontrol: guard token rejected, guard routes disabled: {err}", err=str(e))
+            self.state = control_http.ControlState(registry=self.registry, token=token,
+                                                   deny=core.PINNED_SAFE_BASELINE_DENY, templates=templates or {},
+                                                   info=info, clock=time.monotonic)
         if templates is not None:
             self._install_hook()
         listen = CowrieConfig.get(SECTION, "listen_endpoints", fallback="tcp:2224:interface=127.0.0.1")

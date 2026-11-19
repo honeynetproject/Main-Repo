@@ -50,10 +50,14 @@ class MemoryAuditSink:
 
 
 class JsonlAuditSink:
-    """Appends one JSON line per record to a file; never reads or rewrites it."""
+    """Appends one JSON line per record to a file; never reads or rewrites it.
 
-    def __init__(self, path):
+    Each line is flushed and fsynced before ``append`` returns (audit F-10), so an acknowledged
+    record survives a power failure. ``fsync=False`` is for bulk offline use only."""
+
+    def __init__(self, path, *, fsync: bool = True):
         self.path = Path(path)
+        self.fsync = fsync
 
     def append(self, record: Mapping) -> None:
         line = encode_record(record)
@@ -61,3 +65,5 @@ class JsonlAuditSink:
         with open(self.path, "a", encoding="ascii") as f:
             f.write(line)
             f.flush()
+            if self.fsync:
+                os.fsync(f.fileno())

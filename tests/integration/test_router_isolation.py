@@ -3,9 +3,9 @@
 * Phase 7 ingestion and session persistence keep working, and are never written to, while the
   classifier is degraded (model unavailable) or completely unavailable (model and rules failing).
 * An active session can be classified repeatedly as its cumulative text grows.
-* Structural decoupling: nothing outside ai_core/classifier imports it; the dashboard, Controller and
-  Safety Guard do not exist yet in this repository (only .gitkeep), so their independence can only be
-  shown by construction - see docs/phases/PHASE9_REPORT.md.
+* Structural decoupling: nothing outside ai_core/classifier imports it except the live pipeline
+  (ai_core/orchestrator, D-173); the dashboard is a read-only API client and the Safety Guard is its own
+  package that never imports the classifier (D-175, D-181).
 """
 import hashlib
 import re
@@ -101,24 +101,32 @@ def test_ingest_cli_does_not_depend_on_the_classifier(monkeypatch, cowrie_fixtur
 def test_no_other_component_imports_the_classifier():
     pattern = re.compile(r"^\s*(import|from)\s+(ai_core\.classifier|ai_core\s+import\s+classifier)", re.M)
     offenders = []
-    for top in ("ai_core", "controller", "dashboard", "deploy", "cowrie"):
+    for top in ("ai_core", "controller", "dashboard", "deploy", "cowrie", "safety_guard"):
         for p in (ROOT / top).rglob("*.py"):
-            if "classifier" in p.relative_to(ROOT).parts:
+            rel = p.relative_to(ROOT).parts
+            if "classifier" in rel or rel[:2] == ("ai_core", "orchestrator"):    # orchestrator: D-173
                 continue
             if pattern.search(p.read_text()):
                 offenders.append(str(p))
     assert offenders == []
     compose = (ROOT / "compose.yaml").read_text()
-    assert "depends_on" not in compose and "healthcheck" not in compose   # no service gated on ai-core/model health
+    assert "depends_on" not in compose                                  # no service gated on ai-core/model health
+    # D-176 (2026-11-19): the only healthcheck is Cowrie's own (control endpoint liveness); nothing depends on it
+    blocks = re.split(r"\n  (?=[a-z][a-z0-9_-]*:\n)", compose.split("\nnetworks:")[0])
+    assert [b.split(":")[0] for b in blocks if "healthcheck" in b] == ["cowrie"]
 
 
-def test_dashboard_and_safety_guard_are_not_implemented_yet():
-    # Recorded so the report cannot over-claim. The dashboard exists only as a placeholder. Phase 13 implemented
-    # the controller *library* in controller/ (no service image, no verified Cowrie adapter; see
-    # docs/CONTROLLER_ACTION_EXECUTION.md); the Safety Guard and containment remain unimplemented everywhere.
-    assert [p.name for p in (ROOT / "dashboard").iterdir()] == [".gitkeep"]
+def test_dashboard_and_safety_guard_keep_their_boundaries():
+    # D-175/D-181 (2026-11-19) replace the Phase 9 "not implemented yet" record: the dashboard is a read-only client
+    # (D-008: no write request, no controller or guard import) and the Safety Guard lives in its own package, so
+    # ai_core/ and controller/ still contain no safety*/containment* module.
+    client = (ROOT / "dashboard/api_client.py").read_text()
+    assert 'method="GET"' in client and not re.search(r"method=\"(POST|PUT|PATCH|DELETE)\"|data=", client)
+    for p in (ROOT / "dashboard").glob("*.py"):
+        assert not re.search(r"^\s*(import|from)\s+(controller|safety_guard|ai_core)", p.read_text(), re.M), p
     for pkg in ("ai_core", "controller"):
         assert not list(ROOT.glob(f"{pkg}/**/safety*")) and not list(ROOT.glob(f"{pkg}/**/containment*"))
+    assert (ROOT / "safety_guard/engine.py").is_file()
 
 
 def test_classifier_package_has_no_action_network_or_storage_capability():

@@ -1,0 +1,17 @@
+# Audit F-14 (D-177): re-apply the Cowrie egress drop at boot, after Docker has created DOCKER-USER.
+# Install: sudo install -m 0755 deploy/egress/cdp-cowrie-egress.sh /usr/local/sbin/cdp-cowrie-egress
+#          sudo install -m 0644 deploy/egress/cdp-cowrie-egress.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now cdp-cowrie-egress.service
+[Unit]
+Description=CDP: drop new outbound connections from the Cowrie honeypot container
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/cdp-cowrie-egress apply
+ExecStop=/usr/local/sbin/cdp-cowrie-egress remove
+
+[Install]
+WantedBy=multi-user.target

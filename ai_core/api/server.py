@@ -1,0 +1,255 @@
+"""AI Core read API (audit F-03, D-044, D-179). Read-only, standard library (``http.server``).
+
+Endpoints (``phase0_contracts/contracts/openapi.yaml``): ``/api/v1/health``, ``/api/v1/status``,
+``/api/v1/sessions`` (``status`` = active | closed | contained | all), ``/api/v1/sessions/{id}``,
+``/api/v1/sessions/{id}/decisions``, ``/api/v1/sessions/{id}/events`` (credentials redacted, F-18),
+``/api/v1/predictions``, ``/api/v1/action-results``, ``/api/v1/containments``, ``/api/v1/reports`` and
+``/api/v1/reports/{report_id}/download?format=pdf|stix``.
+
+Every request opens its own read-only connection (``mode=ro``), so the API never writes the platform database
+and never competes with the single writer (D-042). The server listens only on the container's private networks
+(never published, compose.yaml). ``AI_CORE_API_TOKEN``, when set, is required as a bearer token.
+"""
+from __future__ import annotations
+
+import hmac
+import json
+import logging
+import re
+import sqlite3
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Callable, Optional
+from urllib.parse import parse_qs, urlsplit
+
+from ai_core.persistence.redact import redact_event
+
+log = logging.getLogger("ai_core.api")
+
+API_VERSION = "cdp-ai-core-api-v1"
+SID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
+REPORT_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+MAX_LIMIT = 1000
+
+
+def _ro(path: Path) -> sqlite3.Connection:
+    conn = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True, timeout=5)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def _rows(conn, sql: str, args=()) -> list:
+    return [dict(r) for r in conn.execute(sql, args)]
+
+
+def _json_fields(rows: list, *fields) -> list:
+    for r in rows:
+        for f in fields:
+            if isinstance(r.get(f), str):
+                try:
+                    r[f] = json.loads(r[f])
+                except ValueError:
+                    pass
+    return rows
+
+
+class ApiContext:
+    """What the handler needs: the database paths and a live-status provider (pipeline, router, controller)."""
+
+    def __init__(self, database_path, *, report_dir=None, guard_db_path=None, token: Optional[str] = None,
+                 status_provider: Callable[[], dict] = dict):
+        self.database_path = Path(database_path)
+        self.report_dir = Path(report_dir) if report_dir else None
+        self.guard_db_path = Path(guard_db_path) if guard_db_path else None
+        self.token = token or None
+        self.status_provider = status_provider
+
+    # ---- queries ------------------------------------------------------------------------------------
+    def contained(self) -> dict:
+        """session_id -> latest containment record, from the Safety Guard's own store (read-only)."""
+        if not self.guard_db_path or not self.guard_db_path.is_file():
+            return {}
+        try:
+            with _ro(self.guard_db_path) as g:
+                rows = _rows(g, "SELECT * FROM containment_events ORDER BY seq")
+        except sqlite3.Error:
+            return {}
+        out = {}
+        for r in _json_fields(rows, "detail_json"):
+            if r.get("session_id"):
+                out[r["session_id"]] = r
+        return out
+
+    def summary(self, s: dict, contained: dict) -> dict:
+        status = s["status"]
+        if s["session_id"] in contained and contained[s["session_id"]].get("mode") == "enforce":
+            status = "contained"
+        elif status == "closed" and s.get("closure_reason") == "inferred_timeout":
+            status = "timed_out"
+        return {"session_id": s["session_id"], "source_ip": s.get("source_ip"), "started_at": s.get("started_at_utc"),
+                "ended_at": s.get("closed_at_utc"), "command_count": s.get("command_count") or 0, "status": status,
+                "store_status": s["status"], "closure_reason": s.get("closure_reason"),
+                "last_activity_at": s.get("last_activity_at_utc"), "event_count": s.get("event_count"),
+                "has_downloads": s.get("has_downloads"), "download_count": s.get("download_count")}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "cdp-ai-core"
+    protocol_version = "HTTP/1.1"
+    ctx: ApiContext = None  # set by make_server
+
+    def log_message(self, fmt, *args):  # no request lines with query strings in the logs
+        pass
+
+    def _send(self, status: int, payload, content_type: str = "application/json", extra=None) -> None:
+        data = payload if isinstance(payload, bytes) else json.dumps(payload, sort_keys=True, default=str).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _authorized(self) -> bool:
+        if not self.ctx.token:
+            return True
+        got = self.headers.get("Authorization", "")
+        return hmac.compare_digest(got.encode(), ("Bearer " + self.ctx.token).encode())
+
+    def do_GET(self):  # noqa: C901 - one route per branch
+        if not self._authorized():
+            return self._send(401, {"error": "unauthorized"})
+        url = urlsplit(self.path)
+        q = {k: v[-1] for k, v in parse_qs(url.query).items()}
+        parts = [p for p in url.path.split("/") if p]
+        try:
+            if parts[:2] != ["api", "v1"]:
+                return self._send(404, {"error": "not_found"})
+            route = parts[2:]
+            if route == ["health"]:
+                st = self.ctx.status_provider()
+                mode = st.get("classifier_mode") or "unavailable"
+                return self._send(200, {"status": "ok" if mode == "distilbert" else "degraded",
+                                        "classifier_mode": mode, "api_version": API_VERSION})
+            with _ro(self.ctx.database_path) as conn:
+                return self._route(conn, route, q)
+        except sqlite3.Error as e:
+            log.error("api_db_error category=%s", type(e).__name__)
+            return self._send(503, {"error": "database_unavailable"})
+        except (ValueError, KeyError) as e:
+            return self._send(400, {"error": "bad_request", "detail": type(e).__name__})
+
+    def _limit(self, q) -> int:
+        return max(1, min(MAX_LIMIT, int(q.get("limit", "200"))))
+
+    def _route(self, conn, route, q):  # noqa: C901
+        ctx = self.ctx
+        if route == ["status"]:
+            st = dict(ctx.status_provider())
+            active = conn.execute("SELECT COUNT(*) FROM sessions WHERE status='active'").fetchone()[0]
+            st.update({"active_sessions": active, "ai_core_status": "ok", "api_version": API_VERSION,
+                       "sessions_total": conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0],
+                       "contained_sessions": sum(1 for r in ctx.contained().values() if r.get("mode") == "enforce")})
+            return self._send(200, st)
+        if route == ["sessions"]:
+            want = q.get("status", "all")
+            if want not in ("active", "closed", "contained", "timed_out", "all"):
+                raise ValueError("status")
+            contained = ctx.contained()
+            rows = _rows(conn, "SELECT * FROM sessions ORDER BY COALESCE(last_activity_at_utc, '') DESC LIMIT ?",
+                         (MAX_LIMIT * 10,))
+            items = [ctx.summary(r, contained) for r in rows]
+            if want != "all":
+                items = [i for i in items if i["status"] == want or (want == "closed" and i["store_status"] == "closed")]
+            return self._send(200, {"items": items[: self._limit(q)]})
+        if len(route) >= 2 and route[0] == "sessions":
+            sid = route[1]
+            if not SID_RE.match(sid):
+                raise ValueError("session_id")
+            row = conn.execute("SELECT * FROM sessions WHERE session_id=?", (sid,)).fetchone()
+            if row is None:
+                return self._send(404, {"error": "not_found"})
+            if route[2:] == ["decisions"]:
+                return self._send(200, {"items": self._decisions(conn, sid)})
+            if route[2:] == ["events"]:
+                evs = _rows(conn, "SELECT event_uid, source_event_type, timestamp_utc, raw_event FROM events "
+                                  "WHERE session_id=? ORDER BY timestamp_us, file_seq, byte_offset_start LIMIT ?",
+                            (sid, self._limit(q)))
+                for e in evs:
+                    e["raw_event"] = redact_event(json.loads(e["raw_event"]))
+                return self._send(200, {"items": evs})
+            if route[2:]:
+                return self._send(404, {"error": "not_found"})
+            contained = ctx.contained()
+            detail = ctx.summary(dict(row), contained)
+            detail.update({
+                "full_session": row["full_session"], "full_session_rule": row["full_session_rule"],
+                "commands": [r["command_text"] for r in conn.execute(
+                    "SELECT command_text FROM commands WHERE session_id=? ORDER BY timestamp_us, file_seq, "
+                    "byte_offset_start", (sid,))],
+                "predictions": _json_fields(_rows(conn, "SELECT classification_id, command_count, trigger, method, "
+                                                        "status, predicted_labels, token_count, truncated, created_at "
+                                                        "FROM predictions WHERE session_id=? ORDER BY created_at",
+                                                  (sid,)), "predicted_labels"),
+                "decisions": self._decisions(conn, sid),
+                "containment": contained.get(sid),
+                "report": next(iter(_rows(conn, "SELECT report_id, created_at, content_sha256 FROM reports "
+                                                "WHERE session_id=?", (sid,))), None)})
+            return self._send(200, detail)
+        if route == ["predictions"]:
+            sid = q.get("session_id")
+            sql = "SELECT * FROM predictions" + (" WHERE session_id=?" if sid else "") + " ORDER BY created_at DESC LIMIT ?"
+            rows = _rows(conn, sql, ((sid,) if sid else ()) + (self._limit(q),))
+            return self._send(200, {"items": _json_fields(rows, "predicted_labels", "result_json")})
+        if route == ["action-results"]:
+            rows = _rows(conn, "SELECT * FROM action_results ORDER BY recorded_at DESC LIMIT ?", (self._limit(q),))
+            return self._send(200, {"items": _json_fields(rows, "result_json")})
+        if route == ["containments"]:
+            return self._send(200, {"items": list(ctx.contained().values())})
+        if route == ["reports"]:
+            rows = _rows(conn, "SELECT report_id, session_id, content_sha256, stix_sha256, pdf_sha256, created_at "
+                               "FROM reports ORDER BY created_at DESC LIMIT ?", (self._limit(q),))
+            return self._send(200, {"items": rows})
+        if len(route) == 3 and route[0] == "reports" and route[2] == "download":
+            rid, fmt = route[1], q.get("format")
+            if not REPORT_RE.match(rid) or fmt not in ("pdf", "stix") or ctx.report_dir is None:
+                raise ValueError("report")
+            row = conn.execute("SELECT * FROM reports WHERE report_id=?", (rid,)).fetchone()
+            if row is None:
+                return self._send(404, {"error": "not_found"})
+            path = ctx.report_dir / Path(row["pdf_path" if fmt == "pdf" else "stix_path"]).name
+            if not path.is_file():
+                return self._send(404, {"error": "file_missing"})
+            ctype = "application/pdf" if fmt == "pdf" else "application/stix+json;version=2.1"
+            return self._send(200, path.read_bytes(), ctype,
+                              {"Content-Disposition": f'attachment; filename="{path.name}"'})
+        return self._send(404, {"error": "not_found"})
+
+    def _decisions(self, conn, sid: str) -> list:
+        rows = _rows(conn, "SELECT d.decision_id, d.session_id, d.state_id, d.policy_id, d.table_action, "
+                           "d.selected_action, d.submitted, d.selection_source, d.mode, d.reason_codes, d.created_at, "
+                           "r.status AS result_status, r.result_code, r.result_json FROM rl_decisions d LEFT JOIN "
+                           "action_results r ON r.decision_id = d.decision_id WHERE d.session_id=? ORDER BY d.created_at",
+                     (sid,))
+        for r in _json_fields(rows, "reason_codes", "result_json"):
+            # ActionStatus shape (openapi): an unsubmitted decision has no controller status
+            r["status"] = r["result_status"] or ("not_submitted" if not r["submitted"] else "accepted")
+        return rows
+
+
+def make_server(ctx: ApiContext, host: str = "0.0.0.0", port: int = 8000) -> ThreadingHTTPServer:
+    handler = type("BoundHandler", (Handler,), {"ctx": ctx})
+    srv = ThreadingHTTPServer((host, port), handler)
+    srv.daemon_threads = True
+    return srv
+
+
+def serve_in_thread(ctx: ApiContext, host: str = "0.0.0.0", port: int = 8000):
+    srv = make_server(ctx, host, port)
+    t = threading.Thread(target=srv.serve_forever, name="ai-core-api", daemon=True)
+    t.start()
+    return srv, t

@@ -1,11 +1,24 @@
-"""SQLite persistence for Phase 7. One AI Core writer process owns the DB."""
+"""SQLite persistence for Phase 7. One AI Core writer process owns the DB.
+
+Schema version 2 (audit remediation, D-168..D-170) adds, without touching any version-1 column:
+``sessions.last_activity_us``, ``sessions.commands_total`` and ``sessions.incr_state`` (the
+incremental full_session state, F-22). ``init_schema`` migrates a version-1 database in place with
+``ALTER TABLE ... ADD COLUMN`` only, so a version-1 writer that is still running keeps working.
+
+The database file holds attacker-typed passwords in ``events.raw_event`` (Cowrie login events; the
+raw log stays the evidence source, D-040), so ``connect`` creates it, and tightens an existing file
+it owns, to mode 0600 (F-18). API projections redact credentials (``redact.py``).
+"""
 from __future__ import annotations
 
+import os
 import sqlite3
+import stat
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+DB_FILE_MODE = 0o600
 
 DDL = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -54,7 +67,10 @@ CREATE TABLE IF NOT EXISTS sessions (
     duration_ms           INTEGER,
     has_downloads         INTEGER,
     download_count        INTEGER,
-    is_complete           INTEGER NOT NULL DEFAULT 0
+    is_complete           INTEGER NOT NULL DEFAULT 0,
+    last_activity_us      INTEGER,
+    commands_total        INTEGER,
+    incr_state            TEXT
 );
 
 CREATE TABLE IF NOT EXISTS commands (
@@ -82,6 +98,66 @@ CREATE TABLE IF NOT EXISTS follower_cursors (
     updated_at        TEXT NOT NULL
 );
 
+-- Live pipeline records (schema v2, audit F-01/F-03, D-173). Written only by the AI Core process.
+CREATE TABLE IF NOT EXISTS predictions (
+    classification_id  TEXT PRIMARY KEY,
+    session_id         TEXT NOT NULL,
+    command_count      INTEGER NOT NULL,
+    trigger            TEXT NOT NULL,
+    method             TEXT,
+    status             TEXT,
+    predicted_labels   TEXT NOT NULL,
+    token_count        INTEGER,
+    truncated          INTEGER,
+    result_json        TEXT NOT NULL,
+    created_at         TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_predictions_session ON predictions(session_id, created_at);
+
+CREATE TABLE IF NOT EXISTS rl_decisions (
+    decision_id        TEXT PRIMARY KEY,
+    session_id         TEXT NOT NULL,
+    classification_id  TEXT,
+    state_id           INTEGER NOT NULL,
+    policy_id          TEXT NOT NULL,
+    policy_sha256      TEXT NOT NULL,
+    table_action       INTEGER NOT NULL,
+    selected_action    INTEGER NOT NULL,
+    submitted          INTEGER NOT NULL,
+    selection_source   TEXT NOT NULL,
+    mode               TEXT NOT NULL,
+    reason_codes       TEXT NOT NULL,
+    observation_json   TEXT NOT NULL,
+    created_at         TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_rl_decisions_session ON rl_decisions(session_id, created_at);
+
+CREATE TABLE IF NOT EXISTS action_results (
+    decision_id   TEXT PRIMARY KEY,
+    session_id    TEXT NOT NULL,
+    status        TEXT NOT NULL,
+    result_code   TEXT,
+    result_json   TEXT NOT NULL,
+    recorded_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_action_results_session ON action_results(session_id, recorded_at);
+
+CREATE TABLE IF NOT EXISTS session_finalization (
+    session_id    TEXT PRIMARY KEY,
+    finalized_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS reports (
+    report_id       TEXT PRIMARY KEY,
+    session_id      TEXT NOT NULL UNIQUE,
+    content_sha256  TEXT NOT NULL,
+    stix_path       TEXT NOT NULL,
+    pdf_path        TEXT NOT NULL,
+    stix_sha256     TEXT NOT NULL,
+    pdf_sha256      TEXT NOT NULL,
+    created_at      TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS normalization_errors (
     error_id     INTEGER PRIMARY KEY AUTOINCREMENT,
     log_file_id  TEXT NOT NULL,
@@ -99,8 +175,31 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
+# Columns added after schema version 1, in order: (table, column, declaration).
+_MIGRATIONS_V2 = (("sessions", "last_activity_us", "INTEGER"), ("sessions", "commands_total", "INTEGER"),
+                  ("sessions", "incr_state", "TEXT"))
+
+
+def _secure_file(path: str) -> None:
+    """Create the DB file 0600, or tighten an existing one this user owns (and its WAL/SHM files)."""
+    try:
+        fd = os.open(path, os.O_RDWR | os.O_CREAT, DB_FILE_MODE)
+        os.close(fd)
+    except OSError:
+        return                       # read-only directory or file: sqlite3 reports the real problem
+    for p in (path, path + "-wal", path + "-shm"):
+        try:
+            st = os.stat(p)
+            if st.st_uid == os.getuid() and stat.S_IMODE(st.st_mode) & 0o077:
+                os.chmod(p, DB_FILE_MODE)
+        except OSError:
+            pass
+
+
 def connect(path) -> sqlite3.Connection:
     """Open the DB in autocommit mode; transactions are explicit."""
+    if str(path) != ":memory:":
+        _secure_file(str(path))
     conn = sqlite3.connect(str(path), isolation_level=None, timeout=30)
     conn.row_factory = sqlite3.Row
     if str(path) != ":memory:":
@@ -112,7 +211,13 @@ def connect(path) -> sqlite3.Connection:
 
 def init_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(DDL)
+    for table, column, decl in _MIGRATIONS_V2:
+        have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+        if column not in have:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
     conn.execute("INSERT OR IGNORE INTO meta(key, value) VALUES('schema_version', ?)", (str(SCHEMA_VERSION),))
+    conn.execute("UPDATE meta SET value=? WHERE key='schema_version' AND CAST(value AS INTEGER) < ?",
+                 (str(SCHEMA_VERSION), SCHEMA_VERSION))
 
 
 @contextmanager

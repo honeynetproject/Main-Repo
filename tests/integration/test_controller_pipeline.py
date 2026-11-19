@@ -46,7 +46,8 @@ PROTECTED = {
     "tests/unit/test_simulator.py": "ab8226cac146cb6a0cfa9a7d477f2ecd6b9eea73ab8a42b1fb0d440f2a9bb469",
     "tests/unit/test_phase11_schemas.py": "abacf442e5137e3e13f0e776413440155dce33f466d39d21ede3a87663a4e0d7",
     # D-151 (2026-11-17): revised pin after the guard exemption for ai_core/rl_training/ (was 9764f11f...).
-    "tests/integration/test_phase11_pipeline.py": "2f1d195e2d0ff6031405d9d2aead37438fcae945142c704cbb0f8bb528407329",
+    # D-173 (2026-11-19): revised again after the guard exemption for ai_core/orchestrator/ (was 2f1d195e...).
+    "tests/integration/test_phase11_pipeline.py": "f7d01b98652d2586feac407f4c7f3c1c27817a4ebf46055ed7ecce1ac8466309",
 }
 
 
@@ -275,8 +276,9 @@ def test_controller_package_loads_no_ml_library_and_ai_core_never_imports_it():
     for p in (ROOT / "ai_core").rglob("*.py"):
         assert not re.search(r"^\s*(import|from)\s+controller\b", p.read_text(), re.M), p
     allowed = re.compile(r"^\s*(?:from|import)\s+(ai_core\.rl|ai_core\.observations|\.|controller\.)")
-    stdlib = {"re", "json", "os", "sqlite3", "threading", "time", "uuid", "dataclasses", "datetime", "pathlib", "types",
-              "typing", "__future__", "http", "urllib"}
+    # D-179 (2026-11-19): the controller service adds standard-library modules (argparse, hmac, logging, queue,
+    # signal); the intent is unchanged - standard library only - so the hand-written list became the interpreter's.
+    stdlib = set(sys.stdlib_module_names)
     for p in (ROOT / "controller").glob("*.py"):
         for m in re.finditer(r"^\s*(?:from\s+(\S+)\s+import|import\s+(\S+))", p.read_text(), re.M):
             mod = (m.group(1) or m.group(2)).split(".")[0]

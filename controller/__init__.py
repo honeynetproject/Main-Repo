@@ -9,10 +9,11 @@ this package, and this package never imports the classifier, torch or transforme
 
 Standard library only. No action can carry parameters, run a command, change networking,
 credentials or containment (D-029), and the controller itself never touches Cowrie: it only calls
-the adapter it was constructed with. ``UnverifiedCowrieAdapter`` is the only production adapter in
-Phase 13, because the audit found no verified runtime mechanism in the pinned Cowrie 3.1.5
-deployment (docs/CONTROLLER_ACTION_EXECUTION.md). With it, No-op is applied and every profile
-action is reported ``rejected`` / ``profile_unsupported``, never ``applied``.
+the adapter it was constructed with. Adapters: ``CowrieHttpAdapter`` (verified profiles SAFE_BASELINE, PROFILE_A,
+PROFILE_G through the Cowrie extension ``cdp-cowrie-ext-v2``) and ``UnverifiedCowrieAdapter`` (no mechanism: No-op
+is applied and every profile action is ``rejected`` / ``profile_unsupported``). Audit remediation (2026-11-19):
+``controller.service`` is the REST service (D-179) and ``controller.store`` keeps results and states durable
+(D-172). Containment is not here: it is the separate ``safety_guard`` package (D-175).
 """
 from .adapter import (ADAPTER_PROTOCOL_VERSION, AdapterOutcome, CowrieAdapter,  # noqa: F401
                       UnverifiedCowrieAdapter)

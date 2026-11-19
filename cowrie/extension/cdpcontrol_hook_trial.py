@@ -86,6 +86,61 @@ class RealCowrieHookTests(unittest.TestCase):
         self.assertEqual(errors, [])
 
 
+class RealCowriePathVariantTests(unittest.TestCase):
+    """Audit F-15 (D-171): Cowrie's own resolution maps path variants of the egress commands to the same
+    command classes; under SAFE_BASELINE every one of them must resolve to "command not found"."""
+    VARIANTS = ("./wget", "/usr/bin/../bin/wget", "//usr/bin/wget", "/usr/./bin/curl", "../usr/bin/curl",
+                "/usr//bin/curl", "./nc", "../../bin/nc", "/bin/../bin/netcat", "/usr/bin/./tftp", "./ftpget")
+
+    def setUp(self):
+        if P is None:
+            raise unittest.SkipTest("cowrie is not importable here")
+        from cowrie.shell.fs import HoneyPotFilesystem
+        self.base = P.HoneyPotBaseProtocol
+        self.fs = HoneyPotFilesystem("linux-x64-lsb", "/root")
+
+    def _proto(self, sid):
+        base, fs = self.base, self.fs
+
+        class Proto(base):
+            def __init__(self, transport):
+                self._t = transport
+                self.fs = fs
+
+            def getProtoTransport(self):
+                return self._t
+        return Proto(_Transport(sid))
+
+    def test_path_variants_resolve_to_egress_classes_in_stock_cowrie(self):
+        stock = self._proto("stock0000002")
+        cwd_for = {"./wget": "/usr/bin", "./nc": "/bin", "./ftpget": "/usr/bin", "../usr/bin/curl": "/root",
+                   "../../bin/nc": "/usr/bin"}
+        resolved = [stock.getCommand(v, ["/bin", "/usr/bin"], cwd_for.get(v, "/root")) for v in self.VARIANTS]
+        egress = [v for v, cls in zip(self.VARIANTS, resolved) if core.is_egress_command(cls)]
+        self.assertTrue(egress, "no variant resolved to an egress class; the fixture no longer exercises F-15")
+
+    def test_safe_baseline_denies_every_path_variant(self):
+        reg = core.Registry(instance_id="build", clock=lambda: 0.0)
+        for s in ("safe00000002", "stock0000002"):
+            reg.session_connected(s)
+        reg.apply("safe00000002", "SAFE_BASELINE", None)
+        errors = []
+        original = hook.install(self.base, reg, core.load_templates(templates_dir()), lambda k, s: errors.append(k))
+        self.addCleanup(hook.uninstall, self.base, original)
+        safe, stock = self._proto("safe00000002"), self._proto("stock0000002")
+        cwd_for = {"./wget": "/usr/bin", "./nc": "/bin", "./ftpget": "/usr/bin", "../usr/bin/curl": "/root",
+                   "../../bin/nc": "/usr/bin"}
+        for v in self.VARIANTS:
+            cwd = cwd_for.get(v, "/root")
+            stock_cls = stock.getCommand(v, ["/bin", "/usr/bin"], cwd)
+            got = safe.getCommand(v, ["/bin", "/usr/bin"], cwd)
+            if core.is_egress_command(stock_cls):
+                self.assertIsNone(got, v)
+            self.assertFalse(core.is_egress_command(got), v)
+        self.assertIs(safe.getCommand("ls", ["/bin"], "/root"), self.base.commands["ls"])
+        self.assertEqual(errors, [])
+
+
 class RealPluginHealthTests(unittest.TestCase):
     """Start the real plugin as Cowrie's ``load_plugins`` would (``Output()`` calls ``start()``), with
     the token, a loopback listener and the template path given through Cowrie's environment overrides,
@@ -162,6 +217,6 @@ class RealPluginHealthTests(unittest.TestCase):
         self.assertEqual(type(body["cowrie_version"]), str)
         self.assertLessEqual(set(core.HEALTH_INFO_KEYS), set(body))
         self.assertEqual((body["extension_version"], body["hook_ok"], body["supported_profiles"]),
-                         ("cdp-cowrie-ext-v1", True, ["PROFILE_A", "PROFILE_G", "SAFE_BASELINE"]))
+                         ("cdp-cowrie-ext-v2", True, ["PROFILE_A", "PROFILE_G", "SAFE_BASELINE"]))
         status, _, payload = endpoint_trial.parse((yield self.get_health(None)))
         self.assertEqual((status, payload), (401, None))

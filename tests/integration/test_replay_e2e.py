@@ -118,4 +118,6 @@ def test_phase7_does_not_import_classifier_rl_or_controller():
         text = p.read_text()
         for bad in ("torch", "transformers", "sklearn", "distilbert", "q_learning", "controller"):
             assert not re.search(rf"^\s*(import|from)\s+{bad}", text, re.M), (p, bad)
+        if p.relative_to(ROOT / "ai_core").parts[0] == "orchestrator":
+            continue    # D-173 (2026-11-19): the live pipeline is the one package that calls the classifier
         assert not re.search(r"^\s*(import|from)\s+(ai_core\.classifier|\.+classifier)", text, re.M), p

@@ -18,6 +18,14 @@ No-op and Return-to-safe-profile are accepted for it until the baseline is resto
 
 Nothing here blocks, disconnects or contains anything (D-029): the only operation the controller
 can perform is ``adapter.apply_profile(session_id, profile)``.
+
+Durability and memory (audit F-10, D-172): with a ``store`` (``controller.store.SqliteControllerStore``)
+every final result, each live session's profile state and the adapter instance are persisted and
+reloaded at start-up, so a retried idempotency key is answered from the store after a restart and
+is never applied twice. In memory, the result list is bounded and the key/decision indexes keep only
+entries younger than the replay window (max request age + clock skew + 60 s): an older request is
+``expired`` before it can reach the adapter, so pruning cannot cause a second application. A session
+reported closed is evicted from memory and from the store.
 """
 from __future__ import annotations
 
@@ -80,6 +88,9 @@ PROFILE_SOURCE_RESET = "reset_after_adapter_restart"   # D-129: the adapter back
 DEFAULT_MAX_REQUEST_AGE_S = 60.0      # provisional operational parameter (report section 4)
 DEFAULT_CLOCK_SKEW_S = 5.0
 DEFAULT_ADAPTER_DEADLINE_S = 5.0
+DEFAULT_MAX_RESULTS_IN_MEMORY = 10_000
+MAX_CLOSED_STATES_IN_MEMORY = 1_000
+REPLAY_WINDOW_MARGIN_S = 60.0
 MAX_REASON_CODES = 32
 SAFE_KEY_RE = re.compile(r"^[A-Za-z0-9_.:-]{8,120}$")
 SAFE_UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -191,7 +202,8 @@ class RLController:
                  registry: ActionRegistry = REGISTRY, initial_profile: str = DEFAULT_CONFIG.initial_profile,
                  max_request_age_s: float = DEFAULT_MAX_REQUEST_AGE_S, clock_skew_s: float = DEFAULT_CLOCK_SKEW_S,
                  adapter_deadline_s: float = DEFAULT_ADAPTER_DEADLINE_S,
-                 clock: Callable[[], datetime] = _utc_now):
+                 clock: Callable[[], datetime] = _utc_now, store=None,
+                 max_results_in_memory: int = DEFAULT_MAX_RESULTS_IN_MEMORY):
         adapter = UnverifiedCowrieAdapter() if adapter is None else adapter
         for attr in ("name", "version", "mechanism"):
             if not safe_code(getattr(adapter, attr, None)):
@@ -224,10 +236,16 @@ class RLController:
         self._clock = clock
         self._lock = threading.Lock()
         self._results: List[ActionResult] = []
-        self._by_key: Dict[str, ActionResult] = {}
+        self._max_results = max(1, int(max_results_in_memory))
+        self._by_key: Dict[str, ActionResult] = {}           # insertion-ordered: oldest first
         self._by_decision: Dict[str, ActionResult] = {}
         self._states: Dict[str, SessionProfileState] = {}
+        self._closed_states: Dict[str, SessionProfileState] = {}   # bounded record of recently closed sessions
         self._adapter_instance: Optional[str] = None
+        self._store = store
+        self._replay_window_s = self._max_age + self._skew + REPLAY_WINDOW_MARGIN_S
+        if store is not None:
+            self._load_from_store()
 
     # ---- read side ------------------------------------------------------------------------------
 
@@ -252,11 +270,74 @@ class RLController:
         return tuple(self._results)
 
     def result(self, decision_id: str) -> Optional[ActionResult]:
-        return self._by_decision.get(decision_id)
+        found = self._by_decision.get(decision_id)
+        if found is None and self._store is not None:
+            d = self._store.get_by_decision(decision_id)
+            found = ActionResult(**d) if d else None
+        return found
+
+    # ---- durability (F-10) ---------------------------------------------------------------------
+
+    def _load_from_store(self) -> None:
+        for d in self._store.load_states():
+            try:
+                st = SessionProfileState(**d)
+            except (TypeError, ValueError):
+                continue
+            if st.active_profile in PROFILES and st.last_valid_profile in PROFILES:
+                self._states[st.session_id] = st
+        inst = self._store.get_meta("adapter_instance")
+        self._adapter_instance = inst if safe_code(inst) else None
+
+    def _set_state(self, session_id: str, state: SessionProfileState) -> None:
+        self._states[session_id] = state
+        if self._store is not None:
+            self._store.put_state(state.to_dict())
+
+    def forget_session(self, session_id: str) -> None:
+        """A closed session leaves the live state (memory and store); its last state stays readable in a
+        bounded record of recently closed sessions."""
+        st = self._states.pop(session_id, None)
+        if st is not None:
+            self._closed_states.pop(session_id, None)
+            self._closed_states[session_id] = st
+            while len(self._closed_states) > MAX_CLOSED_STATES_IN_MEMORY:
+                del self._closed_states[next(iter(self._closed_states))]
+        if self._store is not None:
+            self._store.delete_state(session_id)
+
+    def _stored_by_key(self, key: str) -> Optional[ActionResult]:
+        found = self._by_key.get(key)
+        if found is None and self._store is not None:
+            d = self._store.get_by_key(key)
+            found = ActionResult(**d) if d else None
+        return found
+
+    def _decision_seen(self, decision_id: str) -> bool:
+        if decision_id in self._by_decision:
+            return True
+        return self._store is not None and self._store.get_by_decision(decision_id) is not None
+
+    def _prune(self, now: datetime) -> None:
+        for index in (self._by_key, self._by_decision):
+            while index:
+                first = next(iter(index.values()))
+                try:
+                    age = (now - datetime.fromisoformat(first.received_at)).total_seconds()
+                except ValueError:
+                    age = self._replay_window_s + 1
+                if age <= self._replay_window_s:
+                    break
+                del index[next(iter(index))]
+
+    def _remember(self, result: ActionResult) -> None:
+        self._results.append(result)
+        if len(self._results) > self._max_results:
+            del self._results[0]
 
     def profile_state(self, session_id: str) -> SessionProfileState:
-        return self._states.get(session_id) or SessionProfileState(session_id, self._initial_profile,
-                                                                     self._initial_profile, PROFILE_SOURCE_ASSUMED)
+        return (self._states.get(session_id) or self._closed_states.get(session_id)
+                or SessionProfileState(session_id, self._initial_profile, self._initial_profile, PROFILE_SOURCE_ASSUMED))
 
     def describe(self) -> dict:
         return {"controller_version": CONTROLLER_VERSION, "result_schema_version": RESULT_SCHEMA_VERSION,
@@ -284,7 +365,8 @@ class RLController:
         except ActionRequestError as e:
             return self._reject_malformed(request, episode_id, received, str(e))
 
-        stored = self._by_key.get(req.idempotency_key)
+        self._prune(received)
+        stored = self._stored_by_key(req.idempotency_key)
         if stored is not None:
             self.audit.append({"record": "duplicate_request", "controller_version": CONTROLLER_VERSION,
                                "decision_id": req.decision_id, "idempotency_key": req.idempotency_key,
@@ -301,7 +383,7 @@ class RLController:
                     adapter_invoked=False, adapter_name=self.adapter.name, adapter_version=self.adapter.version,
                     adapter_code=None, rollback=None, requested_at=req.requested_at, received_at=_iso(received))
 
-        if req.decision_id in self._by_decision:
+        if self._decision_seen(req.decision_id):
             return self._finish(base, STATUS_REJECTED, CODE_DECISION_ID_REUSED,
                                 "decision_id already used with another idempotency key")
         age = (received - datetime.fromisoformat(req.requested_at)).total_seconds()
@@ -319,6 +401,7 @@ class RLController:
         if status is None:
             return self._finish(base, STATUS_REJECTED, CODE_SESSION_UNKNOWN, "session not found")
         if status == SESSION_CLOSED:
+            self.forget_session(req.session_id)                 # F-10: closed sessions are evicted
             return self._finish(base, STATUS_EXPIRED, CODE_SESSION_CLOSED, "session already closed")
         if status != SESSION_ACTIVE or status not in SESSION_STATUSES:
             return self._finish(base, STATUS_REJECTED, CODE_SESSION_STATUS_INVALID, "unexpected session status")
@@ -390,7 +473,9 @@ class RLController:
             profile_applied=False, profile_changed=False, adapter_invoked=False,
             adapter_name=self.adapter.name, adapter_version=self.adapter.version, adapter_code=None, rollback=None,
             requested_at=None, received_at=_iso(received), completed_at=_iso(self._clock()))
-        self._results.append(result)
+        self._remember(result)
+        if self._store is not None:
+            self._store.put_result(result.to_dict())
         self.audit.append({"record": "action_result", "result": result.to_dict()})
         return result
 
@@ -401,9 +486,11 @@ class RLController:
             request_status = STATUS_ACCEPTED if status in (STATUS_APPLIED, STATUS_FAILED) else status
         result = ActionResult(request_status=request_status, status=status, result_code=code, result_message=message,
                               completed_at=_iso(self._clock()), **base)
-        self._results.append(result)
+        self._remember(result)
         self._by_key[result.idempotency_key] = result
-        self._by_decision[result.decision_id] = result
+        self._by_decision.setdefault(result.decision_id, result)   # a reuse rejection never replaces the original
+        if self._store is not None:
+            self._store.put_result(result.to_dict())
         self.audit.append({"record": "action_result", "result": result.to_dict()})
         return result
 
@@ -426,9 +513,9 @@ class RLController:
         reset = 0
         for sid, st in list(self._states.items()):
             if st.adapter_instance != current:
-                self._states[sid] = SessionProfileState(sid, self._initial_profile, self._initial_profile,
+                self._set_state(sid, SessionProfileState(sid, self._initial_profile, self._initial_profile,
                                                         PROFILE_SOURCE_RESET, False, st.applied_count, st.last_decision_id,
-                                                        now, None, False)
+                                                        now, None, False))
                 reset += 1
         self.audit.append({"record": "adapter_instance_changed", "controller_version": CONTROLLER_VERSION,
                            "previous": previous, "current": current, "reset_sessions": reset, "at": now})
@@ -445,25 +532,27 @@ class RLController:
             if self._adapter_instance is not None and out.instance_id != self._adapter_instance:
                 self._reset_states_after_restart(self._adapter_instance, out.instance_id, now)
                 notes.append(f"adapter_instance_changed={out.instance_id}")
+            if self._adapter_instance != out.instance_id and self._store is not None:
+                self._store.set_meta("adapter_instance", out.instance_id)
             self._adapter_instance = out.instance_id
             state = self.profile_state(sid)
             if state.adapter_instance != out.instance_id:
                 state = replace(state, adapter_instance=out.instance_id)
-                self._states[sid] = state
+                self._set_state(sid, state)
         if out is not None and out.observed_previous is not None and out.observed_previous != state.active_profile:
             # the backend is authoritative about what it held before this call (controller restart, drift)
             notes.append(f"observed_previous={out.observed_previous}")
             state = replace(state, active_profile=out.observed_previous, last_valid_profile=out.observed_previous,
                             source=PROFILE_SOURCE_OBSERVED, uncertain=False, updated_at=now)
-            self._states[sid] = state
+            self._set_state(sid, state)
             base["previous_profile"] = out.observed_previous
         suffix = ("; " + "; ".join(notes)) if notes else ""
         if out is not None and out.ok and (out.observed_profile in (None, profile)):
             changed = profile != state.active_profile
-            self._states[sid] = replace(
+            self._set_state(sid, replace(
                 state, active_profile=profile, last_valid_profile=profile, source=PROFILE_SOURCE_APPLIED,
                 uncertain=False, applied_count=state.applied_count + 1, last_decision_id=base["decision_id"],
-                updated_at=now)
+                updated_at=now))
             code = CODE_PROFILE_APPLIED if changed else CODE_PROFILE_ALREADY_ACTIVE
             message = out.detail if out.detail else ("profile applied" if changed else "profile already active")
             if timed_out:
@@ -472,7 +561,7 @@ class RLController:
                                 profile_applied=True, profile_changed=changed)
         if out is not None and not out.ok and out.code == CODE_SESSION_NOT_FOUND:
             # D-131: the backend no longer holds the session; it ended before the action could apply
-            self._states[sid] = replace(state, closed_at_adapter=True, updated_at=now)
+            self._set_state(sid, replace(state, closed_at_adapter=True, updated_at=now))
             return self._finish(base, STATUS_EXPIRED, CODE_SESSION_NOT_FOUND,
                                 (out.detail or "the adapter backend holds no such live session") + suffix,
                                 request_status=STATUS_ACCEPTED, active_profile=state.active_profile)
@@ -492,14 +581,14 @@ class RLController:
             restore, _, _ = self._call_adapter(state.session_id, state.last_valid_profile, state.active_profile)
             if restore is not None and restore.ok and restore.observed_profile in (None, state.last_valid_profile):
                 rollback = ROLLBACK_RESTORED
-                self._states[state.session_id] = replace(state, active_profile=state.last_valid_profile,
-                                                         uncertain=False, updated_at=now)
+                self._set_state(state.session_id, replace(state, active_profile=state.last_valid_profile,
+                                                         uncertain=False, updated_at=now))
             else:
                 rollback = ROLLBACK_FAILED
-                self._states[state.session_id] = replace(state, active_profile=state.last_valid_profile,
-                                                         uncertain=True, updated_at=now)
+                self._set_state(state.session_id, replace(state, active_profile=state.last_valid_profile,
+                                                         uncertain=True, updated_at=now))
         elif state.session_id not in self._states:
-            self._states[state.session_id] = state
+            self._set_state(state.session_id, state)
         current = self._states[state.session_id]
         return self._finish(base, STATUS_FAILED, code, message + suffix, active_profile=current.active_profile,
                             rollback=rollback)

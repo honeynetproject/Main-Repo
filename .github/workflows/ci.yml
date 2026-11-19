@@ -1,0 +1,70 @@
+# Audit remediation F-24/F-25 (D-184): both test environments, the repository guard tests, the Phase 10 TEST-data
+# boundary (D-150) and the Cowrie extension's twisted.trial suites against the real Cowrie 3.1.5, on every push and
+# pull request. The model artifacts are not in the repository (models/ is git-ignored), so real-model tests skip in CI
+# with a reason; run them on the VM (docs/RUNBOOK.md section 6). A skip is not a pass.
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  stdlib:
+    name: tests (.venv mirror, standard library + pytest)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python -m pip install pytest==9.2.0 pluggy==1.7.0 iniconfig==2.3.1 packaging==26.3
+      - name: regression set with the data-boundary guard
+        run: |
+          PYTHONPATH=scripts/phase13a python -m pytest -q -rs -p no:cacheprovider -p data_boundary_plugin \
+            $(grep -v '^#' scripts/phase13a/regression_exclusions.txt)
+      - run: python -m compileall -q ai_core controller safety_guard dashboard scripts tests
+
+  ml:
+    name: tests (.venv-ml mirror, CPU torch)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.14.0
+          python -m pip install pytest==9.2.0 transformers==5.16.1 tokenizers==0.23.2 safetensors==0.8.0 \
+            numpy==2.5.2 scikit-learn==1.9.0 pyarrow==26.0.1 jsonschema==4.25.1 PyYAML==6.0.3
+      - name: regression set with the data-boundary guard
+        run: |
+          PYTHONPATH=scripts/phase13a python -m pytest -q -rs -p no:cacheprovider -p data_boundary_plugin \
+            $(grep -v '^#' scripts/phase13a/regression_exclusions.txt)
+
+  cowrie-extension:
+    name: Cowrie extension trial suites (real Cowrie 3.1.5, Twisted 26.10.0)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install cowrie==3.1.5
+      - name: install the extension as cowrie/Dockerfile does, then run both suites
+        run: |
+          OUT=$(python -c "import cowrie, os; print(os.path.join(os.path.dirname(cowrie.__file__), 'output'))")
+          cp cowrie/extension/cdpcontrol_core.py cowrie/extension/cdpcontrol_hook.py cowrie/extension/cdpcontrol_http.py \
+             cowrie/extension/cdpcontrol.py cowrie/extension/cdpcontrol_trial.py cowrie/extension/cdpcontrol_hook_trial.py "$OUT/"
+          mkdir -p /tmp/trial && cd /tmp/trial
+          CDP_TEMPLATES_PATH="$GITHUB_WORKSPACE/cowrie/extension/templates/profile_g" \
+            python -m twisted.trial cowrie.output.cdpcontrol_hook_trial cowrie.output.cdpcontrol_trial
+
+  compose:
+    name: compose configuration (fail-closed binds)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          COWRIE_BIND_IP=10.77.10.10 DASHBOARD_BIND_IP=10.77.20.10 docker compose --profile application config -q
+          if COWRIE_BIND_IP= DASHBOARD_BIND_IP=10.77.20.10 docker compose config -q 2>/dev/null; then
+            echo "an empty COWRIE_BIND_IP must fail (F-16)"; exit 1; fi

@@ -417,7 +417,7 @@ def test_t14_health_info_is_json_serialisable_and_keeps_every_field(modules, exp
     assert all(v is None or type(v) is str for v in info.values())
     assert json.loads(C.encode_json(info)) == info
     assert info["cowrie_version"] == expected
-    assert info == {"extension_version": "cdp-cowrie-ext-v1", "template_set": C.TEMPLATE_SET_VERSION,
+    assert info == {"extension_version": "cdp-cowrie-ext-v2", "template_set": C.TEMPLATE_SET_VERSION,
                     "extension_commit": None, "base_image_digest": C.BASE_IMAGE_DIGEST, "cowrie_version": expected,
                     "started_at": STARTED_AT, "pinned_getcommand_sha256": C.PINNED_GETCOMMAND_SHA256}
 

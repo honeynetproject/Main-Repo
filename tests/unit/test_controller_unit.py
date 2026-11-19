@@ -459,7 +459,12 @@ def test_no_action_can_invoke_containment_or_command_execution():
         code = "\n".join(l for l in p.read_text().splitlines() if not l.lstrip().startswith(("#", '"""')))
         assert not banned.findall(code), p
         defs = re.findall(r"^\s*def\s+([a-zA-Z_]\w*)", p.read_text(), re.M)
-        assert not [d for d in defs if forbidden.search(d)], p
+        # D-175 (2026-11-19): the extension gains exactly one approved containment operation, the Safety Guard's
+        # per-session close (guard token only; the controller's token is refused). The controller stays clean.
+        allowed = {"_handle_guard_disconnect"} if p.name == "cdpcontrol_http.py" else set()
+        if p.name.endswith("_trial.py"):                     # test method names describe checks, not capabilities
+            allowed |= {d for d in defs if d.startswith("test_")}
+        assert not [d for d in defs if forbidden.search(d) and d not in allowed], p
     assert not [n for n in dir(C.RLController) if forbidden.search(n)]
     import inspect
     sig = inspect.signature(C.CowrieAdapter.apply_profile)

@@ -49,8 +49,11 @@ def test_a2_support_follows_health_and_is_cached(server):
     server.hook_ok = True
     server.extension_version = "cdp-cowrie-ext-v9"
     assert a.supported_profiles() == frozenset()
+    clock[0] = 15.0
+    server.extension_version = "cdp-cowrie-ext-v1"          # D-171: v1 denies egress by exact name only
+    assert a.supported_profiles() == frozenset()
     clock[0] = 18.0
-    server.extension_version = "cdp-cowrie-ext-v1"
+    server.extension_version = "cdp-cowrie-ext-v2"
     server.supported = ["PROFILE_G", "PROFILE_B", "junk"]
     assert a.supported_profiles() == {"PROFILE_G"}                    # only bound profiles the extension claims
 

@@ -1,0 +1,197 @@
+"""The controller service (audit F-03, D-044, D-179): ``python -m controller.service``. Standard library only.
+
+Private REST API on the ``control_plane`` network (never published):
+
+* ``POST /api/v1/actions`` - a Phase 0 ``action-request``. 202 ``{"decision_id", "status": "accepted"}``: accepted
+  for validation and execution, NOT applied (D-031). A request that is not even JSON with a ``decision_id`` gets 422.
+* ``GET /api/v1/actions/{decision_id}`` - the pending ``ActionStatus`` while queued, then the final ``action-result``
+  v1.0 (D-133). 404 if unknown.
+* ``GET /api/v1/actions?session_id=`` - recent final results (from the durable store).
+* ``GET /api/v1/health`` - controller version, adapter, the verified profiles and their action IDs.
+
+One worker thread applies requests in arrival order through ``RLController`` (which re-validates everything and
+holds the only adapter). Results, profile states and audit records are durable (``SqliteControllerStore``, F-10).
+``CONTROLLER_API_TOKEN``, when set, is required as a bearer token.
+
+Environment: ``CONTROLLER_HOST`` (0.0.0.0), ``CONTROLLER_PORT`` (9000), ``CDP_CONTROL_URL`` + ``CDP_CONTROL_TOKEN``
+(the Cowrie extension; without them the unverified adapter is used and every profile action is rejected),
+``AI_CORE_URL`` (session status over HTTP) or ``DATABASE_PATH`` (read-only SQLite status), ``STATE_DIR``.
+"""
+from __future__ import annotations
+
+import argparse
+import hmac
+import json
+import logging
+import os
+import queue
+import re
+import signal
+import threading
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Dict, Optional
+from urllib.parse import parse_qs, urlsplit
+
+from .adapter import UnverifiedCowrieAdapter
+from .core import CONTROLLER_VERSION, RLController
+from .cowrie_http_adapter import CowrieHttpAdapter
+from .profiles import PROFILE_TO_ACTION
+from .session_status import HttpSessionStatus, SQLiteSessionStatus
+from .store import SqliteControllerStore, default_store_path
+
+log = logging.getLogger("controller.service")
+UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+MAX_BODY = 16384
+SERVICE_VERSION = "cdp-controller-service-v1"
+
+
+class ControllerService:
+    def __init__(self, controller: RLController, store: Optional[SqliteControllerStore] = None,
+                 token: Optional[str] = None):
+        self.controller = controller
+        self.store = store
+        self.token = token or None
+        self._queue: "queue.Queue" = queue.Queue()
+        self._pending: Dict[str, dict] = {}
+        self._lock = threading.Lock()
+        self._worker = threading.Thread(target=self._run, name="controller-worker", daemon=True)
+        self._worker.start()
+
+    def _run(self) -> None:
+        while True:
+            req = self._queue.get()
+            if req is None:
+                return
+            try:
+                self.controller.submit(req)
+            except Exception as exc:  # noqa: BLE001 - submit never raises for a bad request; this is a bug guard
+                log.error("controller_submit_error category=%s", type(exc).__name__)
+            finally:
+                with self._lock:
+                    self._pending.pop(req.get("decision_id"), None)
+
+    def stop(self) -> None:
+        self._queue.put(None)
+
+    def accept(self, request: dict) -> tuple:
+        did = request.get("decision_id") if isinstance(request, dict) else None
+        if not (isinstance(did, str) and UUID_RE.match(did)):
+            result = self.controller.submit(request if isinstance(request, dict) else {})   # malformed result
+            return 422, result.to_dict()
+        # Always handed to RLController (unless already queued): a repeat is answered from its store without touching
+        # the adapter and is audited as a duplicate, a reused decision_id with another key is rejected and audited.
+        with self._lock:
+            if did not in self._pending:
+                if self.controller.result(did) is None:
+                    self._pending[did] = {"decision_id": did, "status": "accepted",
+                                          "received_at": datetime.now(timezone.utc).isoformat()}
+                self._queue.put(request)
+        return 202, {"decision_id": did, "status": "accepted"}
+
+    def status_of(self, decision_id: str) -> Optional[dict]:
+        final = self.controller.result(decision_id)
+        if final is not None:
+            return final.to_dict()
+        with self._lock:
+            if decision_id in self._pending:
+                return {"decision_id": decision_id, "status": "accepted", "result_code": None,
+                        "result_message": None, "completed_at": None}
+        return None
+
+    def health(self) -> dict:
+        supported = sorted(self.controller.supported_profiles)
+        return {"status": "ok", "service_version": SERVICE_VERSION, "controller_version": CONTROLLER_VERSION,
+                "adapter": self.controller.describe()["adapter"], "supported_profiles": supported,
+                "supported_action_ids": sorted({0} | {PROFILE_TO_ACTION[p] for p in supported}),
+                "queued": self._queue.qsize(), "durable_store": self.store is not None}
+
+
+def make_handler(svc: ControllerService):
+    class Handler(BaseHTTPRequestHandler):
+        server_version = "cdp-controller"
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, fmt, *args):
+            pass
+
+        def _send(self, status, payload):
+            data = json.dumps(payload, sort_keys=True).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _authorized(self) -> bool:
+            if not svc.token:
+                return True
+            return hmac.compare_digest(self.headers.get("Authorization", "").encode(), ("Bearer " + svc.token).encode())
+
+        def do_GET(self):
+            if not self._authorized():
+                return self._send(401, {"error": "unauthorized"})
+            url = urlsplit(self.path)
+            parts = [p for p in url.path.split("/") if p]
+            if parts == ["api", "v1", "health"]:
+                return self._send(200, svc.health())
+            if parts == ["api", "v1", "actions"] and svc.store is not None:
+                sid = parse_qs(url.query).get("session_id", [None])[-1]
+                return self._send(200, {"items": svc.store.results(sid, limit=500)})
+            if len(parts) == 4 and parts[:3] == ["api", "v1", "actions"] and UUID_RE.match(parts[3]):
+                found = svc.status_of(parts[3])
+                return self._send(200, found) if found else self._send(404, {"error": "not_found"})
+            return self._send(404, {"error": "not_found"})
+
+        def do_POST(self):
+            if not self._authorized():
+                return self._send(401, {"error": "unauthorized"})
+            if urlsplit(self.path).path.rstrip("/") != "/api/v1/actions":
+                return self._send(404, {"error": "not_found"})
+            length = int(self.headers.get("Content-Length") or 0)
+            if length <= 0 or length > MAX_BODY:
+                return self._send(422, {"error": "body_size"})
+            try:
+                request = json.loads(self.rfile.read(length).decode("utf-8"))
+            except (UnicodeDecodeError, ValueError):
+                return self._send(422, {"error": "invalid_json"})
+            status, payload = svc.accept(request)
+            return self._send(status, payload)
+    return Handler
+
+
+def build_from_env(env=None) -> ControllerService:
+    env = os.environ if env is None else env
+    if env.get("CDP_CONTROL_URL") and env.get("CDP_CONTROL_TOKEN"):
+        adapter = CowrieHttpAdapter(env["CDP_CONTROL_URL"], env["CDP_CONTROL_TOKEN"])
+    else:
+        log.warning("CDP_CONTROL_URL/CDP_CONTROL_TOKEN not set: no verified adapter, every profile action is rejected")
+        adapter = UnverifiedCowrieAdapter()
+    if env.get("AI_CORE_URL"):
+        status = HttpSessionStatus(env["AI_CORE_URL"], token=env.get("AI_CORE_API_TOKEN"))
+    else:
+        status = SQLiteSessionStatus(env.get("DATABASE_PATH", "data/app/db/platform.sqlite3"))
+    store = SqliteControllerStore(default_store_path(env))
+    controller = RLController(adapter, session_status=status, audit=store, store=store)
+    return ControllerService(controller, store, token=env.get("CONTROLLER_API_TOKEN"))
+
+
+def main(argv=None) -> int:
+    argparse.ArgumentParser(description="CDP controller service").parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    svc = build_from_env()
+    host, port = os.environ.get("CONTROLLER_HOST", "0.0.0.0"), int(os.environ.get("CONTROLLER_PORT", "9000"))
+    srv = ThreadingHTTPServer((host, port), make_handler(svc))
+    srv.daemon_threads = True
+    stop = threading.Event()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, lambda *_: (stop.set(), threading.Thread(target=srv.shutdown, daemon=True).start()))
+    log.info("controller service listening on %s:%d", host, port)
+    srv.serve_forever()
+    svc.stop()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

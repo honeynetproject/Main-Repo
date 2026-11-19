@@ -11,7 +11,14 @@ every profile action as ``profile_unsupported``. ``apply_profile`` is POST then 
 the read-back shows the requested profile. A 404 means the extension no longer holds the session
 (``session_not_found``); a refused connection is ``adapter_unavailable``; a timeout is
 ``adapter_timeout``; anything else is ``adapter_error``. The registry write is atomic and the GET is
-the truth, so no outcome is ``state_uncertain``.
+the truth.
+
+Audit F-08 (2026-11-19): when the POST succeeded, the read-back is retried once within the
+caller's deadline. If it still fails, or shows a different profile, the outcome is a failure with
+``state_uncertain=True``: the POST may have taken effect, so the controller restores the last valid
+profile (and verifies the restore by read-back) instead of believing nothing changed. A 404 on the
+read-back means the session ended in between (``session_not_found``). The whole call, including
+the retry, stays within ``deadline_s``.
 """
 from __future__ import annotations
 
@@ -30,7 +37,7 @@ from .audit import safe_code
 from .profiles import PROFILE_TO_ACTION
 
 ADAPTER_VERSION = "cdp-cowrie-http-adapter-v1"
-EXTENSION_VERSION_EXPECTED = "cdp-cowrie-ext-v1"
+EXTENSION_VERSION_EXPECTED = "cdp-cowrie-ext-v2"         # v2: class-based SAFE_BASELINE deny (F-15, D-171)
 BOUND_PROFILES: FrozenSet[str] = frozenset({"SAFE_BASELINE", "PROFILE_A", "PROFILE_G"})      # D-130
 HEALTH_PATH = "/internal/v1/health"
 MAX_RESPONSE_BYTES = 65536
@@ -146,7 +153,13 @@ class CowrieHttpAdapter:
             return AdapterOutcome(False, CODE_ADAPTER_ERROR, "invalid session id or profile")
         if profile not in BOUND_PROFILES:
             return AdapterOutcome(False, "profile_unsupported", f"{profile} has no verified binding")
-        timeout = max(0.1, min(self._timeout, float(deadline_s)))
+        started = time.monotonic()
+        budget = max(0.1, float(deadline_s))
+
+        def remaining() -> float:
+            return budget - (time.monotonic() - started)
+
+        timeout = max(0.1, min(self._timeout, remaining()))
         body = {"decision_id": decision_id or "00000000-0000-4000-8000-000000000000",
                 "action_id": PROFILE_TO_ACTION[profile], "parameters": {}, "profile": profile,
                 "previous": previous if previous in PROFILES else None}
@@ -169,15 +182,28 @@ class CowrieHttpAdapter:
                                   instance_id=inst)
         if status != 200:
             return AdapterOutcome(False, CODE_ADAPTER_ERROR, _clip(f"control endpoint answered {status}"), instance_id=inst)
-        # read-back is the truth
-        g_status, g_payload, g_code = self._call("GET", f"/internal/v1/sessions/{session_id}/profile", None, timeout)
-        if g_code is not None or g_status != 200 or not isinstance(g_payload, dict):
-            return AdapterOutcome(False, CODE_ADAPTER_ERROR, "profile read-back failed after apply", instance_id=inst,
-                                  observed_previous=observed_prev)
-        observed = g_payload.get("active_profile")
-        observed = observed if observed in PROFILES else None
+        # read-back is the truth; one retry within the deadline (F-08)
+        observed, g_status = None, None
+        for attempt in range(2):
+            left = remaining()
+            if attempt and left < 0.05:
+                break
+            g_status, g_payload, g_code = self._call("GET", f"/internal/v1/sessions/{session_id}/profile", None,
+                                                     max(0.05, min(self._timeout, left)))
+            if g_code is None and g_status == 404:
+                return AdapterOutcome(False, CODE_SESSION_NOT_FOUND, "the session ended before the read-back",
+                                      instance_id=inst, observed_previous=observed_prev)
+            if g_code is None and g_status == 200 and isinstance(g_payload, dict):
+                observed = g_payload.get("active_profile")
+                observed = observed if observed in PROFILES else None
+                break
+            g_status = None
+        if g_status is None:
+            return AdapterOutcome(False, CODE_ADAPTER_ERROR, "profile read-back failed after apply; state uncertain",
+                                  instance_id=inst, observed_previous=observed_prev, state_uncertain=True)
         if observed != profile:
             return AdapterOutcome(False, CODE_ADAPTER_ERROR, "read-back shows a different profile than requested",
-                                  observed_profile=observed, instance_id=inst, observed_previous=observed_prev)
+                                  observed_profile=observed, instance_id=inst, observed_previous=observed_prev,
+                                  state_uncertain=True)
         return AdapterOutcome(True, "profile_applied", "registry state configured and verified by read-back",
                               observed_profile=observed, instance_id=inst, observed_previous=observed_prev)

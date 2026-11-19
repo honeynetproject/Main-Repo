@@ -154,7 +154,7 @@ class EndpointTests(unittest.TestCase):
         self.assertTrue(payload["hook_ok"])
         self.assertEqual(payload["supported_profiles"], ["PROFILE_A", "PROFILE_G", "SAFE_BASELINE"])
         self.assertEqual(len(payload["template_hashes"]), 6)
-        self.assertEqual(payload["extension_version"], "cdp-cowrie-ext-v1")
+        self.assertEqual(payload["extension_version"], "cdp-cowrie-ext-v2")
         self.assertEqual(payload["cowrie_version"], "3.1.5")
         for bad in (None, "x" * 40, TOKEN[:-1] + "u"):
             status, _, body = parse((yield self.send(raw_http("GET", "/internal/v1/health", token=bad))))
@@ -181,7 +181,7 @@ class EndpointTests(unittest.TestCase):
             health = self.state.health()
             self.assertEqual(json.loads(core.encode_json(health)), health, label)
             self.assertLessEqual(set(core.HEALTH_INFO_KEYS) | DYNAMIC_HEALTH_KEYS, set(health), label)
-            self.assertEqual((health["extension_version"], health["started_at"]), ("cdp-cowrie-ext-v1", STARTED_AT))
+            self.assertEqual((health["extension_version"], health["started_at"]), ("cdp-cowrie-ext-v2", STARTED_AT))
             self.check_version(health["cowrie_version"], expected, label)
 
     @defer.inlineCallbacks
@@ -346,3 +346,104 @@ class EndpointTests(unittest.TestCase):
         for name in sorted(core.PINNED_SAFE_BASELINE_DENY):
             self.assertIs(self.registry.resolve(SID, name, self.state.deny, self.state.templates), core.DENY)
         self.assertIsNone(self.registry.resolve(SID, "ls", self.state.deny, self.state.templates))
+
+
+GUARD = "g" * 40
+
+
+class _FakeSSHTransport:
+    """Stands in for HoneyPotSSHTransport: ``transport`` is the TCP transport, ``loseConnection`` closes it."""
+
+    def __init__(self):
+        self.transport = object()
+        self.closed = 0
+
+    def loseConnection(self):
+        self.closed += 1
+
+
+class GuardRouteTests(unittest.TestCase):
+    """Phase 14 (D-175): the guard token reaches only disconnect and live; the control token never disconnects."""
+    timeout = 20
+
+    def setUp(self):
+        self.registry = core.Registry(instance_id="guard-inst", clock=time.monotonic)
+        self.registry.session_connected(SID)
+        self.state = H.ControlState(registry=self.registry, token=TOKEN, deny=core.PINNED_SAFE_BASELINE_DENY,
+                                    templates=core.load_templates(templates_dir()), guard_token=GUARD,
+                                    info=core.health_info(started_at=STARTED_AT, import_module=cowrie_3_1_5_importer()))
+        self.state.hook_installed = True
+        self.site = H.build_site(self.state, idle_timeout=1, abort_timeout=1, reactor=reactor)
+        self.port = reactor.listenTCP(0, self.site, interface="127.0.0.1")
+        self.portno = self.port.getHost().port
+        self.clients = []
+
+    @defer.inlineCallbacks
+    def tearDown(self):
+        for c in self.clients:
+            if c.transport and c.transport.connected:
+                c.transport.abortConnection()
+        yield task.deferLater(reactor, 0.05, lambda: None)
+        yield self.port.stopListening()
+
+    @defer.inlineCallbacks
+    def send(self, raw: bytes):
+        ep = TCP4ClientEndpoint(reactor, "127.0.0.1", self.portno)
+        client = yield ep.connect(protocol.Factory.forProtocol(RawClient))
+        self.clients.append(client)
+        client.transport.write(raw)
+        resp = yield client.done
+        return parse(resp)
+
+    def test_tokens_must_differ(self):
+        self.assertRaises(core.ExtensionError, H.ControlState, registry=self.registry, token=TOKEN,
+                          deny=core.PINNED_SAFE_BASELINE_DENY, templates={}, guard_token=TOKEN)
+
+    @defer.inlineCallbacks
+    def test_control_token_can_never_disconnect(self):
+        t = _FakeSSHTransport()
+        self.registry.touch(SID, lambda: t)
+        status, _, payload = yield self.send(raw_http("POST", f"/internal/v1/sessions/{SID}/disconnect",
+                                                      body=b"{}", token=TOKEN))
+        self.assertEqual((status, payload["code"], t.closed), (403, core.CODE_FORBIDDEN, 0))
+
+    @defer.inlineCallbacks
+    def test_guard_token_cannot_read_health_or_change_profiles(self):
+        for raw in (raw_http("GET", "/internal/v1/health", token=GUARD),
+                    raw_http("GET", f"/internal/v1/sessions/{SID}/profile", token=GUARD),
+                    raw_http("POST", f"/internal/v1/sessions/{SID}/actions", token=GUARD,
+                             body=json.dumps({"decision_id": DID, "action_id": 1, "parameters": {},
+                                              "profile": "SAFE_BASELINE", "previous": None}).encode())):
+            status, _, payload = yield self.send(raw)
+            self.assertEqual((status, payload["code"]), (403, core.CODE_FORBIDDEN))
+        self.assertEqual(self.registry.profile_of(SID), "PROFILE_A")
+
+    @defer.inlineCallbacks
+    def test_guard_disconnects_a_live_session_and_reads_liveness(self):
+        t = _FakeSSHTransport()
+        self.registry.touch(SID, lambda: t)
+        status, _, payload = yield self.send(raw_http("GET", f"/internal/v1/sessions/{SID}/live", token=GUARD))
+        self.assertEqual((status, payload["live"]), (200, True))
+        status, _, payload = yield self.send(raw_http("POST", f"/internal/v1/sessions/{SID}/disconnect",
+                                                      body=b"{}", token=GUARD))
+        self.assertEqual((status, payload["close_requested"], t.closed), (200, True, 1))
+        self.assertEqual(self.state.guard_disconnects, 1)
+        self.registry.session_closed(SID)                     # Cowrie's cowrie.session.closed event
+        status, _, payload = yield self.send(raw_http("GET", f"/internal/v1/sessions/{SID}/live", token=GUARD))
+        self.assertEqual(payload["live"], False)
+        status, _, payload = yield self.send(raw_http("POST", f"/internal/v1/sessions/{SID}/disconnect",
+                                                      body=b"{}", token=GUARD))
+        self.assertEqual((status, payload["code"]), (404, core.CODE_SESSION_NOT_FOUND))
+
+    @defer.inlineCallbacks
+    def test_a_session_without_a_transport_reference_is_reported(self):
+        status, _, payload = yield self.send(raw_http("POST", f"/internal/v1/sessions/{SID}/disconnect",
+                                                      body=b"{}", token=GUARD))
+        self.assertEqual((status, payload["code"]), (409, core.CODE_NO_TRANSPORT))
+
+    @defer.inlineCallbacks
+    def test_without_a_guard_token_the_routes_do_not_exist(self):
+        self.state.guard_token = None
+        status, _, _ = yield self.send(raw_http("POST", f"/internal/v1/sessions/{SID}/disconnect",
+                                                body=b"{}", token=GUARD))
+        self.assertEqual(status, 401)

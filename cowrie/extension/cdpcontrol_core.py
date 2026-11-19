@@ -1,4 +1,4 @@
-"""Pure logic of the CDP Cowrie control extension ``cdp-cowrie-ext-v1`` (D-129, D-130, D-134).
+"""Pure logic of the CDP Cowrie control extension ``cdp-cowrie-ext-v2`` (D-129, D-130, D-134, D-171).
 
 This module has no Twisted and no Cowrie import, so the repository tests run it in the plain
 venvs, and the image copies it next to the plugin as ``cowrie.output.cdpcontrol_core``. It holds:
@@ -27,7 +27,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Callable, Dict, FrozenSet, List, Mapping, Optional, Tuple
 
-EXTENSION_VERSION = "cdp-cowrie-ext-v1"
+EXTENSION_VERSION = "cdp-cowrie-ext-v2"        # v2 (D-171): SAFE_BASELINE also denies by resolved command class
 TEMPLATE_SET_VERSION = "cdp-g-templates-v1"
 BASE_IMAGE_DIGEST = "sha256:797d45ca8823d313bec0994232b982f3b99412d4e68e234608d6c1f78d32e3fe"   # D-060/D-129
 COWRIE_VERSION_PINNED = "3.1.5"
@@ -68,6 +68,8 @@ CODE_UNSUPPORTED_PROFILE = "unsupported_profile"
 CODE_INVALID_REQUEST = "invalid_request"
 CODE_REGISTRY_FULL = "registry_full"
 CODE_HOOK_UNAVAILABLE = "hook_unavailable"
+CODE_NO_TRANSPORT = "no_transport_reference"
+CODE_FORBIDDEN = "forbidden_for_this_token"
 
 
 class _Deny:
@@ -119,6 +121,14 @@ def compute_deny_set(command_table: Mapping[str, object]) -> FrozenSet[str]:
         if getattr(cls, "__module__", None) in EGRESS_MODULES:
             out.add(name)
     return frozenset(out)
+
+
+def is_egress_command(resolved) -> bool:
+    """True when a resolved Cowrie command class comes from one of the egress modules (F-15)."""
+    try:
+        return getattr(resolved, "__module__", None) in EGRESS_MODULES
+    except Exception:  # noqa: BLE001 - an unreadable object is treated as egress (fail closed)
+        return True
 
 
 def deny_set_matches(command_table: Mapping[str, object]) -> Tuple[bool, FrozenSet[str]]:
@@ -297,6 +307,14 @@ class Registry:
         if entry is None:
             return SessionView(sid, STOCK_PROFILE, "stock", None, True)
         return SessionView(sid, entry.profile, "applied", entry.decision_id, True)
+
+    def transport_of(self, sid: str):
+        """The live session's transport (weakly referenced once it ran a command), or None (D-175)."""
+        ref = self._refs.get(sid)
+        transport = ref() if ref is not None else None
+        if transport is None or getattr(transport, "transport", object()) is None:
+            return None
+        return transport
 
     def profile_of(self, sid: Optional[str]) -> str:
         entry = self._entries.get(sid) if sid else None

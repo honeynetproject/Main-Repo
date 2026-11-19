@@ -179,7 +179,7 @@ paths:
         '422': {description: Invalid source IP or evidence}
   /internal/v1/sessions/{session_id}/actions:
     post:
-      summary: Cowrie control extension (cdp-cowrie-ext-v1) — set one session's deception profile
+      summary: Cowrie control extension (cdp-cowrie-ext-v2, D-171) — set one session's deception profile
       description: >-
         Implemented by the project Cowrie image's output plugin cowrie.output.cdpcontrol (D-129); not supplied
         by stock Cowrie. Listens only on the container's static control_plane address (172.28.0.10:2224;
@@ -229,6 +229,28 @@ paths:
           description: "active_profile, source (stock | applied), decision_id, instance_id; stock means PROFILE_A"
         '401': {description: Missing or wrong token}
         '404': {description: No such live session}
+  /internal/v1/sessions/{session_id}/disconnect:
+    post:
+      summary: Cowrie control extension — Safety Guard only (guard token, D-175) — close one live session
+      description: The controller's token is answered 403. 409 when the session never ran a command (no transport reference).
+      servers:
+        - url: http://172.28.0.10:2224
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200': {description: Close requested (verify with the live route)}
+        '403': {description: Token not allowed on this route}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: No transport reference for this session}
+  /internal/v1/sessions/{session_id}/live:
+    get:
+      summary: Cowrie control extension — whether a session is still live (guard or control token)
+      servers:
+        - url: http://172.28.0.10:2224
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200': {description: '{"session_id", "live", "instance_id"}'}
   /internal/v1/health:
     get:
       summary: Cowrie control extension — versions, pins, instance and hook status

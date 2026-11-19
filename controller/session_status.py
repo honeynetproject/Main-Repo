@@ -6,8 +6,12 @@ writer, ``ai_core.ingest``) strictly read-only.
 """
 from __future__ import annotations
 
+import json
 import sqlite3
+import urllib.error
+import urllib.request
 from pathlib import Path
+from urllib.parse import quote
 from typing import Dict, Mapping, Optional, Protocol, runtime_checkable
 
 SESSION_ACTIVE = "active"
@@ -63,3 +67,34 @@ class SQLiteSessionStatus:
         finally:
             conn.close()
         return None if row is None else row[0]
+
+
+class HttpSessionStatus:
+    """Reads a session's status from the AI Core read API (``GET /api/v1/sessions/{id}``, field ``store_status``):
+    the controller container never opens AI Core's database (D-043, audit F-03). 404 means unknown; any other
+    failure raises ``SessionStatusError`` (the controller then rejects the request: fail closed)."""
+
+    def __init__(self, base_url: str, *, token: Optional[str] = None, timeout_s: float = 2.0):
+        self._base = base_url.rstrip("/")
+        self._token = token or None
+        self._timeout = float(timeout_s)
+
+    def status(self, session_id: str) -> Optional[str]:
+        if not isinstance(session_id, str) or not session_id:
+            return None
+        req = urllib.request.Request(f"{self._base}/api/v1/sessions/{quote(session_id, safe='')}")
+        if self._token:
+            req.add_header("Authorization", "Bearer " + self._token)
+        try:
+            with urllib.request.urlopen(req, timeout=self._timeout) as resp:
+                payload = json.loads(resp.read(65536).decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            raise SessionStatusError(f"AI Core answered {e.code}") from None
+        except (OSError, ValueError) as e:
+            raise SessionStatusError(f"AI Core unreachable: {type(e).__name__}") from None
+        value = payload.get("store_status") if isinstance(payload, dict) else None
+        if not isinstance(value, str):
+            raise SessionStatusError("AI Core returned no session status")
+        return value

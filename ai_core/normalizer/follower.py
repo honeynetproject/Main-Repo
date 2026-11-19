@@ -11,6 +11,19 @@ Guarantees (Phase 7 spec 7):
   * file generations are identified by a hash of their first complete line, not
     by path or inode alone; rename- and copy-truncate rotation drain the old
     generation first, and anything that cannot be drained is recorded visibly.
+
+Audit remediation (2026-11-19):
+  * F-06: a line longer than ``max_line_bytes`` is recorded (``oversize_line_skipped``) and
+    skipped up to its newline in the same transaction as the cursor advance, so later events
+    are never blocked. While its newline has not been written yet the follower waits, as for any
+    partial line, and records ``oversize_partial_line`` once.
+  * F-07: a generation whose first line is at least ``IDENT_LIMIT`` bytes long is identified by
+    the hash of its first ``IDENT_LIMIT`` bytes (``sha256-prefix:``), which never change in an
+    append-only file. Files with a normal first line keep the original ``sha256:`` identity.
+  * F-11: with ``inferred_timeout_s`` set, every committed batch applies the D-056 inferred-timeout
+    rule (``sessions.manager``).
+  * F-01: ``on_commit(session_ids)`` is called after each committed batch with the sessions it
+    touched; its exceptions are logged and never affect ingestion or the cursor.
 """
 from __future__ import annotations
 
@@ -21,11 +34,11 @@ import sqlite3
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Callable, Iterable, List, Optional, Tuple
 
 from ai_core.persistence import db
 from ai_core.persistence.db import transaction
-from ai_core.sessions.manager import apply_event, recompute_sessions
+from ai_core.sessions.manager import apply_event, close_inferred_sessions, recompute_sessions
 
 from .normalizer import normalize_line
 from .schemas import NormalizationError, SourceRef
@@ -33,6 +46,7 @@ from .schemas import NormalizationError, SourceRef
 log = logging.getLogger("ai_core.follower")
 
 IDENT_LIMIT = 1 << 20  # max bytes scanned for the first newline when identifying a file
+SKIP_SCAN_CHUNK = 1 << 20
 
 
 @dataclass
@@ -54,29 +68,39 @@ class PollStats:
 
 class LogFollower:
     def __init__(self, conn: sqlite3.Connection, log_path, batch_lines: int = 500,
-                 read_chunk: int = 1 << 20, max_line_bytes: int = 16 << 20):
+                 read_chunk: int = 1 << 20, max_line_bytes: int = 16 << 20,
+                 inferred_timeout_s: Optional[float] = None,
+                 on_commit: Optional[Callable[[Iterable[str]], None]] = None):
         self.conn = conn
         self.path = Path(log_path)
         self.batch_lines = max(1, batch_lines)
         self.read_chunk = read_chunk
         self.max_line_bytes = max_line_bytes
+        self.inferred_timeout_s = inferred_timeout_s if inferred_timeout_s and inferred_timeout_s > 0 else None
+        self.on_commit = on_commit
 
     # ---- identity ---------------------------------------------------------
     @staticmethod
     def identify(path: Path) -> Optional[Tuple[str, int, int]]:
-        """(log_file_id, size, inode) once the file has a complete first line, else None."""
+        """(log_file_id, size, inode) once the generation is identifiable, else None.
+
+        Identifiable means a complete first line shorter than IDENT_LIMIT (identity: hash of that
+        line, unchanged from Phase 7) or at least IDENT_LIMIT bytes before the first newline
+        (identity: hash of the first IDENT_LIMIT bytes; F-07)."""
         with open(path, "rb") as f:
             st = os.fstat(f.fileno())
             data = b""
             while b"\n" not in data and len(data) < IDENT_LIMIT:
-                chunk = f.read(8192)
+                chunk = f.read(min(8192, IDENT_LIMIT - len(data)))
                 if not chunk:
                     break
                 data += chunk
-        idx = data.find(b"\n")
-        if idx < 0:
-            return None
-        return "sha256:" + hashlib.sha256(data[:idx]).hexdigest(), st.st_size, st.st_ino
+        idx = data.find(b"\n", 0, IDENT_LIMIT)
+        if idx >= 0:
+            return "sha256:" + hashlib.sha256(data[:idx]).hexdigest(), st.st_size, st.st_ino
+        if len(data) >= IDENT_LIMIT:
+            return "sha256-prefix:" + hashlib.sha256(data[:IDENT_LIMIT]).hexdigest(), st.st_size, st.st_ino
+        return None
 
     # ---- public API -------------------------------------------------------
     def poll_once(self) -> PollStats:
@@ -196,11 +220,25 @@ class LogFollower:
                 base += pos
                 buf = buf[pos:]
                 if len(buf) > self.max_line_bytes:
+                    end = self._find_line_end(f, base + len(buf))
+                    if end is None and not final:
+                        # its newline is not written yet: wait like any partial line, recorded once
+                        with transaction(self.conn):
+                            db.record_error(self.conn, file_id, base, "oversize_partial_line",
+                                            f"{len(buf)}+ bytes without newline (limit {self.max_line_bytes})", "")
+                        stats.errors += 1
+                        return stats
+                    new_offset = size if end is None else end
                     with transaction(self.conn):
-                        db.record_error(self.conn, file_id, base, "oversize_partial_line",
-                                        f"{len(buf)} bytes without newline", "")
+                        db.record_error(self.conn, file_id, base, "oversize_line_skipped",
+                                        f"{new_offset - base} bytes skipped (limit {self.max_line_bytes})", "")
+                        db.set_cursor_offset(self.conn, file_id, new_offset, size)
+                    log.error("oversize_line_skipped file=%s offset=%d bytes=%d", path, base, new_offset - base)
                     stats.errors += 1
-                    return stats
+                    stats.lines += 1
+                    f.seek(new_offset)
+                    buf, base = b"", new_offset
+                    continue
             if buf and final:
                 # a rotated file will never grow again: its trailing partial line is
                 # recorded (not silently dropped) and the generation is finished.
@@ -211,6 +249,27 @@ class LogFollower:
                     db.set_cursor_offset(self.conn, file_id, base, size)
                 stats.errors += 1
         return stats
+
+    def _find_line_end(self, f, start: int) -> Optional[int]:
+        """Absolute offset just past the next newline at or after ``start`` (file position), or None."""
+        pos = start
+        f.seek(start)
+        while True:
+            chunk = f.read(SKIP_SCAN_CHUNK)
+            if not chunk:
+                return None
+            i = chunk.find(b"\n")
+            if i >= 0:
+                return pos + i + 1
+            pos += len(chunk)
+
+    def _notify(self, touched) -> None:
+        if self.on_commit is None or not touched:
+            return
+        try:
+            self.on_commit(sorted(touched))
+        except Exception as exc:  # noqa: BLE001 - downstream processing never affects ingestion
+            log.error("on_commit_failed category=%s", type(exc).__name__)
 
     def _commit_batch(self, file_id: str, file_seq: int, lines, size: int) -> PollStats:
         stats = PollStats()
@@ -231,6 +290,10 @@ class LogFollower:
                 else:
                     stats.duplicates += 1
             last_off, last_raw = lines[-1]
-            recompute_sessions(self.conn, touched)
+            recompute_sessions(self.conn, touched, self.inferred_timeout_s)
+            closed = close_inferred_sessions(self.conn, self.inferred_timeout_s)
             db.set_cursor_offset(self.conn, file_id, last_off + len(last_raw) + 1, size)
+        if closed:
+            log.info("sessions_closed_by_inferred_timeout count=%d", closed)
+        self._notify(touched)
         return stats

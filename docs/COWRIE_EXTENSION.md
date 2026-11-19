@@ -1,4 +1,13 @@
-# Cowrie control extension contract (`cdp-cowrie-ext-v1`)
+# Cowrie control extension contract (`cdp-cowrie-ext-v2`)
+
+> **v2 (2026-11-19, D-171, D-175).** (1) Under `SAFE_BASELINE` the hook also runs Cowrie's own resolution and denies
+> any result whose command class comes from an egress module, so path variants (`./wget`, `/usr/bin/../bin/wget`,
+> `//usr/bin/wget`, `../usr/bin/curl`) are "command not found" too; a session or profile that cannot be determined
+> fails closed. (2) Optional guard token (`[output_cdpcontrol] guard_token`, env `COWRIE_OUTPUT_CDPCONTROL_GUARD_TOKEN`,
+> must differ from the control token) authorizes exactly `POST /internal/v1/sessions/{id}/disconnect` (closes the
+> session's SSH transport; 404 not live, 409 no transport reference yet) and `GET /internal/v1/sessions/{id}/live`;
+> the control token gets 403 on the disconnect route and the guard token 403 everywhere else. `CowrieHttpAdapter`
+> trusts only v2. The rest of this document describes v1 and still applies.
 
 **Decisions:** D-129 (mechanism), D-130 (profiles), D-131 (closed sessions), D-134 (endpoint security), D-135 (Cowrie session timeouts). **Status:** implemented; the owner-run VM/Kali lab tests passed on 2026-11-17 (`docs/phases/PHASE13_REPORT.md` section 16.8). Bound profiles: `SAFE_BASELINE`, `PROFILE_A`, `PROFILE_G`; B–F are unsupported (D-130). **Design:** `docs/phases/PHASE13_COWRIE_EXTENSION_DESIGN.md` (v3, approved 2026-11-17, with implementation notes). **Code:** `cowrie/extension/`, `cowrie/config/cowrie.cfg`, `cowrie/Dockerfile`; controller side `controller/cowrie_http_adapter.py`.
 
@@ -34,7 +43,7 @@ When a pin fails, `/internal/v1/health` reports `hook_ok: false`, applies return
 | `PROFILE_G` | per-session static persona/template profile: `uptime`, `w`, `last`, `dmesg`, `lscpu`, `nproc` (bare names and registered paths) answer from the six templates; arguments are ignored; no contextual selection in v1 |
 | B–F | undefined and unsupported |
 
-Every execution path in 3.1.5 resolves commands through the wrapped method: the shell (`;`, `&&`, `||`, `&`, pipelines, `$(…)`, backticks, `exec`), `bash -c`/`sh -c`, scripts, `busybox`, `sudo`. `nohup` and `env` never run their argument and `alias` is a no-op. `which`, `ls` and `isCommand` still show the binaries (accepted tells). A relative path such as `./wget` is left to stock resolution.
+Every execution path in 3.1.5 resolves commands through the wrapped method: the shell (`;`, `&&`, `||`, `&`, pipelines, `$(…)`, backticks, `exec`), `bash -c`/`sh -c`, scripts, `busybox`, `sudo`. `nohup` and `env` never run their argument and `alias` is a no-op. `which`, `ls` and `isCommand` still show the binaries (accepted tells). A relative path such as `./wget` was left to stock resolution in v1; v2 denies it by resolved command class (D-171).
 
 **`applied`** means the registry state was configured and the adapter's read-back agreed. It does not mean every response of the profile was behaviourally verified in that session; that is the lab test.
 

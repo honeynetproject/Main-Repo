@@ -5,7 +5,9 @@ An adapter exposes exactly two operations: the set of profiles it has *verified*
 parameters, no command text and no session content, so nothing an attacker types can reach it, and the agent
 never holds a reference to it: only ``RLController`` calls it.
 
-``UnverifiedCowrieAdapter`` is the only production adapter in Phase 13. The audit of the pinned
+``UnverifiedCowrieAdapter`` was the only adapter of the first Phase 13 pass; the second pass added the verified
+``controller.cowrie_http_adapter.CowrieHttpAdapter`` (D-129-D-134, extension v2 since D-171), which the controller
+service uses when ``CDP_CONTROL_URL`` and ``CDP_CONTROL_TOKEN`` are set. The first-pass audit of the pinned
 Cowrie 3.1.5 deployment (compose.yaml; docs/CONTROLLER_ACTION_EXECUTION.md section 6) found no
 supported runtime mechanism that changes one session's deception behaviour: the configuration is
 read once at start-up, hostname and SSH banner are static, there is no response delay feature, no

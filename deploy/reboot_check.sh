@@ -1,0 +1,18 @@
+#!/bin/sh
+# Acceptance T13 (audit F-25, D-184): after a full Ubuntu reboot, services and state must come back on their own.
+# Owner-run on the VM:  sudo deploy/reboot_check.sh   -> prints PASS/FAIL per check, exit 1 on any failure.
+set -u
+cd "$(dirname "$0")/.."
+fail=0
+check() { if eval "$2" >/dev/null 2>&1; then echo "PASS  $1"; else echo "FAIL  $1"; fail=1; fi; }
+check "docker running"                       "systemctl is-active --quiet docker"
+check "cowrie container up"                  "docker compose ps --status running --services | grep -qx cowrie"
+check "cowrie egress guard in place (F-14)"  "deploy/egress/cdp-cowrie-egress.sh status"
+check "firewall executor healthy (Phase 14)" "printf '{\"op\":\"health\"}\\n' | python3 -c 'import socket,sys; s=socket.socket(socket.AF_UNIX); s.connect(\"/run/cdp-firewall/executor.sock\"); s.sendall(sys.stdin.buffer.read()); r=s.recv(4096); sys.exit(0 if b\"\\\"ok\\\": true\" in r else 1)'"
+check "ai-core API healthy"                  "docker compose --profile application exec -T ai-core python -c 'import urllib.request as u; u.urlopen(\"http://127.0.0.1:8000/api/v1/health\", timeout=3)'"
+check "controller healthy"                   "docker compose --profile application exec -T controller python -c 'import urllib.request as u; u.urlopen(\"http://127.0.0.1:9000/api/v1/health\", timeout=3)'"
+check "safety guard healthy"                 "docker compose --profile application exec -T safety-guard python -c 'import urllib.request as u; u.urlopen(\"http://127.0.0.1:9100/api/v1/health\", timeout=3)'"
+check "session database readable, cursor kept" "python3 -c 'import sqlite3; c=sqlite3.connect(\"file:data/app/db/platform.sqlite3?mode=ro\", uri=True); assert c.execute(\"select count(*) from follower_cursors\").fetchone()[0] >= 1'"
+check "controller store survived"            "test -s data/app/state/controller/controller.sqlite3"
+[ $fail -eq 0 ] && echo "T13: PASS" || echo "T13: FAIL"
+exit $fail

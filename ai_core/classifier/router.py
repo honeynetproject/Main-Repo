@@ -17,7 +17,8 @@ The model is loaded once in __init__. There are no retries and no reload method:
 constructing a new router (service restart). Inference runs on a worker thread so a call can be
 abandoned after CLASSIFIER_TIMEOUT_MS; Python cannot cancel it, so at most one inference is ever
 in flight and requests arriving while an abandoned call is still running go to the fallback
-(model_busy) instead of queueing. Logs never contain the command text or exception messages from
+(model_busy) instead of queueing. The timeout is a deadline from the request's arrival: time spent
+waiting for another caller's inference counts against it (audit F-09). Logs never contain the command text or exception messages from
 inference.
 
 Importable without torch: the Phase 8 loader is imported lazily inside __init__.
@@ -196,6 +197,7 @@ class ClassifierRouter:
         self._timeout_s = self.settings.timeout_ms / 1000.0
         self._clock, self._id_factory = clock, id_factory
         self._model_lock = threading.Lock()
+        self._request_local = threading.local()        # per-thread arrival time of the current request (F-09)
         self._stats_lock = threading.Lock()
         self._counters: Counter = Counter()
         self._failures = _FailureLog(FAILURE_LOG_INTERVAL_S, log_clock)
@@ -274,10 +276,24 @@ class ClassifierRouter:
             "model_version": version, "load_and_smoke_ms": f"{(self._clock() - t0) * 1000:.1f}"}))
 
     # ---- model path -----------------------------------------------------------------------------
-    def _run_model(self, text: str, timeout_s: Optional[float] = None):
-        """(prediction, None, None) on a validated model output, else (None, reason, detail)."""
+    def _run_model(self, text: str, timeout_s: Optional[float] = None, started: Optional[float] = None):
+        """(prediction, None, None) on a validated model output, else (None, reason, detail).
+
+        The timeout is a deadline measured from ``started`` (the request's arrival, ``time.monotonic``),
+        so waiting for another caller's inference counts against it (audit F-09): a caller that cannot
+        start its own inference before the deadline goes to the fallback as ``model_busy`` instead of
+        queueing behind the others."""
         timeout_s = self._timeout_s if timeout_s is None else timeout_s
-        with self._model_lock:
+        if started is None:
+            started = getattr(self._request_local, "arrival", None)
+            self._request_local.arrival = None         # one request, one deadline
+        deadline = (time.monotonic() if started is None else started) + timeout_s
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or not self._model_lock.acquire(timeout=remaining):
+            if self._adapter is None:
+                return None, self._model_reason, self._model_detail
+            return None, FallbackReason.MODEL_BUSY, "deadline_passed_waiting_for_model"
+        try:
             adapter = self._adapter
             if adapter is None:
                 return None, self._model_reason, self._model_detail
@@ -291,9 +307,11 @@ class ClassifierRouter:
             job = _InferenceJob()
             threading.Thread(target=job.run, args=(adapter.predict, text), name="classifier-inference",
                              daemon=True).start()
-            if not job.done.wait(timeout_s):
+            if not job.done.wait(max(0.0, deadline - time.monotonic())):
                 self._inflight = job
                 return None, FallbackReason.INFERENCE_TIMEOUT, None
+        finally:
+            self._model_lock.release()
         if job.error is not None:
             e = job.error
             if isinstance(e, TokenizationError):
@@ -365,6 +383,7 @@ class ClassifierRouter:
         """Classify the cumulative Phase 7 session text. Never raises (except BaseException such as
         KeyboardInterrupt); every outcome is a schema-v1.1 ClassificationResult."""
         t0 = self._clock()
+        arrival = time.monotonic()
         try:
             cid = self._id_factory()
         except Exception:  # noqa: BLE001 - an injected factory must not break the never-raise guarantee
@@ -372,6 +391,7 @@ class ClassifierRouter:
         detail, sid, md = None, None, None
         try:
             detail, sid, md = self._validate(session_id, command_text, metadata)
+            self._request_local.arrival = arrival
             result = self._classify(t0, cid, detail, sid, md, command_text)
         except Exception as exc:  # noqa: BLE001 - defensive; contained and reported
             result = self._router_error(t0, cid, sid, md, exc)

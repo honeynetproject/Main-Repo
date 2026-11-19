@@ -24,6 +24,12 @@ Methods other than GET, HEAD and POST are answered ``501`` by Twisted (``server.
 HEAD is served as GET. ``405`` therefore never occurs.
 
 The handlers perform only dictionary operations, a small JSON parse and a constant-time compare.
+
+Phase 14 (D-175): an optional second token, the Safety Guard's, authorizes exactly two routes and nothing else:
+``POST /internal/v1/sessions/{id}/disconnect`` (closes one live session's SSH transport) and
+``GET /internal/v1/sessions/{id}/live``. The controller's token gets ``403`` on the disconnect route, and the
+guard's token gets ``403`` everywhere else, so the RL controller can never contain and the guard can never change
+a deception profile (D-029, D-032, D-036).
 """
 from __future__ import annotations
 
@@ -48,16 +54,22 @@ MAX_PER_PEER = 4
 HEALTH_PATH = b"/internal/v1/health"
 SESSIONS_PREFIX = b"/internal/v1/sessions/"
 _REASONS = {401: b"Unauthorized", 411: b"Length Required", 413: b"Payload Too Large"}
-_PHRASES = {422: b"Unprocessable Content", 503: b"Service Unavailable"}
+_PHRASES = {403: b"Forbidden", 409: b"Conflict", 422: b"Unprocessable Content", 503: b"Service Unavailable"}
+PRINCIPAL_CONTROL, PRINCIPAL_GUARD = "control", "guard"
+GUARD_ROUTES = ((b"POST", b"disconnect"), (b"GET", b"live"), (b"HEAD", b"live"))
 
 
 class ControlState:
     """Everything the endpoint reads: the registry, the token, pinned facts and counters."""
 
     def __init__(self, *, registry: core.Registry, token: str, deny, templates, info: Optional[dict] = None,
-                 clock: Callable[[], float] = time.monotonic):
+                 clock: Callable[[], float] = time.monotonic, guard_token: Optional[str] = None):
         self.registry = registry
         self.token = core.check_token_config(token)
+        self.guard_token = core.check_token_config(guard_token) if guard_token else None
+        if self.guard_token is not None and core.token_ok("Bearer " + self.guard_token, self.token):
+            raise core.ExtensionError("the guard token must differ from the control token")
+        self.guard_disconnects = 0
         self.deny = frozenset(deny)
         self.templates = templates
         self.info = dict(info or {})
@@ -80,7 +92,8 @@ class ControlState:
                   "supported_profiles": sorted(core.SUPPORTED_PROFILES) if self.hook_ok else [],
                   "template_hashes": core.template_hashes(self.templates) if self.templates else {},
                   "unauthorized_total": self.unauthorized_total, "rejected_total": self.rejected_total,
-                  "refused_connections": self.refused_connections, "limiter": self.limiter.to_dict()})
+                  "refused_connections": self.refused_connections, "limiter": self.limiter.to_dict(),
+                  "guard_enabled": self.guard_token is not None, "guard_disconnects": self.guard_disconnects})
         d.update(self.registry.stats())
         return d
 
@@ -89,6 +102,7 @@ class _ControlRequest(server.Request):
     """Authenticates and bounds the body as soon as the headers are parsed (before buffering)."""
     _rejected = False
     _authenticated = False
+    _principal = None
     _received = 0
 
     def _state(self) -> ControlState:
@@ -106,7 +120,11 @@ class _ControlRequest(server.Request):
     def gotLength(self, length):
         state = self._state()
         presented = self.requestHeaders.getRawHeaders(b"authorization")
-        if not presented or not core.token_ok(presented[0], state.token):
+        if presented and core.token_ok(presented[0], state.token):
+            self._principal = PRINCIPAL_CONTROL
+        elif presented and state.guard_token is not None and core.token_ok(presented[0], state.guard_token):
+            self._principal = PRINCIPAL_GUARD
+        if self._principal is None:
             already_held = state.limiter.throttled()                 # decided before this failure is counted
             state.unauthorized_total += 1
             state.limiter.record_failure()
@@ -174,9 +192,35 @@ class ControlResource(resource.Resource):
             return None, None
         return (sid if core.valid_session_id(sid) else None), rest[1]
 
+    def _forbidden(self, request) -> bool:
+        """True (and 403 written) when this token may not use this route."""
+        sid, leaf = self._session_route(request.path)
+        guard_route = sid is not None and (request.method, leaf) in GUARD_ROUTES
+        principal = getattr(request, "_principal", None)
+        if principal == PRINCIPAL_GUARD and not guard_route:
+            return True
+        return principal == PRINCIPAL_CONTROL and leaf == b"disconnect"
+
+    def _handle_guard_disconnect(self, request, sid: str) -> bytes:
+        """D-175: close one live session's SSH transport for the Safety Guard. Nothing else is touched."""
+        if not self.state.registry.is_live(sid):
+            return self._json(request, 404, {"code": core.CODE_SESSION_NOT_FOUND})
+        transport = self.state.registry.transport_of(sid)
+        if transport is None:
+            return self._json(request, 409, {"code": core.CODE_NO_TRANSPORT, "session_id": sid})
+        try:
+            transport.loseConnection()
+        except Exception as e:  # noqa: BLE001 - reported, never raised into Twisted
+            return self._json(request, 503, {"code": "close_failed", "detail": type(e).__name__})
+        self.state.guard_disconnects += 1
+        return self._json(request, 200, {"session_id": sid, "close_requested": True,
+                                         "instance_id": self.state.registry.instance_id})
+
     def render_GET(self, request):
         if not getattr(request, "_authenticated", False):
             return self._json(request, 401, {})
+        if self._forbidden(request):
+            return self._json(request, 403, {"code": core.CODE_FORBIDDEN})
         if request.path == HEALTH_PATH:
             return self._json(request, 200, self.state.health())
         sid, leaf = self._session_route(request.path)
@@ -187,12 +231,19 @@ class ControlResource(resource.Resource):
             d = view.to_dict()
             d["instance_id"] = self.state.registry.instance_id
             return self._json(request, 200, d)
+        if sid is not None and leaf == b"live":
+            return self._json(request, 200, {"session_id": sid, "live": self.state.registry.is_live(sid),
+                                             "instance_id": self.state.registry.instance_id})
         return self._json(request, 404, {})
 
     def render_POST(self, request):
         if not getattr(request, "_authenticated", False):
             return self._json(request, 401, {})
+        if self._forbidden(request):
+            return self._json(request, 403, {"code": core.CODE_FORBIDDEN})
         sid, leaf = self._session_route(request.path)
+        if sid is not None and leaf == b"disconnect":
+            return self._handle_guard_disconnect(request, sid)
         if sid is None or leaf != b"actions":
             return self._json(request, 404, {})
         if not self.state.hook_ok:

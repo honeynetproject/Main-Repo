@@ -14,6 +14,13 @@ first. Fail-closed rule (owner item 2): **no failure can let a suppressed egress
 - ``transportId`` simply absent        -> stock (no session can hold a profile; Telnet is disabled);
 - a template is missing                -> stock for that name (Profile G only; never an egress name).
 
+Class-based egress denial (``cdp-cowrie-ext-v2``, audit F-15, D-171): the name check alone missed
+path variants (``./wget``, ``/usr/bin/../bin/wget``, ``//usr/bin/wget``) that Cowrie's own
+resolution maps to the same egress command classes. For a ``SAFE_BASELINE`` session the wrapper
+therefore also runs the stock resolution and denies its result when the resolved command class comes
+from an egress module (``core.is_egress_command``). The same applies when the session or its profile
+cannot be determined (fail closed). Other profiles are unchanged.
+
 Errors are reported through ``on_error``; the plugin counts them and ``/health`` turns
 ``hook_ok`` false, so the controller stops applying profiles.
 """
@@ -62,6 +69,7 @@ def install(base_cls, registry: "core.Registry", templates: Mapping[str, bytes],
 
     def getCommand(proto, cmd, paths, cwd):
         sid = None
+        uncertain = False
         try:
             transport = proto.getProtoTransport()
             sid = getattr(transport, "transportId", None)
@@ -71,16 +79,28 @@ def install(base_cls, registry: "core.Registry", templates: Mapping[str, bytes],
                 sid = None
         except Exception as e:  # noqa: BLE001 - the session is unknown: deny egress, never raise into Cowrie
             on_error(f"session_lookup:{type(e).__name__}", None)
-            decision = _fail_closed(cmd)
+            decision, uncertain = _fail_closed(cmd), True
         else:
             decision, error = core.safe_resolve(registry, sid, cmd, deny, templates)
             if error is not None:
                 on_error(f"resolve:{error}", sid)
+                uncertain = True
         if decision is core.DENY:
             return None                                   # Cowrie prints its own "command not found"
         if decision is not None:
             return proto.txtcmd(decision)                 # static response, arguments ignored
-        return original(proto, cmd, paths, cwd)
+        resolved = original(proto, cmd, paths, cwd)
+        if resolved is not None and core.is_egress_command(resolved):
+            if uncertain:
+                return None                               # fail closed: the profile is unknown
+            try:
+                safe = registry.profile_of(sid) == "SAFE_BASELINE"
+            except Exception as e:  # noqa: BLE001
+                on_error(f"profile_lookup:{type(e).__name__}", sid)
+                return None
+            if safe:
+                return None                               # a path variant of a suppressed egress command (F-15)
+        return resolved
 
     setattr(getCommand, MARKER, True)
     getCommand.__wrapped__ = original

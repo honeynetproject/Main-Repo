@@ -20,10 +20,12 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     s = Settings.from_env()
+    for w in s.config_warnings:
+        logging.getLogger("ai_core.ingest").warning("config %s; default or bound used", w)
     s.database_path.parent.mkdir(parents=True, exist_ok=True)
     conn = connect(s.database_path)
     init_schema(conn)
-    follower = LogFollower(conn, s.log_path, batch_lines=s.batch_lines)
+    follower = LogFollower(conn, s.log_path, batch_lines=s.batch_lines, inferred_timeout_s=s.inferred_timeout_s)
     if args.replay:
         print(follower.replay())
         return 0
