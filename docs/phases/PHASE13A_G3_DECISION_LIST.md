@@ -1,10 +1,15 @@
 # Phase 13A: decisions required from the owner before gate G3
 
 **Status: a list for the owner's decision.** On 2026-11-18 the owner decided the sequencing (§0) and four AC-3
-registry items together with G2: G3-01, G3-02, G3-05 and G3-06, recorded as D-155 to D-159. Every other item is
-open. M4 finished on 2026-11-19. Its results and proposals are in `docs/phases/PHASE13A_PREREGISTRATION.md` and
-`docs/phases/evidence/phase13a_m4.json` (SHA-256 `d0ecaadd…`), the items marked M4 below cite them, and §6 adds three items raised by
-M4 findings (G3-23 to G3-25). **Read G3-23 first:** it decides whether the rest is worth freezing as it stands.
+registry items together with G2: G3-01, G3-02, G3-05 and G3-06, recorded as D-155 to D-159. On 2026-11-19 the owner chose
+direction A for G3-23 (D-193) and the strict EAR margin 0 for G3-24 (D-194), authorized study stage 3b (D-195), and chose
+convergence option (b) for G3-18 (D-196), froze the training configuration and a 240,000-episode budget (D-197), kept the studied ε decay of 96,000 episodes (D-198), set every remaining safety limit to 0 (D-199), froze AC-2b at 95% with a 240,000-episode E0 budget (D-200), and will move the two untracked Phase 10 files out before M5 (D-201). The owner then accepted every
+remaining recommendation (D-202), so **every item is decided**. G3 itself still needs the owner's approval message
+with the nonce N_1. M4 finished on 2026-11-19. Its results and proposals are in `docs/phases/PHASE13A_PREREGISTRATION.md` and
+`docs/phases/evidence/phase13a_m4.json` (SHA-256 `cc2b7757…`, regenerated with stage 3b; it was `d0ecaadd…` before
+D-195), the items marked M4 below cite them, and §6 adds three items raised by
+M4 findings (G3-23 to G3-25). §7 adds three items raised by the owner's 2026-11-19 audit remediation (G3-26 to
+G3-28). **G3-23 is decided (A),** so the remaining items freeze the configuration as it stands.
 G3 is the owner's approval of the
 pre-registration (spec §19). It freezes thresholds, the training configuration and the sealed test-set derivation
 before any test access. The implementing session cannot approve G3.
@@ -76,6 +81,8 @@ context, while every dropper instance did.
 
 ### G3-03 Pooling threshold and sequence
 
+**DECIDED: as recommended** (D-202, owner, 2026-11-19).
+
 **Current.** A category whose combined count over both arms is below 10 (an expected count below 5 per arm) is
 coarsened in steps:
 1. first it loses its state component;
@@ -96,6 +103,8 @@ and the bootstrap.
 tuples, identity controls, calibration controls and diagnostics. **Needed by:** G3.
 
 ### G3-04 Composite descriptor: component reporting and whether it enters the criterion
+
+**DECIDED: as recommended** (D-202, owner, 2026-11-19). Spec amendment A5.
 
 **Evidence.** All figures are TV_bc at n = 400 from the regenerated evidence (`ac3.diagnostics`).
 - The branch component differs in every tuple (0.96).
@@ -163,6 +172,8 @@ fails the check. At M3 there was 1 rejection against a limit of 3, and all 20 co
 
 ### G3-07 Bootstrap confidence-interval methodology
 
+**DECIDED: as recommended** (D-202, owner, 2026-11-19). The nested-permutation sensitivity check was not run at M4; it runs at M6 as a reported diagnostic only.
+
 **Current.** A 95% paired percentile bootstrap over instances (2,000† resamples) of TV̂* minus the full-sample
 permutation-null mean. In the M3 evidence (before and after D-158) all 12 main-tuple CIs are single points: a deterministic rule separates the arms in
 every pair, so TV̂* = 1 in every resample.
@@ -181,6 +192,8 @@ that the "CI lower bound > 0" criterion is degenerate for deterministic tuples a
 
 ### G3-08 AC-3 numerical values and classification mode
 
+**DECIDED: as recommended** (D-202, owner, 2026-11-19). Before M6, the router-cache builder must also enumerate the AC-3 instance sets for the `rules` mode.
+
 - **Values (†).** TV threshold 0.1, TV_plan 0.2, n_min 400, 10,000 permutations, 2,000 bootstrap resamples,
   K_nc 20, α 0.05, α_nc 0.05. n per tuple comes from the M4 power simulation at TV_plan. Diagnostics use 2,000
   permutations (reporting only). **Recommendation:** keep the spec's proposals, with n from M4. Note that p_Holm
@@ -196,15 +209,19 @@ that the "CI lower bound > 0" criterion is degenerate for deterministic tuples a
 
 ### G3-09 Primary configuration
 
+**DECIDED: as recommended** (D-202, owner, 2026-11-19).
+
 | Element | Options | Implications | Recommendation |
 |---|---|---|---|
 | Primary regime (Q13) | R− or R+ (R0 is the negative control and never primary) | The usefulness test runs only under the primary regime. The others are robustness conditions (AC-16). **M4:** RB-1, RB-2 and ST-A return the same under R− and R+, because they never trigger a reaction. RL tied RB-2 in R+, the study regime | R+, as studied (D-164). Choosing R− means re-running the study |
 | Primary H point | the default point, or another grid point | The default levels are the catalogue's central values | The default point, unless the M4 study shows a reason |
-| Primary cadence (Q3) | `every_snapshot` or `d072_provisional` | Under `d072_provisional`, **78% of E1 training decisions had no classification** (12,978 of 16,601), because personas are short and the first classification comes at 15 commands. Under `every_snapshot`, 9% were rule-fallback `uncertain`. **M4:** under `d072_provisional`, always-No-op (ST-A) ties RB-2 and the oracle at 18.611 on validation | `every_snapshot`, as studied (D-164). The other cadence becomes an evaluation-only transfer condition (Q17, confirmed at G0) |
+| Primary cadence (Q3) | `every_snapshot` or `d072_provisional` | Under `d072_provisional`, **78% of E1 training decisions had no classification** (12,978 of 16,601), because personas are short and the first classification comes at 15 commands. Under `every_snapshot`, 9% were rule-fallback `uncertain`. **M4:** under `d072_provisional`, always-No-op (ST-A) ties RB-2 and the oracle at 18.611 on validation | `every_snapshot`, as studied (D-164). The other cadence becomes an evaluation-only transfer condition (Q17, confirmed at G0). G3-28 compares both cadences with the live policy (D-174) |
 | Classifier mode | `rules` cache (RT-13, D-148) | `model` is an evaluation-only transfer condition. **M4:** under `rules`, only 8 of 144 states are reachable (G3-23) | `rules`, unless G3-23 chooses option B |
 | HD-06 levels (Q16) | {0, 1, 2} (catalogue) | Part of the G2 grid | Approve with G2 |
 
 ### G3-10 Grid computational cap (Q15)
+
+**DECIDED: as recommended** (D-202, owner, 2026-11-19).
 
 The full grid has 111 points across three regimes, so the robustness analysis (AC-16) runs at every point with its
 own per-condition sample sizes. A reduced design needs owner approval at G3 and may never be trimmed after results
@@ -220,27 +237,30 @@ M4 derived these by the spec's procedures (pre-registration §5, §7 and §8). G
 
 | ID | Item | Procedure (spec) | Status |
 |---|---|---|---|
-| G3-11 | MPI over RB-2, an absolute value in reward units (Q10) | proposed rule: 5%† of RB-2's mean validation return | **Proposal: 0.84** (5% of 16.874, rounded). 0.93 under either `d072_provisional` combination |
-| G3-12 | Materiality threshold | from validation (§12.5) | **Proposal: 0.84** (= MPI) |
-| G3-13 | Δ_plan (> MPI; proposed 2 × MPI†) and the held-out variance inflation factor (proposed 1.5†) (Q14) | §12.5.5 | **Proposal: Δ_plan 1.68; inflation 1.5.** The power at Δ_plan is conditional: no headroom over RB-2 was found (G3-23) |
-| G3-14 | NIM for robustness (proposed = MPI†) (Q15) | §12.5.4 | **Proposal: 0.84** |
-| G3-15 | EAR_max, RAF_max, and the EAR/RAF non-inferiority margins against RB-1 and RB-2 (Q4, Q9) | §13.2 | **Owner sets**, with the evidence in pre-registration §8 and G3-24 |
-| G3-16 | T (seeds; 10 is a floor), M_f, M_f^rob, R (replicates) | power and small-seed calibration simulation (§12.5.5) | **M4 result: T 10, M_f 30, R 1, M_f^rob 30** (all at the floors). The RB-1/RB-2 planning models are degenerate (zero variance) and use ST-A's components as a labelled proxy |
+| G3-11 | **DECIDED (D-202).** MPI over RB-2, an absolute value in reward units (Q10) | proposed rule: 5%† of RB-2's mean validation return | **Proposal: 0.84** (5% of 16.874, rounded). 0.93 under either `d072_provisional` combination |
+| G3-12 | **DECIDED (D-202).** Materiality threshold | from validation (§12.5) | **Proposal: 0.84** (= MPI) |
+| G3-13 | **DECIDED (D-202).** Δ_plan (> MPI; proposed 2 × MPI†) and the held-out variance inflation factor (proposed 1.5†) (Q14) | §12.5.5 | **Proposal: Δ_plan 1.68; inflation 1.5.** The power at Δ_plan is conditional: no headroom over RB-2 was found (G3-23) |
+| G3-14 | **DECIDED (D-202).** NIM for robustness (proposed = MPI†) (Q15) | §12.5.4 | **Proposal: 0.84** |
+| G3-15 | EAR_max, RAF_max, and the EAR/RAF non-inferiority margins against RB-1 and RB-2 (Q4, Q9) | §13.2 | **DECIDED: all 0** (EAR margin D-194; EAR_max, RAF_max and RAF margin D-199) |
+| G3-16 | **DECIDED (D-202).** T (seeds; 10 is a floor), M_f, M_f^rob, R (replicates) | power and small-seed calibration simulation (§12.5.5) | **M4 result: T 10, M_f 30, R 1, M_f^rob 30** (all at the floors). The RB-1/RB-2 planning models are degenerate (zero variance) and use ST-A's components as a labelled proxy |
 
 ## 4. Items carried from earlier milestones
 
 | ID | Item | Options and implications | Recommendation | Needed by |
 |---|---|---|---|---|
-| G3-17 | AC-2b definition, threshold and E0 budget (D-152) | M2: 88–92% at 20k episodes and 94–100% at 60k, against 95%†. **M4:** the E0 pilots did not converge (coverage 34–40% of 82 states), so the budget is the fallback 240,000. There, agreement is 0.886–0.972 and 3 of 5 seeds miss 95%. Every disagreement is No-op where the reference picks a profile, with value gaps 0.02–0.56 | Freeze the definition, threshold and budget together, choosing among the options in pre-registration §11 | G3 |
-| G3-18 | Convergence criteria (C-Q, C-P, C-C, C-V, C-S) and the stopping rule | **M4:** none of 211 study runs converged under the proposed values; constant α never meets C-Q. The budget is underivable as specified. Options (a) 240,000 fallback, (b) coverage 7 of 8, (c) as (b) with C-S judged against the G3 safety limits, which gives 96,000. Sensitivity table in pre-registration §4 | Choose (a), (b) or (c) together with G3-15. M4 does not pick, because (c) depends on the safety limits | G3 |
-| G3-19 | Coverage thresholds (100/30, provisional) and the held-out families and timing ranges (F3/F10; provisional at M2) | **M4:** a 95% target over the 8 reachable states means all 8. State 132 has 0.6% of RN-S visits and stays uncovered at the end of 158 of the 211 study runs | Confirm 100/30. Set the target with G3-18. F3/F10 and the timing ranges as proposed | G3 |
+| G3-17 | AC-2b definition, threshold and E0 budget (D-152). **DECIDED: M2 definition, 95%, 240,000 episodes** (D-200) | M2: 88–92% at 20k episodes and 94–100% at 60k, against 95%†. **M4:** the E0 pilots did not converge (coverage 34–40% of 82 states), so the budget is the fallback 240,000. There, agreement is 0.886–0.972 and 3 of 5 seeds miss 95%. Every disagreement is No-op where the reference picks a profile, with value gaps 0.02–0.56 | Freeze the definition, threshold and budget together, choosing among the options in pre-registration §11 | G3 |
+| G3-18 | Convergence criteria (C-Q, C-P, C-C, C-V, C-S) and the stopping rule. **DECIDED: (b), coverage 7 of 8** (D-196). Then D-197: the stage-3b configuration is accepted with 3 of 5 seeds converged (spec A4), and the **budget is 240,000 episodes**. ε decays over 96,000 episodes, as studied (D-198) | **M4:** none of 211 study runs converged under the proposed values; constant α never meets C-Q. The budget is underivable as specified. Options (a) 240,000 fallback, (b) coverage 7 of 8, (c) as (b) with C-S judged against the G3 safety limits, which gives 96,000. Sensitivity table in pre-registration §4. **After D-194 and D-195:** (c) is unavailable. For the only configuration that passes the safety step, (b) gives convergence on seeds 1401, 1403 and 1405 (50,000, 56,000 and 50,000 episodes), and 1402 and 1404 don't converge within the cap | Choose (a), (b) or (c) together with G3-15. M4 does not pick, because (c) depends on the safety limits. Now only (a) or (b) remains, and under (b) step 2 still excludes the safe configuration unless 3 of 5 converged seeds is accepted | G3 |
+| G3-19 | **DECIDED (D-202).** Coverage thresholds (100/30, provisional; the target was set by D-196) and the held-out families and timing ranges (F3/F10; provisional at M2) | **M4:** a 95% target over the 8 reachable states means all 8. State 132 has 0.6% of RN-S visits and stays uncovered at the end of 158 of the 211 study runs | Confirm 100/30. Set the target with G3-18. F3/F10 and the timing ranges as proposed | G3 |
 | G3-20 | Sealed test-set derivation (§12.6) | The owner supplies the nonce N_1 (≥ 128 bits) in the G3 approval message. `test_set_manifest.json` is generated only after that | Unchanged. Nothing is derived before the approval record exists | G3 |
-| G3-21 | Provenance clean flag for M5 final runs | The two pre-existing untracked Phase 10 files (never read) make the working tree dirty, so manifests would record `clean = false` | Before M5, either commit the 13A work and record the two files as a documented exception, or move them out of the tree. That is the owner's choice; the files must not be read | before M5 |
-| G3-22 | Router-cache reproducibility | A rebuilt cache has a different file hash, because results are stored verbatim with per-build IDs and latencies (D-153). Runs pin the cache file they used | **Implemented at M4:** `build_router_cache.py content` hashes the entries without the D-153 identity fields and `latency_ms`. The evaluation cache rebuilt from its spec has a different file hash and the same content hash, `82868e31…`. Keep the file pin, archive the cache with the bundle, and record both hashes | G3 (confirm) |
+| G3-21 | Provenance clean flag for M5 final runs. **DECIDED: the owner moves the two files out of the repository before M5** (D-201) | The two pre-existing untracked Phase 10 files (never read) make the working tree dirty, so manifests would record `clean = false` | Before M5, either commit the 13A work and record the two files as a documented exception, or move them out of the tree. That is the owner's choice; the files must not be read | before M5 |
+| G3-22 | **DECIDED (D-202).** Router-cache reproducibility | A rebuilt cache has a different file hash, because results are stored verbatim with per-build IDs and latencies (D-153). Runs pin the cache file they used | **Implemented at M4:** `build_router_cache.py content` hashes the entries without the D-153 identity fields and `latency_ms`. The evaluation cache rebuilt from its spec has a different file hash and the same content hash, `82868e31…`. Keep the file pin, archive the cache with the bundle, and record both hashes | G3 (confirm) |
 
 ## 6. Items raised by M4 findings
 
 ### G3-23 Direction: no headroom over RB-2 under the study configuration
+
+**DECIDED: A, freeze as proposed and run M5–M6** (D-193, owner, 2026-11-19). B, C and D are closed, and so is option
+C of G3-24. This is not the G3 approval.
 
 **Evidence** (pre-registration §1):
 - The profile-aware oracle ties RB-2 in all four regime × cadence combinations.
@@ -264,6 +284,13 @@ A is unlikely to achieve it. If the aim is an honest evaluation of the current d
 
 ### G3-24 Safety limits against the reward's egress blind spot
 
+**DECIDED: A, EAR margin 0 against RB-1 and RB-2** (D-194, owner, 2026-11-19). EAR_max, RAF_max and the RAF margin
+stay open under G3-15. Consequences:
+- §11.2 step 1 excludes every stage-3 configuration. Stage 3b (D-195) then found one configuration safe on all five
+  seeds (ω 0.8, ε exponential 1.0→0.01 over 96,000, γ 0.9). Step 2 (convergence) still excludes it, so G3-18 decides;
+- G3-18 option (c) is not available;
+- S-2 at the procedure level needs every final seed to have EAR exactly 0.
+
 **Evidence** (pre-registration §8): in RECON/RISKY, No-op, `SAFE_BASELINE` and `PROFILE_A` earn the same reward.
 The reward-optimal oracle has EAR 0.234. Two of five RL seeds in every stage-3 configuration have EAR 0.234, the
 other three 0, and RB-1/RB-2 have 0.
@@ -279,6 +306,8 @@ reward never compensates for safety (§13.2). **Needed by:** G3, together with G
 
 ### G3-25 Seeds, test composition and analysis settings
 
+**DECIDED: as recommended** (D-202, owner, 2026-11-19).
+
 Proposals in pre-registration §5–§7:
 - `T_seeds` 1501–1510, with i\* = 1501;
 - evaluation replicate seeds 4501 onwards;
@@ -290,7 +319,117 @@ Caveat: the planning variances were measured on in-range timing only.
 
 **Recommendation:** accept, or set other values; none depends on any result. **Needed by:** G3.
 
-## 7. Already decided (listed for completeness; not open)
+## 7. Items raised by the 2026-11-19 audit remediation
+
+The owner's audit remediation (`c509b03`, `1150b35`; D-168 to D-191) and the re-base `e999533` (D-192) were made
+while 13A was paused. A check on 2026-11-19 found:
+- **No 13A file changed.** `ai_core/rl_training/`, the 13A documents and the M1–M4 evidence are byte-identical to
+  `3bcddc0`. Outside the spec header, the only 13A change is the regression tool's base line (D-183, D-192).
+- **The 13A tests pass at `e999533`.** The 13A tests and the pin test give 322 passed and 0 blocked opens
+  (`.venv-ml`, data-boundary plugin).
+- **The audit's router change does not alter 13A's `rules` results.** The evaluation `rules` cache rebuilt at
+  `e999533` has content hash `82868e31…`, the same as M4's (G3-22). The change (F-09, D-172) only affects the model's
+  concurrency path. Only the evaluation cache was rebuilt.
+- **Extension `cdp-cowrie-ext-v2` (D-171) doesn't change the simulator.** Under `SAFE_BASELINE` it also denies path
+  variants of egress commands, such as `./wget`. The personas issue only plain names (`wget`, `curl`, `tftp`,
+  `ftpget`), which v1 and v2 treat alike. So `cdp-mechanical-v1` and the G2-approved catalogue still describe the
+  extension for every persona command. This is judged from the source; there was no new lab run.
+- **The live acting policy is now the frozen RB-2 table (D-178).** A trained table replaces it only if it beats RB-2.
+  This is background to G3-23, not a new option.
+
+Three items need the owner's decision.
+
+### G3-26 AC-12 reference after the audit changes
+
+**DECIDED: as recommended** (D-202, owner, 2026-11-19). Spec amendment A6.
+
+**Evidence.** AC-12 preserves Phases 11–13 relative to 13A's base `071a254`. The audit changed files covered by
+three of its clauses:
+- **(a)** "pinned SHA-256 values … unchanged": D-173 revised the pin of `tests/integration/test_phase11_pipeline.py`
+  (`2f1d195e…` to `f7d01b98…`) for the orchestrator exemption. D-151 had already revised it once, for 13A. The
+  other pins are unchanged and pass.
+- **(c)** "no file under … changed":
+  - `ai_core/classifier/router.py` (D-172);
+  - nine files in `controller/` (D-171, D-172, D-175, D-179, D-186, D-187, D-191);
+  - six files in `cowrie/extension/` (D-171, D-175, D-189).
+
+  `ai_core/rl/`, `ai_core/observations/`, `models/` and `data/cowrie/` are unchanged.
+- **(d)** "`ai_core` imports … (outside `classifier/`) [not] the classifier": `ai_core/orchestrator/pipeline.py` now
+  imports it, under the D-173 exemption.
+
+(b) is unaffected. As written, AC-12 fails at M7 whatever the training results.
+
+| Option | Implications |
+|---|---|
+| A. Re-base AC-12 to `1150b35`, the D-192 base | (a) uses the current pins, (c) compares the listed paths with `1150b35`, and (d) recognises the D-173 exemption. Recorded as a spec amendment with a dated decision, following the D-183/D-192 procedure. Any later change to those paths before M7 needs another re-base |
+| B. Keep AC-12 as written | AC-12 fails at M7, so the verdict is NOT READY on AC-12 alone |
+| C. A, and also move `controller/` and `cowrie/` from (c) to the revalidation gate (§3.4) | These paths matter for deployment, not offline training. AC-4 still checks the support model against the controller (T-RT02-5). A larger amendment |
+
+**Recommendation: A.** It keeps the clause meaningful, it uses a procedure already applied twice, and the evidence
+above shows the audit didn't change 13A's inputs. **Needed by:** G3, because it changes an acceptance criterion,
+which must be frozen before any test access.
+
+### G3-27 AC-12(e) and the regression tool's renamed tests
+
+**DECIDED: as recommended** (D-202, owner, 2026-11-19). The rename map is implemented before M7.
+
+**Evidence.**
+- **The tool has reported `false` since `c509b03`.** The D-150 compensating control (`scripts/phase13a/regression.py`)
+  compares each run with the G0 junit baseline by test ID. In the latest run (`20261119T170556Z`):
+  - the control is `ok`;
+  - `.venv`: 1784 passed, 55 skipped;
+  - `.venv-ml`: 1902 passed, 1 skipped;
+  - 0 failed and 0 blocked opens.
+- **The cause is renamed tests.** In each venv, five G0-passing IDs no longer exist. All are deliberate renames with
+  passing replacements, listed in D-192: two renamed in `c509b03`, and three parameter IDs re-ordered by D-187.
+- **The audit also edited nine existing test files.** AC-12(e) also requires that no existing test is edited. Each of
+  these edits was made under a recorded decision:
+  - `tests/controller_fakes.py`
+  - `test_controller_pipeline.py`
+  - `test_phase11_pipeline.py`
+  - `test_replay_e2e.py`
+  - `test_router_isolation.py`
+  - `test_sessions.py`
+  - `test_controller_unit.py`
+  - `test_cowrie_extension_core.py`
+  - `test_cowrie_http_adapter.py`
+
+| Option | Implications |
+|---|---|
+| A. An explicit rename map in the tool, recorded by decision | Each old ID maps to its replacement, which must pass. The G0 baseline and its evidence stay untouched. The test edits made under D-168 to D-191 are listed as approved exceptions to AC-12(e) |
+| B. A new compliant baseline, at `1150b35` or at the commit where M5 starts | Simpler. Loses the comparison with G0, and needs a fresh baseline after any further change |
+| C. Keep as is | The tool stays `false`, and AC-12(e) fails at M7 |
+
+**Recommendation: A.** It is the smallest change that keeps the comparison with G0 and makes every exception
+visible. **Needed by:** before M7 (the AC-12 check). Best decided at G3, together with G3-26.
+
+### G3-28 Primary cadence against the live checkpoint policy (D-174)
+
+**DECIDED: as recommended** (D-202, owner, 2026-11-19).
+
+**Evidence.** G3-09 and D-164 chose `every_snapshot` when no cadence was active live (spec §10.3.2, risk 10). D-174 now
+sets the live policy, `d072-live-v1` (`ai_core/orchestrator/checkpoint.py`, `pipeline.py`):
+
+| | Live `d072-live-v1` | 13A `every_snapshot` | 13A `d072_provisional` |
+|---|---|---|---|
+| Classification | First at 15 commands. Model results: re-classify while the input is not truncated. Rule results: re-classify whenever the command count grew. Once at close | Every snapshot | First at 15 commands. Re-classify while the input is under 128 tokens (token table, any method). At close |
+| Decisions | Only when a classification is made, and only from the first usable one onward (`ok`/`degraded` with a label). None at close. None for a contained session | Every snapshot, including the closing one (no outcome, D-123) | Every snapshot. Before 15 commands the state carries an explicit unknown (78% of E1 decisions, G3-09) |
+
+Neither 13A cadence reproduces the live decision points. AC-14's rule still holds in substance: no 13A result is
+described as matching live behaviour. Its stated reason is outdated, though: "wiring and cadence activation are
+outstanding" no longer applies, because both are now in code, although not deployed.
+
+| Option | Implications |
+|---|---|
+| A. Keep `every_snapshot` primary (D-164), and state the difference as a limitation | No code change, and M4 stands. A trained table goes live only through the revalidation gate (§3.4); D-178 already requires that it beat RB-2 |
+| B. Add a cadence that reproduces `d072-live-v1`, and make it primary | Changes 13A code (`classification.py`, `stepping.py`, the config schema and the golden hashes), and repeats M4's study, baselines and power planning. M4's closest existing condition, `d072_provisional`, already shows no headroom: ST-A, RB-2 and the oracle all score 18.611 on validation |
+| C. A, plus the live-matching cadence as an evaluation-only transfer condition (as Q17) | The code change of B, but M4 isn't repeated. Reported, not acceptance-gating |
+| D. Make `d072_provisional` primary | Closer to live on classification timing, but it still decides on unclassified snapshots. M4 is repeated under it |
+
+**Recommendation:** decide after G3-23. If G3-23 is A, choose A here, or C if the owner wants the live decision process
+measured. Choose B or D only together with a repeat of M4. **Needed by:** G3, after G3-23.
+
+## 8. Already decided (listed for completeness; not open)
 
 - Q1, the 13A label (D-136).
 - Q2, closed-loop E1 (D-138, D-139).

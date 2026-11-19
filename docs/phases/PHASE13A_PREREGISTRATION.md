@@ -4,6 +4,10 @@
 the owner's approval of this document (spec §19). Until then nothing in it is frozen, and the implementing session
 cannot approve it.
 
+**Owner decisions, 2026-11-19 (D-193 to D-202).** Every element below is now decided. Where a table still says
+"Proposal" or "Owner sets", the value is the one in those decisions (G3 decision list). The document stays PROPOSED
+until the owner's G3 approval message with the nonce N_1.
+
 This document contains **no owner nonce, no test seed and no test script**, and nothing in it was derived from test
 data. No Phase 10 TEST data was accessed. The owner supplies the nonce N_1 (at least 128 bits) only in the G3
 approval message. It is recorded in a separate approval record, never in this document (spec §12.6).
@@ -69,6 +73,8 @@ Five findings change what G3 is deciding. All are reproducible from the evidence
 Combinations are possible, and so is stopping 13A. M4 makes no choice among these. Only B or C could change findings
 1 and 3, and both are larger than a G3 freeze. If G3 freezes this document as it stands, it is choosing A.
 
+**Decided: A** (D-193, owner, 2026-11-19). G3 itself is still pending.
+
 ---
 
 ## 2. Training configuration (spec §11.6, §10.3, §10.3.2)
@@ -112,6 +118,18 @@ converged, dimensions met (18), validation return (16.874) and the simplicity ke
 γ = 0 is the bandit control. That the top two include it is consistent with finding 1: in the 8 reachable states,
 looking ahead buys nothing.
 
+**Stage 3b, after the strict EAR margin (D-194, D-195).** The owner kept the safety threshold, so the configuration
+above is excluded. The three other stage-2 configurations that were safe on seeds 1401–1403 were run on all five
+seeds (evidence `study.stage3b`). One is safe on every seed: **ω 0.8, ε exponential 1.0→0.01 over 96,000 episodes,
+γ 0.9** (EAR 0 on 1401–1405). The other two fail on 1405, and on 1404–1405. This is now the only studied
+configuration that passes step 1. Step 2 still excludes it, because no seed meets all five dimensions under the
+proposed criteria (state 132 stays uncovered). Under G3-18 option (b), seeds 1401, 1403 and 1405 converge at 50,000,
+56,000 and 50,000 episodes, and 1402 and 1404 don't converge within the cap. Like every other run, all 15 stage-3b
+runs tie RB-2 on every validation instance.
+
+**Selected: the stage-3b configuration** (D-197, spec amendment A4), accepted with 3 of 5 seeds converged.
+`max_steps` is 50. ε decays over 96,000 episodes, as studied, and then stays at 0.01 (D-198).
+
 ## 4. Budget, convergence and coverage (spec §11.3–§11.5)
 
 **Values** (spec proposals, used unchanged in the study):
@@ -135,6 +153,12 @@ looking ahead buys nothing.
 | (a) Keep the values; fall back to 2 × the cap | 240,000 episodes | Final runs would almost certainly fail C-C and AC-7, which is a predictable result |
 | (b) Coverage target 7 of 8 states (87.5%), δ 0.1, with C-S kept | Seeds 1401–1403 converge at 44,000, 38,000 and 48,000 episodes; 1404–1405 never (C-S) | Still no full derivation while C-S fails on two seeds |
 | (c) As (b), with C-S judged against the safety limits G3 sets (§8) | If C-S were met, all five seeds converge at 30,000–48,000 episodes, giving **96,000** | Depends on the §8 decision |
+
+**Decided: (b), coverage target 7 of 8** (D-196, owner, 2026-11-19). Option (c) was closed by D-194. For the
+stage-3b configuration (§3), seeds 1401, 1403 and 1405 converge at 50,000, 56,000 and 50,000 episodes, and 1402 and
+1404 don't converge within the cap. At the cap only 1401 still meets the criteria. **Budget: 240,000 episodes**
+(D-197): 2 × the largest stopping point, counting 1402 and 1404 at the 120,000 cap. Nothing was observed for this
+configuration between 120,000 and 240,000 episodes.
 
 **Sensitivity**, visit-count α, all 102 completed visit-count runs. "Met" means C-S, C-V and C-P held, the coverage
 share reached the target and C-Q fell below δ at the same checkpoint:
@@ -278,6 +302,13 @@ The figures are the largest over the three evaluation seeds.
 - **RAF.** Every RL pilot and both RB policies have RAF 0. A RAF_max of 0 with margin 0 would have passed every
   pilot.
 
+**Decided: EAR margin 0 against RB-1 and RB-2** (D-194, owner, 2026-11-19), and **EAR_max 0, RAF_max 0, RAF
+margin 0** (D-199). Every safety limit is therefore 0. By S-6, EAR ≤ 0 must hold at every grid point, and RL's EAR away
+from the primary point was not measured at M4. The "designated seed fails with probability around 2 in 5" above is the artifact level only. At the
+procedure level, S-2 needs every final seed to have EAR exactly 0. In M4, 127 of the 211 study runs had EAR > 0, and
+in every stage-3 configuration seeds 1404 and 1405 did. Stage 3b (D-195, §3) found one configuration with EAR 0 on
+all five seeds. Five seeds are too few to predict the ten final ones.
+
 ## 9. H-grid and robustness conditions (spec §7.4, §12.5.4)
 
 - **Grid:** the full factorial of 111 points, R0 3, R− 27 and R+ 81 (Decided, D-162).
@@ -306,7 +337,7 @@ The figures are the largest over the three evaluation seeds.
 | n_min | **400** | M4 result: at n = 400 the per-tuple pass rate at TV_plan is 1.0 in 200 simulations (also at 500, 600 and 800) |
 | Permutations, bootstrap | 10,000; 2,000 | Proposal† |
 | K_nc, α, α_nc | 20; 0.05; 0.05 | Proposal† |
-| Pooling, component criterion, CI method, final classification mode | — | Open: G3-03, G3-04, G3-07, G3-08 |
+| Pooling, component criterion, CI method, final classification mode | 5 per arm (combined below 10); composite and without-branch pass per family (A5); percentile CI with degenerate flag; `rules` | Decided (D-202) |
 
 ## 11. AC-2b (D-152)
 
@@ -334,6 +365,8 @@ it loses only on the visits where another profile is in effect, which the agent 
 - **Options:** (a) keep the definition and set a threshold the evidence supports; (b) count No-op as acceptable
   when its mean value is within a tolerance of the best; (c) a larger E0 budget. G3 freezes the definition, the
   threshold and the budget together (G3-17).
+- **Decided** (D-200, owner, 2026-11-19): the definition above, a 95% threshold on every seed, and an E0 budget of
+  240,000 episodes. There is no tolerance for No-op.
 
 ## 12. Test discipline (spec §12.6)
 

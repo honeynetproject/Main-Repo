@@ -39,3 +39,14 @@ def test_ranking_puts_safety_before_convergence_before_return_and_ties_to_the_si
     res2 = [_result(la, 1, conv=False, dims=4, val=99.0), _result(la, 2, val=99.0),
             _result(lc, 1, val=1.0), _result(lc, 2, val=1.0)]
     assert [r["label"] for r in M.rank(res2, [a, c])] == [lc, la]                # converged before return
+
+
+def test_stage_3b_takes_the_all_safe_stage2_configurations_that_stage3_did_not_carry(tmp_path, monkeypatch):
+    import json
+    cfgs = [[M.ALPHAS[4], e, 0.5] for e in M.EPSILONS[:5]]
+    ranking = [{"config": c, "safe_all_seeds": k < 4} for k, c in enumerate(cfgs)]     # top 3 go to stage 3
+    (tmp_path / "stage2.json").write_text(json.dumps({"ranking": ranking}))
+    monkeypatch.setattr(M, "M4", tmp_path)
+    assert M.stage_configs(3) == [tuple(c) for c in cfgs[:3]]
+    assert M.stage_configs("3b") == [tuple(cfgs[3])]                                   # safe, not carried; unsafe dropped
+    assert M.STAGE_SEEDS["3b"] == M.PILOT_SEEDS

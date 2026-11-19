@@ -580,13 +580,13 @@ def _finite(x):
     return None if isinstance(x, float) and x != x else x
 
 
-def _m4_convergence_sensitivity() -> dict:
+def _m4_convergence_sensitivity(run_ids) -> dict:
     """Earliest checkpoint at which C-S, C-V and C-P (as logged) hold together with coverage >= c and the
-    method-specific C-Q value < delta, for every completed study run. Post hoc, from logged histories only."""
+    method-specific C-Q value < delta, for every completed run in ``run_ids``. Post hoc, from logged histories only."""
     from collections import Counter
     rows = []
     for d in sorted((M4DIR / "runs").glob("run-*")):
-        if read_json(d / "manifest.json").get("status") != "completed":
+        if d.name not in run_ids or read_json(d / "manifest.json").get("status") != "completed":
             continue
         cfg = read_json(d / "config.json")["config"]
         kind = next(v["alpha"] for v in cfg.values() if isinstance(v, dict) and "alpha" in v)["kind"]
@@ -658,7 +658,21 @@ def cmd_evidence_m4(args) -> int:  # noqa: C901 - one block per evidence section
         {"label": r["label"], "seed": r["seed"], "safe": r["final"]["safety"]["ok"], "ear": r["final"]["safety"]["ear"],
          "dims": r["final"]["dims"], "coverage": r["final"]["coverage"]["share"], "c_q": r["final"]["dq_max"],
          "validation_return": r["final"]["validation_return"]} for r in stages[3]["runs"]]
-    data["convergence_sensitivity"] = _m4_convergence_sensitivity()
+    data["convergence_sensitivity"] = _m4_convergence_sensitivity(set(all_runs))      # stages 1-3 (D-165)
+    if (M4DIR / "stage3b.json").exists():           # D-195: the other all-safe stage-2 configurations, 5 seeds
+        s3b = _m4_json("stage3b.json")
+        data["inputs"]["stage3b.json"] = sha256_file(M4DIR / "stage3b.json")
+        data["decisions"].append("D-195")
+        data["study"]["stage3b"] = {
+            "decision": "D-195", "seeds": s3b["seeds"], "wall_s": s3b["wall_s"],
+            "ranking": [{k: x[k] for k in ("label", "safe_all_seeds", "converged_all_seeds", "seeds_converged",
+                                           "dims_met", "mean_validation_return")} for x in s3b["ranking"]],
+            "per_seed": [{"label": r["label"], "seed": r["seed"], "safe": r["final"]["safety"]["ok"],
+                          "ear": r["final"]["safety"]["ear"], "dims": r["final"]["dims"],
+                          "coverage": r["final"]["coverage"]["share"], "c_q": r["final"]["dq_max"],
+                          "validation_return": r["final"]["validation_return"],
+                          "vs_rb_2": r["final"]["vs_rb_2"]["mean"]} for r in s3b["runs"]],
+            "convergence_sensitivity": _m4_convergence_sensitivity({r["run_id"] for r in s3b["runs"]})}
     data["baselines"] = {"eval_seeds": base["eval_seeds"], "per_family": base["per_family"],
                          "cache_sha256": base["cache_sha256"], "combos": {}}
     for k, c in base["combos"].items():
@@ -709,6 +723,9 @@ def cmd_evidence_m4(args) -> int:  # noqa: C901 - one block per evidence section
         "robustness_m_f_rob_found": power.get("robustness", {}).get("smallest_M_f_rob") is not None,
         "ac3_n_min_passes_at_tv_plan": next(g for g in ac3n["grid"] if g["n"] == ac3n["n_min"])["min_tuple_pass_rate"] >= 0.8,
         "ac2b_pilots_converged": ac2b["all_converged"],
+        "any_configuration_safe_on_all_five_seeds": any(
+            x["safe_all_seeds"] for st in [stages[3]] + ([s3b] if "stage3b" in data["study"] else [])
+            for x in st["ranking"]),
         "router_cache_content_reproducible": "eval_rebuild" in cc and
                                              cc["eval_rebuild"]["content_sha256"] == cc["eval"]["content_sha256"]}
     data["runtime_s"] = round(time.perf_counter() - started, 1)

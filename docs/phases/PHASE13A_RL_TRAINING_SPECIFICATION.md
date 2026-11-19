@@ -5,7 +5,7 @@
 **Proposed branch:** `phase13a-rl-training`
 **Base:** `071a254`, the commit that contains the Phase 13 second pass (Phase 13 report decision READY, 2026-11-17). The 13A work through M4 is committed as `3bcddc0` (2026-11-19).
 **Status:** **Approved and in progress** (D-136 to D-167; M1–M4 done, G2 passed, G3 pending the owner). Paused by the owner on 2026-11-19 during the audit remediation (D-168 to D-185).
-**Revision:** 4 (2026-11-17), amended after the independent verification of revision 3; G2 amendments A1–A2 (approved 2026-11-18, D-160, D-161) and A3 (owner decisions D-155 to D-159); **gate G2 passed 2026-11-18 (D-162)**; final-verification clarifications D-163. Revision history is in §22.
+**Revision:** 4 (2026-11-17), amended after the independent verification of revision 3; G2 amendments A1–A2 (approved 2026-11-18, D-160, D-161) and A3 (owner decisions D-155 to D-159); **gate G2 passed 2026-11-18 (D-162)**; final-verification clarifications D-163; amendments A4 (D-197) and A5–A6 (D-202), 2026-11-19. Revision history is in §22.
 **Decisions:** `docs/phases/PHASE13A_PROPOSED_DECISIONS.md` (RT-01 to RT-14) were recorded in `docs/DECISIONS.md` as D-136 to D-149 (2026-11-17); later 13A decisions are D-150 to D-167.
 
 ---
@@ -665,6 +665,9 @@ Selection rule, applied in this order:
 
 There is no weighted score that combines reward and safety.
 
+**Amendment A4 (D-197, owner, 2026-11-19).** When no configuration meets every convergence dimension on every seed,
+step 2 selects the configuration that passes step 1, and its convergence shortfall is reported. AC-7 is unchanged.
+
 ### 11.3 Episode budget (no fixed count)
 
 1. **Pilot.** On the training split with validation monitoring, each candidate configuration runs until the convergence criteria (§11.4) hold or a computational cap is reached. The cap is a wall-clock limit set at M4, not an episode count.
@@ -1113,6 +1116,15 @@ Thresholds marked † are proposed and fixed at pre-registration (M4).
 | AC-15 | Assumption governance and sensitivity | V6, V8 and V9 hold: the independent review record exists and its findings are resolved; the owner approved the catalogue at G2; the final-run catalogue hash equals the reviewed hash; the full pre-registered grid has been evaluated in all three regimes; the neutral control rejects H0: μ ≥ MPI in R0 (§12.5.4). Every E1 statement in the report and bundle is worded as performance under the declared simulation assumptions |
 | AC-16 | Robustness (separate from the primary acceptance test) | At every acceptance-gating robustness condition of §12.5.4 (the non-primary grid points and regimes, under the primary cadence and classifier mode), RL is non-inferior to RB-2 at the procedure level: H0: μ_g ≤ −NIM rejected at one-sided α = 0.05 for every condition (intersection–union), with M_f^rob from the §12.5.5 plan. Results are reported with Bonferroni-level bounds. S-6 holds (§13.2). Robustness p-values never enter the AC-6 family |
 
+**Amendment A6 (D-202, G3-26, owner, 2026-11-19).** AC-12 (a), (c) and (d) are judged against `1150b35` instead of
+`071a254`, because the audit remediation (D-168 to D-191) changed listed paths:
+- (a) uses the current pins;
+- (c) compares the listed paths with `1150b35`;
+- (d) recognises the D-173 orchestrator exemption.
+
+For (e), the existing-test edits made under D-168 to D-191 are approved exceptions, and renamed tests are matched
+through an explicit rename map in the regression tool (G3-27).
+
 ### 17.1 AC-3 procedure: action-conditioned next-snapshot differences
 
 - **Trigger contexts.** For each family f with a declared reaction rule, the catalogue lists before sampling the contexts c (persona stage and decision step) at which at least one pair of supported actions (a1, a2) leaves different profiles in effect, so the mechanical layer predicts different response classes for the persona's next commands. Only pre-registered (f, c, a1, a2) tuples are tested.
@@ -1131,6 +1143,8 @@ Thresholds marked † are proposed and fixed at pre-registration (M4).
 - **Test statistic and test.** The statistic is TV̂ = ½ Σ_x \|p̂₁(x) − p̂₂(x)\|. The test is a **paired permutation test**: swap arm labels within instances, 10,000 permutations†, pre-registered seed. Holm–Bonferroni is applied across all tested tuples.
 - **Evaluating the threshold.** TV̂ is biased upward under H0, so the criterion uses the **bias-corrected** TV_bc = TV̂ − mean(TV̂ under the permutation null). Its 95% CI comes from a paired bootstrap over instances. A tuple **passes** if the Holm-adjusted p < 0.05, TV_bc ≥ 0.1†, and the CI lower bound is > 0.
 - **Pass criterion.** Every family with a declared reaction rule has at least one passing tuple. Deterministic S rules can give TV = 1, which passes.
+  **Amendment A5 (D-202, G3-04, owner, 2026-11-19):** each such family needs both a pass on the composite X and a
+  pass on X without the reaction branch (the same tuple or another). Per-component TV and TV_bc are always reported.
 - **Negative controls.** There are two kinds, both pre-registered.
   - **Exact-identity controls.** These are not statistical tests: X must be identical in every paired instance, so TV = 0 exactly. They cover:
     - every tuple in regime R0;
@@ -1282,3 +1296,5 @@ The report presents this as a matrix with the supporting numbers. It **does not 
 | 4 + A1–A2 | 2026-11-18 | **G2 amendments, applied by the implementing session at the owner's instruction; APPROVED by the owner 2026-11-18 (D-160, D-161; gate G2 D-162)** (`docs/phases/PHASE13A_RESPONSE_CATALOGUE_REVIEW.md`). No threshold, schema or acceptance criterion changed. <br>**A1 (finding F-01, §7.5 V5):** V5 now names two separately reported evidence channels: Cowrie `cowrie.command.failed` events, checked both ways against shell-route suppressions, and the lab's terminal-output verdicts for predicted suppressions without their own Cowrie event. It states the S1 counts (27 events; 7 further verdict-evidenced suppressions, of which 3 `sh -c` lines have a nested Cowrie event and 4 `sudo`/`busybox` lines have none; 34 total). The earlier wording equated predicted suppressions with failed events. <br>**A2 (finding F-02, §7.4 item 3 and circularity guard):** the reaction function's permitted per-step inputs are stated as implemented: the persona's own command, its response class, the persona's own state, and a dedicated `reaction`-stream draw, with the fixed regime and H-point as configuration. The forbidden inputs are kept, and the agent's state is named explicitly. The earlier wording ("a tuple of response classes and persona state") omitted the command and the draw. |
 | 4 + A3 | 2026-11-18 | **Owner decisions D-155 to D-159** (chat, 2026-11-18), taken together with G2 (D-155). G2 itself is still pending. <br>**A3 (§17.1):** the descriptor shows a closing next snapshot as `session_closed` (D-158); held-out families draw AC-3 instances from a dedicated domain (D-156); sampling continues until n instances reach the context, at most 2n, with skips reported (D-157). The calibration-control composition (D-159) and the context definitions (D-157) are in the catalogue's AC-3 registry. No threshold changed |
 | 4 + G2 final verification | 2026-11-18 | Owner's G2 approval with a final verification pass (D-162, D-163). §17.1: the per-tuple draw limit is independent for each tuple and control; skips are reported by tuple, family and regime; a shortfall is a failure; the calibration registry's order and its 4, 4, 3, 3, 3, 3 allocation are spelled out (unchanged and already in the approved hash). §7.4 circularity guard: one A2 sentence made exact (the system's behaviour reaches the reaction layer only through response classes, directly and through earlier classes); the boundary is unchanged. No threshold changed |
+| 4 + A4 | 2026-11-19 | **Owner decision D-197** (chat, 2026-11-19), during the G3 decisions (D-193 to D-197; G3 itself still pending). **A4 (§11.2):** when no configuration meets every convergence dimension on every seed, step 2 selects the configuration that passes step 1 and reports its convergence shortfall. No acceptance criterion changed |
+| 4 + A5–A6 | 2026-11-19 | **Owner decision D-202** (chat, "Accept all", 2026-11-19), during the G3 decisions (G3 itself still pending). **A5 (§17.1, G3-04):** each family with a declared reaction rule needs a composite-X pass and a pass of X without the reaction branch; components are always reported. All 12 M3 tuples meet it. **A6 (§17, AC-12, G3-26):** AC-12 (a), (c) and (d) are judged against `1150b35`; the D-168 to D-191 test edits are approved exceptions to (e), and renamed tests are matched through an explicit rename map (G3-27) |

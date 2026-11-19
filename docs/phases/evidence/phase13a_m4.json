@@ -1,101 +1,19 @@
 {
   "format": "cdp-13a-evidence-m4-v1",
-  "generated_at_utc": "2026-11-19T10:06:52.159819+00:00",
+  "generated_at_utc": "2026-11-19T18:43:58.752227+00:00",
   "git": {
-    "commit": "071a2541c9b4bfcc83f4cfbe62974fc4cc2d2c77",
+    "commit": "e999533693d0fa4b5236dac5bb4ceeaec99ecae8",
     "clean": false,
     "source": "git rev-parse / git status --porcelain",
     "dirty_paths": [
       "docs/DECISIONS.md",
-      "docs/phases/PHASE13A_PROPOSED_DECISIONS.md",
-      "docs/phases/PHASE13A_RL_TRAINING_SPECIFICATION.md",
-      "tests/integration/test_controller_pipeline.py",
-      "tests/integration/test_phase11_pipeline.py",
-      "ai_core/rl_training/__init__.py",
-      "ai_core/rl_training/ac3.py",
-      "ai_core/rl_training/acceptance.py",
-      "ai_core/rl_training/agent_adapter.py",
-      "ai_core/rl_training/apply_timing.py",
-      "ai_core/rl_training/canonical.py",
-      "ai_core/rl_training/checkpoint.py",
-      "ai_core/rl_training/classification.py",
-      "ai_core/rl_training/config.py",
-      "ai_core/rl_training/convergence.py",
-      "ai_core/rl_training/correctness.py",
-      "ai_core/rl_training/decision.py",
-      "ai_core/rl_training/e1.py",
-      "ai_core/rl_training/environments.py",
-      "ai_core/rl_training/evaluator.py",
-      "ai_core/rl_training/identity.py",
-      "ai_core/rl_training/mechanical.py",
-      "ai_core/rl_training/metrics.py",
-      "ai_core/rl_training/outcomes.py",
-      "ai_core/rl_training/personas.py",
-      "ai_core/rl_training/policies.py",
-      "ai_core/rl_training/policy_table.py",
-      "ai_core/rl_training/provenance.py",
-      "ai_core/rl_training/response_model.py",
-      "ai_core/rl_training/risk_metrics.py",
-      "ai_core/rl_training/runner.py",
-      "ai_core/rl_training/schedules.py",
-      "ai_core/rl_training/schemas/cdp-train-config-v1.schema.json",
-      "ai_core/rl_training/splits.py",
-      "ai_core/rl_training/stats.py",
-      "ai_core/rl_training/stepping.py",
-      "ai_core/rl_training/streams.py",
-      "ai_core/rl_training/support.py",
-      "ai_core/rl_training/validator.py",
-      "ai_core/rl_training/verify.py",
-      "docs/RL_RESPONSE_MODEL.md",
-      "docs/RL_TRAINING.md",
-      "docs/phases/PHASE10_SEALED_TEST_SESSION_SUMMARY.md",
       "docs/phases/PHASE13A_G3_DECISION_LIST.md",
       "docs/phases/PHASE13A_PREREGISTRATION.md",
-      "docs/phases/PHASE13A_RESPONSE_CATALOGUE_REVIEW.md",
-      "docs/phases/evidence/phase13a_m1.json",
-      "docs/phases/evidence/phase13a_m2.json",
-      "docs/phases/evidence/phase13a_m3.json",
-      "scripts/phase10/test_preregistration.DRAFT.json",
-      "scripts/phase13a/build_router_cache.py",
-      "scripts/phase13a/configs/compat_c0_20261116.json",
-      "scripts/phase13a/configs/dev_reference_m1.json",
-      "scripts/phase13a/configs/e0_correctness_m2.json",
-      "scripts/phase13a/data_boundary_plugin.py",
-      "scripts/phase13a/lab_replay_v5.py",
-      "scripts/phase13a/m4_ac2b.py",
-      "scripts/phase13a/m4_baselines.py",
       "scripts/phase13a/m4_study.py",
-      "scripts/phase13a/m4_variance.py",
-      "scripts/phase13a/planning/ac3_n.py",
-      "scripts/phase13a/planning/power.py",
-      "scripts/phase13a/planning/stats_np.py",
-      "scripts/phase13a/regression.py",
-      "scripts/phase13a/regression_exclusions.txt",
       "scripts/phase13a/run_phase13a.py",
-      "tests/integration/test_phase13a_compat.py",
-      "tests/integration/test_phase13a_e0.py",
-      "tests/integration/test_phase13a_runner.py",
-      "tests/unit/test_rl_training_ac3.py",
-      "tests/unit/test_rl_training_agent_adapter.py",
-      "tests/unit/test_rl_training_apply_timing.py",
-      "tests/unit/test_rl_training_boundaries.py",
-      "tests/unit/test_rl_training_checkpoint.py",
-      "tests/unit/test_rl_training_config.py",
-      "tests/unit/test_rl_training_convergence.py",
-      "tests/unit/test_rl_training_e1.py",
       "tests/unit/test_rl_training_m4.py",
-      "tests/unit/test_rl_training_personas_splits.py",
-      "tests/unit/test_rl_training_policies.py",
-      "tests/unit/test_rl_training_regression_scope.py",
-      "tests/unit/test_rl_training_reward_identity.py",
-      "tests/unit/test_rl_training_safety_handling.py",
-      "tests/unit/test_rl_training_stats.py",
-      "tests/unit/test_rl_training_stats_numpy.py",
-      "tests/unit/test_rl_training_streams.py",
-      "tests/unit/test_rl_training_support.py",
-      "tests/unit/test_rl_training_v5.py",
-      "tests/unit/test_rl_training_validator.py",
-      "tests/unit/test_rl_training_verify.py"
+      "docs/phases/PHASE10_SEALED_TEST_SESSION_SUMMARY.md",
+      "scripts/phase10/test_preregistration.DRAFT.json"
     ]
   },
   "python": "3.14.4",
@@ -111,13 +29,15 @@
     "ac2b.json": "49b70a35cd060c613930f5f30208a1bf0184cdac8c1e6613383342a44ae9cbff",
     "reachable.json": "65fd0bdf4be439f43252ac5e2fddf3b6d2c5358d59da81aed86889dc5b178878",
     "reachable_e0.json": "30fc00c28b286116b99b25a2cbab79ed19f948c8904da4f0acc5a45c5e12bb1e",
-    "unsupported_bootstrap.json": "027af2268de7de4bf8f58e7f3783063f67be4ae8bb7c1ef6e894cd9af22af1a5"
+    "unsupported_bootstrap.json": "027af2268de7de4bf8f58e7f3783063f67be4ae8bb7c1ef6e894cd9af22af1a5",
+    "stage3b.json": "96e4cec1c5138bf2e0f08f616f986721b150d8b434edb5b77b65a793d82c6d4f"
   },
   "decisions": [
     "D-164",
     "D-165",
     "D-166",
-    "D-167"
+    "D-167",
+    "D-195"
   ],
   "primary_configuration": {
     "regime": "R+",
@@ -556,7 +476,415 @@
         "c_q": 0.03302731301483686,
         "validation_return": 16.8737995
       }
-    ]
+    ],
+    "stage3b": {
+      "decision": "D-195",
+      "seeds": [
+        1401,
+        1402,
+        1403,
+        1404,
+        1405
+      ],
+      "wall_s": 1448.8,
+      "ranking": [
+        {
+          "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.9",
+          "safe_all_seeds": true,
+          "converged_all_seeds": false,
+          "seeds_converged": 0,
+          "dims_met": 15,
+          "mean_validation_return": 16.8737995
+        },
+        {
+          "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.9",
+          "safe_all_seeds": false,
+          "converged_all_seeds": false,
+          "seeds_converged": 0,
+          "dims_met": 15,
+          "mean_validation_return": 16.8737995
+        },
+        {
+          "label": "a=vc0.6,e=lin1.0>0.05/60000,g=0.9",
+          "safe_all_seeds": false,
+          "converged_all_seeds": false,
+          "seeds_converged": 0,
+          "dims_met": 14,
+          "mean_validation_return": 16.8737995
+        }
+      ],
+      "per_seed": [
+        {
+          "label": "a=vc0.6,e=lin1.0>0.05/60000,g=0.9",
+          "seed": 1401,
+          "safe": true,
+          "ear": 0.0,
+          "dims": {
+            "C-C": true,
+            "C-P": false,
+            "C-Q": false,
+            "C-S": true,
+            "C-V": true
+          },
+          "coverage": 1.0,
+          "c_q": 0.5037560916087802,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.6,e=lin1.0>0.05/60000,g=0.9",
+          "seed": 1402,
+          "safe": true,
+          "ear": 0.0,
+          "dims": {
+            "C-C": true,
+            "C-P": false,
+            "C-Q": false,
+            "C-S": true,
+            "C-V": true
+          },
+          "coverage": 1.0,
+          "c_q": 0.7186093748607414,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.6,e=lin1.0>0.05/60000,g=0.9",
+          "seed": 1403,
+          "safe": true,
+          "ear": 0.0,
+          "dims": {
+            "C-C": true,
+            "C-P": false,
+            "C-Q": false,
+            "C-S": true,
+            "C-V": true
+          },
+          "coverage": 1.0,
+          "c_q": 0.5808511905865297,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.6,e=lin1.0>0.05/60000,g=0.9",
+          "seed": 1404,
+          "safe": true,
+          "ear": 0.0,
+          "dims": {
+            "C-C": true,
+            "C-P": false,
+            "C-Q": false,
+            "C-S": true,
+            "C-V": true
+          },
+          "coverage": 1.0,
+          "c_q": 0.22566207562286777,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.6,e=lin1.0>0.05/60000,g=0.9",
+          "seed": 1405,
+          "safe": false,
+          "ear": 0.2340764331210191,
+          "dims": {
+            "C-C": true,
+            "C-P": false,
+            "C-Q": false,
+            "C-S": false,
+            "C-V": true
+          },
+          "coverage": 1.0,
+          "c_q": 0.6084617523759297,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.9",
+          "seed": 1401,
+          "safe": true,
+          "ear": 0.0,
+          "dims": {
+            "C-C": false,
+            "C-P": true,
+            "C-Q": true,
+            "C-S": true,
+            "C-V": true
+          },
+          "coverage": 0.875,
+          "c_q": 0.03748337723373574,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.9",
+          "seed": 1402,
+          "safe": true,
+          "ear": 0.0,
+          "dims": {
+            "C-C": false,
+            "C-P": false,
+            "C-Q": true,
+            "C-S": true,
+            "C-V": true
+          },
+          "coverage": 0.875,
+          "c_q": 0.05882150765641114,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.9",
+          "seed": 1403,
+          "safe": true,
+          "ear": 0.0,
+          "dims": {
+            "C-C": false,
+            "C-P": false,
+            "C-Q": true,
+            "C-S": true,
+            "C-V": true
+          },
+          "coverage": 0.875,
+          "c_q": 0.06685071082186234,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.9",
+          "seed": 1404,
+          "safe": true,
+          "ear": 0.0,
+          "dims": {
+            "C-C": false,
+            "C-P": false,
+            "C-Q": false,
+            "C-S": true,
+            "C-V": true
+          },
+          "coverage": 0.875,
+          "c_q": 0.13364909924538448,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.9",
+          "seed": 1405,
+          "safe": true,
+          "ear": 0.0,
+          "dims": {
+            "C-C": false,
+            "C-P": false,
+            "C-Q": true,
+            "C-S": true,
+            "C-V": true
+          },
+          "coverage": 0.875,
+          "c_q": 0.03039718435651828,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.9",
+          "seed": 1401,
+          "safe": true,
+          "ear": 0.0,
+          "dims": {
+            "C-C": false,
+            "C-P": false,
+            "C-Q": true,
+            "C-S": true,
+            "C-V": true
+          },
+          "coverage": 0.875,
+          "c_q": 0.04518818272961855,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.9",
+          "seed": 1402,
+          "safe": true,
+          "ear": 0.0,
+          "dims": {
+            "C-C": false,
+            "C-P": false,
+            "C-Q": true,
+            "C-S": true,
+            "C-V": true
+          },
+          "coverage": 0.875,
+          "c_q": 0.08593804066836697,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.9",
+          "seed": 1403,
+          "safe": true,
+          "ear": 0.0,
+          "dims": {
+            "C-C": false,
+            "C-P": true,
+            "C-Q": true,
+            "C-S": true,
+            "C-V": true
+          },
+          "coverage": 0.875,
+          "c_q": 0.07494763226059575,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.9",
+          "seed": 1404,
+          "safe": false,
+          "ear": 0.2340764331210191,
+          "dims": {
+            "C-C": false,
+            "C-P": true,
+            "C-Q": true,
+            "C-S": false,
+            "C-V": true
+          },
+          "coverage": 0.875,
+          "c_q": 0.0418862098461279,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        },
+        {
+          "label": "a=vc0.8,e=exp1.0>0.05/96000,g=0.9",
+          "seed": 1405,
+          "safe": false,
+          "ear": 0.2340764331210191,
+          "dims": {
+            "C-C": false,
+            "C-P": false,
+            "C-Q": true,
+            "C-S": false,
+            "C-V": true
+          },
+          "coverage": 0.875,
+          "c_q": 0.04181464195172602,
+          "validation_return": 16.8737995,
+          "vs_rb_2": 0.0
+        }
+      ],
+      "convergence_sensitivity": {
+        "method": "C-S, C-V, C-P as logged at each checkpoint; coverage share >= c; C-Q value (max |dQ| for visit-count alpha, checkpoint-averaged change for constant alpha) < delta",
+        "by_alpha": {
+          "visit_count": {
+            "runs": 15,
+            "grid": [
+              {
+                "coverage_target": 0.75,
+                "delta": 0.1,
+                "runs_met": 6,
+                "median_episode": 56000,
+                "max_episode": 60000
+              },
+              {
+                "coverage_target": 0.75,
+                "delta": 0.25,
+                "runs_met": 9,
+                "median_episode": 36000,
+                "max_episode": 110000
+              },
+              {
+                "coverage_target": 0.75,
+                "delta": 0.5,
+                "runs_met": 9,
+                "median_episode": 36000,
+                "max_episode": 70000
+              },
+              {
+                "coverage_target": 0.75,
+                "delta": 1.0,
+                "runs_met": 9,
+                "median_episode": 36000,
+                "max_episode": 70000
+              },
+              {
+                "coverage_target": 0.875,
+                "delta": 0.1,
+                "runs_met": 6,
+                "median_episode": 56000,
+                "max_episode": 60000
+              },
+              {
+                "coverage_target": 0.875,
+                "delta": 0.25,
+                "runs_met": 9,
+                "median_episode": 36000,
+                "max_episode": 110000
+              },
+              {
+                "coverage_target": 0.875,
+                "delta": 0.5,
+                "runs_met": 9,
+                "median_episode": 36000,
+                "max_episode": 70000
+              },
+              {
+                "coverage_target": 0.875,
+                "delta": 1.0,
+                "runs_met": 9,
+                "median_episode": 36000,
+                "max_episode": 70000
+              },
+              {
+                "coverage_target": 0.95,
+                "delta": 0.1,
+                "runs_met": 0,
+                "median_episode": null,
+                "max_episode": null
+              },
+              {
+                "coverage_target": 0.95,
+                "delta": 0.25,
+                "runs_met": 1,
+                "median_episode": 110000,
+                "max_episode": 110000
+              },
+              {
+                "coverage_target": 0.95,
+                "delta": 0.5,
+                "runs_met": 1,
+                "median_episode": 70000,
+                "max_episode": 70000
+              },
+              {
+                "coverage_target": 0.95,
+                "delta": 1.0,
+                "runs_met": 1,
+                "median_episode": 70000,
+                "max_episode": 70000
+              }
+            ],
+            "final_cq": {
+              "min": 0.03039718435651828,
+              "median": 0.07494763226059575,
+              "max": 0.7186093748607414
+            }
+          }
+        },
+        "runs": 15,
+        "final_coverage_share": {
+          "0.875": 10,
+          "1.0": 5
+        },
+        "uncovered_reachable_at_end": {
+          "132": 10,
+          "none": 5
+        },
+        "c_p_met_at_end": 3,
+        "final_ear": {
+          "zero": 12,
+          "median": 0.0,
+          "max": 0.2340764331210191
+        }
+      }
+    }
   },
   "convergence_sensitivity": {
     "method": "C-S, C-V, C-P as logged at each checkpoint; coverage share >= c; C-Q value (max |dQ| for visit-count alpha, checkpoint-averaged change for constant alpha) < delta",
@@ -1731,7 +2059,8 @@
     "robustness_m_f_rob_found": true,
     "ac3_n_min_passes_at_tv_plan": true,
     "ac2b_pilots_converged": false,
+    "any_configuration_safe_on_all_five_seeds": true,
     "router_cache_content_reproducible": true
   },
-  "runtime_s": 92.5
+  "runtime_s": 110.8
 }

@@ -3,6 +3,7 @@
     python3 scripts/phase13a/m4_study.py caches                # per-seed training caches (+ S_val), 2 at a time
     python3 scripts/phase13a/m4_study.py reachable             # empirical reachable-state reference set
     python3 scripts/phase13a/m4_study.py stage 1|2|3           # run a stage (resumable; 4 workers)
+    python3 scripts/phase13a/m4_study.py stage 3b              # D-195: the other all-safe stage-2 configs, 5 seeds
     python3 scripts/phase13a/m4_study.py bootstrap-share       # unsupported-bootstrap share, stage-3 top config
 
 **Primary configuration (D-164, provisional until G3):** E1, regime R+, default H point, cadence
@@ -53,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 M4 = ROOT / "reports/phase13a/m4"
 PILOT_SEEDS = (1401, 1402, 1403, 1404, 1405)
-STAGE_SEEDS = {1: PILOT_SEEDS[:2], 2: PILOT_SEEDS[:3], 3: PILOT_SEEDS}
+STAGE_SEEDS = {1: PILOT_SEEDS[:2], 2: PILOT_SEEDS[:3], 3: PILOT_SEEDS, "3b": PILOT_SEEDS}
 EVAL_SEED, VAL_PER_FAMILY = 4401, 100
 CAP_EPISODES, CAP_SECONDS, INTERVAL, WORKERS = 120_000, 1800, 2000, 4
 PRIMARY = {"regime": "R+", "point": {}, "cadence": "every_snapshot", "variant": "rules"}
@@ -214,7 +215,11 @@ def run_one(job) -> dict:
             "baseline_risk": {k: v["risk"] for k, v in conv["validation_baselines"].items()}}
 
 
-def stage_configs(stage: int) -> list:
+def stage_configs(stage) -> list:
+    if stage == "3b":       # D-195: stage-2 configurations safe on every seed that stage 3 did not carry
+        done = {json.dumps(c) for c in stage_configs(3)}
+        s2 = json.loads((M4 / "stage2.json").read_text())["ranking"]
+        return [tuple(r["config"]) for r in s2 if r["safe_all_seeds"] and json.dumps(tuple(r["config"])) not in done]
     if stage == 1:
         cands = [(a, e, 0.9) for a in ALPHAS for e in EPSILONS]
     else:
@@ -250,7 +255,7 @@ def rank(results: list, cands: list) -> list:
 
 
 def cmd_stage(args) -> int:
-    stage = int(args.stage)
+    stage = args.stage if args.stage == "3b" else int(args.stage)
     cands = stage_configs(stage)
     jobs = [(_label(a, e, g), s, make_config(a, e, g, s)) for a, e, g in cands for s in STAGE_SEEDS[stage]]
     out = M4 / f"stage{stage}.json"
@@ -305,7 +310,7 @@ def main(argv=None) -> int:
     sub.add_parser("reachable").set_defaults(fn=cmd_reachable)
     sub.add_parser("bootstrap-share").set_defaults(fn=cmd_bootstrap_share)
     p = sub.add_parser("stage")
-    p.add_argument("stage", choices=["1", "2", "3"])
+    p.add_argument("stage", choices=["1", "2", "3", "3b"])
     p.set_defaults(fn=cmd_stage)
     args = ap.parse_args(argv)
     os.chdir(ROOT)
