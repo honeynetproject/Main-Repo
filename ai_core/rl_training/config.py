@@ -180,7 +180,7 @@ CONVERGENCE_KEYS = {"kind", "wall_clock_cap_s", "W", "delta", "span_fraction", "
 
 def _convergence_rule(rule, path: str) -> dict:
     """``cdp-convergence-v1`` parameters (spec §11.3-11.5; values proposed, frozen at G3)."""
-    _section(rule, path, CONVERGENCE_KEYS)
+    _section(rule, path, CONVERGENCE_KEYS | {"stop_on_convergence"})
     missing = CONVERGENCE_KEYS - set(rule)
     if missing:
         _err(path, f"the convergence rule needs {sorted(missing)}")
@@ -208,6 +208,10 @@ def _convergence_rule(rule, path: str) -> dict:
                           "nim": {"kind": nim["kind"], "value": _number(nim["value"], f"{path}.validation.nim.value")}},
            "safety": {"ear_margin": _number(saf["ear_margin"], f"{path}.safety.ear_margin"),
                       "raf_margin": _number(saf["raf_margin"], f"{path}.safety.raf_margin")}}
+    if "stop_on_convergence" in rule:            # D-205: final runs monitor to the budget; absent = stop (unchanged)
+        if not isinstance(rule["stop_on_convergence"], bool):
+            _err(f"{path}.stop_on_convergence", "must be true or false")
+        out["stop_on_convergence"] = rule["stop_on_convergence"]
     if out["delta"] <= 0 or out["budget_factor"] < 1 or out["validation"]["nim"]["value"] < 0 or \
             out["safety"]["ear_margin"] < 0 or out["safety"]["raf_margin"] < 0:
         _err(path, "delta > 0, budget_factor >= 1, and NIM and the safety margins >= 0 are required")

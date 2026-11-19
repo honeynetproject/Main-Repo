@@ -104,14 +104,14 @@ def cmd_pilot(args) -> int:
 
 
 def budget_one(args_tuple):
-    seed, budget = args_tuple
+    seed, budget, *root = args_tuple                # optional output root (M5, D-205)
     from ai_core.rl_training import correctness, run_training
     from ai_core.rl_training.canonical import read_json
     from ai_core.rl_training.config import resolve_config
     from ai_core.rl_training.policy_table import derive
     from ai_core.rl_training.runner import iter_lines, run_directory
     from run_phase13a import git_info
-    cfg = base_cfg(seed, M4 / "e0_budget_runs")
+    cfg = base_cfg(seed, root[0] if root else M4 / "e0_budget_runs")
     cfg["budget"] = {"hard_cap_episodes": budget, "checkpoint_interval": max(1, budget // 4)}
     rdir = run_directory(resolve_config(cfg))
     if not (rdir / "manifest.json").exists() or read_json(rdir / "manifest.json").get("status") != "completed":

@@ -469,6 +469,9 @@
                   "minimum": 0
                 }
               }
+            },
+            "stop_on_convergence": {
+              "type": "boolean"
             }
           }
         },

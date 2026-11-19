@@ -75,3 +75,24 @@ def test_convergence_run_logs_every_dimension_and_resumes_exactly(tmp_path):
     b2 = resume_latest(_cfg(tmp_path / "b"), git_info=gi, runner_script="scripts/phase13a/run_phase13a.py")
     hist_b = json.loads((b2.run_dir / "analysis/convergence.json").read_text())["history"]
     assert b2.table_sha256 == a.table_sha256 and _strip(hist_b) == _strip(hist_a)
+
+
+def test_stop_on_convergence_false_monitors_to_the_budget(tmp_path, monkeypatch):
+    """D-205: with ``stop_on_convergence: false`` a converged checkpoint is recorded but does not end the run."""
+    import pytest
+    from run_phase13a import git_info
+    from ai_core.rl_training.config import TrainingConfigError, resolve_config
+    orig = C.ConvergenceMonitor.at_checkpoint
+    monkeypatch.setattr(C.ConvergenceMonitor, "at_checkpoint",
+                        lambda self, *a, **k: {**orig(self, *a, **k), "converged": True})
+    gi = git_info()
+    stop = run_training(_cfg(tmp_path / "stop"), git_info=gi, runner_script="scripts/phase13a/run_phase13a.py")
+    cfg = _cfg(tmp_path / "go")
+    cfg["budget"]["stopping_rule"] = {**RULE, "stop_on_convergence": False}
+    go = run_training(cfg, git_info=gi, runner_script="scripts/phase13a/run_phase13a.py")
+    assert stop.episodes_completed == 300 and go.episodes_completed == 900
+    assert json.loads((go.run_dir / "manifest.json").read_text())["convergence"]["stop_reason"] == "hard_cap"
+    assert "stop_on_convergence" not in resolve_config(_cfg(tmp_path))["budget"]["stopping_rule"]   # old hashes kept
+    cfg["budget"]["stopping_rule"]["stop_on_convergence"] = "no"
+    with pytest.raises(TrainingConfigError):
+        resolve_config(cfg)

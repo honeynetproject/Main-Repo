@@ -402,7 +402,7 @@ class Runner:
                     if self.monitor is not None:
                         elapsed = self.elapsed_offset + (time.monotonic() - clock0)
                         conv = self.monitor.at_checkpoint(ep, agent.table, self._policy_doc(agent), elapsed)
-                        if conv["converged"]:
+                        if conv["converged"] and self.rule.get("stop_on_convergence", True):
                             stop_reason = "converged"
                         elif elapsed >= self.rule["wall_clock_cap_s"] and ep < cap:
                             stop_reason = "wall_clock_cap"
