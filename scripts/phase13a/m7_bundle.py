@@ -81,7 +81,10 @@ def cmd_repro(args) -> int:
     src = work / "src"
     src.mkdir(parents=True)
     tar = work / "src.tar"
-    subprocess.run(["git", "archive", "--format=tar", "-o", str(tar), man["git"]["commit"]], cwd=ROOT, check=True)
+    # no test files: the copy sits under the repository root, where pytest would collect duplicates
+    subprocess.run(["git", "archive", "--format=tar", "-o", str(tar), man["git"]["commit"], "--", ".",
+                    ":(exclude)tests", ":(exclude,glob)**/test_*.py", ":(exclude,glob)**/conftest.py"],
+                   cwd=ROOT, check=True)
     with tarfile.open(tar) as t:
         t.extractall(src, filter="data")
     caches = src / "reports/phase13a/m5/caches"
@@ -112,6 +115,9 @@ def cmd_repro(args) -> int:
     out["note"] = ("the archive sits inside the repository's working tree, so the reproduced manifest's `git` block "
                    "names the enclosing checkout; the code that ran is the archive's (`source_sha256` above)")
     (M7 / "repro.json").write_text(json.dumps(out, indent=2) + "\n")
+    (M7 / "repro_manifest.json").write_text(json.dumps(rman, indent=2) + "\n")
+    shutil.rmtree(src)                                   # the hashes above are the record; no source copy is left
+    tar.unlink()
     print(json.dumps(out, indent=2))
     return 0 if out["reproduces"] else 1
 
