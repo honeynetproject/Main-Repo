@@ -9,7 +9,8 @@
 2. The 13A regression set in ``.venv`` and ``.venv-ml``: every existing test except the D-150
    exclusions, with the data-boundary plugin loaded (a blocked open fails the run).
 3. No new regressions (AC-12(e) as amended by D-150): every test that passed in the compliant G0
-   baseline (``reports/phase13a/g0_final/g0_junit_*.xml``) still passes.
+   baseline (``reports/phase13a/g0_final/g0_junit_*.xml``) still passes, or its replacement in the G3-27
+   rename map (``RENAMES``, D-208) passes.
 
 Writes a summary JSON plus raw pytest output and JUnit files under ``--out`` (default: a new
 directory under the git-ignored ``reports/phase13a/regression/``). Exit status 0 only if every
@@ -38,6 +39,13 @@ PIP_FREEZE_SHA256 = {".venv": "bf63cbbe15172f771767666043abd676d87ccd152bd2186d6
 CONTROLLED = ["ai_core", ":(exclude)ai_core/rl_training", "scripts/phase8", "scripts/phase10", "scripts/prefix_gt",
               "tests/fixtures", "tests/conftest.py", ":(glob)tests/*_fakes.py", "phase0_contracts"]
 PREEXISTING_UNTRACKED = {"scripts/phase10/test_preregistration.DRAFT.json"}       # present at the base, never read
+# G3-27 (D-202, D-208): G0-passing IDs renamed deliberately (D-192); the replacement must pass in their place
+_CLOSED = "tests.unit.test_controller_unit::test_closed_unknown_or_unavailable_sessions_fail_closed[{}-statuses2-rejected-{}]"
+RENAMES = {"tests.integration.test_router_isolation::test_dashboard_and_safety_guard_are_not_implemented_yet":
+           "tests.integration.test_router_isolation::test_dashboard_and_safety_guard_keep_their_boundaries",
+           "tests.integration.test_sessions::test_downloads_unknown_not_invented":
+           "tests.integration.test_sessions::test_downloads_are_counted_only_from_verified_download_events",
+           **{_CLOSED.format(i, "session_status_invalid"): _CLOSED.format(i, "session_contained") for i in (0, 1, 3)}}
 
 
 def git(*args) -> subprocess.CompletedProcess:
@@ -83,6 +91,12 @@ def junit_outcomes(path: Path) -> dict:
     return out
 
 
+def lost_tests(before: dict, now: dict) -> list:
+    """G0-passing IDs that pass neither under their own ID nor under their G3-27 replacement."""
+    return sorted(k for k, o in before.items() if o == "passed" and now.get(k) != "passed"
+                  and now.get(RENAMES.get(k)) != "passed")
+
+
 def run_suite(venv: str, out_dir: Path) -> dict:
     junit, log = out_dir / f"junit_{venv.strip('.')}.xml", out_dir / f"pytest_{venv.strip('.')}.txt"
     tmp = Path.home() / ".cache" / f"phase13a-regression-{os.getpid()}-{venv.strip('.')}"
@@ -118,10 +132,14 @@ def main(argv=None) -> int:
         base = args.baseline / f"g0_junit_{'venv' if v == '.venv' else 'ml'}.xml"
         if base.is_file():
             before = junit_outcomes(base)
-            lost = sorted(k for k, o in before.items() if o == "passed" and res["_outcomes"].get(k) != "passed")
+            now = res["_outcomes"]
+            lost = lost_tests(before, now)
             res["baseline"] = {"file": str(base.relative_to(ROOT)) if base.is_relative_to(ROOT) else str(base),
                                "baseline_passed": sum(1 for o in before.values() if o == "passed"),
-                               "previously_passing_not_passing_now": lost}
+                               "previously_passing_not_passing_now": lost,
+                               "renamed_and_passing": {k: v for k, v in RENAMES.items()
+                                                       if before.get(k) == "passed" and k not in now
+                                                       and now.get(v) == "passed"}}
         else:
             res["baseline"] = None
         res.pop("_outcomes")
