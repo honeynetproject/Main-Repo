@@ -62,11 +62,14 @@ def policy_id_for(qtable_payload_sha256: str, date_yyyymmdd: str) -> str:
 
 
 def write_bundle(directory, table, *, alpha: float, gamma: float, date_yyyymmdd: str, n_min: int = PT.PROPOSED_N_MIN,
-                 k_min: int = PT.PROPOSED_K_MIN, coverage_status: str = "provisional") -> dict:
-    """Write the core bundle files for ``table`` (epsilon 0); returns the deployment document."""
+                 k_min: int = PT.PROPOSED_K_MIN, coverage_status: str = "provisional",
+                 saved_at_utc: Optional[str] = None) -> dict:
+    """Write the core bundle files for ``table`` (epsilon 0); returns the deployment document. ``saved_at_utc``
+    fixes the cdp-qtable timestamps, which the payload checksum covers, so a rebuild reproduces the hash (AC-11)."""
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
-    payload_sha = save_qtable(directory / "qtable.json", table, LearningParams(alpha=alpha, gamma=gamma, epsilon=0.0))
+    payload_sha = save_qtable(directory / "qtable.json", table, LearningParams(alpha=alpha, gamma=gamma, epsilon=0.0),
+                              created_at_utc=saved_at_utc, updated_at_utc=saved_at_utc)
     doc = PT.derive(table, n_min=n_min, k_min=k_min, coverage_status=coverage_status, qtable_payload_sha256=payload_sha)
     atomic_write_bytes(directory / "policy_table.json", PT.serialize(doc))
     deployment = {"format": DEPLOYMENT_FORMAT, "version": DEPLOYMENT_VERSION,

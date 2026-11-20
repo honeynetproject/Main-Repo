@@ -83,7 +83,8 @@ def cmd_repro(args) -> int:
     tar = work / "src.tar"
     # no test files: the copy sits under the repository root, where pytest would collect duplicates
     subprocess.run(["git", "archive", "--format=tar", "-o", str(tar), man["git"]["commit"], "--", ".",
-                    ":(exclude)tests", ":(exclude,glob)**/test_*.py", ":(exclude,glob)**/conftest.py"],
+                    ":(exclude)tests", ":(exclude,glob)**/test_*.py", ":(exclude,glob)**/*_test.py",
+                    ":(exclude,glob)**/conftest.py"],
                    cwd=ROOT, check=True)
     with tarfile.open(tar) as t:
         t.extractall(src, filter="data")
@@ -101,8 +102,10 @@ def cmd_repro(args) -> int:
     from ai_core.rl_training.checkpoint import load_checkpoint
     rck = load_checkpoint(rdir / "checkpoints" / rman["checkpoints"][-1]["name"], config_sha256=rman["config_sha256"],
                           source_sha256=rman["source_sha256"]).stored
+    stamp = man["ended_at_utc"]                          # the bundle's fixed cdp-qtable timestamps (D-208)
     payload = {k: save_qtable(work / f"{k}.qtable.json", s.table, LearningParams(alpha=s.params.alpha,
-                                                                               gamma=s.params.gamma, epsilon=0.0))
+                                                                               gamma=s.params.gamma, epsilon=0.0),
+                              created_at_utc=stamp, updated_at_utc=stamp)
                for k, s in (("original", stored), ("reproduced", rck))}
     out = {"run_commit": man["git"]["commit"], "run_id": man["run_id"], "reproduced_run_id": rman["run_id"],
            "config_sha256": [man["config_sha256"], rman["config_sha256"]],
@@ -193,7 +196,8 @@ def cmd_bundle(args) -> int:
     if tmp.exists():
         shutil.rmtree(tmp)
     dep = validator.write_bundle(tmp, stored.table, alpha=stored.params.alpha, gamma=stored.params.gamma,
-                                 date_yyyymmdd=BUNDLE_DATE, coverage_status="frozen (D-202, G3-19)")
+                                 date_yyyymmdd=BUNDLE_DATE, coverage_status="frozen (D-202, G3-19)",
+                                 saved_at_utc=man["ended_at_utc"])
     evaluated = json.loads((M5.M5 / "policy_tables" / f"{M5.DESIGNATED}.json").read_text())
     if json.loads((tmp / "policy_table.json").read_text())["entries"] != evaluated["entries"]:
         raise SystemExit("the bundle's policy table differs from the table evaluated at M6")

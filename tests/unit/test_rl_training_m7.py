@@ -25,3 +25,13 @@ def test_diagnosis_is_built_from_committed_evidence_without_a_recommendation():
     ev = d["causes"]["lack_of_sequential_advantage"]["evidence"]
     assert ev["rl_minus_rb2_procedure"] == 0.0 and ev["or_p_mean_return"] == ev["rb2_mean_return"]
     assert d["causes"]["partial_observability"]["evidence"]["any_material"] is False
+
+
+def test_a_fixed_save_time_makes_the_bundle_qtable_hash_reproducible(tmp_path):
+    from ai_core.rl.agent import QTable
+    from ai_core.rl_training import validator
+    t = QTable()
+    a, b, c = (validator.write_bundle(tmp_path / n, t, alpha=0.1, gamma=0.9, date_yyyymmdd="20261120", saved_at_utc=s)
+               for n, s in (("a", "2026-11-20T10:32:14.139067Z"), ("b", "2026-11-20T10:32:14.139067Z"), ("c", None)))
+    assert a["qtable_sha256"] == b["qtable_sha256"] != c["qtable_sha256"]
+    assert validator.validate_bundle(tmp_path / "a").ok
