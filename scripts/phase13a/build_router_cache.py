@@ -58,9 +58,14 @@ def now() -> str:
 
 
 def iter_paths(spec: dict):
-    """Every reachable path of every instance of the spec, streamed (``points`` restricts the regimes)."""
+    """Every reachable path of every instance of the spec, streamed (``points`` restricts the regimes).
+    ``sealed_test`` (M6 pass only, D-206) uses the sealed test set instead, checked against its manifest."""
     points = e1.spec_points(spec)
-    for inst in e1.iter_instance_set(spec):
+    insts = e1.iter_instance_set(spec)
+    if spec.get("sealed_test"):
+        from run_phase13a import sealed_test_instances
+        insts = sealed_test_instances()
+    for inst in insts:
         yield e1.enumerate_paths(inst, points=points)
 
 

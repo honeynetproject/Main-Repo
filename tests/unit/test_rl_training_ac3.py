@@ -204,3 +204,26 @@ def test_calibration_registry_allocation_and_order_are_frozen():
     alloc = Counter((c["family"], c["regime"]) for c in RM.AC3_CALIBRATION_CONTROLS)
     assert [alloc[(f, r)] for f, r, _, _ in order] == [4, 4, 3, 3, 3, 3] and sum(alloc.values()) == 20
     assert RM.catalogue_sha256() == "cbac87dbcfbb0756d90575ba919ca1492a52a88c61199faf9c2af7ad3edf63ee"   # approved at G2
+
+
+def test_a5_no_branch_tests_join_the_holm_family_and_both_gate_each_family():
+    from ai_core.rl_training import response_model as RM
+    res = _suite()
+    ids = [t["id"] for t in RM.AC3_TUPLES]
+    assert set(res["tuples"]) == set(ids) | {i + ac3.NO_BRANCH for i in ids}            # 24 tests, one Holm family
+    for f, ok in res["family_has_passing_tuple"].items():
+        assert ok == (res["family_composite_pass"][f] and res["family_no_branch_pass"][f])
+
+
+def test_the_ac3_cache_spec_lists_every_instance_the_suite_draws():
+    from ai_core.rl_training import e1
+    have = {i.content_sha256 for i in e1.instance_set({"ac3_n": 30})}
+    for rec in _suite()["sampling"].values():
+        lo, hi = rec["instance_indices"]
+        assert {i.content_sha256 for i in ac3.instances_for(rec["family"], hi - lo, offset=lo)} <= have
+
+
+def test_nested_ci_is_zero_without_a_difference_and_high_with_full_separation():
+    assert ac3.nested_bootstrap_ci([("x", "x")] * 40, 20, 20, "t") == (0.0, 0.0)
+    lo, hi = ac3.nested_bootstrap_ci([("x", "y")] * 40, 20, 20, "t")
+    assert 0.5 < lo <= hi <= 1.0

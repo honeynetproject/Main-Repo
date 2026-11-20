@@ -15,7 +15,8 @@ for every other stream; the next-snapshot descriptor X is recorded. The scenario
 * Statistic TV = 1/2 sum |p1(x) - p2(x)|; paired permutation test (arm labels swapped within instances),
   bias-corrected TV_bc = TV - mean(TV under the permutation null), paired bootstrap CI over instances,
   Holm-Bonferroni across tuples. A tuple passes if Holm-adjusted p < alpha, TV_bc >= tv_min and the CI lower
-  bound is > 0. Exact-identity controls must give TV = 0 exactly. Statistical calibration controls (same action
+  bound is > 0. A5 (D-202): every tuple is also tested on X without its branch, in the same Holm family (D-206),
+  and each family needs a composite pass and a no-branch pass. Exact-identity controls must give TV = 0 exactly. Statistical calibration controls (same action
   in both arms, independent random numbers) must reject no more often than the binomial bound.
 
 Thresholds and sample sizes are *proposed* (TV 0.1, TV_plan 0.2, n_min 400, 10,000 permutations, K_nc 20) and
@@ -126,6 +127,16 @@ def bootstrap_ci(pairs: Sequence[Tuple], null_mean: float, reps: int, seed: str,
     lo = vals[int(math.floor((1 - level) / 2 * reps))]
     hi = vals[min(reps - 1, int(math.ceil((1 + level) / 2 * reps)) - 1)]
     return lo, hi
+
+
+def nested_bootstrap_ci(pairs: Sequence[Tuple], reps: int, permutations: int, seed: str,
+                        level: float = 0.95) -> Tuple:
+    """G3-07 option B (reported only): the null mean is re-estimated by permutation inside every resample."""
+    rng = random.Random(seed)
+    n = len(pairs)
+    vals = sorted(permutation_test([pairs[rng.randrange(n)] for _ in range(n)], permutations, f"{seed}:{r}")["tv_bc"]
+                  for r in range(reps))
+    return vals[int(math.floor((1 - level) / 2 * reps))], vals[min(reps - 1, int(math.ceil((1 + level) / 2 * reps)) - 1)]
 
 
 def holm(pvalues: Mapping[str, float]) -> Dict[str, float]:
@@ -272,6 +283,16 @@ def instances_for(family: str, n: int, offset: int = 0):
 
 
 DRAW_FACTOR = 2      # instances drawn per tuple: up to DRAW_FACTOR * n, in instance order, until n pairs are reached
+NO_BRANCH = ":no_branch"     # A5 (D-202): the tuple's test on X without its reaction-branch component
+
+
+def suite_instances(n: int) -> List:
+    """Every instance ``run_suite(n)`` can draw: the router cache of the final AC-3 run must cover them (G3-08)."""
+    from . import response_model as RM
+    cap = DRAW_FACTOR * n
+    draws = {(t["family"], 0) for t in (*RM.AC3_TUPLES, *RM.AC3_IDENTITY_CONTROLS)}
+    draws |= {(t["family"], cap * (1 + k)) for k, t in enumerate(RM.AC3_CALIBRATION_CONTROLS)}
+    return [inst for fam, off in sorted(draws) for inst in instances_for(fam, cap, offset=off)]
 
 
 def run_suite(n: int, *, support, cfg, params: Mapping = PROPOSED, seed: int = 4501, classification=None) -> Dict:
@@ -312,7 +333,8 @@ def run_suite(n: int, *, support, cfg, params: Mapping = PROPOSED, seed: int = 4
     for t in RM.AC3_TUPLES:
         obs = collect(t, "main")
         main[t["id"]], literal[t["id"]], closing[t["id"]] = obs["pairs"], obs["literal"], obs["closing"]
-    stats = evaluate_tuples(main, params, f"cdp-13a-ac3:{seed}", target=n)
+    no_branch = {tid + NO_BRANCH: [(a[:2], b[:2]) for a, b in pairs] for tid, pairs in main.items()}   # D-158 X shows closing
+    stats = evaluate_tuples({**main, **no_branch}, params, f"cdp-13a-ac3:{seed}", target=n)   # one Holm family (D-206)
     comp_perms = params.get("component_permutations", COMPONENT_PERMUTATIONS)
     diag = {tid: diagnostics(literal[tid], closing[tid], comp_perms, f"cdp-13a-ac3-diag:{seed}:{tid}") for tid in main}
     identity = {}
@@ -323,23 +345,40 @@ def run_suite(n: int, *, support, cfg, params: Mapping = PROPOSED, seed: int = 4
                              "all_pairs_identical": all(a == b for a, b in pairs)
                              and all(a == b for a, b in obs["literal"]) and all(a == b for a, b in obs["closing"]),
                              "shortfall": len(pairs) < n, "kind": t["kind"]}
-    calibration = {}
+    calibration, cal_pooled = {}, {}
     for k, t in enumerate(RM.AC3_CALIBRATION_CONTROLS):
         pairs = collect(t, "calibration", offset=cap * (1 + k), independent=True)["pairs"]
         st = permutation_test(pool(pairs), params["permutations"], f"cdp-13a-ac3-nc:{seed}:{t['id']}")
         calibration[t["id"]] = {"n": len(pairs), "p": st["p"], "rejects": st["p"] < params["alpha_nc"],
                                 "differing_pairs": sum(a != b for a, b in pairs), "shortfall": len(pairs) < n}
+        cal_pooled[t["id"]] = (pool(pairs), st["null_mean"])
     bound = binomial_upper(len(calibration), params["alpha_nc"])
     rejections = sum(v["rejects"] for v in calibration.values())
     families = sorted({t["family"] for t in RM.AC3_TUPLES})
-    family_pass = {f: any(stats[t["id"]]["passes"] for t in RM.AC3_TUPLES if t["family"] == f) for f in families}
+
+    def family_passes(suffix):
+        return {f: any(stats[t["id"] + suffix]["passes"] for t in RM.AC3_TUPLES if t["family"] == f) for f in families}
+    composite, observable = family_passes(""), family_passes(NO_BRANCH)
+    family_pass = {f: composite[f] and observable[f] for f in families}          # A5: both, same tuple or another
     shortfalls = sorted(k for k, v in sampling.items() if v["shortfall"])
     identity_ok = all(v["tv"] == 0.0 and v["all_pairs_identical"] and not v["shortfall"] for v in identity.values())
     informative = all(v["differing_pairs"] > 0 for v in calibration.values())
     calibration_ok = rejections <= bound and informative and not any(v["shortfall"] for v in calibration.values())
-    failures = ([f"shortfall: {k}" for k in shortfalls] + [f"no passing tuple: {f}" for f, ok in family_pass.items()
-                                                           if not ok]
+    failures = ([f"shortfall: {k}" for k in shortfalls]
+                + [f"no composite pass: {f}" for f, ok in composite.items() if not ok]
+                + [f"no pass without the branch: {f}" for f, ok in observable.items() if not ok]
                 + ([] if identity_ok else ["identity controls"]) + ([] if calibration_ok else ["calibration controls"]))
+    g307 = None
+    if params.get("nested_ci"):          # G3-07 (D-202, D-206): reported only, on the non-degenerate CIs
+        r, p = params["nested_ci"]["reps"], params["nested_ci"]["permutations"]
+        items = {k: (pool(v), stats[k]["null_mean"]) for k, v in {**main, **no_branch}.items()
+                 if not stats[k]["ci_degenerate"]}
+        g307 = {"reps": r, "permutations": p, "items": {}}
+        for k, (pooled, null_mean) in {**items, **cal_pooled}.items():
+            std = stats[k]["ci95"] if k in stats else bootstrap_ci(pooled, null_mean, params["bootstrap"],
+                                                                  f"cdp-13a-ac3-g307:{seed}:{k}:boot")
+            nest = nested_bootstrap_ci(pooled, r, p, f"cdp-13a-ac3-g307:{seed}:{k}")
+            g307["items"][k] = {"ci95": list(std), "ci95_nested": list(nest), "lower_bound_change": nest[0] - std[0]}
 
     def skips_by(field):
         out = {}
@@ -352,10 +391,11 @@ def run_suite(n: int, *, support, cfg, params: Mapping = PROPOSED, seed: int = 4
             "skips": {"by_tuple": {k: v["skipped"] for k, v in sampling.items()}, "by_family": skips_by("family"),
                       "by_regime": skips_by("regime")},
             "diagnostics": {"note": "reported for G3 decisions; never part of the pass criterion",
-                            "component_permutations": comp_perms, "tuples": diag},
+                            "component_permutations": comp_perms, "tuples": diag, "g3_07_nested_ci": g307},
             "n_reached_everywhere": not shortfalls, "shortfalls": shortfalls,
             "min_n": min(v["pairs"] for v in sampling.values()),
-            "family_has_passing_tuple": family_pass,
+            "family_has_passing_tuple": family_pass, "family_composite_pass": composite,
+            "family_no_branch_pass": observable,
             "identity_controls": identity,
             "identity_controls_all_zero": all(v["tv"] == 0.0 and v["all_pairs_identical"] for v in identity.values()),
             "identity_controls_ok": identity_ok,

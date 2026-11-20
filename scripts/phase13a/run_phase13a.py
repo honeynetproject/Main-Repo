@@ -10,6 +10,7 @@
     python3 scripts/phase13a/run_phase13a.py evidence-m3               # E1, caches, V1-V5, AC-3, AC-14
     python3 scripts/phase13a/run_phase13a.py evidence-m4               # summarises reports/phase13a/m4 (no training)
     python3 scripts/phase13a/run_phase13a.py seal-test                 # after G3 only: derive the sealed test set once, then verify
+    python3 scripts/phase13a/run_phase13a.py evidence-ac3              # final AC-3 run: rules cache, A5, G3-07 (D-206)
 
 Runs go to the git-ignored ``reports/phase13a/``. ``evidence-m1`` writes
 ``docs/phases/evidence/phase13a_m1.json``. Standard library only; runs in either virtualenv. This
@@ -781,6 +782,23 @@ def _log_test_access(action: str, detail: str) -> None:
                              "by": "implementing session", "git_commit": git_info()["commit"]}, sort_keys=True) + "\n")
 
 
+def _manifest_rows(insts) -> list:
+    return [{"family": x["family"], "j": x["j"], "seed": x["instance"].seed, "timing_range": x["timing_range"],
+             "content_sha256": x["instance"].content_sha256} for x in insts]
+
+
+def sealed_test_instances() -> list:
+    """The sealed set for the M6 pass (D-206): re-derived from the approval record and checked against the committed
+    manifest; any difference stops the caller. The caller logs the access."""
+    from ai_core.rl_training import splits
+    from ai_core.rl_training.canonical import sha256_json
+    insts = test_instances(splits.load_approval_record(APPROVAL_RECORD, PREREG))
+    rows, man = _manifest_rows(insts), read_json(TEST_MANIFEST)
+    if not man["valid"] or rows != man["instances"] or sha256_json(rows) != man["set_sha256"]:
+        raise SystemExit("the sealed test set does not match its manifest")
+    return [x["instance"] for x in insts]
+
+
 def cmd_seal_test(args) -> int:
     """Derive the sealed test set once and write its manifest; with a manifest present, only verify it."""
     from concurrent.futures import ProcessPoolExecutor
@@ -788,8 +806,7 @@ def cmd_seal_test(args) -> int:
     from ai_core.rl_training.canonical import sha256_json
     record = splits.load_approval_record(APPROVAL_RECORD, PREREG)
     insts = test_instances(record)
-    rows = [{"family": x["family"], "j": x["j"], "seed": x["instance"].seed, "timing_range": x["timing_range"],
-             "content_sha256": x["instance"].content_sha256} for x in insts]
+    rows = _manifest_rows(insts)
     set_sha = sha256_json(rows)
     if TEST_MANIFEST.exists():                   # generated once (spec §12.6): later runs only verify
         man = read_json(TEST_MANIFEST)
@@ -837,6 +854,42 @@ def cmd_seal_test(args) -> int:
     return 0 if ok else 1
 
 
+def cmd_evidence_ac3(args) -> int:
+    """The final AC-3 run (D-206): `rules` cache over every instance the suite can draw (G3-08), the A5 no-branch
+    tests in one Holm family with the composite tests, and the G3-07 nested-permutation CI (reported only).
+    Validation and AC-3 held-out instances only; the sealed test set is not touched."""
+    from ai_core.rl.intent_reward import DEFAULT_CONFIG
+    from ai_core.rl_training import ac3, response_model as RM
+    from ai_core.rl_training.classification import ClassificationSource, RouterCache
+    from ai_core.rl_training.support import SupportModel
+    out = ROOT / "reports/phase13a/ac3"
+    out.mkdir(parents=True, exist_ok=True)
+    spec, cache, builder = out / "spec.json", out / "rules.sqlite", "scripts/phase13a/build_router_cache.py"
+    spec.write_text(json.dumps({"ac3_n": 400, "cadences": ["every_snapshot"],
+                                "points": [{"regime": r, "point": {}} for r in RM.REGIMES]}, sort_keys=True))
+    built = {"cache": "exists"} if cache.exists() else {
+        "cache": _sub(".venv", builder, "cache", str(spec), str(cache), "--variant", "rules")}
+    built["validate"] = _sub(".venv-ml", builder, "validate", str(cache))
+    if not built["validate"].get("ok"):
+        raise SystemExit(f"AC-3 rules cache not valid: {json.dumps(built)[:2000]}")
+    source = ClassificationSource("router-cache", "every_snapshot", cache=RouterCache(cache))
+    t0 = time.perf_counter()
+    res = ac3.run_suite(400, support=SupportModel(master_seed=4501), cfg=DEFAULT_CONFIG, classification=source,
+                        params={**ac3.PROPOSED, "nested_ci": {"reps": 200, "permutations": 200}})
+    res["runtime_s"] = round(time.perf_counter() - t0, 1)
+    data = {"phase": "13A", "item": "final AC-3 run (spec §17.1 with A3 and A5; G3-04, G3-07, G3-08; D-206)",
+            "note": "Validation and AC-3 held-out instances only; no test data. Simulation evidence, not evidence of "
+                    "real-world attacker behaviour.", "git": git_info(),
+            "catalogue_sha256": RM.catalogue_sha256(), "classification": source.describe(),
+            "cache_build": built, "instance_source": RM.AC3_INSTANCE_SOURCE, "ac3": res}
+    data["checks"] = {"ac3_pass": res["ac3_pass"], "rules_cache_valid": built["validate"]["ok"],
+                      "catalogue_is_reviewed": data["catalogue_sha256"]
+                      == "cbac87dbcfbb0756d90575ba919ca1492a52a88c61199faf9c2af7ad3edf63ee"}
+    (EVIDENCE / "phase13a_ac3.json").write_text(json.dumps(data, indent=2, allow_nan=False, default=str) + "\n")
+    print(json.dumps({**data["checks"], "failures": res["failures"]}, indent=2))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
@@ -864,6 +917,8 @@ def main(argv=None) -> int:
     p.set_defaults(fn=cmd_evidence_m4)
     p = sub.add_parser("seal-test")
     p.set_defaults(fn=cmd_seal_test)
+    p = sub.add_parser("evidence-ac3")
+    p.set_defaults(fn=cmd_evidence_ac3)
     args = ap.parse_args(argv)
     return args.fn(args)
 

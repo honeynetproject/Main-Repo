@@ -401,20 +401,13 @@ def iter_instance_set(spec: dict):
     if spec.get("plan_per_family"):
         from .personas import FAMILIES
         yield from splits.materialize("plan", list(FAMILIES), spec["plan_per_family"])
+    if spec.get("ac3_n"):                                    # G3-08: every instance the final AC-3 run can draw
+        from .ac3 import suite_instances
+        yield from suite_instances(spec["ac3_n"])
 
 
 def instance_set(spec: dict) -> List[PersonaInstance]:
     """Instances described by a cache-input spec: ``train`` = [{"master_seed", "episodes", "families"}],
-    ``val_per_family``, ``plan_per_family``. Training instances are those ``E1Environment`` would generate."""
-    from . import splits
-    out: List[PersonaInstance] = []
-    for t in spec.get("train", []):
-        env = E1Environment(master_seed=t["master_seed"], run_id="enum", max_steps=50, regime="R0", point={},
-                            apply_delay=0, families=t.get("families"))
-        out.extend(env.instance(i) for i in range(t["episodes"]))
-    if spec.get("val_per_family"):
-        out.extend(splits.materialize("val", splits.PROPOSED_TRAINING_FAMILIES, spec["val_per_family"]))
-    if spec.get("plan_per_family"):
-        from .personas import FAMILIES
-        out.extend(splits.materialize("plan", list(FAMILIES), spec["plan_per_family"]))
-    return out
+    ``val_per_family``, ``plan_per_family``, ``ac3_n``. Training instances are those ``E1Environment`` would
+    generate."""
+    return list(iter_instance_set(spec))
