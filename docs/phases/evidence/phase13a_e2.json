@@ -1,0 +1,154 @@
+{
+  "phase": "13A",
+  "item": "E2 lab replay audit (spec \u00a710.5; D-206)",
+  "git": {
+    "commit": "283c99dea565d8f8eaade2ff657c10447c96fb20",
+    "clean": true,
+    "source": "git rev-parse / git status --porcelain",
+    "dirty_paths": []
+  },
+  "note": "Owner-run lab traffic, not attackers; evaluation-only; no reward or performance claim.",
+  "sessions": 31,
+  "command_snapshots": 906,
+  "sessions_without_commands": 9,
+  "state_distribution": {
+    "116": 540,
+    "48": 176,
+    "52": 90,
+    "58": 73,
+    "56": 24,
+    "136": 2,
+    "128": 1
+  },
+  "covered_share_by_seed": {
+    "1501": 0.9966887417218543,
+    "1502": 0.9966887417218543,
+    "1503": 0.9966887417218543,
+    "1504": 0.9966887417218543,
+    "1505": 0.9966887417218543,
+    "1506": 0.9966887417218543,
+    "1507": 0.9966887417218543,
+    "1508": 0.9966887417218543,
+    "1509": 0.9966887417218543,
+    "1510": 0.9966887417218543
+  },
+  "decision_audit": {
+    "1501": {
+      "policy_table_sha256": "66bc770dee499209fd194913a0d98b6938da7366cdbefa1f8201eec765cf3240",
+      "actions": {
+        "0": 3,
+        "1": 630,
+        "2": 273
+      },
+      "unsupported": 0,
+      "fallback_share": 0.0033112582781456954,
+      "fallback_actions_match_cdp_fallback_v1": true
+    },
+    "1502": {
+      "policy_table_sha256": "ff27c218ef07fc0e6de626a1cd8f7c97c97e9d5dbb32c305a196bc1621b1c0fc",
+      "actions": {
+        "0": 3,
+        "1": 540,
+        "2": 363
+      },
+      "unsupported": 0,
+      "fallback_share": 0.0033112582781456954,
+      "fallback_actions_match_cdp_fallback_v1": true
+    },
+    "1503": {
+      "policy_table_sha256": "64caa86818f12077f5214277907ed37fd9b0d73c199d9e37e3f9cd3a10b076d4",
+      "actions": {
+        "0": 3,
+        "1": 630,
+        "2": 273
+      },
+      "unsupported": 0,
+      "fallback_share": 0.0033112582781456954,
+      "fallback_actions_match_cdp_fallback_v1": true
+    },
+    "1504": {
+      "policy_table_sha256": "ef7c01d1aa8b9b4141cf1e03a421a3e6e4a79278cb228cc40443fdfb85828945",
+      "actions": {
+        "0": 3,
+        "1": 630,
+        "2": 273
+      },
+      "unsupported": 0,
+      "fallback_share": 0.0033112582781456954,
+      "fallback_actions_match_cdp_fallback_v1": true
+    },
+    "1505": {
+      "policy_table_sha256": "927d1843d279a6624feaeac388c744c018d231277063e97011fe79f713e72c2c",
+      "actions": {
+        "0": 3,
+        "1": 630,
+        "2": 273
+      },
+      "unsupported": 0,
+      "fallback_share": 0.0033112582781456954,
+      "fallback_actions_match_cdp_fallback_v1": true
+    },
+    "1506": {
+      "policy_table_sha256": "777bc116d988d906019f29a7a830c4ce8e856763c318c39108a5f33b3598a8bb",
+      "actions": {
+        "0": 3,
+        "1": 630,
+        "2": 273
+      },
+      "unsupported": 0,
+      "fallback_share": 0.0033112582781456954,
+      "fallback_actions_match_cdp_fallback_v1": true
+    },
+    "1507": {
+      "policy_table_sha256": "85ae2d2309e37a78f05e7759450b2b5b1ac70c4c6f6172fbb3dd768c375d9aef",
+      "actions": {
+        "0": 179,
+        "1": 630,
+        "2": 97
+      },
+      "unsupported": 0,
+      "fallback_share": 0.0033112582781456954,
+      "fallback_actions_match_cdp_fallback_v1": true
+    },
+    "1508": {
+      "policy_table_sha256": "825005c2376dbb584a5c6c0b6be710e3581105968974f4c8d99ce8f11f750ec7",
+      "actions": {
+        "0": 3,
+        "1": 540,
+        "2": 363
+      },
+      "unsupported": 0,
+      "fallback_share": 0.0033112582781456954,
+      "fallback_actions_match_cdp_fallback_v1": true
+    },
+    "1509": {
+      "policy_table_sha256": "839a2b9bfb563d44b0670350b9b18072ac8aa46b8385a65f009c870f6760319d",
+      "actions": {
+        "0": 3,
+        "1": 540,
+        "2": 363
+      },
+      "unsupported": 0,
+      "fallback_share": 0.0033112582781456954,
+      "fallback_actions_match_cdp_fallback_v1": true
+    },
+    "1510": {
+      "policy_table_sha256": "ee7a662d4b6267cdd1039b00afceba74d3e7ed45017189f38530858fcc82c2eb",
+      "actions": {
+        "0": 3,
+        "1": 630,
+        "2": 273
+      },
+      "unsupported": 0,
+      "fallback_share": 0.0033112582781456954,
+      "fallback_actions_match_cdp_fallback_v1": true
+    }
+  },
+  "deterministic": true,
+  "checks": {
+    "unsupported_zero": true,
+    "deterministic": true,
+    "ten_tables": true,
+    "fallback_is_cdp_fallback_v1": true
+  }
+}
