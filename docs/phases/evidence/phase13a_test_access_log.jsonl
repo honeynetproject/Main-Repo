@@ -1,2 +1,6 @@
 {"action": "derive", "at_utc": "2026-11-19T20:01:42.891989+00:00", "by": "implementing session", "detail": "derived once from the approval record; manifest written; valid: True", "git_commit": "893210ee534bbf63e1d9a3f1d51a593f3ea89eae"}
 {"action": "verify", "at_utc": "2026-11-19T20:04:06.795891+00:00", "by": "implementing session", "detail": "re-derived from the approval record; matches manifest: True", "git_commit": "893210ee534bbf63e1d9a3f1d51a593f3ea89eae"}
+{"action": "m6-run-start", "at_utc": "2026-11-20T09:45:53.598751+00:00", "by": "implementing session", "detail": "single-use pass at 773c34cf4d3a7c6700b487fb7ea5a4bc068a8876", "git_commit": "773c34cf4d3a7c6700b487fb7ea5a4bc068a8876"}
+{"action": "m6-caches", "at_utc": "2026-11-20T09:47:37.030325+00:00", "by": "implementing session", "detail": "router caches built over the sealed set", "git_commit": "773c34cf4d3a7c6700b487fb7ea5a4bc068a8876"}
+{"action": "m6-results-written", "at_utc": "2026-11-20T09:55:40.260342+00:00", "by": "implementing session", "detail": "raw results renamed into place before any analysis", "git_commit": "773c34cf4d3a7c6700b487fb7ea5a4bc068a8876"}
+{"action": "m6-analysis", "at_utc": "2026-11-20T09:58:13.776505+00:00", "by": "implementing session", "detail": "evidence written", "git_commit": "773c34cf4d3a7c6700b487fb7ea5a4bc068a8876"}
