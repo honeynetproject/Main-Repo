@@ -223,6 +223,27 @@ def aliasing(acc: dict) -> dict:
 
 # ---- evidence ----------------------------------------------------------------------------------------------------
 
+def final_dims(history, rule) -> dict:
+    """The five dimensions at the final checkpoint with W spanning >= 10% of the fixed 240,000-episode budget
+    (pre-registration §4). The monitor's budget_factor 2 is the pilot reading (budget = 2 x convergence point) and
+    gave a 48,000-episode window; C-Q, C-C and C-S do not depend on the window."""
+    from ai_core.rl_training import stats
+    from ai_core.rl_training.convergence import window
+    rec = history[-1]
+    win = window(history, EPISODES, dict(rule, budget_factor=1))
+    dims = {k: v["met"] for k, v in rec["dims"].items()}
+    states = rec["covered_states"]
+    dims["C-P"] = bool(win) and bool(states) and all(len({c["deployed"][s] for c in win}) == 1 for s in states)
+    v = rec["dims"]["C-V"]
+    if len(win) >= 3:
+        sl = stats.slope_ci([c["episode"] for c in win], [c["validation"]["mean_return"] for c in win], rule["level"])
+        dims["C-V"] = sl["lo"] <= 0.0 <= sl["hi"] and v["beats_rn_s"] and v["non_inferior_rb_2"]
+    else:
+        dims["C-V"] = False
+    return {"window_checkpoints": len(win), "window_episodes": win[-1]["episode"] - win[0]["episode"] if win else 0,
+            "dims": dims}
+
+
 def _run_dir(seed: int) -> Path:
     from ai_core.rl_training.config import resolve_config
     from ai_core.rl_training.runner import run_directory
@@ -255,12 +276,16 @@ def cmd_evidence(args) -> int:
         docs[seed] = policy_table.derive(table, coverage_status="frozen (D-202, G3-19)")
         pt = M5 / "policy_tables" / f"{seed}.json"
         pt.write_bytes(policy_table.serialize(docs[seed]))
-        last = json.loads((d / "analysis/convergence.json").read_text())["history"][-1]
+        hist = json.loads((d / "analysis/convergence.json").read_text())["history"]
+        last, fin = hist[-1], final_dims(hist, e1_config(seed)["budget"]["stopping_rule"])
         r = runs[("E1", seed)]
         per_seed[str(seed)] = {"run_id": man["run_id"], "episodes": man["episodes_completed"],
                                "config_sha256": man["config_sha256"], "git": man.get("git"),
-                               "converged_at_final": last["converged"],
-                               "dims_at_final": {k: v["met"] for k, v in last["dims"].items()},
+                               "converged_at_final": all(fin["dims"].values()), "dims_at_final": fin["dims"],
+                               "window_at_final": {k: fin[k] for k in ("window_checkpoints", "window_episodes")},
+                               "monitor_at_final": {"converged": last["converged"],
+                                                    "window_checkpoints": last["dims"]["C-P"]["window"],
+                                                    "dims": {k: v["met"] for k, v in last["dims"].items()}},
                                "first_met": r["first_met"], "coverage_share": last["coverage"]["share"],
                                "uncovered_reachable": last["uncovered_reachable"],
                                "validation_return": last["validation"]["mean_return"],

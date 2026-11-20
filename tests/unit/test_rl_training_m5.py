@@ -37,6 +37,20 @@ def test_aliasing_and_target_moments():
     assert M.aliasing(acc)["h_b_any_exhausted_share_by_step"] == {"0": 0.0, "1": 1.0}
 
 
+def test_final_dims_use_a_window_of_ten_percent_of_the_fixed_budget():
+    def ck(ep, act):
+        return {"episode": ep, "deployed": [act] * 144, "covered_states": [5], "validation": {"mean_return": 1.0},
+                "dims": {"C-Q": {"met": True}, "C-C": {"met": True}, "C-S": {"met": True}, "C-P": {"met": False},
+                         "C-V": {"met": False, "beats_rn_s": True, "non_inferior_rb_2": True}}}
+    hist = [ck(ep, 2 if ep < 210_000 else 1) for ep in range(180_000, 240_001, 2000)]   # flip 30k before the end
+    rule = {"W": 5, "span_fraction": 0.1, "budget_factor": 2, "level": 0.95}
+    out = M.final_dims(hist, rule)
+    assert out["window_episodes"] == 24_000 and out["window_checkpoints"] == 13
+    assert all(out["dims"].values())                                     # the 48k monitor window would see the flip
+    hist[-5]["deployed"] = [8] * 144
+    assert M.final_dims(hist, rule)["dims"]["C-P"] is False
+
+
 def _doc(actions):
     """actions: state -> (deployed action, top-two margin); covered entries only."""
     entries = []

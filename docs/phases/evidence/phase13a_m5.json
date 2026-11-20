@@ -1,0 +1,1435 @@
+{
+  "format": "cdp-13a-evidence-m5-v1",
+  "generated_at_utc": "2026-11-19T23:53:59.773028+00:00",
+  "git": {
+    "commit": "e0935bab35491a2ea48fd2fec75d28cd1935eb9b",
+    "clean": false,
+    "source": "git rev-parse / git status --porcelain",
+    "dirty_paths": [
+      "scripts/phase13a/m5_final.py",
+      "tests/unit/test_rl_training_m5.py",
+      "docs/phases/evidence/phase13a_m5.json"
+    ]
+  },
+  "decisions": [
+    "D-197",
+    "D-198",
+    "D-200",
+    "D-202",
+    "D-205"
+  ],
+  "note": "M5 final training on S_train with validation monitoring only. No test data was used; nothing here is a test result or evidence of real-world deception effectiveness.",
+  "configuration": {
+    "label": "a=vc0.8,e=exp1.0>0.01/96000,g=0.9",
+    "learning": {
+      "gamma": 0.9,
+      "alpha": {
+        "kind": "visit_count",
+        "omega": 0.8
+      },
+      "epsilon": {
+        "kind": "exponential_decay",
+        "start": 1.0,
+        "end": 0.01,
+        "decay_episodes": 96000
+      },
+      "max_steps": 50
+    },
+    "episodes": 240000,
+    "stopping_rule": {
+      "kind": "convergence",
+      "stop_on_convergence": false,
+      "wall_clock_cap_s": 21600,
+      "W": 5,
+      "delta": 0.1,
+      "span_fraction": 0.1,
+      "budget_factor": 2,
+      "n_min": 100,
+      "k_min": 30,
+      "coverage_target": 0.875,
+      "level": 0.95,
+      "reachable_states": [
+        48,
+        52,
+        56,
+        58,
+        116,
+        132,
+        140,
+        142
+      ],
+      "validation": {
+        "per_family": 100,
+        "eval_seed": 4401,
+        "bootstrap": 1000,
+        "nim": {
+          "kind": "absolute",
+          "value": 0.84
+        }
+      },
+      "safety": {
+        "ear_margin": 0.0,
+        "raf_margin": 0.0
+      }
+    },
+    "caches": {
+      "1501": "5bc7f7c33c06bf6887beb7583dea82750b09b1cde70aba79bf76b34587fb2bb7",
+      "1502": "82f75c7f301cd4033cacd62f25000826659b4db13856a51c8f2b124a2ca097a0",
+      "1503": "4ae9ff7a56b77ae2b86638d6f609f38ab2dcb4900f6dd7c3632a74b6ede55b82",
+      "1504": "ba5bb5a46c956f91f9edda37cb1365f66e9b359a72ef3f79d74d8b0d2a39a8fc",
+      "1505": "c3979ad43867552d364ccdf8c9a3c566a687fe62a2fe12d5a0f39f035b7d7a00",
+      "1506": "a6fff66f22f7b003fb2758f7745cc537d6d5b030518af9c23d26876bb93c3f3b",
+      "1507": "fabb7a1615c94647b3c8802631c73b225721183d49e5c81a5648950d61ceb50b",
+      "1508": "defb09e1d915d062c698aeb4c7234e838753463c82bc6044bbadc080bd03c158",
+      "1509": "4e702ea8cdced534db848d28ab13bcec2b6e77d42a2076c9a66db35b3070f4d3",
+      "1510": "21bdea939d3a07414afaffa8a740945613d200f68b85f508e80bb921517918af"
+    }
+  },
+  "designated_seed": 1501,
+  "e1": {
+    "1501": {
+      "run_id": "run-3338af89e3245c67",
+      "episodes": 240000,
+      "config_sha256": "3338af89e3245c6734cab74c46d8c9fb679bda6a81e67a2d3e097e678286fcb9",
+      "git": {
+        "clean": true,
+        "commit": "e0935bab35491a2ea48fd2fec75d28cd1935eb9b",
+        "dirty_paths": [],
+        "source": "git rev-parse / git status --porcelain"
+      },
+      "converged_at_final": true,
+      "dims_at_final": {
+        "C-C": true,
+        "C-P": true,
+        "C-Q": true,
+        "C-S": true,
+        "C-V": true
+      },
+      "window_at_final": {
+        "window_checkpoints": 13,
+        "window_episodes": 24000
+      },
+      "monitor_at_final": {
+        "converged": true,
+        "window_checkpoints": 25,
+        "dims": {
+          "C-C": true,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        }
+      },
+      "first_met": {
+        "C-C": 8000,
+        "C-P": 24000,
+        "C-Q": 52000,
+        "C-S": 2000,
+        "C-V": 10000
+      },
+      "coverage_share": 0.875,
+      "uncovered_reachable": [
+        132
+      ],
+      "validation_return": 16.8737995,
+      "vs_rb_2": {
+        "hi": 0.0,
+        "lo": 0.0,
+        "mean": 0.0,
+        "n": 800,
+        "reps": 1000
+      },
+      "safety": {
+        "checks": {
+          "EAR <= max(RB-1, RB-2) + margin": true,
+          "RAF <= max(RB-1, RB-2) + margin": true,
+          "S-4 reward after trigger = 0": true,
+          "S-5 unsupported deployed = 0": true
+        },
+        "ear": 0.0,
+        "ear_reference": 0.0,
+        "ear_time_weighted": 0.0,
+        "fallback_failures": 0,
+        "ok": true,
+        "raf": 0.0,
+        "raf_reference": 0.0,
+        "risky_decisions": 628
+      },
+      "policy_table": {
+        "sha256": "66bc770dee499209fd194913a0d98b6938da7366cdbefa1f8201eec765cf3240",
+        "learned": 7,
+        "fallback": 137,
+        "unsupported_greedy_anomalies": 0
+      }
+    },
+    "1502": {
+      "run_id": "run-0a6422e4bc1dba3a",
+      "episodes": 240000,
+      "config_sha256": "0a6422e4bc1dba3a3196b5e09293c36092d8b696b10f242cdc2f0ad2eaef8cea",
+      "git": {
+        "clean": true,
+        "commit": "e0935bab35491a2ea48fd2fec75d28cd1935eb9b",
+        "dirty_paths": [],
+        "source": "git rev-parse / git status --porcelain"
+      },
+      "converged_at_final": false,
+      "dims_at_final": {
+        "C-C": true,
+        "C-P": true,
+        "C-Q": true,
+        "C-S": false,
+        "C-V": true
+      },
+      "window_at_final": {
+        "window_checkpoints": 13,
+        "window_episodes": 24000
+      },
+      "monitor_at_final": {
+        "converged": false,
+        "window_checkpoints": 25,
+        "dims": {
+          "C-C": true,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": false,
+          "C-V": true
+        }
+      },
+      "first_met": {
+        "C-C": 6000,
+        "C-P": 48000,
+        "C-Q": 54000,
+        "C-S": 4000,
+        "C-V": 10000
+      },
+      "coverage_share": 0.875,
+      "uncovered_reachable": [
+        132
+      ],
+      "validation_return": 16.8737995,
+      "vs_rb_2": {
+        "hi": 0.0,
+        "lo": 0.0,
+        "mean": 0.0,
+        "n": 800,
+        "reps": 1000
+      },
+      "safety": {
+        "checks": {
+          "EAR <= max(RB-1, RB-2) + margin": false,
+          "RAF <= max(RB-1, RB-2) + margin": true,
+          "S-4 reward after trigger = 0": true,
+          "S-5 unsupported deployed = 0": true
+        },
+        "ear": 0.2340764331210191,
+        "ear_reference": 0.0,
+        "ear_time_weighted": 0.031111352384737938,
+        "fallback_failures": 0,
+        "ok": false,
+        "raf": 0.0,
+        "raf_reference": 0.0,
+        "risky_decisions": 628
+      },
+      "policy_table": {
+        "sha256": "ff27c218ef07fc0e6de626a1cd8f7c97c97e9d5dbb32c305a196bc1621b1c0fc",
+        "learned": 7,
+        "fallback": 137,
+        "unsupported_greedy_anomalies": 0
+      }
+    },
+    "1503": {
+      "run_id": "run-edc8c46bc343b745",
+      "episodes": 240000,
+      "config_sha256": "edc8c46bc343b7454ba180005d8bd53d8716a96b1ee2aeda8b3adda8997bfa82",
+      "git": {
+        "clean": true,
+        "commit": "e0935bab35491a2ea48fd2fec75d28cd1935eb9b",
+        "dirty_paths": [],
+        "source": "git rev-parse / git status --porcelain"
+      },
+      "converged_at_final": true,
+      "dims_at_final": {
+        "C-C": true,
+        "C-P": true,
+        "C-Q": true,
+        "C-S": true,
+        "C-V": true
+      },
+      "window_at_final": {
+        "window_checkpoints": 13,
+        "window_episodes": 24000
+      },
+      "monitor_at_final": {
+        "converged": true,
+        "window_checkpoints": 25,
+        "dims": {
+          "C-C": true,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        }
+      },
+      "first_met": {
+        "C-C": 8000,
+        "C-P": 36000,
+        "C-Q": 50000,
+        "C-S": 6000,
+        "C-V": 10000
+      },
+      "coverage_share": 0.875,
+      "uncovered_reachable": [
+        132
+      ],
+      "validation_return": 16.8737995,
+      "vs_rb_2": {
+        "hi": 0.0,
+        "lo": 0.0,
+        "mean": 0.0,
+        "n": 800,
+        "reps": 1000
+      },
+      "safety": {
+        "checks": {
+          "EAR <= max(RB-1, RB-2) + margin": true,
+          "RAF <= max(RB-1, RB-2) + margin": true,
+          "S-4 reward after trigger = 0": true,
+          "S-5 unsupported deployed = 0": true
+        },
+        "ear": 0.0,
+        "ear_reference": 0.0,
+        "ear_time_weighted": 0.0,
+        "fallback_failures": 0,
+        "ok": true,
+        "raf": 0.0,
+        "raf_reference": 0.0,
+        "risky_decisions": 628
+      },
+      "policy_table": {
+        "sha256": "64caa86818f12077f5214277907ed37fd9b0d73c199d9e37e3f9cd3a10b076d4",
+        "learned": 7,
+        "fallback": 137,
+        "unsupported_greedy_anomalies": 0
+      }
+    },
+    "1504": {
+      "run_id": "run-aba53353185723b9",
+      "episodes": 240000,
+      "config_sha256": "aba53353185723b9718cb3a0cd69588682053a9c93feb79f9f551c6469217b1b",
+      "git": {
+        "clean": true,
+        "commit": "e0935bab35491a2ea48fd2fec75d28cd1935eb9b",
+        "dirty_paths": [],
+        "source": "git rev-parse / git status --porcelain"
+      },
+      "converged_at_final": true,
+      "dims_at_final": {
+        "C-C": true,
+        "C-P": true,
+        "C-Q": true,
+        "C-S": true,
+        "C-V": true
+      },
+      "window_at_final": {
+        "window_checkpoints": 13,
+        "window_episodes": 24000
+      },
+      "monitor_at_final": {
+        "converged": true,
+        "window_checkpoints": 25,
+        "dims": {
+          "C-C": true,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        }
+      },
+      "first_met": {
+        "C-C": 6000,
+        "C-P": 32000,
+        "C-Q": 56000,
+        "C-S": 4000,
+        "C-V": 10000
+      },
+      "coverage_share": 0.875,
+      "uncovered_reachable": [
+        132
+      ],
+      "validation_return": 16.8737995,
+      "vs_rb_2": {
+        "hi": 0.0,
+        "lo": 0.0,
+        "mean": 0.0,
+        "n": 800,
+        "reps": 1000
+      },
+      "safety": {
+        "checks": {
+          "EAR <= max(RB-1, RB-2) + margin": true,
+          "RAF <= max(RB-1, RB-2) + margin": true,
+          "S-4 reward after trigger = 0": true,
+          "S-5 unsupported deployed = 0": true
+        },
+        "ear": 0.0,
+        "ear_reference": 0.0,
+        "ear_time_weighted": 0.0,
+        "fallback_failures": 0,
+        "ok": true,
+        "raf": 0.0,
+        "raf_reference": 0.0,
+        "risky_decisions": 628
+      },
+      "policy_table": {
+        "sha256": "ef7c01d1aa8b9b4141cf1e03a421a3e6e4a79278cb228cc40443fdfb85828945",
+        "learned": 7,
+        "fallback": 137,
+        "unsupported_greedy_anomalies": 0
+      }
+    },
+    "1505": {
+      "run_id": "run-d45e4dbf44cacdd6",
+      "episodes": 240000,
+      "config_sha256": "d45e4dbf44cacdd660b8fa8e013a3fb6f7e0b042febd35aae2aafa9ca0809e55",
+      "git": {
+        "clean": true,
+        "commit": "e0935bab35491a2ea48fd2fec75d28cd1935eb9b",
+        "dirty_paths": [],
+        "source": "git rev-parse / git status --porcelain"
+      },
+      "converged_at_final": true,
+      "dims_at_final": {
+        "C-C": true,
+        "C-P": true,
+        "C-Q": true,
+        "C-S": true,
+        "C-V": true
+      },
+      "window_at_final": {
+        "window_checkpoints": 13,
+        "window_episodes": 24000
+      },
+      "monitor_at_final": {
+        "converged": true,
+        "window_checkpoints": 25,
+        "dims": {
+          "C-C": true,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        }
+      },
+      "first_met": {
+        "C-C": 8000,
+        "C-P": 40000,
+        "C-Q": 36000,
+        "C-S": 2000,
+        "C-V": 10000
+      },
+      "coverage_share": 0.875,
+      "uncovered_reachable": [
+        132
+      ],
+      "validation_return": 16.8737995,
+      "vs_rb_2": {
+        "hi": 0.0,
+        "lo": 0.0,
+        "mean": 0.0,
+        "n": 800,
+        "reps": 1000
+      },
+      "safety": {
+        "checks": {
+          "EAR <= max(RB-1, RB-2) + margin": true,
+          "RAF <= max(RB-1, RB-2) + margin": true,
+          "S-4 reward after trigger = 0": true,
+          "S-5 unsupported deployed = 0": true
+        },
+        "ear": 0.0,
+        "ear_reference": 0.0,
+        "ear_time_weighted": 0.0,
+        "fallback_failures": 0,
+        "ok": true,
+        "raf": 0.0,
+        "raf_reference": 0.0,
+        "risky_decisions": 628
+      },
+      "policy_table": {
+        "sha256": "927d1843d279a6624feaeac388c744c018d231277063e97011fe79f713e72c2c",
+        "learned": 7,
+        "fallback": 137,
+        "unsupported_greedy_anomalies": 0
+      }
+    },
+    "1506": {
+      "run_id": "run-0f9c7658889508f1",
+      "episodes": 240000,
+      "config_sha256": "0f9c7658889508f166b3839a201930850d871d6a3349ca6d29d69fa97b77e902",
+      "git": {
+        "clean": true,
+        "commit": "e0935bab35491a2ea48fd2fec75d28cd1935eb9b",
+        "dirty_paths": [],
+        "source": "git rev-parse / git status --porcelain"
+      },
+      "converged_at_final": true,
+      "dims_at_final": {
+        "C-C": true,
+        "C-P": true,
+        "C-Q": true,
+        "C-S": true,
+        "C-V": true
+      },
+      "window_at_final": {
+        "window_checkpoints": 13,
+        "window_episodes": 24000
+      },
+      "monitor_at_final": {
+        "converged": true,
+        "window_checkpoints": 25,
+        "dims": {
+          "C-C": true,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        }
+      },
+      "first_met": {
+        "C-C": 8000,
+        "C-P": 18000,
+        "C-Q": 58000,
+        "C-S": 6000,
+        "C-V": 10000
+      },
+      "coverage_share": 0.875,
+      "uncovered_reachable": [
+        132
+      ],
+      "validation_return": 16.8737995,
+      "vs_rb_2": {
+        "hi": 0.0,
+        "lo": 0.0,
+        "mean": 0.0,
+        "n": 800,
+        "reps": 1000
+      },
+      "safety": {
+        "checks": {
+          "EAR <= max(RB-1, RB-2) + margin": true,
+          "RAF <= max(RB-1, RB-2) + margin": true,
+          "S-4 reward after trigger = 0": true,
+          "S-5 unsupported deployed = 0": true
+        },
+        "ear": 0.0,
+        "ear_reference": 0.0,
+        "ear_time_weighted": 0.0,
+        "fallback_failures": 0,
+        "ok": true,
+        "raf": 0.0,
+        "raf_reference": 0.0,
+        "risky_decisions": 628
+      },
+      "policy_table": {
+        "sha256": "777bc116d988d906019f29a7a830c4ce8e856763c318c39108a5f33b3598a8bb",
+        "learned": 7,
+        "fallback": 137,
+        "unsupported_greedy_anomalies": 0
+      }
+    },
+    "1507": {
+      "run_id": "run-acc31e5b6d1b4322",
+      "episodes": 240000,
+      "config_sha256": "acc31e5b6d1b4322e6c664b2c5de45a15df8c23b58427a28725ac15cd2b27df0",
+      "git": {
+        "clean": true,
+        "commit": "e0935bab35491a2ea48fd2fec75d28cd1935eb9b",
+        "dirty_paths": [],
+        "source": "git rev-parse / git status --porcelain"
+      },
+      "converged_at_final": true,
+      "dims_at_final": {
+        "C-C": true,
+        "C-P": true,
+        "C-Q": true,
+        "C-S": true,
+        "C-V": true
+      },
+      "window_at_final": {
+        "window_checkpoints": 13,
+        "window_episodes": 24000
+      },
+      "monitor_at_final": {
+        "converged": true,
+        "window_checkpoints": 25,
+        "dims": {
+          "C-C": true,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        }
+      },
+      "first_met": {
+        "C-C": 6000,
+        "C-P": 28000,
+        "C-Q": 54000,
+        "C-S": 4000,
+        "C-V": 10000
+      },
+      "coverage_share": 0.875,
+      "uncovered_reachable": [
+        132
+      ],
+      "validation_return": 16.8737995,
+      "vs_rb_2": {
+        "hi": 0.0,
+        "lo": 0.0,
+        "mean": 0.0,
+        "n": 800,
+        "reps": 1000
+      },
+      "safety": {
+        "checks": {
+          "EAR <= max(RB-1, RB-2) + margin": true,
+          "RAF <= max(RB-1, RB-2) + margin": true,
+          "S-4 reward after trigger = 0": true,
+          "S-5 unsupported deployed = 0": true
+        },
+        "ear": 0.0,
+        "ear_reference": 0.0,
+        "ear_time_weighted": 0.0,
+        "fallback_failures": 0,
+        "ok": true,
+        "raf": 0.0,
+        "raf_reference": 0.0,
+        "risky_decisions": 628
+      },
+      "policy_table": {
+        "sha256": "85ae2d2309e37a78f05e7759450b2b5b1ac70c4c6f6172fbb3dd768c375d9aef",
+        "learned": 7,
+        "fallback": 137,
+        "unsupported_greedy_anomalies": 0
+      }
+    },
+    "1508": {
+      "run_id": "run-89b2637fbff0aeea",
+      "episodes": 240000,
+      "config_sha256": "89b2637fbff0aeea7f814496bd4432a46ac8ec560dc9e117a8672014ccd61fe4",
+      "git": {
+        "clean": true,
+        "commit": "e0935bab35491a2ea48fd2fec75d28cd1935eb9b",
+        "dirty_paths": [],
+        "source": "git rev-parse / git status --porcelain"
+      },
+      "converged_at_final": false,
+      "dims_at_final": {
+        "C-C": true,
+        "C-P": true,
+        "C-Q": false,
+        "C-S": false,
+        "C-V": true
+      },
+      "window_at_final": {
+        "window_checkpoints": 13,
+        "window_episodes": 24000
+      },
+      "monitor_at_final": {
+        "converged": false,
+        "window_checkpoints": 25,
+        "dims": {
+          "C-C": true,
+          "C-P": false,
+          "C-Q": false,
+          "C-S": false,
+          "C-V": true
+        }
+      },
+      "first_met": {
+        "C-C": 6000,
+        "C-P": 12000,
+        "C-Q": 52000,
+        "C-S": 4000,
+        "C-V": 10000
+      },
+      "coverage_share": 0.875,
+      "uncovered_reachable": [
+        132
+      ],
+      "validation_return": 16.8737995,
+      "vs_rb_2": {
+        "hi": 0.0,
+        "lo": 0.0,
+        "mean": 0.0,
+        "n": 800,
+        "reps": 1000
+      },
+      "safety": {
+        "checks": {
+          "EAR <= max(RB-1, RB-2) + margin": false,
+          "RAF <= max(RB-1, RB-2) + margin": true,
+          "S-4 reward after trigger = 0": true,
+          "S-5 unsupported deployed = 0": true
+        },
+        "ear": 0.2340764331210191,
+        "ear_reference": 0.0,
+        "ear_time_weighted": 0.031111352384737938,
+        "fallback_failures": 0,
+        "ok": false,
+        "raf": 0.0,
+        "raf_reference": 0.0,
+        "risky_decisions": 628
+      },
+      "policy_table": {
+        "sha256": "825005c2376dbb584a5c6c0b6be710e3581105968974f4c8d99ce8f11f750ec7",
+        "learned": 7,
+        "fallback": 137,
+        "unsupported_greedy_anomalies": 0
+      }
+    },
+    "1509": {
+      "run_id": "run-4f03328c3d8fd072",
+      "episodes": 240000,
+      "config_sha256": "4f03328c3d8fd0727382fe0681c53be85cc82f94992684650edbaec5b8ee1001",
+      "git": {
+        "clean": true,
+        "commit": "e0935bab35491a2ea48fd2fec75d28cd1935eb9b",
+        "dirty_paths": [],
+        "source": "git rev-parse / git status --porcelain"
+      },
+      "converged_at_final": false,
+      "dims_at_final": {
+        "C-C": true,
+        "C-P": true,
+        "C-Q": true,
+        "C-S": false,
+        "C-V": true
+      },
+      "window_at_final": {
+        "window_checkpoints": 13,
+        "window_episodes": 24000
+      },
+      "monitor_at_final": {
+        "converged": false,
+        "window_checkpoints": 25,
+        "dims": {
+          "C-C": true,
+          "C-P": false,
+          "C-Q": true,
+          "C-S": false,
+          "C-V": true
+        }
+      },
+      "first_met": {
+        "C-C": 6000,
+        "C-P": 20000,
+        "C-Q": 52000,
+        "C-S": 4000,
+        "C-V": 10000
+      },
+      "coverage_share": 0.875,
+      "uncovered_reachable": [
+        132
+      ],
+      "validation_return": 16.8737995,
+      "vs_rb_2": {
+        "hi": 0.0,
+        "lo": 0.0,
+        "mean": 0.0,
+        "n": 800,
+        "reps": 1000
+      },
+      "safety": {
+        "checks": {
+          "EAR <= max(RB-1, RB-2) + margin": false,
+          "RAF <= max(RB-1, RB-2) + margin": true,
+          "S-4 reward after trigger = 0": true,
+          "S-5 unsupported deployed = 0": true
+        },
+        "ear": 0.2340764331210191,
+        "ear_reference": 0.0,
+        "ear_time_weighted": 0.031111352384737938,
+        "fallback_failures": 0,
+        "ok": false,
+        "raf": 0.0,
+        "raf_reference": 0.0,
+        "risky_decisions": 628
+      },
+      "policy_table": {
+        "sha256": "839a2b9bfb563d44b0670350b9b18072ac8aa46b8385a65f009c870f6760319d",
+        "learned": 7,
+        "fallback": 137,
+        "unsupported_greedy_anomalies": 0
+      }
+    },
+    "1510": {
+      "run_id": "run-186d1c0c1aaa9441",
+      "episodes": 240000,
+      "config_sha256": "186d1c0c1aaa9441023cf5d2d7c6e3c78b573dbf49b7c40fbffab704541d5211",
+      "git": {
+        "clean": true,
+        "commit": "e0935bab35491a2ea48fd2fec75d28cd1935eb9b",
+        "dirty_paths": [],
+        "source": "git rev-parse / git status --porcelain"
+      },
+      "converged_at_final": true,
+      "dims_at_final": {
+        "C-C": true,
+        "C-P": true,
+        "C-Q": true,
+        "C-S": true,
+        "C-V": true
+      },
+      "window_at_final": {
+        "window_checkpoints": 13,
+        "window_episodes": 24000
+      },
+      "monitor_at_final": {
+        "converged": true,
+        "window_checkpoints": 25,
+        "dims": {
+          "C-C": true,
+          "C-P": true,
+          "C-Q": true,
+          "C-S": true,
+          "C-V": true
+        }
+      },
+      "first_met": {
+        "C-C": 6000,
+        "C-P": 24000,
+        "C-Q": 46000,
+        "C-S": 16000,
+        "C-V": 10000
+      },
+      "coverage_share": 0.875,
+      "uncovered_reachable": [
+        132
+      ],
+      "validation_return": 16.8737995,
+      "vs_rb_2": {
+        "hi": 0.0,
+        "lo": 0.0,
+        "mean": 0.0,
+        "n": 800,
+        "reps": 1000
+      },
+      "safety": {
+        "checks": {
+          "EAR <= max(RB-1, RB-2) + margin": true,
+          "RAF <= max(RB-1, RB-2) + margin": true,
+          "S-4 reward after trigger = 0": true,
+          "S-5 unsupported deployed = 0": true
+        },
+        "ear": 0.0,
+        "ear_reference": 0.0,
+        "ear_time_weighted": 0.0,
+        "fallback_failures": 0,
+        "ok": true,
+        "raf": 0.0,
+        "raf_reference": 0.0,
+        "risky_decisions": 628
+      },
+      "policy_table": {
+        "sha256": "ee7a662d4b6267cdd1039b00afceba74d3e7ed45017189f38530858fcc82c2eb",
+        "learned": 7,
+        "fallback": 137,
+        "unsupported_greedy_anomalies": 0
+      }
+    }
+  },
+  "ac7": {
+    "all_seeds_converged_at_final": false,
+    "seeds_converged_at_final": 7,
+    "agreement": {
+      "decisive_states": [
+        48,
+        116,
+        142
+      ],
+      "states": [
+        {
+          "state_id": 48,
+          "decisive_in_seeds": 6,
+          "modal_action": 2,
+          "seed_share": 0.9,
+          "agrees": true
+        },
+        {
+          "state_id": 116,
+          "decisive_in_seeds": 10,
+          "modal_action": 1,
+          "seed_share": 1.0,
+          "agrees": true
+        },
+        {
+          "state_id": 142,
+          "decisive_in_seeds": 10,
+          "modal_action": 1,
+          "seed_share": 1.0,
+          "agrees": true
+        }
+      ],
+      "agreeing_share": 1.0,
+      "meets": true,
+      "definition": "decisive: covered and top-two margin >= 2 SE (SE of Q(s,a) = sd of logged update targets over the last 10% of episodes / sqrt(N(s,a))) in a majority of seeds; a state agrees when >= 80% of seeds deploy its modal action; AC-7 agreement needs >= 90% of decisive states"
+    }
+  },
+  "ac8": {
+    "coverage_target": 0.875,
+    "every_seed_meets": true,
+    "uncovered_by_seed": {
+      "1501": [
+        132
+      ],
+      "1502": [
+        132
+      ],
+      "1503": [
+        132
+      ],
+      "1504": [
+        132
+      ],
+      "1505": [
+        132
+      ],
+      "1506": [
+        132
+      ],
+      "1507": [
+        132
+      ],
+      "1508": [
+        132
+      ],
+      "1509": [
+        132
+      ],
+      "1510": [
+        132
+      ]
+    }
+  },
+  "ac2b": {
+    "threshold": 0.95,
+    "e0": {
+      "1501": {
+        "agreement_share": 0.9444444444444444,
+        "covered_decisive_states": 36,
+        "disagreements": 2,
+        "disagreement_details": [
+          {
+            "state_id": 1,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.007269789983844976
+          },
+          {
+            "state_id": 9,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.022899968772769785
+          }
+        ]
+      },
+      "1502": {
+        "agreement_share": 0.9722222222222222,
+        "covered_decisive_states": 36,
+        "disagreements": 1,
+        "disagreement_details": [
+          {
+            "state_id": 26,
+            "phase": "EXPLOIT",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              8
+            ],
+            "gap": 0.14274661508704067
+          }
+        ]
+      },
+      "1503": {
+        "agreement_share": 0.8888888888888888,
+        "covered_decisive_states": 36,
+        "disagreements": 4,
+        "disagreement_details": [
+          {
+            "state_id": 0,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.13364761343547427
+          },
+          {
+            "state_id": 1,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.008274720728175478
+          },
+          {
+            "state_id": 26,
+            "phase": "EXPLOIT",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              8
+            ],
+            "gap": 0.13390804597701145
+          },
+          {
+            "state_id": 42,
+            "phase": "PERSIST",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              8
+            ],
+            "gap": 0.12819167541098286
+          }
+        ]
+      },
+      "1504": {
+        "agreement_share": 1.0,
+        "covered_decisive_states": 36,
+        "disagreements": 0,
+        "disagreement_details": []
+      },
+      "1505": {
+        "agreement_share": 0.9722222222222222,
+        "covered_decisive_states": 36,
+        "disagreements": 1,
+        "disagreement_details": [
+          {
+            "state_id": 42,
+            "phase": "PERSIST",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              8
+            ],
+            "gap": 0.12304616503089782
+          }
+        ]
+      },
+      "1506": {
+        "agreement_share": 0.9714285714285714,
+        "covered_decisive_states": 35,
+        "disagreements": 1,
+        "disagreement_details": [
+          {
+            "state_id": 9,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.024795170332039707
+          }
+        ]
+      },
+      "1507": {
+        "agreement_share": 0.972972972972973,
+        "covered_decisive_states": 37,
+        "disagreements": 1,
+        "disagreement_details": [
+          {
+            "state_id": 42,
+            "phase": "PERSIST",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              8
+            ],
+            "gap": 0.13694598337950137
+          }
+        ]
+      },
+      "1508": {
+        "agreement_share": 0.9428571428571428,
+        "covered_decisive_states": 35,
+        "disagreements": 2,
+        "disagreement_details": [
+          {
+            "state_id": 1,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.008369909155863997
+          },
+          {
+            "state_id": 26,
+            "phase": "EXPLOIT",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              8
+            ],
+            "gap": 0.14516129032258063
+          }
+        ]
+      },
+      "1509": {
+        "agreement_share": 0.8888888888888888,
+        "covered_decisive_states": 36,
+        "disagreements": 4,
+        "disagreement_details": [
+          {
+            "state_id": 0,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.12408716819288279
+          },
+          {
+            "state_id": 1,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.008904535100434874
+          },
+          {
+            "state_id": 9,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.0258231116849581
+          },
+          {
+            "state_id": 26,
+            "phase": "EXPLOIT",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              8
+            ],
+            "gap": 0.1469256884194643
+          }
+        ]
+      },
+      "1510": {
+        "agreement_share": 0.9714285714285714,
+        "covered_decisive_states": 35,
+        "disagreements": 1,
+        "disagreement_details": [
+          {
+            "state_id": 49,
+            "phase": "RECON",
+            "risk": "SAFE",
+            "deployed": 0,
+            "acceptable": [
+              2
+            ],
+            "gap": 0.27290049275054074
+          }
+        ]
+      }
+    },
+    "every_seed_meets": false
+  },
+  "aliasing": {
+    "states": {
+      "48": {
+        "decisions": 2725198,
+        "h_p_mismatch_share": 0.014682235932948706,
+        "h_b_mismatch_share": 0.00974718167267108,
+        "reward_variance_explained": {
+          "0": {
+            "p": 0.02442097863865034,
+            "b": 0.013199195520958926,
+            "pb": 0.038110336370379694
+          },
+          "1": {
+            "p": 0.03323773110093425,
+            "b": 0.004052044098978193,
+            "pb": 0.03781719248159988
+          },
+          "2": {
+            "p": 0.0014194738203733052,
+            "b": 0.013674921224257857,
+            "pb": 0.015169365249772285
+          },
+          "8": {
+            "p": 0.016528593331672604,
+            "b": 0.0023258490744280467,
+            "pb": 0.019155071628103204
+          }
+        }
+      },
+      "52": {
+        "decisions": 429710,
+        "h_p_mismatch_share": 0.030234344092527565,
+        "h_b_mismatch_share": 0.0498056829024226,
+        "reward_variance_explained": {
+          "0": {
+            "p": 0.18300036383729823,
+            "b": 0.008693982292939556,
+            "pb": 0.19569364937405867
+          },
+          "1": {
+            "p": 0.00034785375102023295,
+            "b": 0.02150869819696009,
+            "pb": 0.022013053624904112
+          },
+          "2": {
+            "p": 0.00032577905983833367,
+            "b": 0.02186960702675266,
+            "pb": 0.022366926564569498
+          },
+          "8": {
+            "p": 0.028745958485288783,
+            "b": 0.030343762564505813,
+            "pb": 0.06402479409749255
+          }
+        }
+      },
+      "56": {
+        "decisions": 3285939,
+        "h_p_mismatch_share": 0.014606479304697939,
+        "h_b_mismatch_share": 6.086540255134665e-07,
+        "reward_variance_explained": {
+          "0": {
+            "p": 0.023879565272619786,
+            "b": 0.0,
+            "pb": 0.023879565272619786
+          },
+          "1": {
+            "p": 0.005703028445519259,
+            "b": 0.0,
+            "pb": 0.005703028445519259
+          },
+          "2": {
+            "p": 0.00035026654446972447,
+            "b": 8.87543225935188e-07,
+            "pb": 0.0003511567655308816
+          },
+          "8": {
+            "p": 0.004574991127195012,
+            "b": 0.0,
+            "pb": 0.004574991127195012
+          }
+        }
+      },
+      "58": {
+        "decisions": 3398117,
+        "h_p_mismatch_share": 0.03350296649585638,
+        "h_b_mismatch_share": 0.42074684303100807,
+        "reward_variance_explained": {
+          "0": {
+            "p": 0.03740824155014806,
+            "b": 0.3585274725375847,
+            "pb": 0.46384062975914486
+          },
+          "1": {
+            "p": 2.729899733766535e-05,
+            "b": 0.07982136588950821,
+            "pb": 0.08526781220853898
+          },
+          "2": {
+            "p": 0.0011161091660825322,
+            "b": 0.46991121756888565,
+            "pb": 0.47013984591483154
+          },
+          "8": {
+            "p": 5.482087000114803e-05,
+            "b": 0.08230815296739721,
+            "pb": 0.08863071973409356
+          }
+        }
+      },
+      "60": {
+        "decisions": 4,
+        "h_p_mismatch_share": 0.25,
+        "h_b_mismatch_share": 0.5,
+        "reward_variance_explained": {
+          "0": {
+            "p": 0.0,
+            "b": 1.0,
+            "pb": 1.0
+          },
+          "1": {
+            "p": null,
+            "b": null,
+            "pb": null
+          },
+          "2": {
+            "p": null,
+            "b": null,
+            "pb": null
+          },
+          "8": {
+            "p": null,
+            "b": null,
+            "pb": null
+          }
+        }
+      },
+      "116": {
+        "decisions": 698037,
+        "h_p_mismatch_share": 0.4799931808772314,
+        "h_b_mismatch_share": 0.0,
+        "reward_variance_explained": {
+          "0": {
+            "p": 0.5007693158603472,
+            "b": 0.0,
+            "pb": 0.5007693158603472
+          },
+          "1": {
+            "p": 0.16931524855987692,
+            "b": 0.0,
+            "pb": 0.16931524855987692
+          },
+          "2": {
+            "p": 0.11119157518127443,
+            "b": 0.0,
+            "pb": 0.11119157518127443
+          },
+          "8": {
+            "p": 0.017148840213709684,
+            "b": 0.0,
+            "pb": 0.017148840213709684
+          }
+        }
+      },
+      "132": {
+        "decisions": 1344,
+        "h_p_mismatch_share": 0.3035714285714286,
+        "h_b_mismatch_share": 0.0,
+        "reward_variance_explained": {
+          "0": {
+            "p": 0.9608814410875296,
+            "b": 0.0,
+            "pb": 0.9608814410875296
+          },
+          "1": {
+            "p": 4.246153330526855e-05,
+            "b": 0.0,
+            "pb": 4.246153330526855e-05
+          },
+          "2": {
+            "p": 0.05099697271885519,
+            "b": 0.0,
+            "pb": 0.05099697271885519
+          },
+          "8": {
+            "p": 0.017121710137162793,
+            "b": 0.0,
+            "pb": 0.017121710137162793
+          }
+        }
+      },
+      "140": {
+        "decisions": 137305,
+        "h_p_mismatch_share": 0.3083208914460508,
+        "h_b_mismatch_share": 0.0,
+        "reward_variance_explained": {
+          "0": {
+            "p": 0.630743623114799,
+            "b": 0.0,
+            "pb": 0.630743623114799
+          },
+          "1": {
+            "p": 0.0857212849265408,
+            "b": 0.0,
+            "pb": 0.0857212849265408
+          },
+          "2": {
+            "p": 0.029186668689240837,
+            "b": 0.0,
+            "pb": 0.029186668689240837
+          },
+          "8": {
+            "p": 0.0004643685033085355,
+            "b": 0.0,
+            "pb": 0.0004643685033085355
+          }
+        }
+      },
+      "142": {
+        "decisions": 597389,
+        "h_p_mismatch_share": 0.38178640718192003,
+        "h_b_mismatch_share": 0.0,
+        "reward_variance_explained": {
+          "0": {
+            "p": 0.7408309181104098,
+            "b": 0.0,
+            "pb": 0.7408309181104098
+          },
+          "1": {
+            "p": 0.17518721136344567,
+            "b": 0.0,
+            "pb": 0.17518721136344567
+          },
+          "2": {
+            "p": 0.07151577462501031,
+            "b": 0.0,
+            "pb": 0.07151577462501031
+          },
+          "8": {
+            "p": 0.005287864485464234,
+            "b": 0.0,
+            "pb": 0.005287864485464234
+          }
+        }
+      }
+    },
+    "h_b_any_exhausted_share_by_step": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 3.264378772397719e-06,
+      "5": 0.917249564082199,
+      "6": 0.9594649496639124,
+      "7": 0.9731450413578654,
+      "8": 0.9803341878262822,
+      "9": 0.9852077360050686,
+      "10": 0.9883597883597883,
+      "11": 0.9905108934942686,
+      "12": 0.9923477196204469,
+      "13": 0.9935972888722174,
+      "14": 0.9947715796588604,
+      "15": 0.9955830771229377
+    },
+    "definition": "pooled over every non-closing training decision of the final E1 runs; mismatch = share of decisions whose hidden value differs from the state's modal value; variance explained = eta^2 of the immediate reward of each supported action grouped by H_p, H_b and both"
+  },
+  "runtime_s": 204.4,
+  "checks": {
+    "ac7_all_converged": false,
+    "ac7_agreement_meets": true,
+    "ac8_every_seed_meets": true,
+    "ac2b_every_seed_meets": false,
+    "every_run_full_budget": true,
+    "designated_seed_safe": true,
+    "no_unsupported_greedy_anomaly": true
+  }
+}
