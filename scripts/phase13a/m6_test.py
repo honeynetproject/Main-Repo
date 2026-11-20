@@ -389,6 +389,11 @@ def _per_family(D, fams) -> dict:
             for f, js in stats.family_columns(fams).items()}
 
 
+def _differs(table: dict, states, rb2) -> float | None:
+    states = list(states)
+    return sum(table["entries"][i]["action_id"] != rb2[i] for i in states) / len(states) if states else None
+
+
 def analyse(out: Path) -> dict:
     from ai_core.rl_training import response_model as RM
     from ai_core.rl_training.policies import Myopic
@@ -426,8 +431,10 @@ def analyse(out: Path) -> dict:
                           **r["transfer_vs_rb_2"]} for r in per if "transfer_vs_rb_2" in r],
             "diagnostic_learners": {r["condition"]["regime"]: r["learners"] for r in per if "learners" in r},
             "metrics_primary": {k: v["summary"] for k, v in doc["policies"].items()},
-            "deployed_differs_from_rb_2_share": {str(s): sum(t["entries"][i]["action_id"] != rb2[i] for i in range(144))
-                                                 / 144 for s, t in tables.items()},
+            "deployed_differs_from_rb_2_share": {str(s): {"all_states": _differs(t, range(144), rb2),
+                                                          "covered_states": _differs(t, [i for i, e in enumerate(
+                                                              t["entries"]) if e["source"] == "learned"], rb2)}
+                                                 for s, t in tables.items()},
             "v6_grid_points_evaluated": {rg: sum(1 for r in grid if r["condition"]["regime"] == rg) for rg in RM.REGIMES},
             "analysis_runtime_s": round(time.perf_counter() - t0, 1)}
     data["checks"] = {"ac13_safety_conditions": data["safety"]["ac13_conditions_hold"],

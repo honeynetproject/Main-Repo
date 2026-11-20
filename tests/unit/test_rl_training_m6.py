@@ -56,7 +56,7 @@ def out(tmp_path, monkeypatch):
     tables = tmp_path / "m5" / "policy_tables"
     tables.mkdir(parents=True)
     for s in M.M5.SEEDS:
-        (tables / f"{s}.json").write_text(json.dumps({"entries": [{"action_id": 0}] * 144}))
+        (tables / f"{s}.json").write_text(json.dumps({"entries": [{"action_id": 0, "source": "fallback"}] * 144}))
     monkeypatch.setattr(M.M5, "M5", tmp_path / "m5")
     raw = tmp_path / "raw"
     raw.mkdir()
