@@ -1,0 +1,301 @@
+{
+  "phase": "13A",
+  "milestone": "M7",
+  "decisions": [
+    "D-206",
+    "D-207",
+    "D-208"
+  ],
+  "git": {
+    "commit": "3c7195698c222091715d3790b83d4d575389c1cb",
+    "clean": false,
+    "source": "git rev-parse / git status --porcelain",
+    "dirty_paths": [
+      "artifacts/rl/cdp-policy-20261120-341d1da74285/SHA256SUMS",
+      "artifacts/rl/cdp-policy-20261120-341d1da74285/deployment.json",
+      "artifacts/rl/cdp-policy-20261120-341d1da74285/diagnosis.json",
+      "artifacts/rl/cdp-policy-20261120-341d1da74285/episode_metrics_summary.json",
+      "artifacts/rl/cdp-policy-20261120-341d1da74285/evaluation_results.json",
+      "artifacts/rl/cdp-policy-20261120-341d1da74285/policy_table.json",
+      "artifacts/rl/cdp-policy-20261120-341d1da74285/qtable.json",
+      "artifacts/rl/cdp-policy-20261120-341d1da74285/safety_report.json",
+      "artifacts/rl/cdp-policy-20261120-341d1da74285/training_config.json",
+      "artifacts/rl/cdp-policy-20261120-341d1da74285/training_manifest.json",
+      "artifacts/rl/cdp-policy-20261120-341d1da74285/training_summary.md"
+    ]
+  },
+  "bundle": {
+    "path": "artifacts/rl/cdp-policy-20261120-341d1da74285",
+    "policy_id": "cdp-policy-20261120-341d1da74285"
+  },
+  "ac10": {
+    "validator_ok": true,
+    "cause": null,
+    "qtable_epsilon": 0.0,
+    "deployment_epsilon": 0.0,
+    "not_phase11_table": true,
+    "regenerates_byte_identically": true
+  },
+  "ac11": {
+    "manifest_has_required_fields": true,
+    "run_commit": "e0935bab35491a2ea48fd2fec75d28cd1935eb9b",
+    "tree_clean_at_run": true,
+    "bundle_ineligible_reasons": [],
+    "sha256sums_verify": true,
+    "reproduction": {
+      "run_commit": "e0935bab35491a2ea48fd2fec75d28cd1935eb9b",
+      "run_id": "run-3338af89e3245c67",
+      "reproduced_run_id": "run-3338af89e3245c67",
+      "config_sha256": [
+        "3338af89e3245c6734cab74c46d8c9fb679bda6a81e67a2d3e097e678286fcb9",
+        "3338af89e3245c6734cab74c46d8c9fb679bda6a81e67a2d3e097e678286fcb9"
+      ],
+      "source_sha256": [
+        {
+          "ai_core/observations/__init__.py": "43147e12be26e136d186182bf2e549269fb466b94c35647f31c4cd64d6930c8f",
+          "ai_core/observations/behavior.py": "aaca86403d61f2e184c55f44892098e5a32c69026ae0d2b786200baa9d191ffb",
+          "ai_core/observations/builder.py": "11d208fb5d5c41befe6ebc56d5c90abfd3abdd2c958de07b141ba1a7ccfd79b6",
+          "ai_core/observations/encoder.py": "d3ef13ccd4bc7b76f232d01192a0c4676a8642816fbdd52b1643980404dd0bfe",
+          "ai_core/observations/features.py": "bfc977859df701882be1a0782d9a2b72ba389e90a3de618ffeadebec7187500b",
+          "ai_core/rl/__init__.py": "ea9c5b1edf7dbe694062f6e56a03825749344c317e9b966942438c139bdebe8d",
+          "ai_core/rl/actions.py": "f5dc9e2e5e1992ce7f7f553bcc8f1783995fd3a2d4e63c8268585946278ee4a4",
+          "ai_core/rl/agent.py": "6e59fea93d51d28e85b7ccf0103159757baee55fea6ac491b148c89da732d9cb",
+          "ai_core/rl/controller_port.py": "716df73ea7f77fb0f4c8ec312521886d72842fada5f671d89ebdfe99b279c3ee",
+          "ai_core/rl/intent_reward.py": "91bf1bfa758aa36608fb759469fa740081d3e015bbe97c771e7d97b4f3dbc202",
+          "ai_core/rl/pipeline.py": "62ded9e718b8a8cd935169b5051839498cac2846a4b325a9951037dc612f6aa1",
+          "ai_core/rl/reward.py": "604dbbf495e3f97f86760f449d3fa70dae3126c9a4f6ebb9c1b7810d43a01150",
+          "ai_core/rl/reward_scenarios.py": "2ed17600add61581de553a4690df0bc115136ee6745707542d7a1540dcba324f",
+          "ai_core/rl/scenarios.py": "c076d3545a6c5ed49d137d94acefb797ede85bdb9666f663ffcd3bbe7ddaa6f5",
+          "ai_core/rl/simulator.py": "377916dc9222c29323ba07cdd0a1182e8edeb05f8b79ee917966552446765b1d",
+          "ai_core/rl/store.py": "d57b44f491c6ffc74da053412f0f5951361e7216b088b5816e56803ee303870d",
+          "ai_core/rl_training/__init__.py": "9a8649b244091154cb1509b8ab31a4b5b855fd9c471b077d03653e28253c5d8e",
+          "ai_core/rl_training/ac3.py": "dce80e34f23f391700e54008d3d6ee81cf507249bbeccb455f1b730bcf24081d",
+          "ai_core/rl_training/acceptance.py": "c30442379b1edb1cfe6e9b6125490a27f581f22582243d6302fe77554cb5edad",
+          "ai_core/rl_training/agent_adapter.py": "336a1d61b050e35792b6f84e5f740a8ba31bb0638de30cd744b8469ba50db65e",
+          "ai_core/rl_training/apply_timing.py": "70ac72966f6cdd50cdb9dc51ce0314063057de7a97c052db6f2cf7a61d81817c",
+          "ai_core/rl_training/canonical.py": "94839ae6795b1368dc9f0ee5493b983cd084c31e1d907d26a86e82a9f3a345dd",
+          "ai_core/rl_training/checkpoint.py": "251cc6258cc893672486a13213ed07483bc82ccd613a40ec6313e5d62c5620bf",
+          "ai_core/rl_training/classification.py": "4430bb4ce3e3bed2738102d93b5591ce784e2d7b1e459f82ff3012307feaca79",
+          "ai_core/rl_training/config.py": "b409b86688a0827a76f63d971115afedc5a65b9cec5511d47a67d4ccb9fad925",
+          "ai_core/rl_training/convergence.py": "d1f322f06cead413537396f106054fb2350d46c995495d77aff10870791de142",
+          "ai_core/rl_training/correctness.py": "26d575ddfc91d3d05cc02ab1aaacd15ffd0b12cdcdef1f4f0d3a433ae585c81e",
+          "ai_core/rl_training/decision.py": "5e847982ecd6bf26842ca27bcdd44aecfc856259a4b8a33288de918d1654b502",
+          "ai_core/rl_training/e1.py": "cbddf77764cd8d0a13010139d842656995167ec0bb583057bd1bff5d5e894e24",
+          "ai_core/rl_training/environments.py": "c21c7cb047d07c7d5de2216016760bf2be97f08b765dccad9b50ac52a1c1a3e7",
+          "ai_core/rl_training/evaluator.py": "579f66c5a02958e5fe6c23916421b7ed6640cbd0d41090f7f77738d51a9a8707",
+          "ai_core/rl_training/identity.py": "40e6079e2583e3454acfacde853fd1774d4ff8a1fa09854e7596f3d23bb899bd",
+          "ai_core/rl_training/mechanical.py": "3aaaa32190000dbd22d3e98fa77750752ab601d8b6b1e61701daf51620602cfe",
+          "ai_core/rl_training/metrics.py": "1e3eae9820c9219f38cd1439743d4bc7ebe6d77dd4e7d7366a56e3449bbc801b",
+          "ai_core/rl_training/outcomes.py": "d8fccdb59461b775a53a236715449e9d3266ce8371cb51a726a227209e402d80",
+          "ai_core/rl_training/personas.py": "46edef3b9a2476654df37964e22c1e522e9181ec47ca7e57b09297b30fc77f00",
+          "ai_core/rl_training/policies.py": "af05cbd027f96bf9d4264521d25e1fb73ae824c5aac2d89a33da4f5c4e2bd9f3",
+          "ai_core/rl_training/policy_table.py": "80d1e321df940af4705f73c01ed9a4ba283761ad1b5e4eb159fe7b55438e732c",
+          "ai_core/rl_training/provenance.py": "123e7216d375c24ee6fa98ac702a265d9f64e6fae8da6596078898278e5e78ff",
+          "ai_core/rl_training/response_model.py": "9050a3fa54f52996323b53cdfce3a2a277fd18c17d551f4278ac7d29f2fa4609",
+          "ai_core/rl_training/risk_metrics.py": "747e693f6825af42985a42b6054c3ed6ea74d129054c253b3eb1588e1c85d833",
+          "ai_core/rl_training/runner.py": "bf8ea5d6f9d9e7ebaedd406f451ac4a7d299631e3192b1cd4acdb5d558f4dd0b",
+          "ai_core/rl_training/schedules.py": "23f265bb44a2b495d107507093967bf06774abefb3ec89d68519aedc4ac92646",
+          "ai_core/rl_training/schemas/cdp-train-config-v1.schema.json": "c6909be2b5a5654e767d1c383b88b72c9049f9c09817ecb8c159ef08202612d1",
+          "ai_core/rl_training/splits.py": "f9d03ec71e0c82bec775fed1641a30cf80638e8209304671733ae8c2b8bd61a9",
+          "ai_core/rl_training/stats.py": "1374f4f22ec8efa8e0802eebf4b3edc1ebe3e3a0883de4d42ac14652e17ee04e",
+          "ai_core/rl_training/stepping.py": "673a52bbb449bdda48aef100b7a5936724f91a2e17cf8d91d742d2cba28c5037",
+          "ai_core/rl_training/streams.py": "eb0d3c478bbd1ec63d7f82026fd7a3d1ea4f63677fb885fc0921e6c5178d32ca",
+          "ai_core/rl_training/support.py": "fa92e41a294eeff951d33e26ef5d73e8236b31657e8880be9e1af1fe7a4dad57",
+          "ai_core/rl_training/validator.py": "5a0067851326dcb82c31884f18739af16827351a3b542e33e37a207f2c909a7e",
+          "ai_core/rl_training/verify.py": "3eb99548c7d09a3ab06ffa5f6d594e3af02f702ff52c2dd4538543df6270502a",
+          "ai_core/sessions/fullsession.py": "178df718dc186a46f8ba6f6603e79361da3fa4f679bef6dde9fba303faed7324",
+          "scripts/phase13a/m4_study.py": "6acce654bde5180dd63e1f347611f8ab47383e55a9983b7b926a6c6092afe438"
+        },
+        {
+          "ai_core/observations/__init__.py": "43147e12be26e136d186182bf2e549269fb466b94c35647f31c4cd64d6930c8f",
+          "ai_core/observations/behavior.py": "aaca86403d61f2e184c55f44892098e5a32c69026ae0d2b786200baa9d191ffb",
+          "ai_core/observations/builder.py": "11d208fb5d5c41befe6ebc56d5c90abfd3abdd2c958de07b141ba1a7ccfd79b6",
+          "ai_core/observations/encoder.py": "d3ef13ccd4bc7b76f232d01192a0c4676a8642816fbdd52b1643980404dd0bfe",
+          "ai_core/observations/features.py": "bfc977859df701882be1a0782d9a2b72ba389e90a3de618ffeadebec7187500b",
+          "ai_core/rl/__init__.py": "ea9c5b1edf7dbe694062f6e56a03825749344c317e9b966942438c139bdebe8d",
+          "ai_core/rl/actions.py": "f5dc9e2e5e1992ce7f7f553bcc8f1783995fd3a2d4e63c8268585946278ee4a4",
+          "ai_core/rl/agent.py": "6e59fea93d51d28e85b7ccf0103159757baee55fea6ac491b148c89da732d9cb",
+          "ai_core/rl/controller_port.py": "716df73ea7f77fb0f4c8ec312521886d72842fada5f671d89ebdfe99b279c3ee",
+          "ai_core/rl/intent_reward.py": "91bf1bfa758aa36608fb759469fa740081d3e015bbe97c771e7d97b4f3dbc202",
+          "ai_core/rl/pipeline.py": "62ded9e718b8a8cd935169b5051839498cac2846a4b325a9951037dc612f6aa1",
+          "ai_core/rl/reward.py": "604dbbf495e3f97f86760f449d3fa70dae3126c9a4f6ebb9c1b7810d43a01150",
+          "ai_core/rl/reward_scenarios.py": "2ed17600add61581de553a4690df0bc115136ee6745707542d7a1540dcba324f",
+          "ai_core/rl/scenarios.py": "c076d3545a6c5ed49d137d94acefb797ede85bdb9666f663ffcd3bbe7ddaa6f5",
+          "ai_core/rl/simulator.py": "377916dc9222c29323ba07cdd0a1182e8edeb05f8b79ee917966552446765b1d",
+          "ai_core/rl/store.py": "d57b44f491c6ffc74da053412f0f5951361e7216b088b5816e56803ee303870d",
+          "ai_core/rl_training/__init__.py": "9a8649b244091154cb1509b8ab31a4b5b855fd9c471b077d03653e28253c5d8e",
+          "ai_core/rl_training/ac3.py": "dce80e34f23f391700e54008d3d6ee81cf507249bbeccb455f1b730bcf24081d",
+          "ai_core/rl_training/acceptance.py": "c30442379b1edb1cfe6e9b6125490a27f581f22582243d6302fe77554cb5edad",
+          "ai_core/rl_training/agent_adapter.py": "336a1d61b050e35792b6f84e5f740a8ba31bb0638de30cd744b8469ba50db65e",
+          "ai_core/rl_training/apply_timing.py": "70ac72966f6cdd50cdb9dc51ce0314063057de7a97c052db6f2cf7a61d81817c",
+          "ai_core/rl_training/canonical.py": "94839ae6795b1368dc9f0ee5493b983cd084c31e1d907d26a86e82a9f3a345dd",
+          "ai_core/rl_training/checkpoint.py": "251cc6258cc893672486a13213ed07483bc82ccd613a40ec6313e5d62c5620bf",
+          "ai_core/rl_training/classification.py": "4430bb4ce3e3bed2738102d93b5591ce784e2d7b1e459f82ff3012307feaca79",
+          "ai_core/rl_training/config.py": "b409b86688a0827a76f63d971115afedc5a65b9cec5511d47a67d4ccb9fad925",
+          "ai_core/rl_training/convergence.py": "d1f322f06cead413537396f106054fb2350d46c995495d77aff10870791de142",
+          "ai_core/rl_training/correctness.py": "26d575ddfc91d3d05cc02ab1aaacd15ffd0b12cdcdef1f4f0d3a433ae585c81e",
+          "ai_core/rl_training/decision.py": "5e847982ecd6bf26842ca27bcdd44aecfc856259a4b8a33288de918d1654b502",
+          "ai_core/rl_training/e1.py": "cbddf77764cd8d0a13010139d842656995167ec0bb583057bd1bff5d5e894e24",
+          "ai_core/rl_training/environments.py": "c21c7cb047d07c7d5de2216016760bf2be97f08b765dccad9b50ac52a1c1a3e7",
+          "ai_core/rl_training/evaluator.py": "579f66c5a02958e5fe6c23916421b7ed6640cbd0d41090f7f77738d51a9a8707",
+          "ai_core/rl_training/identity.py": "40e6079e2583e3454acfacde853fd1774d4ff8a1fa09854e7596f3d23bb899bd",
+          "ai_core/rl_training/mechanical.py": "3aaaa32190000dbd22d3e98fa77750752ab601d8b6b1e61701daf51620602cfe",
+          "ai_core/rl_training/metrics.py": "1e3eae9820c9219f38cd1439743d4bc7ebe6d77dd4e7d7366a56e3449bbc801b",
+          "ai_core/rl_training/outcomes.py": "d8fccdb59461b775a53a236715449e9d3266ce8371cb51a726a227209e402d80",
+          "ai_core/rl_training/personas.py": "46edef3b9a2476654df37964e22c1e522e9181ec47ca7e57b09297b30fc77f00",
+          "ai_core/rl_training/policies.py": "af05cbd027f96bf9d4264521d25e1fb73ae824c5aac2d89a33da4f5c4e2bd9f3",
+          "ai_core/rl_training/policy_table.py": "80d1e321df940af4705f73c01ed9a4ba283761ad1b5e4eb159fe7b55438e732c",
+          "ai_core/rl_training/provenance.py": "123e7216d375c24ee6fa98ac702a265d9f64e6fae8da6596078898278e5e78ff",
+          "ai_core/rl_training/response_model.py": "9050a3fa54f52996323b53cdfce3a2a277fd18c17d551f4278ac7d29f2fa4609",
+          "ai_core/rl_training/risk_metrics.py": "747e693f6825af42985a42b6054c3ed6ea74d129054c253b3eb1588e1c85d833",
+          "ai_core/rl_training/runner.py": "bf8ea5d6f9d9e7ebaedd406f451ac4a7d299631e3192b1cd4acdb5d558f4dd0b",
+          "ai_core/rl_training/schedules.py": "23f265bb44a2b495d107507093967bf06774abefb3ec89d68519aedc4ac92646",
+          "ai_core/rl_training/schemas/cdp-train-config-v1.schema.json": "c6909be2b5a5654e767d1c383b88b72c9049f9c09817ecb8c159ef08202612d1",
+          "ai_core/rl_training/splits.py": "f9d03ec71e0c82bec775fed1641a30cf80638e8209304671733ae8c2b8bd61a9",
+          "ai_core/rl_training/stats.py": "1374f4f22ec8efa8e0802eebf4b3edc1ebe3e3a0883de4d42ac14652e17ee04e",
+          "ai_core/rl_training/stepping.py": "673a52bbb449bdda48aef100b7a5936724f91a2e17cf8d91d742d2cba28c5037",
+          "ai_core/rl_training/streams.py": "eb0d3c478bbd1ec63d7f82026fd7a3d1ea4f63677fb885fc0921e6c5178d32ca",
+          "ai_core/rl_training/support.py": "fa92e41a294eeff951d33e26ef5d73e8236b31657e8880be9e1af1fe7a4dad57",
+          "ai_core/rl_training/validator.py": "5a0067851326dcb82c31884f18739af16827351a3b542e33e37a207f2c909a7e",
+          "ai_core/rl_training/verify.py": "3eb99548c7d09a3ab06ffa5f6d594e3af02f702ff52c2dd4538543df6270502a",
+          "ai_core/sessions/fullsession.py": "178df718dc186a46f8ba6f6603e79361da3fa4f679bef6dde9fba303faed7324",
+          "scripts/phase13a/m4_study.py": "6acce654bde5180dd63e1f347611f8ab47383e55a9983b7b926a6c6092afe438"
+        }
+      ],
+      "final_table_sha256": [
+        "4c8a2218ba7be4f51142ddedd163b39199141db40ebe6431a633c78b44957fe9",
+        "4c8a2218ba7be4f51142ddedd163b39199141db40ebe6431a633c78b44957fe9"
+      ],
+      "transition_log_sha256": [
+        "3b7c215cc321fe9dfc1ec33f96e4319a334d8d2479b86724384155876a33f4e5",
+        "3b7c215cc321fe9dfc1ec33f96e4319a334d8d2479b86724384155876a33f4e5"
+      ],
+      "qtable_payload_sha256": [
+        "341d1da74285972a3234db8d369ede176db0596e466d6742f7ba496335f204e0",
+        "341d1da74285972a3234db8d369ede176db0596e466d6742f7ba496335f204e0"
+      ],
+      "episodes": [
+        240000,
+        240000
+      ],
+      "reproduces": true,
+      "note": "the archive sits inside the repository's working tree, so the reproduced manifest's `git` block names the enclosing checkout; the code that ran is the archive's (`source_sha256` above)"
+    },
+    "bundle_qtable_matches_reproduction": true
+  },
+  "ac12": {
+    "a_pins_unchanged_since_a6_base": true,
+    "named_tests": {
+      "AC-12(a) pins": {
+        "tests": 14,
+        "all_passed": true
+      },
+      "AC-12(b) Phase 11 log fe6444a6": {
+        "tests": 1,
+        "all_passed": true
+      },
+      "AC-12(b) Phase 12 determinism": {
+        "tests": 1,
+        "all_passed": true
+      },
+      "AC-12(d) imports": {
+        "tests": 7,
+        "all_passed": true
+      },
+      "T-S1": {
+        "tests": 9,
+        "all_passed": true
+      },
+      "T-S2, T-S3, T-S5": {
+        "tests": 6,
+        "all_passed": true
+      },
+      "T-S4": {
+        "tests": 19,
+        "all_passed": true
+      }
+    },
+    "c_protected_paths_changed_since_a6_base": [],
+    "c_model_sha256_ok": true,
+    "e_regression_run": "20261120T103400Z",
+    "e_regression_ok": true,
+    "e_suites": [
+      {
+        "venv": ".venv",
+        "summary_line": "1803 passed, 55 skipped, 2 deselected in 140.89s (0:02:20)",
+        "blocked_opens": 0,
+        "counts": {
+          "passed": 1803,
+          "failure": 0,
+          "error": 0,
+          "skipped": 55
+        },
+        "lost": [],
+        "renamed_and_passing": {
+          "tests.integration.test_router_isolation::test_dashboard_and_safety_guard_are_not_implemented_yet": "tests.integration.test_router_isolation::test_dashboard_and_safety_guard_keep_their_boundaries",
+          "tests.integration.test_sessions::test_downloads_unknown_not_invented": "tests.integration.test_sessions::test_downloads_are_counted_only_from_verified_download_events",
+          "tests.unit.test_controller_unit::test_closed_unknown_or_unavailable_sessions_fail_closed[0-statuses2-rejected-session_status_invalid]": "tests.unit.test_controller_unit::test_closed_unknown_or_unavailable_sessions_fail_closed[0-statuses2-rejected-session_contained]",
+          "tests.unit.test_controller_unit::test_closed_unknown_or_unavailable_sessions_fail_closed[1-statuses2-rejected-session_status_invalid]": "tests.unit.test_controller_unit::test_closed_unknown_or_unavailable_sessions_fail_closed[1-statuses2-rejected-session_contained]",
+          "tests.unit.test_controller_unit::test_closed_unknown_or_unavailable_sessions_fail_closed[3-statuses2-rejected-session_status_invalid]": "tests.unit.test_controller_unit::test_closed_unknown_or_unavailable_sessions_fail_closed[3-statuses2-rejected-session_contained]"
+        }
+      },
+      {
+        "venv": ".venv-ml",
+        "summary_line": "1921 passed, 1 skipped, 2 deselected in 169.78s (0:02:49)",
+        "blocked_opens": 0,
+        "counts": {
+          "passed": 1921,
+          "failure": 0,
+          "error": 0,
+          "skipped": 1
+        },
+        "lost": [],
+        "renamed_and_passing": {
+          "tests.integration.test_router_isolation::test_dashboard_and_safety_guard_are_not_implemented_yet": "tests.integration.test_router_isolation::test_dashboard_and_safety_guard_keep_their_boundaries",
+          "tests.integration.test_sessions::test_downloads_unknown_not_invented": "tests.integration.test_sessions::test_downloads_are_counted_only_from_verified_download_events",
+          "tests.unit.test_controller_unit::test_closed_unknown_or_unavailable_sessions_fail_closed[0-statuses2-rejected-session_status_invalid]": "tests.unit.test_controller_unit::test_closed_unknown_or_unavailable_sessions_fail_closed[0-statuses2-rejected-session_contained]",
+          "tests.unit.test_controller_unit::test_closed_unknown_or_unavailable_sessions_fail_closed[1-statuses2-rejected-session_status_invalid]": "tests.unit.test_controller_unit::test_closed_unknown_or_unavailable_sessions_fail_closed[1-statuses2-rejected-session_contained]",
+          "tests.unit.test_controller_unit::test_closed_unknown_or_unavailable_sessions_fail_closed[3-statuses2-rejected-session_status_invalid]": "tests.unit.test_controller_unit::test_closed_unknown_or_unavailable_sessions_fail_closed[3-statuses2-rejected-session_contained]"
+        }
+      }
+    ],
+    "e_existing_tests_edited_since_g0": [
+      "tests/controller_fakes.py",
+      "tests/integration/test_controller_pipeline.py",
+      "tests/integration/test_phase11_pipeline.py",
+      "tests/integration/test_replay_e2e.py",
+      "tests/integration/test_router_isolation.py",
+      "tests/integration/test_sessions.py",
+      "tests/unit/test_controller_unit.py",
+      "tests/unit/test_cowrie_extension_core.py",
+      "tests/unit/test_cowrie_http_adapter.py"
+    ],
+    "e_unapproved_edits": [],
+    "e_excluded_under_d150": [
+      "--ignore=tests/integration/test_classifier_real.py",
+      "--ignore=tests/integration/test_router_real.py",
+      "--ignore=tests/integration/test_sealed_test_real.py",
+      "--ignore=tests/integration/test_phase10_real.py",
+      "--ignore=tests/integration/test_prefix_gt_real.py",
+      "--ignore=tests/integration/test_prefix_gt_finalize_real.py",
+      "--ignore=tests/integration/test_ai_adjudicate_real.py",
+      "--ignore=tests/integration/test_phase10_gt_model_eval_real.py",
+      "--ignore=tests/integration/test_phase10_prefix_training_real.py",
+      "--ignore=tests/unit/test_ai_adjudicate_sealed.py",
+      "--deselect=tests/unit/test_prefix_labeler.py::test_labeller_agrees_with_the_adjudicated_reference",
+      "--deselect=tests/unit/test_phase10_gt_model_eval.py::test_load_reference_returns_validation_only",
+      "--ignore=tests/unit/test_prefix_gt.py",
+      "--ignore=tests/unit/test_sealed_test.py"
+    ],
+    "f_known_failures": {
+      "register": "tests/integration/test_router_real.py::test_router_overhead_over_the_phase8_adapter_is_small",
+      "g0_final_baseline": "1415 passed, 0 failed in .venv-ml (the test passed)",
+      "final": "not run: test_router_real.py is a D-150 exclusion; its inputs (ai_core/classifier, the model) are covered by the control"
+    }
+  },
+  "checks": {
+    "ac10": true,
+    "ac11": true,
+    "ac12": true
+  }
+}

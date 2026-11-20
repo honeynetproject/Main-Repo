@@ -1,0 +1,12 @@
+{
+  "decision_function": "policy_table",
+  "epsilon": 0.0,
+  "fallback": "cdp-fallback-v1",
+  "format": "cdp-deployment",
+  "learning": false,
+  "policy_id": "cdp-policy-20261120-341d1da74285",
+  "policy_table_sha256": "37b7fe0213306c3d7e4f508e3d01a189e924d690326d3063b69278ccaa61d4e4",
+  "qtable_sha256": "341d1da74285972a3234db8d369ede176db0596e466d6742f7ba496335f204e0",
+  "support_model": "cdp-support-v1",
+  "version": "cdp-deployment-v1"
+}

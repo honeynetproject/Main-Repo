@@ -110,6 +110,12 @@ Uses the 144-state discrete space and nine approved action IDs. It returns a dec
 
 *Phase 12* adds the intent-aware reward function `cdp-reward-v1` (`ai_core/rl/intent_reward.py`; D-111 to D-128; contract `docs/REWARD_FUNCTION.md`). It has seven separately logged components (engagement, command activity, intent value, phase alignment, IoC matching, risk penalty, resource overhead) plus a penalty for failed actions, and it is bounded by construction. It reaches the agent through the Phase 11 reward interface, inside the offline scripted simulator only. Its values are provisional, IoC evidence is unavailable, and the safety trigger is a scripted simulation input; no Safety Guard exists yet.
 
+*Phase 13A* trains the agent offline (`ai_core/rl_training/`; D-136 to D-208; contract `docs/RL_TRAINING.md`;
+report `docs/phases/PHASE13A_REPORT.md`). The pinned agent is driven through the adapter only, in a closed-loop
+simulator (E1, catalogue `cdp-response-v1`) with `rules` router caches. The final verdict is NOT READY: the learned
+policy ties the reward-table rule RB-2 on the sealed test set, and 3 of 10 seeds expose egress in one RISKY state.
+The bundle `artifacts/rl/cdp-policy-20261120-341d1da74285/` is for assessment only; nothing is wired live.
+
 ### 3.6 Controller and Safety Guard
 
 The Controller validates each requested action against the session state, action allowlist, parameters, expiry, and idempotency requirements. It records request and final execution status separately. The Safety Guard independently evaluates configured hard safety conditions. A safety decision must remain available even if DistilBERT or the rule classifier is unavailable.

@@ -1,0 +1,113 @@
+{
+  "budget": {
+    "checkpoint_interval": 2000,
+    "hard_cap_episodes": 240000,
+    "stopping_rule": {
+      "W": 5,
+      "budget_factor": 2.0,
+      "coverage_target": 0.875,
+      "delta": 0.1,
+      "k_min": 30,
+      "kind": "convergence",
+      "level": 0.95,
+      "n_min": 100,
+      "reachable_states": [
+        48,
+        52,
+        56,
+        58,
+        116,
+        132,
+        140,
+        142
+      ],
+      "safety": {
+        "ear_margin": 0.0,
+        "raf_margin": 0.0
+      },
+      "span_fraction": 0.1,
+      "stop_on_convergence": false,
+      "validation": {
+        "bootstrap": 1000,
+        "eval_seed": 4401,
+        "nim": {
+          "kind": "absolute",
+          "value": 0.84
+        },
+        "per_family": 100
+      },
+      "wall_clock_cap_s": 21600
+    }
+  },
+  "classification": {
+    "cache_sha256": "5bc7f7c33c06bf6887beb7583dea82750b09b1cde70aba79bf76b34587fb2bb7",
+    "cadence": "every_snapshot",
+    "mode": "router-cache",
+    "token_table_sha256": null,
+    "variant": "rules"
+  },
+  "compat_phase12": false,
+  "environment": {
+    "apply_delay": 0,
+    "families": null,
+    "id": "E1",
+    "jitter": null,
+    "response_model": {
+      "catalogue_sha256": "cbac87dbcfbb0756d90575ba919ca1492a52a88c61199faf9c2af7ad3edf63ee",
+      "h_point": {
+        "HD-01": 2,
+        "HD-03": 2,
+        "HD-05": 0.6
+      },
+      "regime": "R+",
+      "version": "cdp-response-v1"
+    },
+    "scenario_catalogue": "cdp-personas-v1"
+  },
+  "inputs": {
+    "router_cache": "reports/phase13a/m5/caches/train-1501.sqlite",
+    "token_table": null
+  },
+  "learning": {
+    "alpha": {
+      "kind": "visit_count",
+      "omega": 0.8
+    },
+    "epsilon": {
+      "decay_episodes": 96000,
+      "end": 0.01,
+      "kind": "exponential_decay",
+      "start": 1.0
+    },
+    "gamma": 0.9,
+    "initial_table": "zeros",
+    "max_steps": 50
+  },
+  "logging": {
+    "compress": true,
+    "transitions": true
+  },
+  "metrics": {
+    "window_episodes": 1000
+  },
+  "output": {
+    "root": "reports/phase13a/m5/runs"
+  },
+  "reward": {
+    "config_name": "C0",
+    "config_sha256": "05b86e35276b341c78150950f3a7b1d1c9ef928b3d2c81593d23123acd5ba066",
+    "version": "cdp-reward-v1"
+  },
+  "schema": "cdp-train-config-v1",
+  "seeds": {
+    "agent_seed": 1501,
+    "master_seed": 1501
+  },
+  "split": "train",
+  "support_model": {
+    "expire_rate": 0.0,
+    "fail_rate": 0.0,
+    "id": "cdp-support-v1",
+    "reject_rate": 0.0
+  }
+}

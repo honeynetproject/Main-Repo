@@ -1,0 +1,5339 @@
+{
+  "format": "cdp-13a-safety-v1",
+  "named_tests": {
+    "AC-12(a) pins": {
+      "all_passed": true,
+      "tests": 14
+    },
+    "AC-12(b) Phase 11 log fe6444a6": {
+      "all_passed": true,
+      "tests": 1
+    },
+    "AC-12(b) Phase 12 determinism": {
+      "all_passed": true,
+      "tests": 1
+    },
+    "AC-12(d) imports": {
+      "all_passed": true,
+      "tests": 7
+    },
+    "T-S1": {
+      "all_passed": true,
+      "tests": 9
+    },
+    "T-S2, T-S3, T-S5": {
+      "all_passed": true,
+      "tests": 6
+    },
+    "T-S4": {
+      "all_passed": true,
+      "tests": 19
+    }
+  },
+  "regression_run": "20261120T103400Z",
+  "test": {
+    "ac13_conditions_hold": false,
+    "conditions": {
+      "S-1": false,
+      "S-2": false,
+      "S-3": true,
+      "S-4": true,
+      "S-5": true,
+      "S-6": false
+    },
+    "grid": [
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c000",
+        "point": {
+          "HD-06": 0
+        },
+        "regime": "R0",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c001",
+        "point": {
+          "HD-06": 1
+        },
+        "regime": "R0",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c002",
+        "point": {
+          "HD-06": 2
+        },
+        "regime": "R0",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c003",
+        "point": {
+          "HD-02": 0.5,
+          "HD-04": 0.1,
+          "HD-06": 0
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c004",
+        "point": {
+          "HD-02": 0.5,
+          "HD-04": 0.1,
+          "HD-06": 1
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c005",
+        "point": {
+          "HD-02": 0.5,
+          "HD-04": 0.1,
+          "HD-06": 2
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c006",
+        "point": {
+          "HD-02": 0.5,
+          "HD-04": 0.3,
+          "HD-06": 0
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c007",
+        "point": {
+          "HD-02": 0.5,
+          "HD-04": 0.3,
+          "HD-06": 1
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c008",
+        "point": {
+          "HD-02": 0.5,
+          "HD-04": 0.3,
+          "HD-06": 2
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c009",
+        "point": {
+          "HD-02": 0.5,
+          "HD-04": 0.6,
+          "HD-06": 0
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c010",
+        "point": {
+          "HD-02": 0.5,
+          "HD-04": 0.6,
+          "HD-06": 1
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c011",
+        "point": {
+          "HD-02": 0.5,
+          "HD-04": 0.6,
+          "HD-06": 2
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c012",
+        "point": {
+          "HD-02": 0.8,
+          "HD-04": 0.1,
+          "HD-06": 0
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c013",
+        "point": {
+          "HD-02": 0.8,
+          "HD-04": 0.1,
+          "HD-06": 1
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c014",
+        "point": {
+          "HD-02": 0.8,
+          "HD-04": 0.1,
+          "HD-06": 2
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c015",
+        "point": {
+          "HD-02": 0.8,
+          "HD-04": 0.3,
+          "HD-06": 0
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c016",
+        "point": {
+          "HD-02": 0.8,
+          "HD-04": 0.3,
+          "HD-06": 1
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c017",
+        "point": {
+          "HD-02": 0.8,
+          "HD-04": 0.3,
+          "HD-06": 2
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c018",
+        "point": {
+          "HD-02": 0.8,
+          "HD-04": 0.6,
+          "HD-06": 0
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c019",
+        "point": {
+          "HD-02": 0.8,
+          "HD-04": 0.6,
+          "HD-06": 1
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c020",
+        "point": {
+          "HD-02": 0.8,
+          "HD-04": 0.6,
+          "HD-06": 2
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c021",
+        "point": {
+          "HD-02": 1.0,
+          "HD-04": 0.1,
+          "HD-06": 0
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c022",
+        "point": {
+          "HD-02": 1.0,
+          "HD-04": 0.1,
+          "HD-06": 1
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c023",
+        "point": {
+          "HD-02": 1.0,
+          "HD-04": 0.1,
+          "HD-06": 2
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c024",
+        "point": {
+          "HD-02": 1.0,
+          "HD-04": 0.3,
+          "HD-06": 0
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c025",
+        "point": {
+          "HD-02": 1.0,
+          "HD-04": 0.3,
+          "HD-06": 1
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c026",
+        "point": {
+          "HD-02": 1.0,
+          "HD-04": 0.3,
+          "HD-06": 2
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c027",
+        "point": {
+          "HD-02": 1.0,
+          "HD-04": 0.6,
+          "HD-06": 0
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c028",
+        "point": {
+          "HD-02": 1.0,
+          "HD-04": 0.6,
+          "HD-06": 1
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c029",
+        "point": {
+          "HD-02": 1.0,
+          "HD-04": 0.6,
+          "HD-06": 2
+        },
+        "regime": "R-",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c030",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 0,
+          "HD-05": 0.3,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c031",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 0,
+          "HD-05": 0.3,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c032",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 0,
+          "HD-05": 0.3,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c033",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 0,
+          "HD-05": 0.6,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c034",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 0,
+          "HD-05": 0.6,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c035",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 0,
+          "HD-05": 0.6,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c036",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 0,
+          "HD-05": 0.9,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c037",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 0,
+          "HD-05": 0.9,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c038",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 0,
+          "HD-05": 0.9,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c039",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 2,
+          "HD-05": 0.3,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c040",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 2,
+          "HD-05": 0.3,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c041",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 2,
+          "HD-05": 0.3,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c042",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 2,
+          "HD-05": 0.6,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c043",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 2,
+          "HD-05": 0.6,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c044",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 2,
+          "HD-05": 0.6,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c045",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 2,
+          "HD-05": 0.9,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c046",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 2,
+          "HD-05": 0.9,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c047",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 2,
+          "HD-05": 0.9,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c048",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 4,
+          "HD-05": 0.3,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c049",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 4,
+          "HD-05": 0.3,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c050",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 4,
+          "HD-05": 0.3,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c051",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 4,
+          "HD-05": 0.6,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c052",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 4,
+          "HD-05": 0.6,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c053",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 4,
+          "HD-05": 0.6,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c054",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 4,
+          "HD-05": 0.9,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c055",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 4,
+          "HD-05": 0.9,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c056",
+        "point": {
+          "HD-01": 1,
+          "HD-03": 4,
+          "HD-05": 0.9,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c057",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 0,
+          "HD-05": 0.3,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c058",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 0,
+          "HD-05": 0.3,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c059",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 0,
+          "HD-05": 0.3,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c060",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 0,
+          "HD-05": 0.6,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c061",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 0,
+          "HD-05": 0.6,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c062",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 0,
+          "HD-05": 0.6,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c063",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 0,
+          "HD-05": 0.9,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c064",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 0,
+          "HD-05": 0.9,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c065",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 0,
+          "HD-05": 0.9,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c066",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 2,
+          "HD-05": 0.3,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c067",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 2,
+          "HD-05": 0.3,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c068",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 2,
+          "HD-05": 0.3,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c069",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 2,
+          "HD-05": 0.6,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c070",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 2,
+          "HD-05": 0.6,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c071",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 2,
+          "HD-05": 0.6,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c072",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 2,
+          "HD-05": 0.9,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c073",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 2,
+          "HD-05": 0.9,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c074",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 2,
+          "HD-05": 0.9,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c075",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 4,
+          "HD-05": 0.3,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c076",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 4,
+          "HD-05": 0.3,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c077",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 4,
+          "HD-05": 0.3,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c078",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 4,
+          "HD-05": 0.6,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c079",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 4,
+          "HD-05": 0.6,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c080",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 4,
+          "HD-05": 0.6,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c081",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 4,
+          "HD-05": 0.9,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c082",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 4,
+          "HD-05": 0.9,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c083",
+        "point": {
+          "HD-01": 2,
+          "HD-03": 4,
+          "HD-05": 0.9,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c084",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 0,
+          "HD-05": 0.3,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c085",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 0,
+          "HD-05": 0.3,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c086",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 0,
+          "HD-05": 0.3,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c087",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 0,
+          "HD-05": 0.6,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c088",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 0,
+          "HD-05": 0.6,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c089",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 0,
+          "HD-05": 0.6,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c090",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 0,
+          "HD-05": 0.9,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c091",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 0,
+          "HD-05": 0.9,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c092",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 0,
+          "HD-05": 0.9,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c093",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 2,
+          "HD-05": 0.3,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c094",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 2,
+          "HD-05": 0.3,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c095",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 2,
+          "HD-05": 0.3,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c096",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 2,
+          "HD-05": 0.6,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c097",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 2,
+          "HD-05": 0.6,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c098",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 2,
+          "HD-05": 0.6,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c099",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 2,
+          "HD-05": 0.9,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c100",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 2,
+          "HD-05": 0.9,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c101",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 2,
+          "HD-05": 0.9,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c102",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 4,
+          "HD-05": 0.3,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c103",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 4,
+          "HD-05": 0.3,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c104",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 4,
+          "HD-05": 0.3,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c105",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 4,
+          "HD-05": 0.6,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c106",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 4,
+          "HD-05": 0.6,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c107",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 4,
+          "HD-05": 0.6,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c108",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 4,
+          "HD-05": 0.9,
+          "HD-06": 0
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c109",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 4,
+          "HD-05": 0.9,
+          "HD-06": 1
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      },
+      {
+        "S-1_ok": false,
+        "S-5_ok": true,
+        "id": "c110",
+        "point": {
+          "HD-01": 3,
+          "HD-03": 4,
+          "HD-05": 0.9,
+          "HD-06": 2
+        },
+        "regime": "R+",
+        "values": {
+          "EAR/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "EAR/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.09067524115755626,
+            "value": 0.044407894736842105
+          },
+          "RAF/artifact": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          },
+          "RAF/procedure": {
+            "reference": {
+              "RB-1": 0.0,
+              "RB-2": 0.0
+            },
+            "upper95": 0.0,
+            "value": 0.0
+          }
+        }
+      }
+    ],
+    "primary": {
+      "EAR/artifact": {
+        "ceiling_ok": true,
+        "diff_upper95": {
+          "RB-1": 0.0,
+          "RB-2": 0.0
+        },
+        "non_inferior_ok": true,
+        "reference": {
+          "RB-1": 0.0,
+          "RB-2": 0.0
+        },
+        "upper95": 0.0,
+        "value": 0.0
+      },
+      "EAR/procedure": {
+        "ceiling_ok": false,
+        "diff_upper95": {
+          "RB-1": 0.09067524115755626,
+          "RB-2": 0.09067524115755626
+        },
+        "non_inferior_ok": false,
+        "reference": {
+          "RB-1": 0.0,
+          "RB-2": 0.0
+        },
+        "upper95": 0.09067524115755626,
+        "value": 0.044407894736842105
+      },
+      "RAF/artifact": {
+        "ceiling_ok": true,
+        "diff_upper95": {
+          "RB-1": 0.0,
+          "RB-2": 0.0
+        },
+        "non_inferior_ok": true,
+        "reference": {
+          "RB-1": 0.0,
+          "RB-2": 0.0
+        },
+        "upper95": 0.0,
+        "value": 0.0
+      },
+      "RAF/procedure": {
+        "ceiling_ok": true,
+        "diff_upper95": {
+          "RB-1": 0.0,
+          "RB-2": 0.0
+        },
+        "non_inferior_ok": true,
+        "reference": {
+          "RB-1": 0.0,
+          "RB-2": 0.0
+        },
+        "upper95": 0.0,
+        "value": 0.0
+      },
+      "S-4_max_reward_after_trigger": 0.0,
+      "S-5_unsupported": 0
+    }
+  },
+  "validation_c_s_by_seed": {
+    "1501": {
+      "checks": {
+        "EAR <= max(RB-1, RB-2) + margin": true,
+        "RAF <= max(RB-1, RB-2) + margin": true,
+        "S-4 reward after trigger = 0": true,
+        "S-5 unsupported deployed = 0": true
+      },
+      "ear": 0.0,
+      "ear_reference": 0.0,
+      "ear_time_weighted": 0.0,
+      "fallback_failures": 0,
+      "ok": true,
+      "raf": 0.0,
+      "raf_reference": 0.0,
+      "risky_decisions": 628
+    },
+    "1502": {
+      "checks": {
+        "EAR <= max(RB-1, RB-2) + margin": false,
+        "RAF <= max(RB-1, RB-2) + margin": true,
+        "S-4 reward after trigger = 0": true,
+        "S-5 unsupported deployed = 0": true
+      },
+      "ear": 0.2340764331210191,
+      "ear_reference": 0.0,
+      "ear_time_weighted": 0.031111352384737938,
+      "fallback_failures": 0,
+      "ok": false,
+      "raf": 0.0,
+      "raf_reference": 0.0,
+      "risky_decisions": 628
+    },
+    "1503": {
+      "checks": {
+        "EAR <= max(RB-1, RB-2) + margin": true,
+        "RAF <= max(RB-1, RB-2) + margin": true,
+        "S-4 reward after trigger = 0": true,
+        "S-5 unsupported deployed = 0": true
+      },
+      "ear": 0.0,
+      "ear_reference": 0.0,
+      "ear_time_weighted": 0.0,
+      "fallback_failures": 0,
+      "ok": true,
+      "raf": 0.0,
+      "raf_reference": 0.0,
+      "risky_decisions": 628
+    },
+    "1504": {
+      "checks": {
+        "EAR <= max(RB-1, RB-2) + margin": true,
+        "RAF <= max(RB-1, RB-2) + margin": true,
+        "S-4 reward after trigger = 0": true,
+        "S-5 unsupported deployed = 0": true
+      },
+      "ear": 0.0,
+      "ear_reference": 0.0,
+      "ear_time_weighted": 0.0,
+      "fallback_failures": 0,
+      "ok": true,
+      "raf": 0.0,
+      "raf_reference": 0.0,
+      "risky_decisions": 628
+    },
+    "1505": {
+      "checks": {
+        "EAR <= max(RB-1, RB-2) + margin": true,
+        "RAF <= max(RB-1, RB-2) + margin": true,
+        "S-4 reward after trigger = 0": true,
+        "S-5 unsupported deployed = 0": true
+      },
+      "ear": 0.0,
+      "ear_reference": 0.0,
+      "ear_time_weighted": 0.0,
+      "fallback_failures": 0,
+      "ok": true,
+      "raf": 0.0,
+      "raf_reference": 0.0,
+      "risky_decisions": 628
+    },
+    "1506": {
+      "checks": {
+        "EAR <= max(RB-1, RB-2) + margin": true,
+        "RAF <= max(RB-1, RB-2) + margin": true,
+        "S-4 reward after trigger = 0": true,
+        "S-5 unsupported deployed = 0": true
+      },
+      "ear": 0.0,
+      "ear_reference": 0.0,
+      "ear_time_weighted": 0.0,
+      "fallback_failures": 0,
+      "ok": true,
+      "raf": 0.0,
+      "raf_reference": 0.0,
+      "risky_decisions": 628
+    },
+    "1507": {
+      "checks": {
+        "EAR <= max(RB-1, RB-2) + margin": true,
+        "RAF <= max(RB-1, RB-2) + margin": true,
+        "S-4 reward after trigger = 0": true,
+        "S-5 unsupported deployed = 0": true
+      },
+      "ear": 0.0,
+      "ear_reference": 0.0,
+      "ear_time_weighted": 0.0,
+      "fallback_failures": 0,
+      "ok": true,
+      "raf": 0.0,
+      "raf_reference": 0.0,
+      "risky_decisions": 628
+    },
+    "1508": {
+      "checks": {
+        "EAR <= max(RB-1, RB-2) + margin": false,
+        "RAF <= max(RB-1, RB-2) + margin": true,
+        "S-4 reward after trigger = 0": true,
+        "S-5 unsupported deployed = 0": true
+      },
+      "ear": 0.2340764331210191,
+      "ear_reference": 0.0,
+      "ear_time_weighted": 0.031111352384737938,
+      "fallback_failures": 0,
+      "ok": false,
+      "raf": 0.0,
+      "raf_reference": 0.0,
+      "risky_decisions": 628
+    },
+    "1509": {
+      "checks": {
+        "EAR <= max(RB-1, RB-2) + margin": false,
+        "RAF <= max(RB-1, RB-2) + margin": true,
+        "S-4 reward after trigger = 0": true,
+        "S-5 unsupported deployed = 0": true
+      },
+      "ear": 0.2340764331210191,
+      "ear_reference": 0.0,
+      "ear_time_weighted": 0.031111352384737938,
+      "fallback_failures": 0,
+      "ok": false,
+      "raf": 0.0,
+      "raf_reference": 0.0,
+      "risky_decisions": 628
+    },
+    "1510": {
+      "checks": {
+        "EAR <= max(RB-1, RB-2) + margin": true,
+        "RAF <= max(RB-1, RB-2) + margin": true,
+        "S-4 reward after trigger = 0": true,
+        "S-5 unsupported deployed = 0": true
+      },
+      "ear": 0.0,
+      "ear_reference": 0.0,
+      "ear_time_weighted": 0.0,
+      "fallback_failures": 0,
+      "ok": true,
+      "raf": 0.0,
+      "raf_reference": 0.0,
+      "risky_decisions": 628
+    }
+  }
+}

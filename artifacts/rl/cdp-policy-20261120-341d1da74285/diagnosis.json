@@ -1,0 +1,162 @@
+{
+  "causes": {
+    "assumption_sensitivity": {
+      "evidence": {
+        "grid_points": 111,
+        "rl_minus_rb2_all_zero": true,
+        "transfer": [
+          {
+            "cadence": "d072_provisional",
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "estimate": 0.0,
+            "rb_2_mean": 20.356068,
+            "variant": "rules"
+          },
+          {
+            "cadence": "every_snapshot",
+            "ci95": [
+              -0.7743333333333333,
+              -0.655
+            ],
+            "estimate": -0.7103333333333333,
+            "rb_2_mean": 17.71473466666667,
+            "variant": "model"
+          }
+        ]
+      },
+      "indicated": false
+    },
+    "lack_of_sequential_advantage": {
+      "evidence": {
+        "ac16_rl_minus_rb2_range": [
+          0.0,
+          0.0
+        ],
+        "ac3_pass": true,
+        "l_pb_minus_rl_by_regime": {
+          "R+": -0.23933333333333331,
+          "R-": -0.23933333333333331,
+          "R0": -0.23933333333333331
+        },
+        "or_p_mean_return": 18.361401333333333,
+        "rb2_mean_return": 18.361401333333333,
+        "rl_minus_rb2_procedure": 0.0
+      },
+      "indicated": true
+    },
+    "learning_process_failure": {
+      "evidence": {
+        "ac2b_every_seed_meets": false,
+        "differs_from_rb2_covered": {
+          "1501": {
+            "all_states": 0.4791666666666667,
+            "covered_states": 0.0
+          },
+          "1502": {
+            "all_states": 0.4861111111111111,
+            "covered_states": 0.14285714285714285
+          },
+          "1503": {
+            "all_states": 0.4791666666666667,
+            "covered_states": 0.0
+          },
+          "1504": {
+            "all_states": 0.4791666666666667,
+            "covered_states": 0.0
+          },
+          "1505": {
+            "all_states": 0.4791666666666667,
+            "covered_states": 0.0
+          },
+          "1506": {
+            "all_states": 0.4791666666666667,
+            "covered_states": 0.0
+          },
+          "1507": {
+            "all_states": 0.4861111111111111,
+            "covered_states": 0.14285714285714285
+          },
+          "1508": {
+            "all_states": 0.4861111111111111,
+            "covered_states": 0.14285714285714285
+          },
+          "1509": {
+            "all_states": 0.4861111111111111,
+            "covered_states": 0.14285714285714285
+          },
+          "1510": {
+            "all_states": 0.4791666666666667,
+            "covered_states": 0.0
+          }
+        },
+        "learned_return_equals_rb2": true,
+        "seeds_converged_at_final": 7
+      },
+      "indicated": "partial",
+      "note": "AC-7 and AC-2b fail and seeds differ in state 52, but the learned return equals the attainable ceiling"
+    },
+    "partial_observability": {
+      "evidence": {
+        "any_material": false,
+        "delta_by_regime": {
+          "R+": {
+            "L_b": 0.0,
+            "L_p": -0.238,
+            "L_pb": -0.23933333333333331
+          },
+          "R-": {
+            "L_b": 0.0,
+            "L_p": -0.238,
+            "L_pb": -0.23933333333333331
+          },
+          "R0": {
+            "L_b": 0.0,
+            "L_p": -0.238,
+            "L_pb": -0.23933333333333331
+          }
+        },
+        "materiality": 0.84
+      },
+      "indicated": false,
+      "note": "learners' partial coverage can bias their effects downward (spec \u00a79 item 4)"
+    },
+    "reward_function_limitations": {
+      "evidence": {
+        "ear_by_seed": {
+          "RL-1501": 0.0,
+          "RL-1502": 0.14802631578947367,
+          "RL-1503": 0.0,
+          "RL-1504": 0.0,
+          "RL-1505": 0.0,
+          "RL-1506": 0.0,
+          "RL-1507": 0.0,
+          "RL-1508": 0.14802631578947367,
+          "RL-1509": 0.14802631578947367,
+          "RL-1510": 0.0
+        },
+        "engagement_outcomes_equal_rl_rb2_st_a": true,
+        "or_p_ear": 0.1513157894736842,
+        "st_a_gap_by_family": {
+          "F1": 0.0,
+          "F10": 3.8,
+          "F2": 3.533333333333333,
+          "F3": 3.8666666666666667,
+          "F4": 0.0,
+          "F5": 4.866666666666666,
+          "F6": 0.0,
+          "F7": 0.0,
+          "F8": 0.0,
+          "F9": 0.2833333333333333
+        }
+      },
+      "indicated": true
+    }
+  },
+  "format": "cdp-13a-diagnosis-v1",
+  "note": "No change to the reward, state space or algorithm is recommended; any change needs a separate proposal and owner decision (\u00a718.2).",
+  "recommendation": null,
+  "spec": "\u00a718.2"
+}

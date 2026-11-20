@@ -1,7 +1,6 @@
 # RL Training Contract (Phase 13A)
 
-**Status:** milestones M1 (infrastructure, 2026-11-17), M2 (E0 environment, evaluation and safety, 2026-11-18), M3 (closed-loop E1, the response catalogue and router caches, 2026-11-18) and M4 (study and pre-registration, 2026-11-19) implemented. Gate G2 passed (D-162). The pre-registration awaits the owner at gate G3. Nothing here is a trained policy for deployment, an acceptance result or a deployable artifact. Later milestones extend this document:
-- M5–M7: final training, held-out evaluation, bundle and report.
+**Status:** Phase 13A complete (M1–M7, 2026-11-17 to 2026-11-20). Final verdict **NOT READY** (AC-2b, AC-6, AC-7, AC-13; `docs/phases/PHASE13A_REPORT.md`). The bundle `artifacts/rl/cdp-policy-20261120-341d1da74285/` is the designated seed's artifact for assessment only: not approved for deployment and not wired live (D-208).
 
 **Governing documents:**
 - `docs/phases/PHASE13A_RL_TRAINING_SPECIFICATION.md` (revision 4);
@@ -485,8 +484,48 @@ These are on validation, `S_plan` and by simulation, under the D-164 study confi
 The proposals, the options and the findings that need the owner are in
 `docs/phases/PHASE13A_PREREGISTRATION.md` and items G3-23 to G3-25 of the G3 decision list.
 
-## 14. Not yet provided
+## 14. M5–M7: final training, held-out evaluation, bundle
 
-- **Not yet implemented:** final training (M5), held-out evaluation, coverage and aliasing reports, grid sensitivity (M6), the final bundle (M7).
-- **Not yet decided:** everything in `docs/phases/PHASE13A_PREREGISTRATION.md` until the owner approves it at G3 (`docs/phases/PHASE13A_G3_DECISION_LIST.md`).
-- **Not a result:** M1 runs use the Phase 12 reference scenarios (a regression set, never test scenarios). M2 runs are E0 correctness and development evidence under provisional thresholds. M3 runs are mechanism and AC-3/AC-14 evidence under a catalogue not yet approved. None of them is an acceptance result, and E1 results are never evidence of real-world attacker behaviour.
+**M5** (D-205; `scripts/phase13a/m5_final.py`; `phase13a_m5.json`):
+- 10 E1 seeds (1501–1510) and 10 E0 seeds × 240,000 episodes, monitored without early stop
+  (`stop_on_convergence: false`).
+- AC-8 passes. AC-7 fails: 7 of 10 seeds converge, and 1502, 1508 and 1509 fail C-S on state 52. AC-2b fails
+  (6 of 10 seeds).
+
+**Pre-M6** (D-206):
+- The final AC-3 run passes under `rules` (A5; `phase13a_ac3.json`).
+- The E2 lab replay is complete (`scripts/phase13a/e2_replay.py`; `phase13a_e2.json`).
+- The diagnostic learners L_p, L_b and L_pb (`scripts/phase13a/diagnostic_learners.py`, `m6_learners.py`) live
+  outside this package, because the RT-12 guards forbid reimplementing selection or updates here.
+
+**M6** (D-207; `scripts/phase13a/m6_test.py`; `phase13a_m6.json`):
+- One sealed, single-use pass at `773c34c`.
+- AC-6 fails: RL ties RB-1 and RB-2 exactly.
+- AC-13 fails: the procedure-level EAR is 0.044.
+- AC-5, AC-15 and AC-16 pass.
+- `m6_test.py run` refuses a second pass; `analyse` re-runs the analysis only.
+
+**M7** (D-208; `scripts/phase13a/m7_bundle.py {repro, bundle, evidence}`; `phase13a_m7.json`):
+- **Bundle:** `artifacts/rl/cdp-policy-20261120-341d1da74285/`, with the cdp-qtable timestamps fixed to the run's
+  `ended_at_utc`.
+- **AC-10:** validator ok.
+- **AC-11:** a re-run of seed 1501 from `git archive e0935ba` reproduces the table, transition-log and `qtable.json`
+  hashes.
+- **AC-12:** the regression tool now holds the G3-27 rename map (`RENAMES`).
+
+**Commands used** (D-208: the proposed unified `run_phase13a.py` commands were not built):
+- `m5_final.py {caches, run, evidence}`;
+- `run_phase13a.py evidence-ac3`;
+- `.venv/bin/python scripts/phase13a/e2_replay.py`;
+- `m6_learners.py`;
+- `m6_test.py {rehearse, run, analyse}`;
+- `m7_bundle.py {repro, bundle, evidence}`;
+- `regression.py`.
+
+## 15. Limits
+
+- Every E1 result is performance under the declared simulation assumptions (catalogue `cdp-response-v1`
+  `cbac87db…`, regimes, H grid, `rules` classification). It is never evidence of real-world attacker behaviour or
+  deception effectiveness.
+- The sealed test set `S_test^(1)` is used. Any further acceptance attempt needs a re-registration and a fresh
+  test set (spec §3.4, §12.6).
