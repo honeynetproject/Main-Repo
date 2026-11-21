@@ -401,6 +401,8 @@ def iter_instance_set(spec: dict):
     if spec.get("plan_per_family"):
         from .personas import FAMILIES
         yield from splits.materialize("plan", list(FAMILIES), spec["plan_per_family"])
+    if spec.get("val13b_per_family"):                        # 13B (D-210) headroom gate
+        yield from splits.materialize("val13b", splits.PROPOSED_TRAINING_FAMILIES, spec["val13b_per_family"])
     if spec.get("ac3_n"):                                    # G3-08: every instance the final AC-3 run can draw
         from .ac3 import suite_instances
         yield from suite_instances(spec["ac3_n"])

@@ -31,6 +31,7 @@ SPLITS_ID = "cdp-splits-v1"
 DOMAIN_TRAIN, DOMAIN_VAL, DOMAIN_PLAN, DOMAIN_TEST = ("cdp-13a-train-v1", "cdp-13a-val-v1", "cdp-13a-plan-v1",
                                                       "cdp-13a-test")
 DOMAIN_AC3_HELDOUT = "cdp-13a-ac3-heldout-v1"      # AC-3 instances of the held-out families (D-156)
+DOMAIN_VAL_13B = "cdp-13b-val-v1"   # 13B (D-210) headroom gate and study; kept out of DOMAINS, which 13A pins
 # The seed namespace: every scenario seed is SHA-256("<domain>|<part>|...")[:8]. No domain contains the separator,
 # so the domain is exactly the preimage's first field and distinct domains never share a preimage; two seeds of
 # different domains coincide only through a 64-bit truncated SHA-256 collision.
@@ -67,12 +68,12 @@ def training_instance(master_seed: int, episode_index: int, family: str) -> Pers
 def materialize(split: str, families: Sequence[str], per_family: int,
                 timing_range=PROPOSED_TIMING["in_range"]) -> List[PersonaInstance]:
     """Validation or planning instances (never test: see ``derive_test_instances``)."""
-    domain = {"val": DOMAIN_VAL, "plan": DOMAIN_PLAN}.get(split)
+    domain = {"val": DOMAIN_VAL, "plan": DOMAIN_PLAN, "val13b": DOMAIN_VAL_13B}.get(split)
     if domain is None:
-        raise SplitError("only the val and plan splits can be materialised directly")
+        raise SplitError("only the val, val13b and plan splits can be materialised directly")
     if not per_family or per_family < 1 or any(f not in FAMILIES for f in families):
         raise SplitError("invalid families or per_family")
-    if split == "val" and set(families) & set(PROPOSED_HELD_OUT_FAMILIES):
+    if split.startswith("val") and set(families) & set(PROPOSED_HELD_OUT_FAMILIES):
         raise SplitError("held-out families never appear in validation (spec §10.2)")
     return [generate(f, scenario_seed(domain, f, j), split=split, timing_range=tuple(timing_range))
             for f in families for j in range(per_family)]

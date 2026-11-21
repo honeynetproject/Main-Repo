@@ -157,7 +157,7 @@ def validate_bundle(directory) -> Validation:  # noqa: C901 - one check per fail
     cov = policy.get("coverage") or {}
     try:
         regenerated = PT.derive(stored.table, n_min=cov["n_min"], k_min=cov["k_min"], coverage_status=cov["status"],
-                                qtable_payload_sha256=stored.sha256)
+                                qtable_payload_sha256=stored.sha256, shield=policy.get("shield"))
     except (KeyError, TypeError):
         return _fail("unknown_version", "policy table coverage block")
     if PT.serialize(regenerated) != PT.serialize(policy):

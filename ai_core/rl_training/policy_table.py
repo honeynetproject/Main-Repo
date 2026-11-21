@@ -42,7 +42,9 @@ def table_content_sha256(values, visits) -> str:
 
 
 def derive(table, *, n_min: int = PROPOSED_N_MIN, k_min: int = PROPOSED_K_MIN,
-           coverage_status: str = "provisional", qtable_payload_sha256: Optional[str] = None) -> dict:
+           coverage_status: str = "provisional", qtable_payload_sha256: Optional[str] = None,
+           shield: Optional[str] = None) -> dict:
+    """``shield`` (13B, D-210: ``cdp-shield-v1``) deploys ``SAFE_BASELINE`` in every RISKY state, covered or not."""
     values, visits = table.values_copy(), table.visits_copy()
     entries = []
     for s in range(N_STATES):
@@ -55,7 +57,7 @@ def derive(table, *, n_min: int = PROPOSED_N_MIN, k_min: int = PROPOSED_K_MIN,
         if covered:
             best = max(row[a] for a in SUPPORTED_ACTIONS)
             ties = [a for a in SUPPORTED_ACTIONS if row[a] == best]
-            action = fb if fb in ties else min(ties)
+            action = 1 if shield and fb == 1 else (fb if fb in ties else min(ties))
             ordered = sorted((row[a] for a in SUPPORTED_ACTIONS), reverse=True)
             entry.update(action_id=action, source="learned", reason="covered", margin=ordered[0] - ordered[1],
                          unsupported_greedy_anomaly=max(row) > best)
@@ -71,6 +73,8 @@ def derive(table, *, n_min: int = PROPOSED_N_MIN, k_min: int = PROPOSED_K_MIN,
                        "fallback": sum(e["source"] == "fallback" for e in entries),
                        "unsupported_greedy_anomalies": sum(e["unsupported_greedy_anomaly"] for e in entries)},
            "entries": entries}
+    if shield:
+        doc["shield"] = shield
     doc["sha256"] = sha256_json({k: v for k, v in doc.items() if k != "sha256"})
     return doc
 

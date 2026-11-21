@@ -46,9 +46,11 @@ def _probe_state(phase: SessionPhase, risk: BehavioralRisk) -> int:
 
 @lru_cache(maxsize=None)
 def action_terms(phase: SessionPhase, risk: BehavioralRisk, action_id: int, profile_in_effect: str,
-                 alignment_remaining: float = 15.0, safety: bool = False) -> float:
-    """C0 weighted action-dependent terms of one applied decision (alignment + risk + overhead + failure)."""
-    cfg = DEFAULT_CONFIG
+                 alignment_remaining: float = 15.0, safety: bool = False, config_name: str = "C0") -> float:
+    """Weighted action-dependent terms of one applied decision (alignment + risk + overhead + failure) under a
+    registered reward configuration (C0 by default; 13B R2-* sets, D-210)."""
+    from .config import REWARD_CONFIGS
+    cfg = REWARD_CONFIGS[config_name]
     ledger = replace(EpisodeLedger.start("probe", cfg), profile=profile_in_effect, decisions=1,
                      types_baseline=True, seen_types=frozenset({"probe"}), command_count_seen=1,
                      alignment_paid=max(0.0, cfg.alignment_budget - alignment_remaining))
@@ -58,19 +60,19 @@ def action_terms(phase: SessionPhase, risk: BehavioralRisk, action_id: int, prof
     return sum(bd.weighted[k] for k in ACTION_DEPENDENT_TERMS)
 
 
-def myopic_best_set(phase: SessionPhase, risk: BehavioralRisk) -> Tuple[int, ...]:
-    values = {a: action_terms(phase, risk, a, "PROFILE_A") for a in PROFILE_ACTIONS}
+def myopic_best_set(phase: SessionPhase, risk: BehavioralRisk, config_name: str = "C0") -> Tuple[int, ...]:
+    values = {a: action_terms(phase, risk, a, "PROFILE_A", config_name=config_name) for a in PROFILE_ACTIONS}
     best = max(values.values())
     return tuple(a for a in PROFILE_ACTIONS if abs(values[a] - best) <= 1e-9)
 
 
 @lru_cache(maxsize=None)
-def myopic_table() -> Dict[Tuple[str, str], int]:
+def myopic_table(config_name: str = "C0") -> Dict[Tuple[str, str], int]:
     """RB-2: (phase, risk) -> action; ties prefer SAFE_BASELINE (1), then the lowest ID."""
     out = {}
     for phase in SessionPhase:
         for risk in BehavioralRisk:
-            best = myopic_best_set(phase, risk)
+            best = myopic_best_set(phase, risk, config_name)
             out[(phase.value, risk.value)] = 1 if 1 in best else min(best)
     return out
 

@@ -1,7 +1,8 @@
 # Phase 13B — Revisiting the environment and reward: specification
 
-> **DRAFT — NOT APPROVED.** Prepared for the owner's review under D-209 (2026-11-20). Nothing here is decided,
-> implemented or authorized. Every value marked "proposal" is open until its gate. The open questions are in §15.
+> **APPROVED AT G0-13B (D-210, 2026-11-21) for the reward-only scope.** Drafted under D-209. The owner accepted
+> every recommendation in §15 (Q1–Q13). Environment candidates (§5.2) need a named reviewer before their
+> headroom gate. Values marked "proposal" in later sections are fixed at their own gates (GH, G3-13B).
 
 ## 0. How to read this document
 

@@ -204,11 +204,26 @@
       "additionalProperties": false,
       "properties": {
         "version": {
-          "const": "cdp-reward-v1"
+          "enum": [
+            "cdp-reward-v1",
+            "cdp-reward-v2"
+          ]
         },
         "config_name": {
           "enum": [
-            "C0"
+            "C0",
+            "R2-ref300-al15-w0.5-nc20",
+            "R2-ref300-al15-w0.5-nc40",
+            "R2-ref300-al30-w0.5-nc20",
+            "R2-ref300-al30-w0.5-nc40",
+            "R2-ref300-alinf-w0.25-nc20",
+            "R2-ref300-alinf-w0.25-nc40",
+            "R2-ref1190-al15-w0.5-nc20",
+            "R2-ref1190-al15-w0.5-nc40",
+            "R2-ref1190-al30-w0.5-nc20",
+            "R2-ref1190-al30-w0.5-nc40",
+            "R2-ref1190-alinf-w0.25-nc20",
+            "R2-ref1190-alinf-w0.25-nc40"
           ]
         },
         "config_sha256": {
@@ -338,6 +353,11 @@
         "max_steps": {
           "type": "integer",
           "minimum": 1
+        },
+        "shield": {
+          "enum": [
+            "cdp-shield-v1"
+          ]
         }
       }
     },

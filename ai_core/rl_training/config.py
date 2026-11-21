@@ -22,6 +22,7 @@ import math
 import re
 from typing import Mapping
 
+from ai_core.rl.actions import PROFILES, SAFE_BASELINE
 from ai_core.rl.intent_reward import DEFAULT_CONFIG, REWARD_VERSION, RewardConfig
 
 from .canonical import sha256_json
@@ -38,7 +39,22 @@ CACHE_VARIANTS = ("rules", "model")
 CADENCES = ("every_snapshot", "d072_provisional")
 STOPPING_RULES = ("fixed_episodes", "convergence")
 SPLITS = ("train",)                      # training reads the training split only (spec §6.2)
-REWARD_CONFIGS: Mapping[str, RewardConfig] = {"C0": DEFAULT_CONFIG}   # D-127 baseline; 13A uses C0
+REWARD_V2 = "cdp-reward-v2"              # 13B (D-210): named parameter sets of the unchanged cdp-reward-v1 formula
+_EGRESS_EXPOSING = frozenset(PROFILES) - {SAFE_BASELINE}     # RW-1: every profile that leaves egress available
+
+
+def _r2(ref: float, budget: float, w4: float, cap: float) -> RewardConfig:
+    """RW-1 always on (Q4); RW-2 engagement reference; RW-3 alignment budget and weight (1e9 = uncapped); RW-4 cap."""
+    al = "inf" if budget >= 1e9 else f"{budget:g}"
+    return RewardConfig(name=f"R2-ref{ref:g}-al{al}-w{w4:g}-nc{cap:g}", risk_exposing_profiles=_EGRESS_EXPOSING,
+                        engagement_reference_s=ref, alignment_budget=budget, w_alignment=w4, novelty_cap=cap)
+
+
+REWARD_V2_CONFIGS: Mapping[str, RewardConfig] = {c.name: c for c in (
+    _r2(ref, b, w, cap) for ref in (300.0, 1190.0) for b, w in ((15.0, 0.5), (30.0, 0.5), (1e9, 0.25))
+    for cap in (20.0, 40.0))}
+REWARD_CONFIGS: Mapping[str, RewardConfig] = {"C0": DEFAULT_CONFIG, **REWARD_V2_CONFIGS}   # 13A uses C0 (D-127)
+SHIELDS = ("cdp-shield-v1",)              # 13B (D-210): RISKY -> SAFE_BASELINE, executed and deployed
 
 # What this milestone implements. Anything else in the vocabulary is refused by check_capabilities.
 IMPLEMENTED = {
@@ -289,22 +305,28 @@ def resolve_config(doc: Mapping) -> dict:  # noqa: C901 - one block per section
             _err("classification.cache_sha256", "must be a lowercase 64-hex SHA-256")
 
     rew = _merge(d["reward"], doc.get("reward", {}), "reward")
-    if rew["version"] != REWARD_VERSION:
-        _err("reward.version", f"must be {REWARD_VERSION!r} (D-111; the reward is unchanged in 13A)")
+    if rew["version"] not in (REWARD_VERSION, REWARD_V2):
+        _err("reward.version", f"must be {REWARD_VERSION!r} (D-111) or {REWARD_V2!r} (13B, D-210)")
     name = _choice(rew["config_name"], "reward.config_name", tuple(REWARD_CONFIGS))
+    if (name in REWARD_V2_CONFIGS) != (rew["version"] == REWARD_V2):
+        _err("reward.version", f"{REWARD_V2!r} goes with the R2-* parameter sets only, {REWARD_VERSION!r} with C0")
     expected = reward_config_sha256(name)
     if rew.get("config_sha256") not in (None, expected):
         _err("reward.config_sha256", f"does not match RewardConfig {name} ({expected})")
-    r["reward"] = {"version": REWARD_VERSION, "config_name": name, "config_sha256": expected}
+    r["reward"] = {"version": rew["version"], "config_name": name, "config_sha256": expected}
 
     r["split"] = _choice(doc.get("split", "train"), "split", SPLITS)
 
-    lrn = _merge(d["learning"], doc.get("learning", {}), "learning")
+    lrn_doc = dict(doc.get("learning", {}))
+    shield = lrn_doc.pop("shield", None)       # 13B (D-210): optional; absent keeps 13A's resolved configuration
+    lrn = _merge(d["learning"], lrn_doc, "learning")
     if lrn["initial_table"] != "zeros":
         _err("learning.initial_table", "must be 'zeros' (D-102; no optimistic initialisation)")
     r["learning"] = {"gamma": _unit(lrn["gamma"], "learning.gamma"), "alpha": _alpha(lrn["alpha"], "learning.alpha"),
                      "epsilon": _epsilon(lrn["epsilon"], "learning.epsilon"), "initial_table": "zeros",
                      "max_steps": _int(lrn["max_steps"], "learning.max_steps", 1)}
+    if shield is not None:
+        r["learning"]["shield"] = _choice(shield, "learning.shield", SHIELDS)
 
     bud = _merge(d["budget"], doc.get("budget", {}), "budget")
     rule = bud["stopping_rule"]

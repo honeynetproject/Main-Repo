@@ -52,6 +52,7 @@ from .metrics import UNSUPPORTED_ACTIONS, RunMetrics, greedy_vector
 from .outcomes import UniformRateOutcomes
 from .personas import catalogue_sha256 as persona_catalogue_sha256
 from .provenance import ROOT, contracts, environment_info, git_record, scenario_catalogue_sha256, source_sha256
+from .risk_metrics import is_risky
 from .stepping import CODE_SESSION_CLOSED, EpisodeRun, budget_state  # noqa: F401 - budget_state re-exported
 from .support import SupportModel
 from .schedules import alpha_for, alpha_is_constant, epsilon_at
@@ -228,6 +229,7 @@ class Runner:
         self.rule = self.cfg["budget"]["stopping_rule"]
         self.monitor = self._build_monitor() if self.rule["kind"] == "convergence" else None
         self.log_transitions = self.cfg["logging"]["transitions"]
+        self.shield = self.cfg["learning"].get("shield")       # 13B (D-210); None = 13A behaviour
 
     # ---- convergence rule (M4) -------------------------------------------------------------------------
 
@@ -282,6 +284,8 @@ class Runner:
             s = run.current.build.state_id
             selection = agent.select_action(s)
             a = selection.action_id
+            if self.shield and is_risky(s):          # cdp-shield-v1 (13B, D-210): execute and update SAFE_BASELINE
+                a = 1
             tr = run.decide(a)
             nxt, next_sid = tr.advance.next, tr.next_state_id
             if nxt is not None:
@@ -305,7 +309,8 @@ class Runner:
                       "session_id": episode.session_id, "state_id": s,
                       "state_features": cur.build.features.to_dict(), "action_id": spec.action_id,
                       "action_code": spec.code, "action_description": spec.description,
-                      "selection_mode": selection.mode, "reward": upd.reward, "reward_source": REWARD_VERSION,
+                      "selection_mode": selection.mode, "reward": upd.reward,
+                      "reward_source": self.cfg["reward"]["version"],
                       "next_state_id": next_sid,
                       "next_state_features": None if (nxt is None or tr.terminal) else nxt.build.features.to_dict(),
                       "previous_q": upd.previous_q, "target": upd.target, "updated_q": upd.updated_q,
@@ -323,6 +328,8 @@ class Runner:
                       "reaction_rule_ids": None if tr.fired_rules is None else list(tr.fired_rules),
                       "response_regime": self.regime, "alpha": used.alpha, "gamma": used.gamma,
                       "epsilon": used.epsilon}
+            if self.shield:
+                record["selected_action_id"] = selection.action_id
             records.append(record)
             components.update(bd.weighted)
             total += upd.reward
@@ -542,7 +549,7 @@ class Runner:
 
     def _policy_doc(self, agent) -> dict:
         from .policy_table import derive
-        return derive(agent.table, n_min=self.rule["n_min"], k_min=self.rule["k_min"])
+        return derive(agent.table, n_min=self.rule["n_min"], k_min=self.rule["k_min"], shield=self.shield)
 
     def _checkpoint(self, ep, step, agent, metrics, segments, prev, manifest, conv=None, elapsed=None) -> str:
         metrics.record_checkpoint(ep, greedy_vector(agent.table))
