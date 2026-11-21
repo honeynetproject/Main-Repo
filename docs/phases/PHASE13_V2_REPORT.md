@@ -1,8 +1,8 @@
 # Phase 13 v2 Report — Deception capability layer (extension v3, controller v2)
 
-**Date:** 2026-11-21 · **Branch:** `phase13-v2-deception-layer` (worktree `.claude/worktrees/phase13-v2-deception-layer`, from `3d2ec71`) · **Specification:** `docs/phases/PHASE13_V2_SPECIFICATION.md` · **Decisions:** D-233 to D-241 · **Authorization:** D-212 (Phases 5–15, no per-change approval) · **Commit:** not committed (OT-01).
+**Date:** 2026-11-21 · **Branch:** `phase13-v2-deception-layer` (worktree `.claude/worktrees/phase13-v2-deception-layer`, from `3d2ec71`) · **Specification:** `docs/phases/PHASE13_V2_SPECIFICATION.md` · **Decisions:** D-233 to D-241 · **Authorization:** D-212 (Phases 5–15, no per-change approval) · **Commit:** `8d704c66` (2026-11-22). The section 9 fix is not committed yet.
 
-Labels (D-226): **[IMPL]** implemented and tested (repository suites, or trial suites against the real Cowrie 3.1.5 classes); **[LAB]** verified against the deployed Cowrie in the lab. **No [LAB] result exists yet.**
+Labels (D-226): **[IMPL]** implemented and tested (repository suites, or trial suites against the real Cowrie 3.1.5 classes); **[LAB]** verified against the deployed Cowrie in the lab. **The only [LAB] result so far is the health of the deployed extension (OT-08, section 9). No deception effect has been verified in the lab yet.**
 
 ## 1. Summary
 
@@ -11,7 +11,7 @@ Labels (D-226): **[IMPL]** implemented and tested (repository suites, or trial s
 - [IMPL] Controller v2 enforces the permitted-action policy, the switch limit and the delay budget. It binds only profiles whose modules are lab-verified.
 - [IMPL] The lab tool and its rehearsal against the real Cowrie classes are ready for OT-09.
 
-**Verdict: BLOCKED.** The owner's lab steps OT-08 (rebuild Cowrie with v3) and OT-09 (lab verification of every action) have not run. AC13v2-5 needs them, and the instructions set BLOCKED until the lab checks pass.
+**Verdict: BLOCKED.** OT-08 (rebuild Cowrie with v3) is complete [LAB, section 9]. OT-09 (lab verification of every action) has not run yet. AC13v2-5 needs it, and the instructions set BLOCKED until the lab checks pass.
 
 ## 2. Stage 0 — mechanism audit and parameter freeze [IMPL]
 
@@ -85,9 +85,10 @@ Evidence: `docs/phases/evidence/phase13v2_mechanism_audit.json` (tool `scripts/p
 | Suite | Environment | Result |
 |---|---|---|
 | Trial: `cdpcontrol_hook_trial`, `cdpcontrol_trial`, `cdpdeception_trial` | local cowrie==3.1.5 copy (Twisted 26.10.0, Python 3.14), modules copied to `cowrie/output`, run from a scratch cwd | **PASSED (successes=50)** |
+| Trial, inside the image build (OT-08, owner-run, `reports/build/build-20261121T230648Z.log`) | image Python 3.13 and Twisted, Cowrie 3.1.5 at the pinned digest, `CDP_REQUIRE_COWRIE=1`, commit `8d704c666d26` | **PASSED (successes=50)** [LAB] |
 | Lab rehearsal | same Cowrie copy, in-process | **PASS, 64/64 checks, 0 network calls trapped** |
-| D-150 suite, `.venv` | `PYTHONPATH=scripts/phase13a`, `-p data_boundary_plugin -p no:cacheprovider`, the 14 exclusions | **1954 passed, 57 skipped, 2 deselected, 0 failed; blocked opens = 0** (rerun 2026-11-22 after the section 8 fixes) (skips: torch/numpy/jsonschema absent by design, 2 tests need the owner-only Phase 13 lab report, streamlit only in the dashboard image) |
-| D-150 suite, `.venv-ml` | same form, `TMPDIR` and `--basetemp` under `~/.cache/cdp-p13v2-full-ml` (removed afterwards) | **2072 passed, 3 skipped, 2 deselected, 0 failed; blocked opens = 0** (rerun 2026-11-22 after the section 8 fixes) (skips: 2 need the owner-only Phase 13 lab report, streamlit only in the dashboard image) |
+| D-150 suite, `.venv` | `PYTHONPATH=scripts/phase13a`, `-p data_boundary_plugin -p no:cacheprovider`, the 14 exclusions | **1955 passed, 57 skipped, 2 deselected, 0 failed; blocked opens = 0** (rerun 2026-11-22 after the section 9 fix) (skips: torch/numpy/jsonschema absent by design, 2 tests need the owner-only Phase 13 lab report, streamlit only in the dashboard image) |
+| D-150 suite, `.venv-ml` | same form, `TMPDIR` and `--basetemp` under `~/.cache/cdp-p13v2-full-ml` (removed afterwards) | **2073 passed, 3 skipped, 2 deselected, 0 failed; blocked opens = 0** (rerun 2026-11-22 after the section 9 fix) (skips: 2 need the owner-only Phase 13 lab report, streamlit only in the dashboard image) |
 | `compileall` (ai_core controller safety_guard scripts tests cowrie/extension) | `.venv` | OK |
 | Content check (`content_manifest.py check`) | python3 | OK, 5 sets |
 | Pin check (`mechanism_audit.py --check`) | Cowrie copy | 18/18 |
@@ -122,7 +123,7 @@ Evidence: `docs/phases/evidence/phase13v2_mechanism_audit.json` (tool `scripts/p
 | AC13v2-2 all eight profiles; repository and trial tests pass; no socket from any profile | **Met** [IMPL] | trial 50/50 (`NoSocketTests` plus a positive control that shows the trap catches stock egress); repository suites (section 4) |
 | AC13v2-3 telemetry with authoritative identity, in trial tests **and in the lab JSONL** | **Partly met:** trial [IMPL]; lab JSONL pending | `assert_identity` in every module test; the lab tool checks the JSONL |
 | AC13v2-4 controller enforces the policy, switch limit and delay budget; contained/closed refused; applied only after read-back | **Met** [IMPL] | `test_phase13v2_controller.py`, adapter tests, existing controller tests |
-| AC13v2-5 lab T09-v2 per profile, plus isolation and egress | **Not met: pending OT-08 and OT-09** | `phase13v2_lab.json` does not exist yet |
+| AC13v2-5 lab T09-v2 per profile, plus isolation and egress | **Not met: pending OT-09** (OT-08 is complete, section 9) | `phase13v2_lab.json` does not exist yet |
 | AC13v2-6 both D-150 suites 0 failures and 0 blocked opens; the D-227 control passes | **Met** [IMPL] (D-227 applied by hand: its entry point does not exist yet) | section 4 |
 | AC13v2-7 this report labels results and ends in a verdict | **Met** | this document |
 
@@ -164,11 +165,38 @@ Evidence: `docs/phases/evidence/phase13v2_mechanism_audit.json` (tool `scripts/p
   - **`cdpdeception_core.py`:** `wget -q`, and `curl -s` without `-S`, are now silent on their offline failure (exit codes unchanged), as the real tools are.
   - **OT-08 guide:** the "clean tree" step now tolerates untracked files such as the audit records (`git status --short --untracked-files=no`). The guide also verifies which commit is being built (`git log -1`, and `grep -c cdpdeception cowrie/Dockerfile` must print 6), states that `successes=29` means v2, and asks for the health command's two lines rather than the container log.
 
-## 9. Next steps (owner)
+## 9. OT-08 on `8d704c66` (2026-11-22): complete, and the OT-09 review
 
-1. OT-01: approve the Phase 13 v2 commit, then fast-forward the build checkout to it.
-2. OT-08 (again): rebuild Cowrie with v3. Expected: `successes=50`, `supported_profiles: []`, all eight `applicable_profiles`.
-3. OT-09: lab verification from the VM and Kali.
-4. Claude analyses the results, writes the lab evidence, records the lab-verified modules, and updates this report and its verdict.
+- **OT-08 is complete [LAB].** The owner fast-forwarded the main checkout from `3d2ec71` to `8d704c6` (107 files). The tree was clean apart from untracked files, `grep -c cdpdeception cowrie/Dockerfile` printed 6, and `deploy/build.sh` recorded `commit=8d704c666d26`. The results:
+  - **build:** the trial step ran `PASSED (successes=50)`, the v3 count, with no FAILED line in `reports/build/build-20261121T230648Z.log`;
+  - **container:** `cowrie` is `Up (healthy)` and publishes only `10.77.10.10:2222`;
+  - **health:**
+    - `extension_version` is `cdp-cowrie-ext-v3` and `extension_commit` is `8d704c666d26`;
+    - `hook_ok` and `deny_set_ok` are both `True`;
+    - all eight profiles are listed in `applicable_profiles`, `supported_profiles` is `[]` and `egress_fallback` is `None`;
+    - `pins ok: True | content ok: True`.
+  - **meaning:** this proves only that the extension is installed, pinned and serving verified content in the deployed Cowrie. No deception effect is claimed until OT-09. `supported_profiles: []` is the D-233 gate working as designed.
+  - **`sudo -E`:** on this VM `sudo` ignores `-E`. That is harmless, because `build.sh` takes the commit from git and compose reads `.env`. The OT-08 guide now says so.
+- **The OT-09 commands were checked against the deployment before handover, read-only:**
+  - **control endpoint:** reachable from the VM host (`172.28.0.1` on the Cowrie bridge); an unauthenticated health request answers 401;
+  - **files:** `.env` holds `CDP_CONTROL_URL=http://172.28.0.10:2224` and a `CDP_CONTROL_TOKEN` key (the value was not read); `userdb.txt` and `cowrie.json` are readable by the owner's user; `reports/phase13v2/` is writable by the owner and git-ignored;
+  - **no SSH server on the VM:** nothing listens on port 22, so copying the script needs Kali's SSH server. The guide now starts and stops it around the copy.
+- **Defect found and fixed in `deception_lab_test.py` [IMPL]:** the egress parser matched `172.28.0.10` anywhere in a DOCKER-USER rule.
+  - **Why it mattered:** the firewall executor's inbound rule (`-d 172.28.0.10 -p tcp --dport 2222 … -j DROP`, OT-05) names Cowrie as the destination. It would therefore have counted as Cowrie's egress rule, and the egress check could have passed with the D-177 rule missing.
+  - **The fix:** the parser now reads the source column only.
+  - **New test:** `test_egress_counts_only_rules_whose_source_is_cowrie` covers a whole-chain capture, inbound drops that must not count as egress, a chain with only the executor rule (must fail), and the `/32` and neighbour-address spellings.
+- **OT-09 guide revised:**
+  - the run starts from a fast-forward to the fix commit, and checks the egress rule with `cdp-cowrie-egress.sh status`;
+  - the egress capture is the whole DOCKER-USER chain;
+  - a one-profile smoke run comes before the full run;
+  - the guide gives the exact expected counts per run: vm-actions 64 (SAFE_BASELINE 7, A 6, B 10, C 8, D 7, E 9, F 8, G 9), isolation 4, kali 9, import-kali 10, egress 2;
+  - it gives a one-line check of the evidence file.
+- **Tests after the fix:** see section 4. The image is unchanged: the lab tool is not part of it, so OT-08 stays valid.
+
+## 10. Next steps (owner)
+
+1. OT-01: approve the commit of the section 9 fix, then fast-forward the main checkout to it. Cowrie does not need a rebuild.
+2. OT-09: lab verification from the VM and Kali.
+3. Claude analyses the results, writes the lab evidence, records the lab-verified modules in a dated decision, and updates this report and its verdict. That decision changes `cowrie/config/cowrie.cfg`, so one more OT-08 rebuild follows before the controller binds any profile.
 
 **Verdict: BLOCKED**

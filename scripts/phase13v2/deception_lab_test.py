@@ -228,15 +228,19 @@ def evaluate_isolation(s1: str, s2: str, out1: dict, out2: dict, ev1: list, ev2:
     return chk
 
 
-EGRESS_LINE = re.compile(r"^\s*(\d+)\s+(\d+)\s+(\S+)\s+.*?(172\.28\.0\.10)\b")
+# ``iptables -L <chain> -v -n -x`` columns: pkts bytes target prot opt in out source destination [match text].
+EGRESS_LINE = re.compile(r"^\s*(\d+)\s+(\d+)\s+(\S+)\s+\S+\s+\S+\s+\S+\s+\S+\s+(\S+)\s+(\S+)")
+COWRIE_SOURCES = ("172.28.0.10", "172.28.0.10/32")
 
 
 def parse_egress(text: str) -> list:
-    """Rules of ``iptables -L DOCKER-USER -v -n -x`` whose source is Cowrie's address: (pkts, bytes, target, line)."""
+    """Rules of ``iptables -L DOCKER-USER -v -n -x`` whose SOURCE column is Cowrie's address: (pkts, bytes, target,
+    line). Rules that only name Cowrie as the destination (the firewall executor's inbound block of attacker sources,
+    ``-d 172.28.0.10 --dport 2222``) count inbound packets and are not egress rules."""
     rules = []
     for line in text.splitlines():
         m = EGRESS_LINE.match(line)
-        if m:
+        if m and m.group(4) in COWRIE_SOURCES:
             rules.append((int(m.group(1)), int(m.group(2)), m.group(3), line.strip()))
     return rules
 

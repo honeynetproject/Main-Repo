@@ -159,6 +159,31 @@ def test_egress_counters():
     assert not lab.evaluate_egress("", "").ok                                    # no rule: never a pass
 
 
+# The firewall executor's inbound rule (deploy/firewall-executor, D-035) names Cowrie only as the DESTINATION.
+EXECUTOR_RULE = ("       5      300 DROP       6    --  *      *       0.0.0.0/0            172.28.0.10          "
+                 "tcp dpt:2222 match-set cdp_blocked src\n")
+CHAIN_HEADER = ("Chain DOCKER-USER (1 references)\n"
+                "    pkts      bytes target     prot opt in     out     source               destination\n")
+CHAIN_TAIL = "       9      900 RETURN     0    --  *      *       0.0.0.0/0            0.0.0.0/0\n"
+
+
+def test_egress_counts_only_rules_whose_source_is_cowrie():
+    full = CHAIN_HEADER + EGRESS_BEFORE + EXECUTOR_RULE + CHAIN_TAIL               # a whole-chain capture
+    assert lab.parse_egress(full) == [(0, 0, "DROP", EGRESS_BEFORE.strip())]
+    assert lab.evaluate_egress(full, full).ok
+    # inbound drops of attacker packets while the egress counter stays at 0: still 0 outbound packets
+    busy = full.replace("       5      300 DROP", "      12      720 DROP")
+    chk = lab.evaluate_egress(full, busy)
+    assert chk.ok and chk.items[-1]["packets"] == 0
+    # without the D-177 egress rule, the executor's rule must not stand in for it
+    only_executor = CHAIN_HEADER + EXECUTOR_RULE + CHAIN_TAIL
+    assert lab.parse_egress(only_executor) == []
+    assert not lab.evaluate_egress(only_executor, only_executor).ok
+    # a /32 source spelling is still Cowrie; a neighbour address is not
+    assert len(lab.parse_egress(EGRESS_BEFORE.replace("172.28.0.10 ", "172.28.0.10/32 "))) == 1
+    assert lab.parse_egress(EGRESS_BEFORE.replace("172.28.0.10 ", "172.28.0.100")) == []
+
+
 def test_kali_checks_and_import():
     transcript = {}
     for cmd in lab.NET_BATTERY:

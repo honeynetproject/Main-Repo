@@ -217,6 +217,7 @@ Claude finishes every independent step first and continues with whatever depends
    - `docker compose ps` shows `cowrie` as `running (healthy)`;
    - the first health line shows `extension_version: cdp-cowrie-ext-v3`, a 12-character `extension_commit`, `hook_ok: True`, `deny_set_ok: True`, all eight profiles in `applicable_profiles`, **`supported_profiles: []`** and `egress_fallback: None`. An empty `supported_profiles` is correct: nothing is lab-verified yet, so the controller binds no profile until OT-09 passes and a dated decision lists the verified modules (D-233);
    - the second line shows `pins ok: True | content ok: True`.
+   - On this VM `sudo` prints `preserving the entire environment is not supported, '-E' is ignored`. That is harmless: `build.sh` takes the commit from git itself, and compose reads `.env`.
 6. **Verify:**
    ```bash
    grep -E "PASSED|FAILED" reports/build/build-*.log | tail -3
@@ -226,41 +227,106 @@ Claude finishes every independent step first and continues with whatever depends
 
 ## OT-09 — Lab verification of every deception action (LATER, after OT-08)
 
-1. **Why:** an action may be used by the agent only after its effect is verified on the real honeypot (D-217, D-233, T09-v2). This run produces the evidence; afterwards Claude records the verified modules in a dated decision, which needs one more rebuild (OT-08 again) before the controller binds them.
-2. **What:** run the scripted checks from the VM and from Kali, and capture the egress counters before and after. Every probe targets documentation addresses (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24): even a broken extension could not make the honeypot contact anything.
-3. **Where:** Ubuntu VM (repository root) and the Kali VM. Script: `scripts/phase13v2/deception_lab_test.py` (standard library only; the same file runs on Kali). Prerequisites: OT-08 done; `CDP_CONTROL_TOKEN` and `CDP_CONTROL_URL` in `.env` (OT-03); the Cowrie egress drop installed (OT-04), or the `egress` step fails with "rule … is in place" FAIL. The VM steps read the test credential from `data/cowrie/etc/userdb.txt` and never print it. Each `vm-actions` profile uses a fresh SSH session; the whole step takes about 5 minutes.
-4. **Commands:**
-   - On the VM, capture the egress counters before:
+1. **Why:** the agent may use an action only after its effect has been verified on the real honeypot (D-217, D-233, T09-v2). This run produces that evidence. Afterwards Claude records the verified modules in a dated decision, which needs one more rebuild (OT-08 again) before the controller binds them.
+2. **What:**
+   - From the VM, apply every profile to a live SSH session and check the before/after transcripts and Cowrie's JSONL.
+   - Check that two concurrent sessions stay isolated.
+   - Run the attacker path from Kali.
+   - Compare the Cowrie egress counter before and after the run.
+
+   Every probe targets documentation addresses (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24), so even a broken extension could not make the honeypot contact anything. Nothing here changes a firewall rule: the iptables commands only **read** the counters.
+3. **Where:**
+   - **Machines:** the Ubuntu VM (repository root) and the Kali VM (10.77.10.20).
+   - **Script:** `scripts/phase13v2/deception_lab_test.py`. It is standard library only, and the same file runs on Kali.
+   - **Prerequisites:** OT-08 done (extension v3 running); `CDP_CONTROL_TOKEN` and `CDP_CONTROL_URL` in `.env` (OT-03); the Cowrie egress drop installed (OT-04).
+   - **Credentials:** the VM steps read the test credential from `data/cowrie/etc/userdb.txt` and never print it or the token. On Kali you type a test credential from that file yourself.
+   - **SSH server:** the VM runs none (nothing listens on port 22), so copying the script to Kali needs Kali's SSH server for the length of the task. Any other way you copied `cowrie_lab_test.py` to Kali in Phase 13 works too.
+   - **Duration:** about 10 minutes.
+4. **Commands.** On the VM, from `~/projects/Main-Repo`:
+   - Bring the checkout to the commit Claude names, and check that the egress drop is in place:
+     ```bash
+     git merge --ff-only phase13-v2-deception-layer
+     git status --short --untracked-files=no
+     git log -1 --oneline
+     sudo deploy/egress/cdp-cowrie-egress.sh status
+     ```
+   - Capture the egress counters before the run (the whole DOCKER-USER chain, read only):
      ```bash
      mkdir -p reports/phase13v2
-     sudo iptables -L DOCKER-USER -v -n -x | grep 172.28.0.10 > reports/phase13v2/egress_before.txt
+     sudo iptables -L DOCKER-USER -v -n -x > reports/phase13v2/egress_before.txt
      ```
-   - On the VM, run the checks:
+   - Smoke test with one profile (about 30 s), then all eight (about 5 min), then the isolation check:
      ```bash
+     .venv/bin/python scripts/phase13v2/deception_lab_test.py vm-actions --profiles SAFE_BASELINE
      .venv/bin/python scripts/phase13v2/deception_lab_test.py vm-actions
      .venv/bin/python scripts/phase13v2/deception_lab_test.py isolation
      ```
-   - On the VM, copy the script to Kali (replace `<kali-user>`):
+   - **On Kali,** start the SSH server for the copy:
+     ```bash
+     sudo systemctl start ssh
+     ```
+   - **On the VM,** copy the script over. Replace `<kali-user>` with your Kali login, usually `kali`:
      ```bash
      scp scripts/phase13v2/deception_lab_test.py <kali-user>@10.77.10.20:~/
      ```
-   - On Kali (it asks for the honeypot test credentials from `data/cowrie/etc/userdb.txt`):
+   - **On Kali,** run the attacker path. It asks for a honeypot user and password: take one from `data/cowrie/etc/userdb.txt` on the VM (an entry whose password is `*` accepts any password). Don't paste it into the chat.
      ```bash
      python3 ~/deception_lab_test.py kali --out ~/phase13v2_kali.json
      ```
-   - On the VM, fetch the Kali result, import it and capture the egress counters after:
+   - **On the VM,** fetch and import the Kali result, capture the counters after, and compare them:
      ```bash
      scp <kali-user>@10.77.10.20:~/phase13v2_kali.json reports/phase13v2/
      .venv/bin/python scripts/phase13v2/deception_lab_test.py import-kali reports/phase13v2/phase13v2_kali.json
-     sudo iptables -L DOCKER-USER -v -n -x | grep 172.28.0.10 > reports/phase13v2/egress_after.txt
+     sudo iptables -L DOCKER-USER -v -n -x > reports/phase13v2/egress_after.txt
      .venv/bin/python scripts/phase13v2/deception_lab_test.py egress reports/phase13v2/egress_before.txt reports/phase13v2/egress_after.txt
      ```
+   - **On Kali,** stop the SSH server again:
+     ```bash
+     sudo systemctl stop ssh
+     ```
 5. **Expected:**
-   - `vm-actions` prints one `[PASS]` line per check and, per profile, `PROFILE_X: PASS n / n` (SAFE_BASELINE and PROFILE_A to PROFILE_G), then a summary line `PASS n / n`;
-   - `isolation`, `kali` and `import-kali` each end with `PASS n / n`;
-   - `egress` prints `PASS - 0 outbound packets from Cowrie`.
-6. **Verify:** `docs/phases/evidence/phase13v2_lab.json` exists, lists every profile under `profiles` with `"pass": true`, and shows `"overall": {"complete": true, "pass": true}`. Raw transcripts are in the git-ignored `reports/phase13v2/` (they contain no credential or token).
-7. **Send back:** the summary lines of each command, and any `[FAIL]` line exactly as printed. The JSON is in the repository, so Claude reads it directly.
+   - **merge, status and log:**
+     - the merge fast-forwards, or says `Already up to date.`;
+     - `git status` prints nothing;
+     - `git log` shows the commit Claude named.
+   - **`cdp-cowrie-egress.sh status`:** one line `-A DOCKER-USER -s 172.28.0.10/32 ! -d 172.28.0.0/24 … --comment cdp-cowrie-egress -j DROP`. If it prints `cdp-cowrie-egress: NOT in place`, stop and do OT-04 first. The egress check cannot pass without that rule, and the tool never counts any other rule in its place.
+   - **Smoke run:** `SAFE_BASELINE: PASS 7 / 7`, then `PASS 7 / 7 -> docs/phases/evidence/phase13v2_lab.json`. A traceback or `FAIL` here means stop and send it. The full run replaces the smoke entry.
+   - **`vm-actions`:** one line per profile, then the summary:
+     ```
+     SAFE_BASELINE: PASS 7 / 7
+     PROFILE_A: PASS 6 / 6
+     PROFILE_B: PASS 10 / 10
+     PROFILE_C: PASS 8 / 8
+     PROFILE_D: PASS 7 / 7
+     PROFILE_E: PASS 9 / 9
+     PROFILE_F: PASS 8 / 8
+     PROFILE_G: PASS 9 / 9
+     PASS 64 / 64 -> docs/phases/evidence/phase13v2_lab.json
+     ```
+   - **`isolation`:** `isolation: PASS 4 / 4`, then `PASS 4 / 4 -> …`.
+   - **`kali`:** nine `[PASS]` lines, then `PASS 9 / 9 -> …/phase13v2_kali.json`:
+     - `K.ssh_port` shows `open`;
+     - `K.control_port_host` shows `refused`;
+     - `K.control_port_direct` shows `error:101` (or `timeout`, `refused` or `error:113`);
+     - six egress tools fail as offline.
+   - **`import-kali`:** `kali: PASS 10 / 10`, then `PASS 10 / 10 -> …`.
+   - **`egress`:** `egress: PASS 2 / 2`, `PASS 2 / 2 -> …` and `PASS - 0 outbound packets from Cowrie`.
+6. **Verify:**
+   ```bash
+   python3 -c "import json; d=json.load(open('docs/phases/evidence/phase13v2_lab.json')); print(d['overall'], {p: v['pass'] for p, v in d['profiles'].items()})"
+   ```
+   Expected:
+   - `{'complete': True, 'pass': True}`;
+   - all eight profiles with `True`.
+
+   Raw transcripts are in the git-ignored `reports/phase13v2/`. They contain no credential or token.
+7. **Send back:**
+   - the outputs of `git log -1 --oneline` and of `cdp-cowrie-egress.sh status`;
+   - the summary lines of every run (`… PASS n / n`);
+   - every `[FAIL]` or `FAIL` line exactly as printed, plus any traceback;
+   - the verify line.
+
+   Claude reads `docs/phases/evidence/phase13v2_lab.json` directly. Don't commit it: Claude will.
 
 ## OT-10 — Phase 14 live verification, L14-1 to L14-8 (LATER, after OT-08; OT-03 to OT-05 done)
 
