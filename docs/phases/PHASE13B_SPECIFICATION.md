@@ -1,5 +1,7 @@
 # Phase 13B — Revisiting the environment and reward: specification
 
+> **CLOSED — Phase 13B stopped at its headroom gate GH with the verdict NOT READY (D-214, 2026-11-21), under its own stop rule (§2).** Evidence: `docs/phases/evidence/phase13b_gh.json` (no candidate passes). The project was then reconstructed around the live adaptive objective (2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`)); 13B is historical and no further 13B work will run. Nothing below was changed.
+
 > **APPROVED AT G0-13B (D-210, 2026-11-21) for the reward-only scope.** Drafted under D-209. The owner accepted
 > every recommendation in §15 (Q1–Q13). Environment candidates (§5.2) need a named reviewer before their
 > headroom gate. Values marked "proposal" in later sections are fixed at their own gates (GH, G3-13B).

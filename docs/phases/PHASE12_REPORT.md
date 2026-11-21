@@ -1,5 +1,7 @@
 # Phase 12 Report — Intent-Aware Reward Function
 
+> **Historical report (Phase 12 v1).** The verdict and evidence below are unchanged; `cdp-reward-v1` is replaced for the live agent by `cdp-adaptive-reward-v1` (2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`)).
+
 **Date:** 2026-11-16 · **Branch:** `phase12-reward-function` (from Phase 11 commit `b071ac0`; nothing staged, committed or pushed) · **Decision: READY**
 **Governing documents:** `docs/phases/PHASE12_SPECIFICATION.md`, playbook Phase 12, `DECISIONS.md` D-111 to D-128 (approved by the project owner in chat on 2026-11-16 with ten conditions, plus the D-128 clarification), contract `docs/REWARD_FUNCTION.md`.
 

@@ -1,5 +1,7 @@
 # RL Training Contract (Phase 13A)
 
+> **Historical contract (Phase 13A, verdict NOT READY, D-209) — superseded by the 2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`).** `ai_core/rl_training/` stays frozen and tested so the 13A evidence remains reproducible; 13B's opt-in additions are frozen too (13B closed NOT READY, D-214). Training of the adaptive agent is specified in `docs/phases/PHASE13C_SPECIFICATION.md`. Nothing below was changed.
+
 **Status:** Phase 13A complete (M1–M7, 2026-11-17 to 2026-11-20). Final verdict **NOT READY** (AC-2b, AC-6, AC-7, AC-13; `docs/phases/PHASE13A_REPORT.md`). The bundle `artifacts/rl/cdp-policy-20261120-341d1da74285/` is the designated seed's artifact for assessment only: not approved for deployment and not wired live (D-208).
 
 **Governing documents:**

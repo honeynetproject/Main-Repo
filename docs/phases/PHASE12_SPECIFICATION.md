@@ -1,5 +1,7 @@
 # Phase 12 Specification — Implement and Test the Intent-Aware Reward Function
 
+> **Historical (Phase 12 v1, READY) — superseded by `PHASE12_V2_SPECIFICATION.md` under the 2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`).**
+
 ## 1. Objective
 
 Implement and validate the intent-aware reward function for the existing tabular Q-learning agent.

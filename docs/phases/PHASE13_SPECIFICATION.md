@@ -1,5 +1,7 @@
 # Phase 13 Specification — RL Controller and Deception Action Execution
 
+> **Historical (Phase 13, READY, `071a254`) — re-specified as `PHASE13_V2_SPECIFICATION.md` under the 2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`).** Its controller core and per-session extension mechanism are retained as the foundation; its three-profile scope (A, SAFE_BASELINE, G; B–F unsupported) is superseded by the action catalogue `cdp-actions-v2` (D-217).
+
 **Project:** Autonomous Cyber Deception Platform Using Reinforcement Learning for Adaptive Honeynet Orchestration  
 **Phase:** 13  
 **Proposed branch:** `phase13-controller-action-execution`  

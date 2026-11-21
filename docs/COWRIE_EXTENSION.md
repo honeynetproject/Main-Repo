@@ -1,5 +1,7 @@
 # Cowrie control extension contract (`cdp-cowrie-ext-v2`)
 
+> **2026-11-21 (2026-11-21 reconstruction (D-211–D-232)):** the next version, `cdp-cowrie-ext-v3`, implements every profile of `cdp-actions-v2` as an observable per-session deception module, removes outbound network access from every profile (D-218), adds the consistency rule (D-219) and emits `cdp.deception.*` telemetry (D-220). Its contract is `docs/DECEPTION_ACTIONS.md`, and this document is revised when v3 lands. The v2 text below describes the extension as implemented (and v1 as deployed on the VM).
+
 > **v2 (2026-11-19, D-171, D-175).** (1) Under `SAFE_BASELINE` the hook also runs Cowrie's own resolution and denies
 > any result whose command class comes from an egress module, so path variants (`./wget`, `/usr/bin/../bin/wget`,
 > `//usr/bin/wget`, `../usr/bin/curl`) are "command not found" too; a session or profile that cannot be determined

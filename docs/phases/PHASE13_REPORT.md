@@ -1,5 +1,7 @@
 # Phase 13 Report — RL Controller and Deception Action Execution
 
+> **Historical report (Phase 13, READY).** The verdict and the 77/77 lab evidence (2026-11-17, extension v1) are unchanged. Phase 13 v2 (2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`)) builds extension v3 on this mechanism.
+
 **Date:** 2026-11-16 (first pass, checkpoint commit `b1852fb`), 2026-11-17 (second pass, owner-run VM/Kali lab tests and finalization; uncommitted) · **Branch:** `phase13-controller-action-execution` (from the Phase 12 completion commit `e16f22f`; nothing of the second pass is committed or pushed) · **Decision: READY** (section 16.7) — every acceptance criterion is supported by automated tests and, where the specification asks for it, by owner-run VM/Kali lab evidence (section 16.8), with the limitations of section 16.5
 **Governing documents:** `docs/phases/PHASE13_SPECIFICATION.md`, playbook Phase 13, `DECISIONS.md` D-029 to D-031, D-103, D-106, D-110, D-113, D-122, D-123 and D-129 to D-135; contracts `docs/CONTROLLER_ACTION_EXECUTION.md` and `docs/COWRIE_EXTENSION.md`.
 

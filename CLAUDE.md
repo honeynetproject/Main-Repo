@@ -2,25 +2,78 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## What this is
+## What this is — and the objective every change must serve
 
-This is a research-only, isolated-lab cyber deception platform. A Cowrie SSH honeypot writes JSONL telemetry. AI Core turns that telemetry into sessions and classifies each session's intent, using a trained DistilBERT model with a deterministic rule fallback. Later phases add an RL agent (tabular Q-learning, 144 states, 9 actions), a Controller with a Safety Guard, and a Streamlit dashboard. Everything runs inside one Ubuntu VM.
+This is a research-only, isolated-lab cyber deception platform. Everything runs inside one Ubuntu VM with a Kali VM as the attacker.
 
-Work is delivered **phase by phase**. The governing documents, in order of authority:
-- `docs/Autonomous_Cyber_Deception_Full_Implementation_Playbook.docx` — the master reference. It is a .docx; extract the text to read it.
+**Authoritative objective (owner, 2026-11-21, D-211):** an **RL-driven adaptive honeypot**. A tabular Q-learning agent learns, from live interaction, which deception action to apply to each attacker's Cowrie session, and its decisions visibly change Cowrie's behaviour for that session. The loop is:
+
+1. An attacker interacts with Cowrie.
+2. AI Core ingests the telemetry and analyses commands, behaviour and session activity (DistilBERT plus a rule fallback for intent).
+3. The agent receives an observation of the attacker's behaviour, the active deception and the attacker's reaction to it.
+4. The agent selects a deception action.
+5. The controller validates the action and applies it to that session through the Cowrie extension.
+6. Cowrie's responses change.
+7. The attacker's reaction is observed.
+8. A reward is computed from that reaction, and the agent learns online.
+
+RL is a functional live component. It is **not** an offline framework for comparing simulated policies against RB-2. The Safety Guard stays independent: the agent never controls containment, firewall enforcement or security restrictions.
+
+**Where the code is today (be exact about this).** The code still implements the *previous* design. The live pipeline decides with a frozen RB-2 rule table (D-178), and only after 15 commands (D-174). Cowrie extension v2 supports three near-identical profiles (stock, stock minus egress commands, six static templates). The 144-state Q-learning agent and `cdp-reward-v1` exist only offline. All of that is **superseded** (D-215–D-223) and is being replaced phase by phase per `docs/RECONSTRUCTION_PLAN.md`. Never describe the target as implemented, and never claim learning success or real-world effect without evidence. Label claims **[IMPL]** (implemented and unit-tested), **[SIM]** (simulator result) or **[LAB]** (verified against the real Cowrie in the lab) (D-226).
+
+## Governing documents (in order of authority)
+
+- `docs/Autonomous_Cyber_Deception_Full_Implementation_Playbook.docx` — the master reference (v2.0, reconstructed 2026-11-21). It is a .docx: extract the text to read it (`zipfile` plus XML; python-docx is not installed).
+- `docs/RECONSTRUCTION_PLAN.md` — the 2026-11-21 redirection: what is kept, superseded and new; phase map v2; dependencies.
 - `docs/PROJECT_CONTEXT.md`, `docs/ARCHITECTURE.md`.
-- `docs/DECISIONS.md` — the decision register (`D-0xx` IDs).
-- `docs/phases/PHASEn_SPECIFICATION.md` with its matching `PHASEn_REPORT.md`.
-- Contracts: `docs/MODEL_CONTRACT.md` (Phase 8), `docs/CLASSIFIER_ROUTER.md` and `docs/CLASSIFICATION_RULES.md` (Phase 9).
+- `docs/DECISIONS.md` — the decision register (`D-0xx`, `D-2xx`). D-211 to D-232 record the reconstruction.
+- Contracts for the adaptive design: `docs/DECEPTION_ACTIONS.md` (action catalogue `cdp-actions-v2`, Cowrie extension v3 behaviours, telemetry) and `docs/RL_ADAPTIVE_AGENT.md` (observation `cdp-adaptive-state-v1`, decision points, reward `cdp-adaptive-reward-v1`, learner `cdp-adaptive-agent-v1`, live loop, modes).
+- Phase specs `docs/phases/PHASEn[_V2]_SPECIFICATION.md` with matching reports. v2 specs replace the earlier specs of Phases 11, 12 and 13. The earlier specs and reports stay as history.
+- Retained contracts: `docs/MODEL_CONTRACT.md` (Phase 8), `docs/CLASSIFIER_ROUTER.md` and `docs/CLASSIFICATION_RULES.md` (Phase 9), `docs/CONTROLLER_ACTION_EXECUTION.md`, `docs/COWRIE_EXTENSION.md`.
+- Historical, superseded contracts (never edit their results): `docs/RL_OBSERVATION_QLEARNING.md`, `docs/REWARD_FUNCTION.md`, `docs/RL_TRAINING.md`, `docs/RL_RESPONSE_MODEL.md`.
+- Owner-run work: `docs/OWNER_TASKS.md` gives step-by-step guides for every task that needs the owner (D-231).
 
-Each phase spec requires three things:
-1. Audit first, and present a plan before modifying any files.
-2. Keep strictly to the phase's scope.
-3. Finish with a verification report ending in exactly one of READY / NOT READY / BLOCKED, backed by tests that were actually run.
+## Authorization and process (D-212)
 
-If the playbook, a spec, `DECISIONS.md` and the code disagree, record the conflict and ask; don't silently pick one. Changing an approved decision needs a dated entry in `DECISIONS.md` (format in its §9). Implemented so far: Phase 7 (ingestion and sessions), Phase 8 (model contract and loader), Phase 9 (ClassifierRouter and fallback), Phase 10 (offline prefix-policy evaluation; checkpoint policy provisional, D-072), Phase 11 (Observation Builder, 144-state encoder, nine-action registry, tabular Q-learning, Q-table persistence, offline simulator; offline only, D-095–D-110, contract `docs/RL_OBSERVATION_QLEARNING.md`), Phase 12 (intent-aware reward `cdp-reward-v1` with seven logged components, used only in the offline simulator; provisional values, IoC inactive, scripted safety trigger; D-111–D-128, contract `docs/REWARD_FUNCTION.md`), Phase 13 (RL Controller library in `controller/`: validation, idempotency, allowlist, per-session active profile, audit records, `ExecutingControllerPort`, reward bridge; second pass adds the Cowrie extension `cowrie/extension/` (project image, D-129–D-134; `SAFE_BASELINE`, `PROFILE_A`, `PROFILE_G` bound through `controller/cowrie_http_adapter.py`; B–F unsupported; Cowrie session timeouts D-135; contracts `docs/CONTROLLER_ACTION_EXECUTION.md`, `docs/COWRIE_EXTENSION.md`). The owner-run VM/Kali lab tests passed on 2026-11-17 and the Phase 13 report's decision is READY; committed as `071a254`). Phase 13A (offline RL training, D-136–D-208) is complete with verdict **NOT READY** (AC-2b, AC-6, AC-7, AC-13; report `docs/phases/PHASE13A_REPORT.md`, contract `docs/RL_TRAINING.md`): the learned policy ties RB-2 on the sealed, now used, test set and 3 of 10 seeds expose egress in one RISKY state. The bundle `artifacts/rl/cdp-policy-20261120-341d1da74285/` is for assessment only (not approved for deployment, not wired live). Phase 13A commands: `scripts/phase13a/{m5_final,m6_learners,m6_test,m7_bundle,e2_replay,regression}.py` and `run_phase13a.py`; `m6_test.py run` refuses a second test pass.
+- **Phases 5–15:** may be modified, rewritten, replaced, reorganized or deleted when the objective needs it: code, specs, reports, tests, configuration and outdated decisions. Superseded work is documented, never silently erased.
+- **Phases 16–20** (dashboard, reports, vertical slice, comparative evaluation, handover): **Markdown specs only.** Do not implement them, edit their source (`dashboard/`, `ai_core/reports/`) or execute their tasks until the owner explicitly authorizes it.
+- **Historical integrity:** never edit Phase 13A/13B evidence, pre-registrations (the 13A one is pinned by SHA-256 in its G3 approval record), reports or acceptance outcomes. 13A is NOT READY (D-209). 13B was closed NOT READY at its headroom gate (D-214).
+- **Every owner task** (sudo, Docker, firewall, Kali, human sessions, approvals, downloads, credentials) gets a guide covering: why, what, where, exact commands, expected output, how to verify, and what to send back. Finish all independent work first.
+- Each phase still requires:
+  1. Audit first, and present a plan before modifying files.
+  2. Keep strictly to the phase's scope.
+  3. Finish with a report ending in exactly one of READY / NOT READY / BLOCKED, backed by tests that were actually run.
+- If the playbook, a spec, `DECISIONS.md` and the code disagree, record the conflict and ask. Changing an approved decision needs a dated entry in `DECISIONS.md` (format in its §9).
+- **Owner data rule (absolute):** never access, load, copy or use Phase 10 TEST data, including tests that read it (D-150 exclusions plus the data-boundary hook).
+- Commit or push only when the owner asks. The VM has no GitHub credentials; the owner pushes.
 
-**Audit remediation (2026-11-19, D-168–D-185, branch `audit-remediation-2026-11-19`; all phases paused by the owner).** It closed the findings of `audit/CDP_Project_Audit_Report_2026-11-19.pdf` (report: `docs/phases/AUDIT_REMEDIATION_REPORT.md`): ingestion fixes and schema v2 (oversize lines, long first lines, config clamping, inferred-timeout closure 1500 s, downloads, incremental `full_session`, DB 0600 + redaction), router deadline under concurrency, controller read-back uncertainty and durable store, SAFE_BASELINE class-based deny (`cdp-cowrie-ext-v2`), the live pipeline (`ai_core/orchestrator`, `ai_core/service.py`, modes off/shadow/act, D-072 checkpoint activated, frozen RB-2 policy masked to verified actions), the AI Core read API, the controller service, the Safety Guard (`safety_guard/`, own container) with the firewall executor (`deploy/firewall-executor/`) and the extension's guard-only disconnect route, STIX 2.1/PDF reports, the Streamlit dashboard, the torch-enabled `ai_core/Dockerfile.ml`, compose hardening, the Cowrie egress drop (`deploy/egress/`), CI, a non-TEST real-model regression fixture, README and `docs/RUNBOOK.md`. Nothing live was rebuilt or restarted: Docker and the firewall need the owner's sudo.
+## Phase map v2 (D-213)
+
+| Phase | Status | Content |
+|---|---|---|
+| 0–6 | Done | Lab, Docker, Cowrie, controlled sessions |
+| 7–10 | Done, retained | Ingestion and sessions; model contract; ClassifierRouter and fallback; prefix evaluation. The classifier is an *input* to the observation and never gates decisions (D-222) |
+| 11 v2 | To implement | Adaptive observation (`cdp-adaptive-state-v1`), decision points, online masked tabular Q-learner, delayed-reward transition tracker, Q-table persistence and rollback (`ai_core/adaptive/`, D-228). The v1 144-state work is history |
+| 12 v2 | To implement | Outcome-based reward `cdp-adaptive-reward-v1` from live telemetry windows. `cdp-reward-v1` is history |
+| 13 v2 | To implement | Deception capability layer: Cowrie extension `cdp-cowrie-ext-v3` implementing all eight profiles with observable effects and `cdp.deception.*` telemetry; no outbound network in any profile; controller bindings v2, permitted-action policy and switch limit. Ext v1/v2 and the 77/77 lab result are the foundation and historical evidence |
+| 13A | Historical | Offline RL training, NOT READY (D-209) |
+| 13B | Closed | NOT READY at gate GH (D-214) |
+| 13C | New | Attacker persona lab, calibrated simulator (reuses the extension's behaviour code), fidelity gate, simulator pre-training, live learning runs in the lab |
+| 14 | Code exists; live verification by the owner | Independent Safety Guard and firewall executor; prerequisite for live act-learn runs |
+| 15 v2 | To implement | Live adaptive loop in the orchestrator (modes off/shadow/act-frozen/act-learn; RB-2 path removed), inter-container APIs, agent read endpoints |
+| 16–20 | Specs only | Dashboard, reports, vertical slice, pre-registered comparative evaluation, handover. Not authorized for implementation |
+
+Implementation order: 13 v2 ∥ 11 v2 ∥ 12 v2 → 15 v2 → 13C → owner live steps (rebuild Cowrie, Phase 14 verification, shadow → act-frozen → act-learn) → Phases 16–20 when authorized.
+
+Implemented history (still in the code until replaced):
+- Phase 11 v1: `ai_core/observations/`, `ai_core/rl/`, D-095–D-110.
+- Phase 12 v1: `ai_core/rl/intent_reward.py`, D-111–D-128.
+- Phase 13: `controller/`, `cowrie/extension/` v2, D-129–D-135, D-171; lab READY `071a254`.
+- Phase 13A: `ai_core/rl_training/`, `scripts/phase13a/`, bundle `artifacts/rl/cdp-policy-20261120-341d1da74285/` (assessment only).
+- Phase 13B M1: `scripts/phase13b/`, opt-in additions in `ai_core/rl_training`.
+- Audit remediation (D-168–D-192): live slice, read API, controller service, Safety Guard, firewall executor, egress drop, reports, dashboard, CI; report `docs/phases/AUDIT_REMEDIATION_REPORT.md`.
+
+Nothing of the remediation has been deployed: only Cowrie (extension v1) runs on the VM.
 
 ## Environments and commands
 
@@ -29,15 +82,15 @@ There are two git-ignored virtualenvs, both Python 3.14. Run everything from the
 - `.venv`: standard library plus pytest. It mirrors the `ai-core` image, which has no torch, so torch and real-model tests skip here.
 - `.venv-ml`: CPU torch 2.14.0, transformers 5.16.1, numpy, scikit-learn, pyarrow and jsonschema. Real-model and schema tests run here. The pinned runtime versions are in `ai_core/requirements-classifier.txt`.
 
+Test runs **must use the D-150 form**: TEST-reading tests excluded, data-boundary plugin loaded. A plain `pytest` run reads Phase 10 TEST-derived files and breaks the owner rule.
+
 ```bash
-./.venv-ml/bin/python -m pytest -q -rs          # full suite incl. real-artifact tests (~1 min)
-.venv/bin/python -m pytest -q -rs               # no-torch run; torch/jsonschema tests skip with a reason
-./.venv-ml/bin/python -m pytest -q tests/unit/test_router_unit.py::test_valid_harmless_is_a_normal_model_result_and_does_not_invoke_rules
-./.venv-ml/bin/python -m pytest -q tests/integration/test_router_real.py -s   # -s shows printed evidence (parity, latency)
-python3 -m compileall -q ai_core scripts tests  # no linter or type checker is configured
+PYTHONPATH=scripts/phase13a ./.venv-ml/bin/python -m pytest -q -rs -p data_boundary_plugin -p no:cacheprovider $(grep -v '^#' scripts/phase13a/regression_exclusions.txt)
+PYTHONPATH=scripts/phase13a .venv/bin/python -m pytest -q -rs -p data_boundary_plugin -p no:cacheprovider $(grep -v '^#' scripts/phase13a/regression_exclusions.txt)
+python3 -m compileall -q ai_core controller safety_guard scripts tests   # no linter or type checker is configured
 ```
 
-The real-artifact tests (`tests/integration/test_classifier_real.py`, `test_router_real.py`) **skip when `models/models/` is absent**. A skip is not a pass.
+`/tmp` is a quota-limited tmpfs. For full `.venv-ml` runs set `TMPDIR` and `--basetemp` under `~/.cache/<dir>`, then remove that directory.
 
 Ingestion CLI (Phase 7). Environment variables default to `data/cowrie/var/log/cowrie` and `data/app/db`:
 
@@ -45,26 +98,32 @@ Ingestion CLI (Phase 7). Environment variables default to `data/cowrie/var/log/c
 COWRIE_LOG_DIR=data/cowrie/var/log/cowrie DATABASE_DIR=/tmp/db .venv/bin/python -m ai_core.ingest --replay   # or --follow
 ```
 
-Evidence scripts regenerate the JSON in `docs/phases/evidence/`. They need the datasets under `models/data/` and must run with `.venv-ml`:
-- `scripts/phase8/{build_reference,parity_report,benchmark}.py`
-- `scripts/phase9/rule_evidence.py` — exits 1 if the rules in the code differ from the evidence.
-- `scripts/phase9/router_benchmark.py`
-- `scripts/phase10/run_eval.py {infer --split val|test, lab, latency, summarize}` — Phase 10 prefix evaluation (about 25 min per split). Per-prefix records go to the git-ignored `reports/phase10/`; aggregates go to `docs/phases/evidence/phase10_*.json`.
-- `scripts/phase11/run_phase11.py {states, simulate, replay [--router auto|rules], bench, all}` — Phase 11 evidence; needs no dataset and runs in either venv (`replay --router auto` uses the real model only under `.venv-ml`). Logs and the evidence Q-table go to the git-ignored `reports/phase11/`; aggregates go to `docs/phases/evidence/phase11_*.json`.
-- `scripts/phase12/run_phase12.py {components, experiment, determinism, all}` — Phase 12 reward evidence (D-127 configurations × 5 seeds, about 5 min for `all`); needs no dataset and runs in either venv. Logs go to the git-ignored `reports/phase12/`; aggregates go to `docs/phases/evidence/phase12_*.json`. `run_simulation` refuses the project reward unless `allow_project_reward=True`, and its default path must keep the Phase 11 log hash `fe6444a6…` (a test checks it).
-- `scripts/phase13/run_phase13.py {audit, lifecycle, production, all}` — Phase 13 evidence (Cowrie 3.1.5 mechanism audit, controller lifecycle examples with an in-memory adapter double, the default `RLController()` configuration without an adapter); seconds, either venv, touches nothing live. Output `docs/phases/evidence/phase13_*.json`. `scripts/phase13/cowrie_lab_check.sh` (read-only, sudo) and `scripts/phase13/cowrie_lab_test.py` (`kali`, `vm-network`, `sessions`, `liveness`, `restart`, `import-kali`) are the owner-run lab tests; they write raw output to `reports/phase13/` and pass/fail to `docs/phases/evidence/phase13_cowrie_lab.json`. Template checks ignore only the set/reset-mode sequences Cowrie's shell writes (`ESC[4l`); B6 (`wget &`) is judged from exact JSONL events (rejection in S1, none in S2; not evidence of any download). The script's tests are `tests/unit/test_cowrie_lab_script.py`. The extension's `twisted.trial` tests run inside `docker compose build cowrie`; locally they need Twisted 26.10.0 (`python -m twisted.trial cdpcontrol_trial cdpcontrol_hook_trial` from `cowrie/extension/`).
-- `scripts/prefix_gt/cli.py {prepare, validate-prep, guideline-evidence}` — prefix ground-truth annotation set in `data/annotations/phase10_prefix_ground_truth/` (60 val + 60 TEST, D-074–D-078). Raw commands go only to its git-ignored `private/`; `validate-prep` re-derives everything from the dataset (exit 1 on failure). Guideline v1.0 and the sampling report are approved (`gt.GUIDELINE_APPROVAL` pins their SHA-256; validate-prep fails if they change). Annotation is NOT authorized: no pass may start and `assemble` refuses until the owner separately says so (`gt.ANNOTATION_AUTHORIZED`).
+Evidence scripts (historical phases; they regenerate `docs/phases/evidence/*.json`):
+- `scripts/phase8`, `scripts/phase9/rule_evidence.py` (exits 1 if the code's rules differ from the evidence).
+- `scripts/phase10/run_eval.py`.
+- `scripts/phase11/run_phase11.py`, `scripts/phase12/run_phase12.py`: Phase 11/12 v1; the Phase 11 log hash `fe6444a6…` is pinned by a test.
+- `scripts/phase13/run_phase13.py` and the owner-run lab scripts `scripts/phase13/cowrie_lab_check.sh` and `cowrie_lab_test.py`.
+- `scripts/phase13a/*` (frozen; `m6_test.py run` refuses a second test pass) and `scripts/phase13b/headroom.py`.
+- `scripts/prefix_gt/cli.py`: annotation is NOT authorized.
 
-Docker. Cowrie runs; the `application` profile (ai-core, controller, safety-guard, dashboard) is built and started by the owner per `docs/RUNBOOK.md` (`sudo -E deploy/build.sh [--ml]` stamps `CDP_EXTENSION_COMMIT` and keeps the build log). Compose refuses to start without `COWRIE_BIND_IP`/`DASHBOARD_BIND_IP` (D-176).
+The extension's `twisted.trial` tests run inside `docker compose build cowrie`. Running them locally needs the `cowrie==3.1.5` wheel (it includes Twisted) in a scratch venv; installing it is a download the owner must approve.
 
-```bash
-sudo docker compose config -q
-sudo docker compose build cowrie          # project image; runs the extension's trial tests in the build
-sudo docker compose up -d cowrie
-sudo docker compose --profile application build ai-core
+Docker: Cowrie runs; the `application` profile (ai-core, controller, safety-guard, dashboard) is built and started only by the owner (`sudo -E deploy/build.sh [--ml]`, see `docs/RUNBOOK.md` and `docs/OWNER_TASKS.md`). Compose refuses to start without `COWRIE_BIND_IP`/`DASHBOARD_BIND_IP` (D-176). Never touch `ens33`, the NAT adapter or the default route (owner rule).
+
+## Architecture
+
+Target loop (D-215–D-224; contracts `docs/RL_ADAPTIVE_AGENT.md`, `docs/DECEPTION_ACTIONS.md`):
+
+```
+Kali ─SSH─► Cowrie 3.1.5 + ext v3 ──JSONL (incl. cdp.deception.* events)──► ai-core
+ai-core: LogFollower ─► normalize ─► sessions (SQLite) ─► [classifier/rules: intent features]
+        ─► adaptive state (behaviour + active profile + last reaction) ─► Q-learner (ε-greedy over permitted actions)
+        ─► controller (validate, permitted-action policy, switch limit, apply, read back) ─► extension: session profile
+        ─► next decision point: reward from the telemetry window ─► Q update (act-learn) ─► checkpoint
+safety-guard (independent follower, D-175) ─► guard-only disconnect + firewall executor; the agent can't reach it
 ```
 
-## Architecture (data path through AI Core)
+Current data path through AI Core (retained):
 
 ```
 Cowrie JSONL ─► normalizer/follower.py LogFollower ─► normalizer/normalizer.py normalize_line
@@ -76,12 +135,13 @@ Cowrie JSONL ─► normalizer/follower.py LogFollower ─► normalizer/normali
 ```
 
 **Ingestion (Phase 7).**
-- The follower processes only complete lines.
+- The follower processes only complete lines; it polls every `FOLLOW_POLL_INTERVAL_S` (default 1.0 s), which bounds how quickly an action can take effect.
 - One SQLite transaction per batch covers the event inserts, the session recompute, the dead-letter rows and the cursor advance, so a failure simply retries.
 - A file generation is identified by a hash of its first line, which is what makes rotation safe.
 - `event_uid` is `sha256("cdp-uid-v1"|log_file_id|offset|raw_line)`; `raw_fingerprint` is a separate content hash.
+- Any `eventid` is stored, so `cdp.deception.*` events need no normalizer change.
 - Session aggregates are always **recomputed from stored rows**, ordered by `(timestamp_us, file_seq, byte_offset_start)`. That is why replay, late events and restarts all converge on the same snapshot.
-- Sessions are keyed only by Cowrie's `session`. They close only on `cowrie.session.closed`; there is no inactivity timeout.
+- Sessions are keyed only by Cowrie's `session`. They close on `cowrie.session.closed`, or by the inferred-timeout rule (D-168, 1500 s).
 - The raw Cowrie log is the evidence source and is never modified. SQLite has exactly one writer.
 
 **`full_session`** reproduces the training notebook's preprocessing exactly: Base64 decode, split on `;` and whitespace, keep only `[a-zA-Z0-9/=-.]`, drop everything after `=`, strip trailing digits, join with single spaces. It was verified against the dataset. Don't change it without re-running the parity checks, because the model contract depends on it.
@@ -109,23 +169,23 @@ Cowrie JSONL ─► normalizer/follower.py LogFollower ─► normalizer/normali
 - The model reads only the first 128 tokens, which is about the first 15 commands for most sessions. Re-classifying after that cannot change the result, and later commands are never seen.
 - Short prefixes are usually labelled `Harmless`, which later disappears.
 - Full-session labels are never ground truth for prefixes. The library enforces this (`GroundTruthError`).
+- Consequence for the adaptive agent: early decisions rely on rule-based behaviour features; model labels refine the state once a usable classification exists.
 
-**Live wiring (audit remediation, D-173).** `python -m ai_core.service` (the ai-core image CMD) runs the follower; its `on_commit` hook calls `ai_core.orchestrator.LivePipeline` (checkpoint -> router -> builder -> `LivePolicy` -> `ControllerClient`) and `ai_core.reports.ReportService`, and `ai_core.api` serves `/api/v1` from read-only connections. `python -m ai_core.ingest` is still the Phase 7 ingestion-only command. The historical notes below describe the state before the remediation.
-
-**Not wired yet (before 2026-11-19).**
-- `ai_core.ingest` doesn't call the router. Phase 10 evaluated when to classify, but the policy is provisional and not activated (D-072). Phase 11 (`ai_core/observations/`, `ai_core/rl/`) is offline too: nothing else in `ai_core` calls it, it reads the router result as its v1.1 dict (never importing the classifier), its controller port only records `requested`, and the Phase 12 reward (`ai_core/rl/intent_reward.py`) runs only inside the offline simulator. The Phase 13 controller (`controller/`) is a library too: nothing in `ai_core` imports it, it is not wired into ingestion, there is no REST service or image, and its only adapter verifies no profile.
-- `dashboard/` and `deploy/` are empty placeholders; `controller/` holds the Phase 13 library only (no service image). `cowrie/` holds the project Cowrie image (Dockerfile, extension, image-level config); `data/cowrie/etc/cowrie.cfg` is owned by the container user and is edited only by the owner on the host; it sets `auth_class = UserDB`, `idle_timeout = 180` and `interactive_timeout = 1200` (D-135: in Cowrie 3.1.5 `interactive_timeout` is a hard limit on SSH connection age, so every session ends at most 20 minutes after login).
-- There is no predictions table.
+**Live wiring today (audit remediation, D-173; superseded by Phase 15 v2).** `python -m ai_core.service` (the ai-core image CMD) runs the follower. Its `on_commit` hook calls `ai_core.orchestrator.LivePipeline` (checkpoint → router → v1 builder → frozen RB-2 `LivePolicy` → `ControllerClient`) and `ai_core.reports.ReportService` (Phase 17 code, not to be modified now), and `ai_core.api` serves `/api/v1` from read-only connections. `python -m ai_core.ingest` is the Phase 7 ingestion-only command. `cowrie/` holds the project Cowrie image. `data/cowrie/etc/cowrie.cfg` is owned by the container user and edited only by the owner; it sets `auth_class = UserDB`, `idle_timeout = 180` and `interactive_timeout = 1200` (D-135: every SSH session ends at most 20 minutes after login).
 
 ## Constraints enforced by tests (read before adding code)
 
 `tests/integration/test_replay_e2e.py` holds two repo-wide guard tests:
 - **Banned words.** No `ai_core/**/*.py` may contain `subprocess`, `socket`, `pty`, `docker`, `iptables`, `nft`, `ufw`, `os.system` or `os.popen` as words. This includes docstring bodies; only lines that start with `#` or `"""` are skipped.
-- **Classifier isolation.** Only `ai_core/classifier/` may import torch or transformers, and **no other `ai_core` module may import `ai_core.classifier`** except `ai_core/orchestrator/` (the one deliberate exemption, D-173; it also is the only non-RL package allowed to import `ai_core.rl`/`ai_core.observations`, and it must never import `controller` or `ai_core.rl_training`). Any further exemption needs another dated decision.
+- **Classifier isolation.** Only `ai_core/classifier/` may import torch or transformers, and **no other `ai_core` module may import `ai_core.classifier`** except `ai_core/orchestrator/` (D-173). The orchestrator is also the only non-RL package allowed to import `ai_core.rl`/`ai_core.observations`, and it must never import `controller` or `ai_core.rl_training`. The new `ai_core/adaptive/` package gets its import rules from D-228 when Phase 11 v2 lands; any other exemption needs another dated decision.
 
 Other constraints:
-- **Controller package (Phase 13).** `controller/` is standard library only (`sys.stdlib_module_names`) and imports `ai_core.rl` and `ai_core.observations`, never the classifier; `ai_core` must never import it. Its source must contain none of the banned words above and no function named like `block|terminat|disconnect|kill|contain|firewall` (`tests/unit/test_controller_unit.py`). The extension may define exactly one such function, `_handle_guard_disconnect` (D-175, guard token only).
-- **Safety Guard (Phase 14, D-175).** `safety_guard/` never imports the classifier, `ai_core.rl`, `ai_core.observations`, the orchestrator or `controller` (a test checks `sys.modules`); triggers come only from `deploy/safety/guard_triggers.json` (D-185; no defaults in code). The firewall executor (`deploy/firewall-executor/`) has fixed operations and refuses protected networks, including the VM-to-host NAT network. `tests/integration/test_controller_pipeline.py` pins the SHA-256 of every Phase 11/12 reward, agent, simulator and test file: changing one of them is a deliberate revision. The Cowrie extension (`cowrie/extension/`) obeys the same banned-word and forbidden-name scan, and its pins (`getCommand` source hash, 15-name egress deny set) must be updated with any Cowrie change; a mismatch disables the hook and the controller rejects every profile action.
-- **The default `ai-core` image is standard-library only,** with a read-only root filesystem, all capabilities dropped, and the user set to the non-root 1000:1000 (D-061, D-063): the router runs on the fallback there. `ai_core/Dockerfile.ml` (D-182, `AI_CORE_DOCKERFILE`) is the torch-enabled variant with offline transformers, caches in `/tmp`, `MODEL_SHA256` and a 1.5 GiB limit.
-- **Fixtures are sanitized.** `tests/fixtures/cowrie/phase5_6_sanitized.jsonl` has passwords redacted, and a test checks that. Don't add raw Cowrie logs or credentials to fixtures.
+- **Controller package.** `controller/` is standard library only (`sys.stdlib_module_names`) and never imports the classifier; `ai_core` must never import it. Its source must contain none of the banned words above and no function named like `block|terminat|disconnect|kill|contain|firewall` (`tests/unit/test_controller_unit.py`). The extension may define exactly one such function, `_handle_guard_disconnect` (D-175, guard token only).
+- **Safety Guard (D-175).** `safety_guard/` never imports the classifier, `ai_core.rl`, `ai_core.observations`, the orchestrator or `controller` (a test checks `sys.modules`; Phase 11 v2 adds `ai_core.adaptive` to that list). Triggers come only from `deploy/safety/guard_triggers.json` (D-185; no defaults in code). The firewall executor (`deploy/firewall-executor/`) has fixed operations and refuses protected networks, including the VM-to-host NAT network.
+- **No outbound network from any deception profile** (D-218): enforced in the extension and tested. The DOCKER-USER egress drop (D-177) is defence in depth, not the primary control.
+- **Pins.** `tests/integration/test_controller_pipeline.py` pins the SHA-256 of the Phase 11/12 v1 files: they are frozen history; new work goes in new modules. `tests/unit/test_phase13b_preserves_13a.py` pins 13A behaviour. The Cowrie extension obeys the banned-word and forbidden-name scan, and its pins (`getCommand` source hash, 15-name egress deny set, and the v3 pins for every Cowrie internal it touches) must be updated with any Cowrie change; a mismatch disables the hook and the controller rejects every profile action.
+- **D-150 byte-identity control.** `scripts/phase13a/regression.py` (historical 13A tool, unchanged) compares broad controlled paths against `1150b35`. D-227 re-scopes the control for new work to the paths the excluded tests read; apply that re-scope at the first code change, before touching `ai_core/`.
+- **The default `ai-core` image is standard-library only,** with a read-only root filesystem, all capabilities dropped, and the user set to the non-root 1000:1000 (D-061, D-063): the router runs on the fallback there. `ai_core/Dockerfile.ml` (D-182, `AI_CORE_DOCKERFILE`) is the torch-enabled variant.
+- **Fixtures are sanitized.** `tests/fixtures/cowrie/phase5_6_sanitized.jsonl` has passwords redacted, and a test checks that. Don't add raw Cowrie logs or credentials to fixtures. Decoy files (Phase 13 v2) contain only synthetic, clearly fake values.
 - **Cowrie is pinned by digest** in `cowrie/Dockerfile` (`FROM cowrie/cowrie:3.1.5@sha256:797d45ca…`, D-060/D-129); `compose.yaml` builds the project image from it. Upgrading means changing the digest, updating the extension pins, re-capturing the fixtures and re-running the tests.
+- **Decision rows read by tests:** `| D-085 `, `| D-089 ` and `| D-150 ` rows of `DECISIONS.md` are hash-checked or parsed. Never edit them, and never start a new row with those prefixes.

@@ -1,5 +1,7 @@
 # Phase 13 — Cowrie per-session extension: final design v3 (approved and implemented)
 
+> **Historical design (v3 of the Phase 13 extension design, approved 2026-11-17; implemented as `cdp-cowrie-ext-v1`/`v2`).** The mechanism stays; the deception modules of `cdp-cowrie-ext-v3` are specified in `docs/DECEPTION_ACTIONS.md` and `PHASE13_V2_SPECIFICATION.md` (2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`)).
+
 **Status:** approved by the project owner on 2026-11-17 (D-129 to D-134) and implemented; the owner-run VM/Kali lab tests passed on 2026-11-17 (`docs/phases/PHASE13_REPORT.md` section 16.8). The body below is the approved v3 text, kept as written; it was drafted before implementation, so its statements that nothing is implemented describe that time. Where the implementation differs, the notes at the end govern. Session timeouts: D-135. Nothing of the implementation is committed or pushed.
 **Mechanism (accepted in principle):** project-built Cowrie image from the pinned 3.1.5 digest plus one output plugin, `cowrie.output.cdpcontrol`, holding a per-session profile registry, wrapping command resolution, and serving a token-authenticated control endpoint on a static `control_plane` address.
 **Profiles in scope:** `SAFE_BASELINE`, `PROFILE_A`, `PROFILE_G`; B–F stay `unverified`.

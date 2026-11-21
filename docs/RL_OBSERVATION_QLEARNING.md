@@ -1,5 +1,7 @@
 # Observation Builder and tabular Q-learning (Phase 11)
 
+> **Historical contract — superseded for the adaptive agent by the 2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`).** This document specifies the Phase 11 v1 code (`ai_core/observations/`, `ai_core/rl/`, 144-state `cdp-state-v1`, offline agent), which stays frozen, pinned and tested as the basis of the Phase 13A/13B evidence. The live agent's contract is `docs/RL_ADAPTIVE_AGENT.md` (state `cdp-adaptive-state-v1`, D-221; online masked learner, D-216). Nothing below was changed.
+
 **Code:** `ai_core/observations/` (features, behavioural indicators, builder, encoder) and `ai_core/rl/` (actions, agent, persistence, reward interface, controller port, pipeline, simulator)
 **Contracts:** `phase0_contracts/schemas/observation.schema.json` v1.0 and `action-request.schema.json` v1.0; input is `classification-result.schema.json` v1.1
 **Decisions:** D-095 to D-110 (`docs/DECISIONS.md`) · **Evidence:** `docs/phases/evidence/phase11_*.json` · **Date:** 2026-11-16

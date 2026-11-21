@@ -1,5 +1,7 @@
 # Deployment and operations runbook
 
+> **2026-11-21 (reconstruction, D-211–D-232):** this runbook operates the code **as it is today**: extension v2, the frozen RB-2 policy (superseded by D-215) and modes `off`/`shadow`/`act`. The owner's step-by-step guides for the reconstructed platform, covering tokens, egress, executor, Cowrie v3 rebuild, lab verification, the mode sequence `shadow` → `act-frozen` → `act-learn` and persona campaigns, are in [`docs/OWNER_TASKS.md`](OWNER_TASKS.md). This runbook is revised when Phases 13 v2 and 15 v2 land. Do not start the dashboard (Phase 16) for project work until the owner authorizes Phases 16–20 (D-212).
+
 Audit remediation, 2026-11-19 (D-168 to D-185). Every command runs on the Ubuntu VM from the repository root.
 Steps marked **sudo** need the owner (Docker and the firewall need root). Nothing here changes the VM's own network
 interfaces, its default route or its connection to the host.
@@ -81,7 +83,7 @@ Until the Cowrie image is rebuilt, the controller refuses every profile action (
 ## 6. Verification
 
 ```bash
-./.venv-ml/bin/python -m pytest -q -rs                                   # full suite (real model tests need models/)
+PYTHONPATH=scripts/phase13a ./.venv-ml/bin/python -m pytest -q -rs -p data_boundary_plugin -p no:cacheprovider $(grep -v '^#' scripts/phase13a/regression_exclusions.txt)   # D-150 form (owner rule)
 sudo deploy/reboot_check.sh                                              # T13 after a full reboot
 sudo docker compose exec cowrie /cowrie/cowrie-env/bin/python3 -c "import urllib.request,os; print(urllib.request.urlopen(urllib.request.Request('http://172.28.0.10:2224/internal/v1/health', headers={'Authorization':'Bearer '+os.environ['COWRIE_OUTPUT_CDPCONTROL_TOKEN']})).read()[:200])"
 ```

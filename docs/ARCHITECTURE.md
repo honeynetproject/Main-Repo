@@ -1,11 +1,17 @@
 # System Architecture
 
 **Project:** Autonomous Cyber Deception Platform Using Reinforcement Learning for Adaptive Honeynet Orchestration  
-**Status:** Agreed target architecture; implementation details must be verified against the repository and pinned component versions.
+**Status:** Target architecture, reconstructed 2026-11-21 around the RL-driven adaptive honeypot objective (D-211 to D-232; `docs/RECONSTRUCTION_PLAN.md`). Section 10 records what the code implements today; the rest describes the approved target. Implementation details must be verified against the repository and the pinned component versions.
 
 ## 1. Architecture goals
 
-The architecture separates telemetry collection, AI decision-making, action execution, and containment authority. The key safety rule is that the Q-learning agent proposes only predefined deception actions; a separate controller validates and applies them. Hard containment does not depend on the ML model or the RL agent.
+The platform exists so that a **learning agent adapts the honeypot to each attacker** (D-211). A tabular Q-learning agent observes the attacker's behaviour, the active deception and the attacker's reaction, and selects a deception action. The controller validates the action and applies it to that attacker's Cowrie session, where it visibly changes the responses. The reaction to the change becomes the reward, and the agent learns from it online.
+
+Four separations hold throughout:
+1. **Telemetry** comes from Cowrie's append-only JSONL; the raw log is the evidence (D-040).
+2. **Decisions** are made by the agent inside AI Core. The agent has no direct access to Cowrie, the network or the host.
+3. **Execution** belongs to the controller, which enforces an allowlist, a permitted-action policy and a switch limit (D-224), and to the Cowrie extension, which implements every deception module without outbound network access (D-218).
+4. **Containment** belongs to the independent Safety Guard and the restricted firewall executor. Neither the agent nor the classifier can reach them (D-225).
 
 The platform runs inside an isolated Ubuntu virtual machine. Windows runs VMware Workstation only.
 
@@ -13,25 +19,28 @@ The platform runs inside an isolated Ubuntu virtual machine. Windows runs VMware
 
 ```mermaid
 flowchart LR
-    K[Kali attacker VM]
+    K[Kali attacker VM / persona runner]
     A[Optional analyst VM]
     W[Windows host / VMware only]
 
     subgraph UB[Ubuntu Server VM]
-      C[Cowrie container]
-      L[(Persistent Cowrie JSONL logs)]
-      AI[AI Core container]
+      C[Cowrie container + extension v3]
+      L[(Persistent Cowrie JSONL logs incl. cdp.deception.* events)]
+      AI[AI Core container: ingestion, classifier, adaptive agent]
       CT[Controller container]
+      SG[Safety Guard container]
       FW[Restricted firewall executor - systemd service]
       D[Streamlit dashboard container]
-      DB[(SQLite structured store)]
+      DB[(SQLite structured store + Q-table state)]
 
       C -->|append JSON events| L
       L -->|incremental read| AI
+      L -->|independent incremental read| SG
       AI --> DB
       AI -->|private REST action request| CT
-      CT -->|session-control adapter| C
-      CT -->|protected Unix-domain socket| FW
+      CT -->|per-session profile API| C
+      SG -->|guard-only disconnect route| C
+      SG -->|protected Unix-domain socket| FW
       D -->|read-only API| AI
     end
 
@@ -44,144 +53,131 @@ flowchart LR
 
 | Component | Responsibility | Authority boundary |
 |---|---|---|
-| Cowrie container | Emulates SSH interaction and writes event logs/session data | No host firewall authority; attacker commands are emulated, not executed on the Ubuntu host |
-| AI Core container | Log following, normalization, session management, model/fallback routing, observation building, Q-learning, reporting, and FastAPI read API | No direct host firewall authority; no direct arbitrary Cowrie mutation |
-| Controller container | Validates action requests, applies allowlisted per-session deception operations, coordinates safety and containment | Narrowly scoped access to approved adapters only |
-| Cowrie session-control adapter | Bridges validated controller requests to the selected Cowrie version's supported per-session behaviour controls | Must be implemented and verified for the pinned Cowrie version; JSON logging is not itself a session-mutation API |
-| Ubuntu firewall executor | Performs narrowly defined block/unblock operations for the Cowrie service | Ubuntu VM only; fixed request schema and restricted local IPC; no arbitrary shell or firewall text |
-| Streamlit dashboard | Displays platform status, sessions, predictions, decisions, action results, containment events, and report downloads | Read-only view of platform APIs; no direct RL or firewall execution |
-| SQLite | Stores normalized events and structured platform records | One controlled AI Core writer; not an event bus |
-| Cowrie JSONL log | Retains original Cowrie telemetry | Raw source of truth; preserve original records |
+| Cowrie container (project image, extension `cdp-cowrie-ext-v3`) | Emulates SSH. Per session, applies the active deception profile: denied, offline or simulated network commands, bounded delay, decoy files, breadcrumbs, friction, contextual templates. Emits `cdp.deception.*` telemetry | No host authority. Attacker commands are emulated, never executed. **No profile opens an outbound connection** (D-218) |
+| AI Core container | Log following, normalization, sessions, classifier and fallback, adaptive observation, reward, online Q-learning, decision records, read API, report hand-off | No firewall authority. It changes Cowrie only by asking the controller |
+| Controller container | Validates action requests (allowlist, permitted-action policy, switch limit, session state, idempotency), applies them through the extension, reads back, records `accepted` and `applied` separately | Narrow access to the extension's control route; no firewall, no disconnect |
+| Safety Guard container | Its own follower and triggers (`deploy/safety/guard_triggers.json`). Marks sessions contained, disconnects through the guard-only route, blocks the source through the executor | Independent of the classifier, the agent and the controller |
+| Ubuntu firewall executor | Fixed block/unblock operations for Cowrie's published SSH service | Ubuntu VM only; Unix socket; fixed schema; protected networks refused |
+| Streamlit dashboard | Read-only analyst view (Phase 16; implementation awaits authorization) | Reads AI Core APIs only |
+| SQLite | Events, sessions, predictions, decisions, transitions, rewards, action results | One AI Core writer |
+| Cowrie JSONL log | Original telemetry, including the extension's deception events | Raw source of truth |
 
-The suggested deployment uses four application containers: `cowrie`, `ai-core`, `controller`, and `dashboard`. The firewall executor is a small systemd service inside Ubuntu, not a privileged application container.
+The deployment uses four application containers (`ai-core`, `controller`, `safety-guard`, `dashboard`) next to `cowrie`. The firewall executor is a systemd service, not a privileged container.
 
 ## 3. Internal AI Core structure
 
-Keep the AI Core components as modules in one controlled AI Core process unless a later approved architecture decision changes this. Within AI Core, use typed Python functions/data contracts rather than introducing a separate HTTP microservice for every module.
+AI Core components are modules in one process with typed Python calls (D-006).
 
 ```mermaid
 flowchart TD
     RAW[Cowrie JSONL] --> F[Incremental log follower]
-    F --> N[Event parser / normalizer]
-    N --> S[Session Manager]
-    S --> P[ClassifierRouter]
-    P -->|model available and valid| M[Trained DistilBERT]
-    P -->|model unavailable / failed / invalid| R[Rule-based fallback]
-    M --> O[Observation Builder]
-    R --> O
-    O --> Q[Tabular Q-learning agent]
-    Q -->|decision: action ID + state/reason metadata| API[Private controller client]
-    API --> CT[Controller + Safety Guard]
-    CT --> AD[Allowlisted Cowrie adapter]
-    AD --> COW[Cowrie session behaviour]
+    F --> N[Event normalizer]
+    N --> S[Session manager]
+    S --> P[ClassifierRouter: DistilBERT or rule fallback]
+    S --> X[Reaction and behaviour extractor]
+    P --> O[Adaptive observation builder]
+    X --> O
+    O --> Q[Online tabular Q-learner]
+    Q -->|action within permitted set| CC[Controller client]
+    CC --> CT[Controller]
+    CT --> EXT[Cowrie extension v3: session profile]
+    EXT -->|cdp.deception.* + next commands| RAW
+    X --> RW[Outcome reward over the decision window]
+    RW --> Q
     S --> DB[(SQLite)]
-    P --> DB
     Q --> DB
-    CT --> DB
-    S --> REP[Report builder]
-    DB --> APIREAD[FastAPI read endpoints]
-    APIREAD --> DASH[Streamlit dashboard]
-    REP --> ART[STIX 2.1 / PDF artifacts]
+    RW --> DB
+    DB --> API[Read API]
 ```
 
-### 3.1 Event Normalizer
+### 3.1 Event normalizer and session manager (Phases 7, retained)
+They read the JSONL incrementally, normalize every record (any `eventid`, so the deception events need no change), keep provenance, and recompute session aggregates from stored rows. `full_session` reproduces the training preprocessing exactly. Sessions close on `cowrie.session.closed` or the inferred-timeout rule (D-168).
 
-Reads Cowrie's append-only JSONL output incrementally. It converts each complete raw record to a validated internal event while retaining the original event and provenance. It owns parsing, normalization, validation, internal event identity, and ingestion position. It does not classify intent or choose deception actions.
+### 3.2 ClassifierRouter (Phases 8–10, retained)
+DistilBERT, with a deterministic rule fallback, produces intent labels. The model reads about the first 15 commands (Phase 10), so labels arrive late. They **refine** the observation's stage feature when usable, but **never gate** a decision (D-222). The classification cadence of D-072/D-174 is kept for labels and reports.
 
-### 3.2 Session Manager
+### 3.3 Reaction and behaviour extractor (Phase 11 v2)
+From the stored events of one session, it derives the stage, tempo, behavioural risk (`cdp-behavior-v1`), command types (`cdp-cmdtype-v1`) and deception engagement (`cdp.deception.*`). It also derives the attacker's **reaction since the last decision**: progressed to a new command type, repeated or retried, or none.
 
-Groups events by Cowrie's `session` value. It maintains active, evolving session records, ordered command history, summary counters, and closure information. A session snapshot can be useful before the session is complete. `full_session` means the cumulative command text observed so far; it does not mean the session has ended.
+### 3.4 Adaptive observation builder (Phase 11 v2)
+It encodes `cdp-adaptive-state-v1` (D-221): stage, tempo, last reaction, deception engaged, active profile family and behavioural risk. Including the active profile and the reaction makes the state reflect what the agent did and how the attacker answered, which the v1 state could not.
 
-### 3.3 ClassifierRouter
+### 3.5 Online tabular Q-learner (Phase 11 v2)
+`cdp-adaptive-agent-v1` (D-216):
+- ε-greedy over the controller's permitted set;
+- the Bellman update uses the executed action and the maximum over the next permitted set;
+- one episode is one session;
+- a transition closes at the next decision point, or when the session closes or is contained.
 
-Provides one stable classification interface. It loads the existing trained model once at process start. When the model cannot load, inference fails, tokenization fails, a timeout occurs, or the output is invalid, it routes to the deterministic rule fallback. A valid `Harmless` prediction is not a model failure. Fallback evidence must be identified as heuristic and must not be presented as calibrated model probability.
+The Q-table and visit counts are persisted atomically with checksums, versions and a configuration hash. There are periodic checkpoints and rollback. Modes are `off`, `shadow`, `act-frozen` and `act-learn` (D-215). It can be warm-started from a simulator-trained bundle with matching versions.
 
-### 3.4 Observation Builder
+### 3.6 Outcome reward (Phase 12 v2)
+`cdp-adaptive-reward-v1` (D-223), computed from the telemetry between two decision points.
+- **Positive terms:** novelty, deception engagement, new IoCs, bounded dwell.
+- **Negative terms:** switch cost, action failure, inconsistency.
+- **Excluded:** profile–phase lookup tables, terms that depend on the profile alone, and safety terms.
 
-Maps validated classification output and session behaviour to the approved six-feature state representation. It keeps risk distinct from model confidence and handles multi-label predictions according to a documented rule.
+Components are logged separately.
 
-*Implemented in Phase 11* (`ai_core/observations/`; rules D-095 to D-101 and D-109; contract `docs/RL_OBSERVATION_QLEARNING.md`). It reads the Phase 7 session row and the classification result as its schema v1.1 dict, so it never imports the classifier package. A missing, failed or invalid classification becomes an explicit "no usable classification" state within the 144, never Harmless. It emits the Phase 0 `observation` v1.0 record plus a separate derivation record.
+### 3.7 Controller (Phase 13 v2)
+It re-validates every request:
+- structure, idempotency, age and session status;
+- contained and closed sessions are refused (D-187);
+- the allowlist;
+- the permitted-action policy and the switch limit from `deploy/policy/permitted_actions.json` (D-224);
+- the extension's verified-module list.
 
-### 3.5 Tabular Q-learning agent
+It applies the action, reads back the session's profile, and records `accepted` separately from `applied`, `rejected`, `failed` and `expired` (D-031). It restores the last valid profile after a partial failure and fails closed.
 
-Uses the 144-state discrete space and nine approved action IDs. It returns a decision record. It does not execute operating-system commands, modify Cowrie directly, terminate a session, or perform IP blocking.
+### 3.8 Cowrie extension v3 (Phase 13 v2)
+A Cowrie output plugin in the project image (pinned Cowrie 3.1.5). It keeps the v2 mechanism:
+- the pinned, verified `getCommand` wrapper;
+- the per-session registry keyed by `transportId`;
+- a token-authenticated control endpoint on the private `control_plane`;
+- the guard-only disconnect route.
 
-*Implemented in Phase 11* (`ai_core/rl/`; D-102 to D-108 and D-110). It provides epsilon-greedy selection over all nine actions in every state, the Bellman update, a checksummed JSON Q-table under `STATE_DIR`, and an offline scripted simulator. Rewards arrive through an interface; the project reward function is Phase 12. Each decision becomes a Phase 0 `action-request` handed to a controller port. Until Phase 13 that port only records the request with status `requested`. Phase 11 is offline: it is not connected to `ai_core.ingest`.
+It adds one behaviour module per profile (`docs/DECEPTION_ACTIONS.md`). Network command classes always resolve to project commands that never touch the network. Delays are bounded. Decoy, lure and template content comes from vetted static sets. The plugin also enforces the monotone-world rule (D-219) and emits `cdp.deception.*` events through the session's log dispatch (D-220). Every Cowrie internal it touches is pinned by source hash; any mismatch disables the hook, and the controller then rejects every profile action.
 
-*Phase 12* adds the intent-aware reward function `cdp-reward-v1` (`ai_core/rl/intent_reward.py`; D-111 to D-128; contract `docs/REWARD_FUNCTION.md`). It has seven separately logged components (engagement, command activity, intent value, phase alignment, IoC matching, risk penalty, resource overhead) plus a penalty for failed actions, and it is bounded by construction. It reaches the agent through the Phase 11 reward interface, inside the offline scripted simulator only. Its values are provisional, IoC evidence is unavailable, and the safety trigger is a scripted simulation input; no Safety Guard exists yet.
+### 3.9 Safety Guard and firewall executor (Phase 14, retained)
+The guard has its own follower and triggers, and modes `off`, `detect` and `enforce`. It never imports the classifier, the agent, the orchestrator or the controller. A contained session gets no further deception action, and containment ends the agent's episode. The executor has fixed operations, refuses protected networks and keeps an audit log. Separately, a DOCKER-USER rule drops new outbound connections from Cowrie (D-177) as defence in depth.
 
-*Phase 13A* trains the agent offline (`ai_core/rl_training/`; D-136 to D-208; contract `docs/RL_TRAINING.md`;
-report `docs/phases/PHASE13A_REPORT.md`). The pinned agent is driven through the adapter only, in a closed-loop
-simulator (E1, catalogue `cdp-response-v1`) with `rules` router caches. The final verdict is NOT READY: the learned
-policy ties the reward-table rule RB-2 on the sealed test set, and 3 of 10 seeds expose egress in one RISKY state.
-The bundle `artifacts/rl/cdp-policy-20261120-341d1da74285/` is for assessment only; nothing is wired live.
+### 3.10 Dashboard and reporting (Phases 16–17)
+Read-only API views and STIX 2.1/PDF reports. Their specifications add the agent's decisions, reward components, learning curves and deception effects. **Their implementation awaits the owner's authorization (D-212).**
 
-### 3.6 Controller and Safety Guard
+## 4. End-to-end decision and learning lifecycle
 
-The Controller validates each requested action against the session state, action allowlist, parameters, expiry, and idempotency requirements. It records request and final execution status separately. The Safety Guard independently evaluates configured hard safety conditions. A safety decision must remain available even if DistilBERT or the rule classifier is unavailable.
+1. An attacker (a human from Kali, or a persona from the persona runner) connects to Cowrie over the honeypot LAN.
+2. Cowrie writes JSON events; the extension adds `cdp.deception.*` events for the session's active profile.
+3. The follower reads complete lines; the normalizer and session manager update the session in one transaction per batch.
+4. **Decision point** (D-222): the first batch after login, and every batch that adds a command to an active, non-contained session.
+5. The extractor and the observation builder produce `s_t`. If a usable classification exists, its labels refine the stage.
+6. If the session has a pending transition `(s_{t-1}, a_{t-1})`, the reward `r_{t-1}` is computed from the telemetry since that decision. In `act-learn` mode, Q is updated with the next permitted set.
+7. The agent selects `a_t` from the permitted set P(`s_t`): ε-greedy in `act-learn`, greedy in `act-frozen` and `shadow`.
+8. `shadow`: the decision is recorded and nothing is submitted. `act-*`: a profile-changing action goes to the controller, which validates, applies, reads back and records the final result. The executed action, which is No-op if the request was rejected, closes the transition.
+9. The extension applies the new profile to that session only. The attacker's subsequent commands get the new responses.
+10. On session close or containment, the final transition is terminal; the Q-table is checkpointed according to policy.
+11. Independently and in parallel, the Safety Guard evaluates its triggers. In `enforce` mode it contains: the controller refuses further actions, the extension disconnects through the guard route, the executor blocks the source, and both results are verified separately.
+12. The read API exposes sessions, predictions, decisions, transitions, reward components, action results and containments (Phase 15 v2). Dashboard and reports follow when authorized.
 
-*Implemented in Phase 13 (controller core)* (`controller/`; contract `docs/CONTROLLER_ACTION_EXECUTION.md`). `RLController` re-validates each Phase 0 `action-request` (structure, idempotency key, decision-ID reuse, age, session status read from the Phase 7 database, resolution through the Phase 11 registry, allowlist), records the request and the final result separately (`action-result` v1.0; final statuses `applied`, `rejected`, `failed`, `expired`; `accepted` is never reported as applied), tracks each session's active profile apart from the Q-table, restores the last valid profile after a partial failure, and fails closed. `ExecutingControllerPort` plugs it into the Phase 11 pipeline in place of the recording port. It is a library, not the `controller` service: no REST API, no image, not wired into ingestion. The Safety Guard is not implemented and D-033 stays open.
-
-
-*Audit remediation 2026-11-19* (D-172, D-175, D-179, D-185): the controller now runs as the `controller` service (`controller/service.py`: `POST /api/v1/actions` -> 202, `GET /api/v1/actions/{id}` -> final result) with a durable store (`controller/store.py`). The Safety Guard is implemented as the separate `safety_guard/` package and `safety-guard` container: it follows the Cowrie log into its own database (independent of AI Core, the classifier, RL and the RL controller), evaluates the explicit D-033 triggers decided by D-185, and in `enforce` mode blocks the source through the firewall executor and closes the session through the extension's guard-only route, recording and verifying both results separately (D-036). The RL controller still contains no containment code.
-### 3.7 Cowrie adapter
-
-Maps an approved action ID to a preconfigured per-session behaviour change. The exact bridge must be implemented against the selected Cowrie version. Begin with no-op and one verified behaviour change; do not assume Cowrie's JSON output interface can mutate live sessions.
-
-*Phase 13 audit* (`docs/CONTROLLER_ACTION_EXECUTION.md` section 6): the pinned Cowrie 3.1.5 deployment offers no supported runtime mechanism for a per-session behaviour change (configuration read once at start-up; hostname, SSH banner and honeyfs contents static; no response-delay feature; no control API; operator `txtcmds` files global and not mounted), and the repository defines no concrete Cowrie settings for `SAFE_BASELINE` or Profiles A–G. The only adapter shipped is `UnverifiedCowrieAdapter`, which verifies no profile: profile actions are rejected as `profile_unsupported`, never reported applied, and No-op is applied. A verified adapter needs an approved mechanism and profile definitions first (Phase 13 report, section 5).
-
-*Phase 13 second pass* (D-129 to D-134; `docs/COWRIE_EXTENSION.md`; extension `cdp-cowrie-ext-v2` since D-171, which also denies path variants of the egress commands by resolved command class, and adds the guard-only disconnect route of D-175): the project image `autonomous-deception/cowrie:3.1.5-cdp1` (FROM the pinned 3.1.5 digest) adds the output plugin `cowrie.output.cdpcontrol`, which wraps `HoneyPotBaseProtocol.getCommand` after verifying its pinned source hash and the 15-name egress deny set, keeps a per-session registry keyed by Cowrie's `transportId`, and serves a token-authenticated endpoint on the static `control_plane` address 172.28.0.10:2224 (never published). Bound profiles: `PROFILE_A` (stock), `SAFE_BASELINE` (egress commands resolve to "command not found"), `PROFILE_G` (six static templates). The controller reaches it through `CowrieHttpAdapter` and reconciles its state when the extension restarts. B–F stay unsupported. Lab-verified on 2026-11-17 (`docs/phases/PHASE13_REPORT.md` section 16.8). Cowrie session timeouts (D-135): `idle_timeout` 180 s and `interactive_timeout` 1200 s, the latter a hard limit on SSH connection age in Cowrie 3.1.5, so every session ends at most 20 minutes after login.
-
-### 3.8 Ubuntu firewall executor
-
-A restricted systemd service inside Ubuntu performs fixed block/unblock operations for the Cowrie published SSH endpoint. It accepts structured requests over protected local IPC, validates source IP/session/target scope, and performs only allowlisted operations. The controller must not receive general host-administration access.
-
-
-*Implemented 2026-11-19* (D-175): `deploy/firewall-executor/cdp_firewall_executor.py`, a systemd service with a Unix socket (0660, group `cdp-firewall`), fixed operations only, one ipset and one `DOCKER-USER` rule scoped to 172.28.0.10 TCP 2222, protected networks refused, fsynced audit log. Separately, `deploy/egress/` drops new outbound connections from Cowrie (D-177).
-### 3.9 Dashboard and reporting
-
-The dashboard reads platform data through FastAPI endpoints and displays source/session details, classifier method, RL decision, controller result, containment result, and report status. Report generation uses stored session/event records and produces STIX 2.1 and PDF artifacts.
-
-
-*Implemented 2026-11-19* (D-179 to D-181): the read API is a standard-library server inside AI Core (`ai_core/api/server.py`, the Phase 0 `/api/v1` paths; FastAPI was not needed for read-only JSON and keeps the image standard library only); the Streamlit dashboard (`dashboard/`) is a read-only client; `ai_core/reports/` writes one STIX 2.1 bundle and one PDF per closed session from the same content record.
-## 4. End-to-end event and decision lifecycle
-
-1. An attacker test client connects to Cowrie over the isolated honeypot LAN.
-2. Cowrie writes JSON event records to its persistent JSONL log.
-3. The incremental follower reads only complete lines and maintains a restart-safe file checkpoint.
-4. The normalizer parses and validates each event, creates an internal `event_uid`, and preserves raw JSON and source position.
-5. The Session Manager inserts the event idempotently and updates the session keyed by Cowrie session ID.
-6. As command events arrive, the Session Manager updates the cumulative ordered command history and current session snapshot.
-7. At the separately validated inference checkpoint, the ClassifierRouter classifies the cumulative text using the exact training preprocessing, or uses the rule fallback.
-8. The Observation Builder converts classification and behaviour features into a valid discrete state.
-9. The Q-learning agent chooses one of the nine approved action IDs and records its decision.
-10. The Controller validates and applies the action using the Cowrie adapter. It records `accepted` separately from `applied`.
-11. In parallel, the Safety Guard checks its independent containment rules. If a containment trigger fires, the controller marks the session contained, requests a per-session disconnect, requests a scoped source-IP block from the Ubuntu firewall executor, verifies the results, and records the containment event.
-12. The dashboard displays the session and action/containment lifecycle. Closed-session data can be used to produce STIX 2.1 and PDF reports.
-
-The sequence above describes the target flow. Phase 7 implements only the event follower, normalizer, and session store/manager; classifier, RL, controller and containment integration belong to later phases. Phases 8–9 implement step 7 as a library, Phase 11 implements steps 8–9 offline, Phase 12 adds the reward for step 9 offline, and Phase 13 implements the controller of step 10 with a verified Cowrie adapter for three profiles.
-
-*Audit remediation 2026-11-19 (D-173, D-174, D-178):* steps 7–12 are wired. `ai_core/service.py` runs the follower; after each committed batch `ai_core/orchestrator` classifies at the D-072 checkpoint (15 commands, re-classify while not truncated, once at close), makes no decision before the first usable classification, selects the action with the frozen RB-2 policy table masked to the controller's verified actions (step 9 uses the deployed table, not online learning), and in `act` mode submits it to the controller service. The Safety Guard (step 11) and reports/dashboard (step 12) run as described in 3.6 and 3.9. Default modes are `shadow` and `detect` until the owner's lab check (`docs/RUNBOOK.md`).
+**Latency limit (measured, not hidden):** an action takes effect on the next command Cowrie processes after the extension has applied it. With the follower polling every `FOLLOW_POLL_INTERVAL_S` (target 0.25 s, D-222), a bot that sends its whole script in one burst may finish before the first action applies. The action-to-effect latency is recorded per decision and reported.
 
 ## 5. Incremental session model
 
-Cowrie events arrive over time. Therefore, a session is not a single complete object delivered at connection close. It is an evolving record.
-
-Example lifecycle:
+Cowrie events arrive over time, so a session is an evolving record:
 
 | Event received | Current command text | Session state |
 |---|---|---|
 | Session connect | Empty | Active; incomplete |
-| Command `id` | Cumulative text containing `id` | Active; incomplete |
-| Command `uname -a` | Cumulative text containing both commands in training-compatible order | Active; incomplete |
-| More commands | Updated cumulative text | Active; incomplete |
-| Session-close event | Final observed command text | Closed; complete according to the observed close event |
+| Successful login | Empty | Active; first decision point (opening action) |
+| Command `id` | Cumulative text containing `id` | Active; decision point |
+| Command `uname -a` | Both commands in training-compatible order | Active; decision point |
+| Session-close event | Final observed command text | Closed; terminal transition |
 
-Do not mark a session complete simply because no event has arrived recently. A timeout-based closure is permissible only when an explicit timeout policy is configured and its reason is recorded. Late-arriving records must be retained and ordered without silently reopening a closed session.
+Do not mark a session complete simply because no event has arrived recently, except under the explicit inferred-timeout policy (D-168), whose reason is recorded. Late records are retained and ordered without silently reopening a closed session.
 
 ## 6. Internal event contract
 
-The playbook's canonical event shape is the minimum common contract:
+The canonical event shape is the minimum common contract:
 
 ```json
 {
@@ -197,43 +193,47 @@ The playbook's canonical event shape is the minimum common contract:
 }
 ```
 
-The implementation may add typed fields such as `timestamp_original`, `message`, `username`, `log_file_id`, `byte_offset`, `ingestion_sequence`, `validation_errors`, and `raw_line`. Additions must be documented and must not change the meaning of the canonical fields.
+Deception events use the same shape with `source_event_type` `cdp.deception.<name>`. Their fields are defined in `docs/DECEPTION_ACTIONS.md` §5.
 
 ## 7. Persistence model
 
-Keep Cowrie's original JSONL log as the raw evidence source. Use SQLite for structured, queryable platform records unless the repository already contains an approved equivalent. Suggested tables are:
+Keep Cowrie's original JSONL as the raw evidence. SQLite tables:
+- **Existing:** `events`, `sessions`, `commands`, `predictions`, `rl_decisions`, `action_results`, `reports`.
+- **Added by Phase 11/12/15 v2 (additive migration only):**
+  - `adaptive_decisions`: state, permitted set, selected and executed action, mode, agent version, Q-values snapshot, ε;
+  - `adaptive_transitions`: s, a, r, s′, terminal, reward components, window bounds, update result;
+  - `agent_checkpoints`: path, SHA-256, config hash, episode and update counters.
+- **Separate store:** the Q-table itself lives under `STATE_DIR` as a checksummed JSON file. The guard keeps containment records in its own store.
 
-- `events` — normalized fields, raw JSON, `event_uid`, `raw_fingerprint`, source location.
-- `sessions` — session summary, current cumulative command text, status, closure details.
-- `commands` — ordered command inputs linked to `event_uid` and `session_id`.
-- `predictions` — later classifier output and metadata.
-- `rl_decisions` — later observations, state/action IDs, Q-value/reason/reward metadata.
-- `action_results` — controller request and final outcome.
-- `containment_events` — later safety/containment request and verified result.
-- `reports` — generated STIX/PDF references and status.
-
-Put a unique constraint on `events.event_uid`. The normalizer must be able to insert an event and update its session in a transaction. Keep one controlled AI Core database writer; SQLite is not a multi-writer event bus.
+There is one AI Core writer. `event_uid` is unique.
 
 ## 8. Network and privilege boundaries
 
-- Cowrie listens on the intended isolated Ubuntu honeypot interface and TCP/2222.
+- Cowrie listens on the isolated honeypot interface, TCP/2222. Its control endpoint (172.28.0.10:2224) is never published.
+- No deception profile opens an outbound connection (D-218). The DOCKER-USER egress drop for 172.28.0.10 is defence in depth (D-177).
 - The dashboard is reachable only from the management network.
-- The controller API is private to the Docker Compose network and is not published on attacker-facing host interfaces.
-- The firewall executor is not reachable from the attacker network; use a protected Unix-domain socket or equivalent narrow local IPC.
-- For Docker's iptables backend, published-port traffic may be forwarded through Docker NAT. Validate the actual interface/bridge and use the documented `DOCKER-USER` filtering point where applicable. Do not assume ordinary UFW `INPUT` rules protect published container ports.
-- A source-IP block affects future attempts from that source to the scoped Cowrie service; it is distinct from disconnecting one active Cowrie session.
-- No container receives `--privileged`, the Docker socket, or broad host network administration privileges merely to implement containment.
+- The controller, AI Core and guard APIs live on the internal `app_plane` and require bearer tokens (D-191).
+- The firewall executor is reachable only through its Unix socket.
+- No container receives `--privileged`, the Docker socket or `NET_ADMIN`.
+- The VM's NAT adapter (`ens33`), default route and VM-to-host link are never changed (owner rule).
 
 ## 9. Traceability
 
-Use shared identifiers across components:
+Shared identifiers: `event_uid`, `session_id`, `classification_id`, `decision_id`, `transition_id`, `action_result_id`, `containment_event_id`, `report_id`, and `request_id` (Phase 15 v2). Each decision record also carries the Q-table SHA-256 and the agent, state, reward and action-catalogue versions, so any live decision can be reproduced from its checkpoint. Logs are structured and never contain secrets or unnecessary raw session content.
 
-- `event_uid` — unique ingested event record.
-- `session_id` — Cowrie session identity.
-- `prediction_id` — classifier result identity (introduced in classifier phase).
-- `decision_id` — Q-learning decision identity.
-- `action_result_id` or a documented action-result key — controller execution result.
-- `containment_event_id` — safety/containment record.
-- `report_id` — generated report identity.
+## 10. Implementation status and history (2026-11-21)
 
-All component logs should be structured and include the relevant correlation identifiers. Avoid logging secrets or unnecessary raw session content in general application logs.
+**What the code does today.** The loop above is the target. As of `35ed780`:
+- The live pipeline (`ai_core/orchestrator`, D-173) still classifies at 15 commands, encodes the v1 144-state observation and decides with the **frozen RB-2 table** (D-178), limited to actions {0, 1, 2, 8}. Only after a usable classification (D-174), in `shadow` or `act` mode.
+- Cowrie extension v2 supports three near-identical profiles: stock, stock with egress commands denied, and six static templates.
+- None of the application containers has ever been deployed; only Cowrie (extension v1) runs on the VM.
+
+All of this is superseded (D-215 to D-224) and is replaced by Phases 11, 12, 13 and 15 v2.
+
+**History (kept, not current design):**
+- *Phase 11 v1* (`ai_core/observations/`, `ai_core/rl/`; D-095–D-110; `docs/RL_OBSERVATION_QLEARNING.md`): the 144-state encoder, the nine-action v1 registry, the offline Q-learning agent and the scripted simulator. Frozen and pinned.
+- *Phase 12 v1* (`ai_core/rl/intent_reward.py`; D-111–D-128; `docs/REWARD_FUNCTION.md`): `cdp-reward-v1`, offline only. Its alignment table made the best policy a lookup.
+- *Phase 13* (`controller/`, `cowrie/extension/` v1/v2; D-129–D-135, D-171): the controller core and the per-session extension mechanism, lab-verified 77/77 (2026-11-17). This mechanism is the foundation of Phase 13 v2.
+- *Phase 13A* (`ai_core/rl_training/`; D-136–D-209; `docs/RL_TRAINING.md`, `docs/RL_RESPONSE_MODEL.md`): offline training, verdict **NOT READY**. RL tied RB-2 exactly, and the bundle is assessment-only.
+- *Phase 13B* (D-210, D-214): reward-only revision, closed **NOT READY** at its headroom gate.
+- *Audit remediation* (D-168–D-192): the live slice, the read API, the controller service, the Safety Guard, the firewall executor, the egress drop, reports, dashboard and CI. These are retained, except the RB-2 policy stage.

@@ -1,5 +1,7 @@
 # Phase 11 Report — Observation Builder and Q-Table
 
+> **Historical report (Phase 11 v1).** The verdict and evidence below are unchanged. The work it reports is superseded for the live agent by Phase 11 v2 (2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`)).
+
 **Date:** 2026-11-16 · **Branch:** `phase11-observation-qtable` (from `37fc367`; nothing staged, committed or pushed) · **Decision: READY**
 **Governing documents:** `docs/phases/PHASE11_SPECIFICATION.md`, playbook Phase 11, `DECISIONS.md` D-095 to D-110 (approved by the project owner in chat on 2026-11-16, with conditions), contract `docs/RL_OBSERVATION_QLEARNING.md`.
 

@@ -1,4 +1,6 @@
 # Phase 11 Specification
+
+> **Historical (Phase 11 v1, READY) — superseded by `PHASE11_V2_SPECIFICATION.md` under the 2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`).** Its results and decisions stand as history; the 144-state space and the offline-only scope no longer govern new work.
 ## Observation Builder and Q-Table
 
 **Project:** Autonomous Cyber Deception Platform Using Reinforcement Learning for Adaptive Honeynet Orchestration  

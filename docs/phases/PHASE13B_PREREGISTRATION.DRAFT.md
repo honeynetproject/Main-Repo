@@ -1,5 +1,7 @@
 # Phase 13B pre-registration — DRAFT
 
+> **CLOSED, never frozen — Phase 13B stopped at gate GH, NOT READY (D-214, 2026-11-21).** This draft was never approved or used. The confirmatory evaluation of the adaptive agent is pre-registered in `docs/phases/PHASE19_PREREGISTRATION.DRAFT.md` (2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`)).
+
 > **DRAFT — NOT APPROVED, NOT FROZEN.** A skeleton for the owner's review under D-209 (2026-11-20). It follows
 > `docs/phases/PHASE13B_SPECIFICATION.md` (also a draft).
 >

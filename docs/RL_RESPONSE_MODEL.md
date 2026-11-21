@@ -1,5 +1,7 @@
 # Phase 13A: closed-loop environment E1 and the response catalogue `cdp-response-v1`
 
+> **Historical contract (Phase 13A catalogue `cdp-response-v1`, approved at G2, D-162) — superseded by the 2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`).** The adaptive simulator (`cdp-adaptive-sim-v1`, Phase 13C) takes its response mechanics from the Cowrie extension's own behaviour code instead of a hand-written reaction catalogue, and a fidelity gate measures it against the real honeypot. Nothing below was changed.
+
 Status: **approved at gate G2 on 2026-11-18 (D-162).** Catalogue hash `cbac87db…` is the V8 reference: final runs
 must use exactly this hash, and any change needs a recorded re-review. Review record:
 `docs/phases/PHASE13A_RESPONSE_CATALOGUE_REVIEW.md`.

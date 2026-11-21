@@ -1,5 +1,7 @@
 # Intent-aware reward function (Phase 12)
 
+> **Historical contract — superseded for the adaptive agent by the 2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`).** `cdp-reward-v1` (D-111–D-128) stays frozen and pinned as the reward of the Phase 12 v1 code and of Phase 13A. Its profile–phase alignment table (D-119) and profile-only risk and overhead terms (D-120, D-121) made the optimal policy a lookup table (RB-2); the replacement is the outcome-based `cdp-adaptive-reward-v1` (D-223, `docs/RL_ADAPTIVE_AGENT.md` §5). Nothing below was changed.
+
 **Code:** `ai_core/rl/intent_reward.py` (reward), `ai_core/rl/reward_scenarios.py` (personas and experiment configurations), `ai_core/rl/simulator.py` (opt-in Phase 12 path), `scripts/phase12/run_phase12.py` (evidence)
 **Decisions:** D-111 to D-128 (`docs/DECISIONS.md`) · **Evidence:** `docs/phases/evidence/phase12_*.json` · **Date:** 2026-11-16
 

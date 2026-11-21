@@ -1,5 +1,7 @@
 # Audit remediation report — 2026-11-19
 
+> **Note (2026-11-21):** the live policy this remediation installed (frozen RB-2 table, D-178) and its decision gate (D-174) are superseded by the adaptive agent (D-215, D-222; 2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`)). Every other remediation result stands. Nothing below was changed.
+
 **Input:** `audit/CDP_Project_Audit_Report_2026-11-19.pdf` (26 findings: 6 high, 12 medium, 7 low, 1 info).
 **Authority:** the owner, in chat, 2026-11-19: "you are fully authorized to fix all the issues represented in this
 project; the only thing you aren't authorized to do is cut the network connection between this VM and the host".
