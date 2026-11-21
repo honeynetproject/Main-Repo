@@ -1,0 +1,5 @@
+? ({{host_net}}.1) at 52:54:00:3a:1c:07 [ether] on eth0
+db-prod-01.corp.internal (192.0.2.21) at 52:54:00:9e:41:d2 [ether] on eth1
+backup-nas.corp.internal (192.0.2.35) at 52:54:00:17:c8:5a [ether] on eth1
+git.corp.internal (192.0.2.40) at 52:54:00:b3:02:6e [ether] on eth1
+? (192.0.2.1) at 52:54:00:4f:aa:10 [ether] on eth1

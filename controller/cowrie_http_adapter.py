@@ -1,13 +1,16 @@
-"""Phase 13 second pass: the HTTP adapter for the Cowrie control extension (D-129, D-134; design v3 3.6).
+"""The HTTP adapter for the Cowrie control extension v3 (D-129, D-134, D-233; design v3 3.6).
 
 Standard library only (``http.client``, ``json``, ``urllib.parse``). It talks to
 ``cowrie.output.cdpcontrol`` on the private ``control_plane`` address (``CDP_CONTROL_URL``, e.g.
 ``http://172.28.0.10:2224``) with a bearer token (``CDP_CONTROL_TOKEN``) that never appears in any
 outcome, audit record or exception message.
 
-Semantics: ``supported_profiles()`` returns the three bound profiles only while ``/health`` reports
-``hook_ok: true`` (cached for ``health_ttl_s``); otherwise the empty set, so the controller rejects
-every profile action as ``profile_unsupported``. ``apply_profile`` is POST then GET: ``ok`` only when
+Semantics (Phase 13 v2): the adapter trusts only ``cdp-cowrie-ext-v3``. ``supported_profiles()`` is the set of
+profiles that ``/health`` (cached for ``health_ttl_s``) lists in ``supported_profiles`` **and** whose every module
+(``PROFILE_MODULES``) the per-module health reports as pin-verified, applicable and lab-verified; without
+``hook_ok: true`` it is empty, so the controller rejects every profile action as ``profile_unsupported``.
+``session_info()`` is the ``/profile`` read-back with the commands and seconds since the last profile change and the
+delay spent, which the controller's switch limit and delay budget use (D-224, D-239). ``apply_profile`` is POST then GET: ``ok`` only when
 the read-back shows the requested profile. A 404 means the extension no longer holds the session
 (``session_not_found``); a refused connection is ``adapter_unavailable``; a timeout is
 ``adapter_timeout``; anything else is ``adapter_error``. The registry write is atomic and the GET is
@@ -37,8 +40,18 @@ from .audit import safe_code
 from .profiles import PROFILE_TO_ACTION
 
 ADAPTER_VERSION = "cdp-cowrie-http-adapter-v1"
-EXTENSION_VERSION_EXPECTED = "cdp-cowrie-ext-v2"         # v2: class-based SAFE_BASELINE deny (F-15, D-171)
-BOUND_PROFILES: FrozenSet[str] = frozenset({"SAFE_BASELINE", "PROFILE_A", "PROFILE_G"})      # D-130
+EXTENSION_VERSION_EXPECTED = "cdp-cowrie-ext-v3"         # v3: every profile of cdp-actions-v2 (D-233)
+# Historical: the D-130 binding set of extension v2. Kept only because the frozen Phase 13A tooling restates and
+# compares it (ai_core/rl_training/support.py, scripts/phase13a/run_phase13a.py); it no longer limits anything.
+BOUND_PROFILES: FrozenSet[str] = frozenset({"SAFE_BASELINE", "PROFILE_A", "PROFILE_G"})      # D-130 (history)
+# Profile composition of extension v3 (docs/DECEPTION_ACTIONS.md §4), restated because the controller cannot import
+# the extension; tests/unit/test_phase13v2_controller.py asserts equality with cdpdeception_core.PROFILE_MODULES.
+PROFILE_MODULES = {
+    "SAFE_BASELINE": ("M-NET-DENY",), "PROFILE_A": ("M-NET-OFFLINE",),
+    "PROFILE_B": ("M-NET-SIMULATE", "M-EXEC-SIMULATE", "M-PKG-SIMULATE"), "PROFILE_C": ("M-NET-OFFLINE", "M-DELAY"),
+    "PROFILE_D": ("M-NET-OFFLINE", "M-DECOY"), "PROFILE_E": ("M-NET-OFFLINE", "M-BREADCRUMB"),
+    "PROFILE_F": ("M-NET-OFFLINE", "M-FRICTION"), "PROFILE_G": ("M-NET-OFFLINE", "M-TEMPLATES-CTX")}
+SESSION_INFO_INT_FIELDS = ("command_count", "commands_since_change", "delay_spent_ms", "delay_budget_ms")
 HEALTH_PATH = "/internal/v1/health"
 MAX_RESPONSE_BYTES = 65536
 ENV_URL = "CDP_CONTROL_URL"
@@ -121,9 +134,10 @@ class CowrieHttpAdapter:
         now = self._clock()
         if not force and self._health_at is not None and now - self._health_at <= self._health_ttl:
             return self._health
-        status, payload, _ = self._call("GET", HEALTH_PATH, None, self._timeout)
+        status, payload, code = self._call("GET", HEALTH_PATH, None, self._timeout)
         self._health_at = now
         self._health = payload if (status == 200 and isinstance(payload, dict)) else None
+        self._health_failure = None if self._health else (code or status)
         if self._health:
             v = self._health.get("cowrie_version")
             self.cowrie_version = v if isinstance(v, str) and safe_code(v) else None
@@ -133,13 +147,52 @@ class CowrieHttpAdapter:
         h = self.health()
         return bool(h) and h.get("hook_ok") is True and h.get("extension_version") == EXTENSION_VERSION_EXPECTED
 
-    def supported_profiles(self) -> FrozenSet[str]:
+    def _profiles(self, field: str, attr: str) -> FrozenSet[str]:
         if not self.hook_ok():
             return frozenset()
-        claimed = self._health.get("supported_profiles") if self._health else None
-        if not isinstance(claimed, list):
+        claimed = self._health.get(field) if self._health else None
+        modules = self._health.get("modules") if self._health else None
+        if not isinstance(claimed, list) or not isinstance(modules, dict):
             return frozenset()
-        return BOUND_PROFILES & frozenset(p for p in claimed if isinstance(p, str) and p in PROFILES)
+        out = set()
+        for p in claimed:
+            mods = PROFILE_MODULES.get(p) if isinstance(p, str) else None
+            if mods and all(isinstance(modules.get(m), dict) and modules[m].get("pin_ok") is True
+                            and modules[m].get("applicable") is True and modules[m].get(attr) is True for m in mods):
+                out.add(p)
+        return frozenset(out)
+
+    def supported_profiles(self) -> FrozenSet[str]:
+        """Profiles the controller may bind: listed as supported and every module lab-verified (D-233)."""
+        return self._profiles("supported_profiles", "verified")
+
+    def applicable_profiles(self) -> FrozenSet[str]:
+        """Profiles the extension can apply (pins and content verified), lab-verified or not."""
+        return self._profiles("applicable_profiles", "applicable")
+
+    def session_info(self, session_id: str, *, deadline_s: float = 5.0) -> Optional[dict]:
+        """The extension's ``/profile`` read-back with the v3 fields, validated; ``{"session_not_found": True}`` on
+        404; None when it cannot be read (the controller then fails closed)."""
+        if not safe_code(session_id):
+            return None
+        status, payload, code = self._call("GET", f"/internal/v1/sessions/{session_id}/profile", None,
+                                           max(0.1, min(self._timeout, float(deadline_s))))
+        if code is None and status == 404:
+            return {"session_not_found": True}
+        if code is not None or status != 200 or not isinstance(payload, dict):
+            return None
+        out = {"active_profile": payload.get("active_profile") if payload.get("active_profile") in PROFILES else None,
+               "delay_budget_exhausted": payload.get("delay_budget_exhausted") is True}
+        for key in SESSION_INFO_INT_FIELDS:
+            v = payload.get(key)
+            if v is not None and (not isinstance(v, int) or isinstance(v, bool) or v < 0):
+                return None
+            out[key] = v
+        secs = payload.get("seconds_since_change")
+        if secs is not None and (not isinstance(secs, (int, float)) or isinstance(secs, bool) or secs < 0):
+            return None
+        out["seconds_since_change"] = secs
+        return out
 
     def instance_id(self) -> Optional[str]:
         h = self.health()
@@ -151,7 +204,14 @@ class CowrieHttpAdapter:
                       decision_id: Optional[str] = None) -> AdapterOutcome:
         if not safe_code(session_id) or profile not in PROFILES:
             return AdapterOutcome(False, CODE_ADAPTER_ERROR, "invalid session id or profile")
-        if profile not in BOUND_PROFILES:
+        if self.health() is None:                         # never apply without knowing the extension's support
+            fail = getattr(self, "_health_failure", None)
+            if fail == 401:
+                return AdapterOutcome(False, CODE_ADAPTER_ERROR, "control endpoint rejected the credentials (401)")
+            if fail == CODE_ADAPTER_TIMEOUT:
+                return AdapterOutcome(False, CODE_ADAPTER_TIMEOUT, "control endpoint health timed out")
+            return AdapterOutcome(False, CODE_ADAPTER_UNAVAILABLE, "control endpoint health unavailable")
+        if profile not in self.supported_profiles():
             return AdapterOutcome(False, "profile_unsupported", f"{profile} has no verified binding")
         started = time.monotonic()
         budget = max(0.1, float(deadline_s))

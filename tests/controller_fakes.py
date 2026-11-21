@@ -115,15 +115,22 @@ import threading as _threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 FAKE_TOKEN = "t" * 40
+FAKE_PROFILE_MODULES = {   # extension v3 profile composition (docs/DECEPTION_ACTIONS.md section 4)
+    "SAFE_BASELINE": ("M-NET-DENY",), "PROFILE_A": ("M-NET-OFFLINE",),
+    "PROFILE_B": ("M-NET-SIMULATE", "M-EXEC-SIMULATE", "M-PKG-SIMULATE"), "PROFILE_C": ("M-NET-OFFLINE", "M-DELAY"),
+    "PROFILE_D": ("M-NET-OFFLINE", "M-DECOY"), "PROFILE_E": ("M-NET-OFFLINE", "M-BREADCRUMB"),
+    "PROFILE_F": ("M-NET-OFFLINE", "M-FRICTION"), "PROFILE_G": ("M-NET-OFFLINE", "M-TEMPLATES-CTX")}
 
 
 class FakeExtensionServer:
-    """Imitates ``cowrie.output.cdpcontrol`` on 127.0.0.1 for ``CowrieHttpAdapter`` tests.
+    """Imitates ``cowrie.output.cdpcontrol`` (extension v3, D-233) on 127.0.0.1 for ``CowrieHttpAdapter`` tests.
 
     ``live`` and ``entries`` model the extension registry; ``next_status`` forces one status code on
-    the next POST; ``read_back`` forces the profile reported by GET; ``delay_s`` delays every answer."""
+    the next POST; ``read_back`` forces the profile reported by GET; ``delay_s`` delays every answer.
+    ``supported`` is the lab-verified profile set (its modules are reported ``verified``); ``modules`` overrides the
+    per-module health; ``info[sid]`` overrides fields of the v3 ``/profile`` read-back (switch limit, delay budget)."""
 
-    def __init__(self, token=FAKE_TOKEN, *, hook_ok=True, instance_id="ext-1", extension_version="cdp-cowrie-ext-v2"):
+    def __init__(self, token=FAKE_TOKEN, *, hook_ok=True, instance_id="ext-1", extension_version="cdp-cowrie-ext-v3"):
         self.token, self.hook_ok, self.instance_id, self.extension_version = token, hook_ok, instance_id, extension_version
         self.live = set()
         self.entries = {}
@@ -132,6 +139,10 @@ class FakeExtensionServer:
         self.read_back = None
         self.delay_s = 0.0
         self.supported = ["SAFE_BASELINE", "PROFILE_A", "PROFILE_G"]
+        self.modules = None
+        self.info = {}
+        self.commands = {}
+        self.changed_at_count = {}
         server = self
         import time as _time
 
@@ -162,16 +173,25 @@ class FakeExtensionServer:
                 if self.path == "/internal/v1/health":
                     return self._send(200, {"extension_version": server.extension_version, "cowrie_version": "3.1.5",
                                             "instance_id": server.instance_id, "hook_ok": server.hook_ok,
-                                            "live_sessions": len(server.live), "supported_profiles": server.supported})
+                                            "live_sessions": len(server.live), "supported_profiles": server.supported,
+                                            "applicable_profiles": sorted(FAKE_PROFILE_MODULES),
+                                            "modules": server.module_health()})
                 parts = self.path.split("/")
                 if len(parts) == 6 and parts[1:4] == ["internal", "v1", "sessions"] and parts[5] == "profile":
                     sid = parts[4]
                     if sid not in server.live:
                         return self._send(404, {"code": "session_not_found"})
                     profile = server.read_back or server.entries.get(sid, "PROFILE_A")
-                    return self._send(200, {"session_id": sid, "active_profile": profile,
-                                            "source": "applied" if sid in server.entries else "stock",
-                                            "instance_id": server.instance_id})
+                    count = server.commands.get(sid, 0)
+                    at = server.changed_at_count.get(sid)
+                    body = {"session_id": sid, "active_profile": profile,
+                            "source": "applied" if sid in server.entries else "stock", "instance_id": server.instance_id,
+                            "live": True, "command_count": count,
+                            "commands_since_change": None if at is None else count - at,
+                            "seconds_since_change": None if at is None else 3600.0, "delay_spent_ms": 0,
+                            "delay_budget_ms": 90000, "delay_budget_exhausted": False}
+                    body.update(server.info.get(sid, {}))
+                    return self._send(200, body)
                 return self._send(404, {})
 
             def do_POST(self):
@@ -194,12 +214,21 @@ class FakeExtensionServer:
                     return self._send(404, {"code": "session_not_found", "instance_id": server.instance_id})
                 previous = server.entries.get(sid, "PROFILE_A")
                 server.entries[sid] = payload["profile"]
+                if previous != payload["profile"]:
+                    server.changed_at_count[sid] = server.commands.get(sid, 0)
                 return self._send(200, {"session_id": sid, "previous_profile": previous,
                                         "active_profile": payload["profile"], "applied": True,
                                         "instance_id": server.instance_id, "hook_ok": server.hook_ok})
 
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self._thread = _threading.Thread(target=self._server.serve_forever, daemon=True)
+
+    def module_health(self) -> dict:
+        if self.modules is not None:
+            return self.modules
+        verified = {m for p in self.supported for m in FAKE_PROFILE_MODULES.get(p, ())}
+        return {m: {"pin_ok": True, "content_ok": True, "applicable": True, "verified": m in verified,
+                    "content_sha256": None} for mods in FAKE_PROFILE_MODULES.values() for m in mods}
 
     @property
     def base_url(self) -> str:
@@ -217,4 +246,6 @@ class FakeExtensionServer:
         """A backend restart: empty registry, no live sessions, new instance."""
         self.live = set()
         self.entries = {}
+        self.commands = {}
+        self.changed_at_count = {}
         self.instance_id = new_instance_id

@@ -1,0 +1,1 @@
+{{time}}  up {{uptime}},  1 user,  load average: 0.62, 0.55, 0.49

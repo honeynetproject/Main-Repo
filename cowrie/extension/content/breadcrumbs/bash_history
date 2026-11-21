@@ -1,0 +1,13 @@
+df -h
+ssh backup@backup-nas.corp.internal
+tail -n 50 /var/log/syslog
+scp /var/backups/nightly.tar.gz backup@192.0.2.35:/srv/backup/
+psql -h db-prod-01.corp.internal -U postgres -c 'select now()'
+systemctl status nginx
+ssh jump01
+git clone git@git.corp.internal:ops/infra.git
+cd infra && git pull
+ping -c 3 monitor.corp.internal
+ssh admin@198.51.100.10
+crontab -l
+exit

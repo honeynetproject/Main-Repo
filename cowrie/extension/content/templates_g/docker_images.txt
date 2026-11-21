@@ -1,0 +1,4 @@
+REPOSITORY          TAG       IMAGE ID       CREATED        SIZE
+registry.local/app  2.14      3c9e1d7a5b20   5 weeks ago    412MB
+registry.local/app  2.13      8a2f4c6e0d19   2 months ago   409MB
+node                20-slim   1e7b9d3f5a62   3 months ago   237MB

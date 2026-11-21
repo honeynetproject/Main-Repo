@@ -1,0 +1,28 @@
+[    0.000000] Linux version 6.1.0-21-amd64 (gcc-12 (Debian 12.2.0-14) 12.2.0, GNU ld (GNU Binutils for Debian) 2.40) #1 SMP PREEMPT_DYNAMIC Debian 6.1.90-1 (2024-05-03)
+[    0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz-6.1.0-21-amd64 root=UUID=3f2b6c1e-8d4a-4e2f-9b1c-5a7d0e6f4c21 ro quiet
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x00000000bffdafff] usable
+[    0.000000] BIOS-e820: [mem 0x0000000100000000-0x000000013fffffff] usable
+[    0.000000] DMI: QEMU Standard PC (i440FX + PIIX, 1996), BIOS 1.16.2-debian-1.16.2-1 04/01/2014
+[    0.000000] Hypervisor detected: KVM
+[    0.000000] kvm-clock: Using msrs 4b564d01 and 4b564d00
+[    0.004000] tsc: Detected 2399.998 MHz processor
+[    0.091237] smpboot: Allowing 2 CPUs, 0 hotplug CPUs
+[    0.214420] Memory: 3967412K/4193756K available (14336K kernel code, 2342K rwdata, 9152K rodata, 2788K init, 17416K bss, 226084K reserved, 0K cma-reserved)
+[    0.251105] smpboot: CPU0: Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz (family: 0x6, model: 0x4f, stepping: 0x1)
+[    0.268833] smp: Brought up 1 node, 2 CPUs
+[    0.712468] virtio_blk virtio1: [vda] 83886080 512-byte logical blocks (42.9 GB/40.0 GiB)
+[    0.719377]  vda: vda1 vda2 < vda5 >
+[    1.103245] EXT4-fs (vda1): mounted filesystem with ordered data mode. Quota mode: none.
+[    1.902871] systemd[1]: systemd 252.22-1~deb12u1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified)
+[    1.903402] systemd[1]: Detected virtualization kvm.
+[    1.903410] systemd[1]: Detected architecture x86-64.
+[    2.611905] EXT4-fs (vda1): re-mounted. Quota mode: none.
+[    3.140211] virtio_net virtio0 ens3: renamed from eth0
+[    4.877031] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[    4.912770] Bridge firewalling registered
+[    5.330816] docker0: port 1(veth3c1f2a7) entered blocking state
+[    5.331003] docker0: port 1(veth3c1f2a7) entered forwarding state
+[    5.402177] docker0: port 2(veth9e04b6d) entered blocking state
+[    5.402361] docker0: port 2(veth9e04b6d) entered forwarding state

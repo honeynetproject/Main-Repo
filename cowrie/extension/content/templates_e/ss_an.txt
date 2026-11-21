@@ -1,0 +1,8 @@
+State      Recv-Q Send-Q    Local Address:Port      Peer Address:Port Process
+LISTEN     0      128             0.0.0.0:22             0.0.0.0:*
+ESTAB      0      0           192.0.2.130:48220       192.0.2.21:5432
+ESTAB      0      0           192.0.2.130:51734       192.0.2.21:5432
+TIME-WAIT  0      0           192.0.2.130:39906       192.0.2.35:873
+ESTAB      0      0           192.0.2.130:22       198.51.100.10:50414
+ESTAB      0      308         {{host_ip}}:22         {{client_ip}}:{{client_port}}
+LISTEN     0      128                [::]:22                [::]:*

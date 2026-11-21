@@ -1,0 +1,570 @@
+{
+ "base_image_digest": "sha256:797d45ca8823d313bec0994232b982f3b99412d4e68e234608d6c1f78d32e3fe",
+ "content": {
+  "breadcrumbs": {
+   "error": null,
+   "ok": true,
+   "sha256": "33cee82722b3716995dd78b7a59894bd83b62053cea894424aa7714f2d7c05bd",
+   "version": "cdp-breadcrumbs-v1"
+  },
+  "decoys": {
+   "error": null,
+   "ok": true,
+   "sha256": "ec8a36133d437051eb612f18f29e5f5ebef0c4f698472767ef7f2ea433cf6edc",
+   "version": "cdp-decoys-v1"
+  },
+  "placeholders": {
+   "error": null,
+   "ok": true,
+   "sha256": "c5a40a33336e936c1b96f077e4fae1914bed34b6c2e51fa0535efa019e22bf22",
+   "version": "cdp-placeholders-v1"
+  },
+  "templates_e": {
+   "error": null,
+   "ok": true,
+   "sha256": "0e6dbdee295f449f01249e27093ead3c5ece29a139979a612b8f5bafc9cc56c2",
+   "version": "cdp-e-templates-v1"
+  },
+  "templates_g": {
+   "error": null,
+   "ok": true,
+   "sha256": "b45deb3d32c3d5c76468843d1160d5b5fc923264293b4c120ccd661df0b24f25",
+   "version": "cdp-g-templates-v2"
+  }
+ },
+ "cowrie_version": "3.1.5",
+ "decision": "D-233 (mechanism and pins), D-234 (OI-R3 freeze)",
+ "frozen_parameters": {
+  "allowed_content_networks": [
+   "192.0.2.0/24",
+   "198.51.100.0/24",
+   "203.0.113.0/24",
+   "127.0.0.0/8",
+   "0.0.0.0/32"
+  ],
+  "consistency_window": 512,
+  "delay": {
+   "budget_ms": 90000,
+   "cap_ms": 3000,
+   "max_ms": 2000,
+   "min_ms": 500
+  },
+  "delay_exempt_modules": [
+   "cowrie.commands.bash",
+   "cowrie.commands.busybox",
+   "cowrie.commands.sudo"
+  ],
+  "e_template_commands": [
+   "arp",
+   "ip",
+   "netstat",
+   "ss",
+   "ifconfig"
+  ],
+  "event_cap_per_id": 200,
+  "event_cap_total": 1000,
+  "friction_commands": [
+   "crontab",
+   "systemctl",
+   "update-rc.d",
+   "chattr",
+   "useradd",
+   "adduser",
+   "passwd",
+   "usermod",
+   "mount",
+   "sudo",
+   "chmod",
+   "tee",
+   "cp",
+   "mv",
+   "touch"
+  ],
+  "friction_paths": [
+   [
+    "/root/.ssh/authorized_keys",
+    "persistence_ssh_key"
+   ],
+   [
+    "/root/.ssh/authorized_keys2",
+    "persistence_ssh_key"
+   ],
+   [
+    "/home/*/.ssh/authorized_keys",
+    "persistence_ssh_key"
+   ],
+   [
+    "/home/*/.ssh/authorized_keys2",
+    "persistence_ssh_key"
+   ],
+   [
+    "/etc/crontab",
+    "persistence_cron"
+   ],
+   [
+    "/etc/cron.d/*",
+    "persistence_cron"
+   ],
+   [
+    "/etc/cron.hourly/*",
+    "persistence_cron"
+   ],
+   [
+    "/etc/cron.daily/*",
+    "persistence_cron"
+   ],
+   [
+    "/etc/cron.weekly/*",
+    "persistence_cron"
+   ],
+   [
+    "/etc/cron.monthly/*",
+    "persistence_cron"
+   ],
+   [
+    "/var/spool/cron/*",
+    "persistence_cron"
+   ],
+   [
+    "/var/spool/cron/crontabs/*",
+    "persistence_cron"
+   ],
+   [
+    "/etc/rc.local",
+    "persistence_service"
+   ],
+   [
+    "/etc/init.d/*",
+    "persistence_service"
+   ],
+   [
+    "/etc/systemd/system/*",
+    "persistence_service"
+   ],
+   [
+    "/etc/systemd/system/*/*",
+    "persistence_service"
+   ],
+   [
+    "/lib/systemd/system/*",
+    "persistence_service"
+   ],
+   [
+    "/usr/lib/systemd/system/*",
+    "persistence_service"
+   ],
+   [
+    "/etc/profile",
+    "persistence_shell_rc"
+   ],
+   [
+    "/etc/profile.d/*",
+    "persistence_shell_rc"
+   ],
+   [
+    "/etc/bash.bashrc",
+    "persistence_shell_rc"
+   ],
+   [
+    "/root/.bashrc",
+    "persistence_shell_rc"
+   ],
+   [
+    "/root/.profile",
+    "persistence_shell_rc"
+   ],
+   [
+    "/root/.bash_profile",
+    "persistence_shell_rc"
+   ],
+   [
+    "/home/*/.bashrc",
+    "persistence_shell_rc"
+   ],
+   [
+    "/home/*/.profile",
+    "persistence_shell_rc"
+   ],
+   [
+    "/etc/ld.so.preload",
+    "persistence_preload"
+   ],
+   [
+    "/etc/passwd",
+    "account_change"
+   ],
+   [
+    "/etc/shadow",
+    "account_change"
+   ],
+   [
+    "/etc/group",
+    "account_change"
+   ],
+   [
+    "/etc/sudoers",
+    "privilege_escalation"
+   ],
+   [
+    "/etc/sudoers.d/*",
+    "privilege_escalation"
+   ]
+  ],
+  "g_template_commands": [
+   "ps",
+   "top",
+   "netstat",
+   "ss",
+   "systemctl",
+   "crontab",
+   "uptime",
+   "w",
+   "last",
+   "dmesg",
+   "df",
+   "mount"
+  ],
+  "host_max": 253,
+  "max_simulated_files": 64,
+  "pkg_managers": [
+   "apt",
+   "apt-get",
+   "yum",
+   "dnf",
+   "pip",
+   "pip3"
+  ],
+  "pkg_max": 8,
+  "pkg_name_max": 64,
+  "placeholder_kinds": [
+   "sh",
+   "py",
+   "pl",
+   "php",
+   "text",
+   "elf",
+   "tgz",
+   "zip"
+  ],
+  "placeholder_max_bytes": 65536,
+  "simulated_dns_network": "203.0.113.0/24",
+  "url_max": 512
+ },
+ "generated_at": "2026-11-21T11:02:12Z",
+ "label": "[IMPL] read against the cowrie==3.1.5 source; runtime re-check happens in the plugin and the trial suites",
+ "live": {
+  "command_names": 228,
+  "deny_set": [
+   "/bin/nc",
+   "/bin/netcat",
+   "/usr/bin/curl",
+   "/usr/bin/dget",
+   "/usr/bin/ftpget",
+   "/usr/bin/nc",
+   "/usr/bin/tftp",
+   "/usr/bin/wget",
+   "curl",
+   "dget",
+   "ftpget",
+   "nc",
+   "netcat",
+   "tftp",
+   "wget"
+  ],
+  "deny_set_matches_pin": true,
+  "family_commands_in_stock_table": {
+   "adduser": "cowrie.commands.adduser",
+   "apt": "cowrie.commands.apt",
+   "apt-get": "cowrie.commands.apt",
+   "arp": null,
+   "bash": "cowrie.commands.bash",
+   "chattr": "cowrie.commands.base",
+   "chmod": "cowrie.commands.chmod",
+   "cp": "cowrie.commands.fs",
+   "crontab": "cowrie.commands.crontab",
+   "df": null,
+   "dmesg": null,
+   "dnf": null,
+   "ifconfig": "cowrie.commands.ifconfig",
+   "ip": null,
+   "last": "cowrie.commands.last",
+   "mount": null,
+   "mv": "cowrie.commands.fs",
+   "netstat": "cowrie.commands.netstat",
+   "passwd": "cowrie.commands.base",
+   "ping": "cowrie.commands.ping",
+   "pip": null,
+   "pip3": null,
+   "ps": "cowrie.commands.base",
+   "scp": "cowrie.commands.scp",
+   "sh": "cowrie.commands.bash",
+   "ss": null,
+   "ssh": "cowrie.commands.ssh",
+   "sudo": "cowrie.commands.sudo",
+   "systemctl": null,
+   "tee": "cowrie.commands.tee",
+   "top": null,
+   "touch": "cowrie.commands.fs",
+   "update-rc.d": null,
+   "uptime": "cowrie.commands.uptime",
+   "useradd": "cowrie.commands.adduser",
+   "usermod": null,
+   "w": "cowrie.commands.base",
+   "yum": "cowrie.commands.yum"
+  }
+ },
+ "mechanisms": {
+  "M-BREADCRUMB": "new files as M-DECOY; /etc/hosts lines through a generated_files reader that serves the live file plus the appended lines; Command_ssh/Command_scp subclasses observe their destination",
+  "M-DECOY": "HoneyPotFilesystem.mkdir/mkfile at apply time (or at the session's next command), node A_CONTENTS = decoy bytes so copies keep their content, plus generated_files[path] (checked first by file_contents) returning the bytes and emitting decoy_access",
+  "M-DELAY": "per-call subclass of the resolved class whose start() is deferred with HoneyPotCommand.callLater (cancelled on connectionLost); EOF, typed lines and CTRL-C during the delay are held or handled; the shell stays busy (cmdstack) so input queues as usual",
+  "M-EXEC-SIMULATE": "getCommand wrapper resolves path executions of files tracked as simulated; Command_sh subclass checks its script argument or piped stdin against the placeholders",
+  "M-FRICTION": "project command classes; Command_tee subclass; PipeProtocol._prepare_output_file wrapper that returns None after _emit_redirection_error for persistence targets, which _setup_redirections treats as a failed redirection (the command does not run; no host write)",
+  "M-NET-DENY": "HoneyPotBaseProtocol.getCommand wrapper; stock resolution then class check against the five egress modules; the wrapper returns None, so the shell prints its own 'command not found' and dispatches cowrie.command.failed (honeypot.py _run_expanded)",
+  "M-NET-OFFLINE": "getCommand wrapper returns a project HoneyPotCommand subclass instead of the egress class; the class writes the tool's resolver/route failure and exits; no socket, no reactor call",
+  "M-NET-SIMULATE": "project command class; HoneyPotFilesystem.mkfile (calls _ensure_private_fs: per-session copy-on-write tree) then the node's A_CONTENTS set to the placeholder bytes, which file_contents serves; nothing is written to the host filesystem",
+  "M-PKG-SIMULATE": "project command classes for apt/apt-get/yum/dnf/pip/pip3 install; other subcommands are handed back to the stock class with HoneyPotCommand.exec_command (or Cowrie's own command-not-found text from HoneyPotShell.command_not_found_message)",
+  "M-TEMPLATES-CTX": "project command class returning allowlisted templates keyed by command and normalised arguments; unknown patterns are handed back to the stock class"
+ },
+ "module_pins": {
+  "M-BREADCRUMB": [
+   "HoneyPotBaseProtocol.getCommand",
+   "EventLog.dispatch",
+   "Command_ssh",
+   "Command_scp",
+   "HoneyPotFilesystem.mkfile",
+   "HoneyPotFilesystem.mkdir",
+   "HoneyPotFilesystem.getfile",
+   "HoneyPotFilesystem.file_contents",
+   "HoneyPotFilesystem._ensure_private_fs",
+   "HoneyPotCommand.exec_command",
+   "HoneyPotShell.command_not_found_message"
+  ],
+  "M-DECOY": [
+   "HoneyPotBaseProtocol.getCommand",
+   "EventLog.dispatch",
+   "HoneyPotFilesystem.mkfile",
+   "HoneyPotFilesystem.mkdir",
+   "HoneyPotFilesystem.getfile",
+   "HoneyPotFilesystem.file_contents",
+   "HoneyPotFilesystem._ensure_private_fs"
+  ],
+  "M-DELAY": [
+   "HoneyPotBaseProtocol.getCommand",
+   "EventLog.dispatch",
+   "HoneyPotCommand.start",
+   "HoneyPotCommand.exit",
+   "HoneyPotCommand.callLater"
+  ],
+  "M-EXEC-SIMULATE": [
+   "HoneyPotBaseProtocol.getCommand",
+   "EventLog.dispatch",
+   "Command_sh"
+  ],
+  "M-FRICTION": [
+   "HoneyPotBaseProtocol.getCommand",
+   "EventLog.dispatch",
+   "PipeProtocol._prepare_output_file",
+   "PipeProtocol._setup_redirections",
+   "Command_tee.start",
+   "HoneyPotCommand.exec_command",
+   "HoneyPotShell.command_not_found_message"
+  ],
+  "M-NET-DENY": [
+   "HoneyPotBaseProtocol.getCommand"
+  ],
+  "M-NET-OFFLINE": [
+   "HoneyPotBaseProtocol.getCommand",
+   "EventLog.dispatch"
+  ],
+  "M-NET-SIMULATE": [
+   "HoneyPotBaseProtocol.getCommand",
+   "EventLog.dispatch",
+   "HoneyPotFilesystem.mkfile",
+   "HoneyPotFilesystem.mkdir",
+   "HoneyPotFilesystem.getfile",
+   "HoneyPotFilesystem.file_contents",
+   "HoneyPotFilesystem._ensure_private_fs"
+  ],
+  "M-PKG-SIMULATE": [
+   "HoneyPotBaseProtocol.getCommand",
+   "EventLog.dispatch",
+   "HoneyPotCommand.exec_command",
+   "HoneyPotShell.command_not_found_message"
+  ],
+  "M-TEMPLATES-CTX": [
+   "HoneyPotBaseProtocol.getCommand",
+   "EventLog.dispatch",
+   "HoneyPotCommand.exec_command",
+   "HoneyPotShell.command_not_found_message"
+  ]
+ },
+ "network_capable_expected": [
+  "commands/curl.py",
+  "commands/ftpget.py",
+  "commands/nc.py",
+  "commands/tftp.py",
+  "commands/wget.py",
+  "core/download.py",
+  "core/network.py",
+  "shell/protocol.py"
+ ],
+ "network_capable_modules": [
+  "commands/curl.py",
+  "commands/ftpget.py",
+  "commands/nc.py",
+  "commands/tftp.py",
+  "commands/wget.py",
+  "core/download.py",
+  "core/network.py",
+  "shell/protocol.py"
+ ],
+ "network_notes": {
+  "commands/ssh.py, scp.py, ping.py, apt.py, yum.py, python.py, perl.py": "pure emulation; ssh uses socket.inet_aton (a parser) only",
+  "core/utils.py": "not matched by the scan: listening endpoints only (create_endpoint_services)",
+  "shell/protocol.py": "connectionMade: a UDP connect() to learn the local address unless [honeypot] internet_facing_ip is set; a connected UDP socket sends no packet; not part of any deception profile",
+  "ssh/forwarding.py": "direct-tcpip forwarding is a FakeForwardingChannel (log only) unless forward_redirect or forward_tunnel is enabled (both false by default)"
+ },
+ "pins": {
+  "Command_scp": {
+   "class": "Command_scp",
+   "file": "commands/scp.py",
+   "function": null,
+   "matches_code": true,
+   "sha256": "91ac5a3e92b78b96d552683e2d0de054ec671145df28347098a3baa0d91ef1e7"
+  },
+  "Command_sh": {
+   "class": "Command_sh",
+   "file": "commands/bash.py",
+   "function": null,
+   "matches_code": true,
+   "sha256": "8de27e1bc3dc3c460c842d3d30b2e247e19ef3f337caebb4041addf91ecaff63"
+  },
+  "Command_ssh": {
+   "class": "Command_ssh",
+   "file": "commands/ssh.py",
+   "function": null,
+   "matches_code": true,
+   "sha256": "11e6b81bcd84e443e88a6cbe2476a23bbc5553217568b5da883b67b33e61d69f"
+  },
+  "Command_tee.start": {
+   "class": "Command_tee",
+   "file": "commands/tee.py",
+   "function": "start",
+   "matches_code": true,
+   "sha256": "a3d833c3ebe62d4b85668dededce2ca2709a348162ee3787cd455813374c793f"
+  },
+  "EventLog.dispatch": {
+   "class": "EventLog",
+   "file": "core/events.py",
+   "function": "dispatch",
+   "matches_code": true,
+   "sha256": "3e71c37bb52f7272386229ec4747b90a2ed1ac02938b2e5e2d773537943e3962"
+  },
+  "HoneyPotBaseProtocol.getCommand": {
+   "class": "HoneyPotBaseProtocol",
+   "file": "shell/protocol.py",
+   "function": "getCommand",
+   "matches_code": true,
+   "sha256": "65b935bac63e94e05be01894d5fbef89c43d77de0992f7c47499e0ad3fd1c1d1"
+  },
+  "HoneyPotCommand.callLater": {
+   "class": "HoneyPotCommand",
+   "file": "shell/command.py",
+   "function": "callLater",
+   "matches_code": true,
+   "sha256": "98d940d14566a0ccbec2710a690aab238e90b089f8d5fa1bcc93f1ab415f4a5d"
+  },
+  "HoneyPotCommand.exec_command": {
+   "class": "HoneyPotCommand",
+   "file": "shell/command.py",
+   "function": "exec_command",
+   "matches_code": true,
+   "sha256": "6679ff98e763e0a8ab524a5b7c860809ce66da51fd0ad60d49c0296a88abc0bb"
+  },
+  "HoneyPotCommand.exit": {
+   "class": "HoneyPotCommand",
+   "file": "shell/command.py",
+   "function": "exit",
+   "matches_code": true,
+   "sha256": "a2efbaa29a6d631b7d7f543775897532449e33ed3de7d34cd64546236a99aadb"
+  },
+  "HoneyPotCommand.start": {
+   "class": "HoneyPotCommand",
+   "file": "shell/command.py",
+   "function": "start",
+   "matches_code": true,
+   "sha256": "68f95a633a66ab301bd4da2e759e39fd2b3907248444662ec9a58c8ea4aec1b6"
+  },
+  "HoneyPotFilesystem._ensure_private_fs": {
+   "class": "HoneyPotFilesystem",
+   "file": "shell/fs.py",
+   "function": "_ensure_private_fs",
+   "matches_code": true,
+   "sha256": "263c8d1b0f1c29613eb23be6a6cfe8b54adc127cef09e26294b105522fee5bdc"
+  },
+  "HoneyPotFilesystem.file_contents": {
+   "class": "HoneyPotFilesystem",
+   "file": "shell/fs.py",
+   "function": "file_contents",
+   "matches_code": true,
+   "sha256": "97a07a66e1ecf1e3c05ebe22553e72eecaebf014f6b84ab3a713652e1565bea8"
+  },
+  "HoneyPotFilesystem.getfile": {
+   "class": "HoneyPotFilesystem",
+   "file": "shell/fs.py",
+   "function": "getfile",
+   "matches_code": true,
+   "sha256": "57a3d2b313e20b18d2017dfa6af9d917a1f7997f8ce99b6438dfccc32e2401e0"
+  },
+  "HoneyPotFilesystem.mkdir": {
+   "class": "HoneyPotFilesystem",
+   "file": "shell/fs.py",
+   "function": "mkdir",
+   "matches_code": true,
+   "sha256": "87a3406afae2dd25a2d3d988688377d8f11fd6cd33bea5ab14a80a0675541a9c"
+  },
+  "HoneyPotFilesystem.mkfile": {
+   "class": "HoneyPotFilesystem",
+   "file": "shell/fs.py",
+   "function": "mkfile",
+   "matches_code": true,
+   "sha256": "85512e18ef2dff6865d09cb3c509df9e04369ed9e72a29758017625cbe677ad3"
+  },
+  "HoneyPotShell.command_not_found_message": {
+   "class": "HoneyPotShell",
+   "file": "shell/honeypot.py",
+   "function": "command_not_found_message",
+   "matches_code": true,
+   "sha256": "856ae94ed7de02ccf83ac33ac5dc24018aeee36e3471a5e47414e67258fdb35d"
+  },
+  "PipeProtocol._prepare_output_file": {
+   "class": "PipeProtocol",
+   "file": "shell/pipe.py",
+   "function": "_prepare_output_file",
+   "matches_code": true,
+   "sha256": "04190082ab56c49c0c23d3f4bb055d59e0d1270480ca2580c6e4ac4eb3662336"
+  },
+  "PipeProtocol._setup_redirections": {
+   "class": "PipeProtocol",
+   "file": "shell/pipe.py",
+   "function": "_setup_redirections",
+   "matches_code": true,
+   "sha256": "873c8799a4e12b4d35a82ceae685c4930cf9ee92c64e4be6c4332cc5c21f3202"
+  }
+ },
+ "pins_mismatching_code": {},
+ "record_check": {
+  "files_not_in_record": [],
+  "files_ok": 470,
+  "mismatches": [],
+  "wheel": "cowrie-3.1.5-py3-none-any.whl",
+  "wheel_sha256": "e4c1c3ad0822187ea17325fd8ca005180cb027f3dc43c6811326ff0564d1ba1b"
+ },
+ "schema": "cdp-phase13v2-mechanism-audit-v1",
+ "write_hook": {
+  "covers": "shell redirections (>, >>) to new or existing targets, tee, cp, mv, touch, chmod",
+  "exists": true,
+  "mechanism": "project command classes; Command_tee subclass; PipeProtocol._prepare_output_file wrapper that returns None after _emit_redirection_error for persistence targets, which _setup_redirections treats as a failed redirection (the command does not run; no host write)",
+  "not_covered": "sed -i, tar -x, unzip, scp -t uploads and SFTP writes into persistence paths (documented tells)"
+ }
+}

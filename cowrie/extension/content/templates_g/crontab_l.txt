@@ -1,0 +1,7 @@
+# Edit this file to introduce tasks to be run by cron.
+#
+# m h  dom mon dow   command
+15 2 * * * /usr/local/bin/db-backup.sh >/var/log/db-backup.log 2>&1
+*/5 * * * * /usr/bin/docker exec app-worker node /srv/app/jobs/queue-sweep.js >/dev/null 2>&1
+30 3 * * 0 /usr/sbin/logrotate /etc/logrotate.conf
+0 4 * * * /usr/bin/find /var/backups -name '*.sql.gz' -mtime +14 -delete

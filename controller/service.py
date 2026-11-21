@@ -7,7 +7,12 @@ Private REST API on the ``control_plane`` network (never published):
 * ``GET /api/v1/actions/{decision_id}`` - the pending ``ActionStatus`` while queued, then the final ``action-result``
   v1.0 (D-133). 404 if unknown.
 * ``GET /api/v1/actions?session_id=`` - recent final results (from the durable store).
-* ``GET /api/v1/health`` - controller version, adapter, the verified profiles and their action IDs.
+* ``GET /api/v1/health`` - controller version, adapter, the verified profiles and their action IDs; for the v2
+  controller also the registry and binding versions, the permitted-action policy (version, SHA-256, validity), the
+  switch limit, the delay budget and the action masks per risk level (Phase 13 v2, D-224).
+
+The service builds the v2 controller: registry ``cdp-actions-v2`` and the policy at ``CONTROLLER_POLICY_PATH``
+(default ``deploy/policy/permitted_actions.json``, shipped in the image); without a valid policy only No-op is accepted.
 
 One worker thread applies requests in arrival order through ``RLController`` (which re-validates everything and
 holds the only adapter). Results, profile states and audit records are durable (``SqliteControllerStore``, F-10).
@@ -35,9 +40,11 @@ from typing import Dict, Optional
 from urllib.parse import parse_qs, urlsplit
 
 from .adapter import UnverifiedCowrieAdapter
+from . import actions_v2
 from .core import CONTROLLER_VERSION, RLController
+from .policy import DEFAULT_POLICY_PATH, ENV_POLICY_PATH, RISK_LEVELS, load_policy
 from .cowrie_http_adapter import CowrieHttpAdapter
-from .profiles import PROFILE_TO_ACTION
+from .profiles import PROFILE_BINDING_VERSION_V2, PROFILE_TO_ACTION
 from .session_status import HttpSessionStatus, SQLiteSessionStatus
 from .store import SqliteControllerStore, default_store_path
 
@@ -102,11 +109,25 @@ class ControllerService:
         return None
 
     def health(self) -> dict:
-        supported = sorted(self.controller.supported_profiles)
-        return {"status": "ok", "service_version": SERVICE_VERSION, "controller_version": CONTROLLER_VERSION,
-                "adapter": self.controller.describe()["adapter"], "supported_profiles": supported,
-                "supported_action_ids": sorted({0} | {PROFILE_TO_ACTION[p] for p in supported}),
-                "queued": self._queue.qsize(), "durable_store": self.store is not None}
+        """Versions, adapter and bindings; for the v2 controller also the policy and the masks the agent uses, so it
+        can select from exactly the set the controller will accept (D-224; the controller still re-validates)."""
+        ctrl = self.controller
+        supported = sorted(ctrl.supported_profiles)
+        bound = sorted({0} | {PROFILE_TO_ACTION[p] for p in supported})
+        d = {"status": "ok", "service_version": SERVICE_VERSION,
+             "controller_version": getattr(ctrl, "controller_version", CONTROLLER_VERSION),
+             "adapter": ctrl.describe()["adapter"], "supported_profiles": supported, "supported_action_ids": bound,
+             "queued": self._queue.qsize(), "durable_store": self.store is not None}
+        if getattr(ctrl, "v2", False):
+            policy = ctrl.policy
+            d.update({"registry_version": actions_v2.REGISTRY_VERSION,
+                      "binding_version": PROFILE_BINDING_VERSION_V2, "bound_action_ids": bound,
+                      "bindings": [b.to_dict() for b in ctrl.allowlist], "policy": policy.describe(),
+                      "mask": {level: sorted(set(bound) & policy.permitted_for(level)) for level in RISK_LEVELS},
+                      "mask_when_risk_unknown": sorted(set(bound) & policy.permitted_all_levels),
+                      "switch_limit": policy.switch_limit.to_dict() if policy.switch_limit else None,
+                      "delay_budget_ms": policy.delay_budget_ms})
+        return d
 
 
 def make_handler(svc: ControllerService):
@@ -182,7 +203,14 @@ def build_from_env(env=None) -> ControllerService:
     else:
         status = SQLiteSessionStatus(env.get("DATABASE_PATH", "data/app/db/platform.sqlite3"))
     store = SqliteControllerStore(default_store_path(env))
-    controller = RLController(adapter, session_status=status, audit=store, store=store)
+    # Phase 13 v2 (D-217, D-224): the cdp-actions-v2 registry and the permitted-action policy. No policy file, an
+    # unreadable one or an invalid one means No-op only (controller.policy.load_policy never invents a default).
+    policy = load_policy(env.get(ENV_POLICY_PATH) or DEFAULT_POLICY_PATH)
+    if not policy.valid:
+        log.error("permitted-action policy unusable (%s): every profile action is rejected as not_permitted",
+                  policy.reason)
+    controller = RLController(adapter, session_status=status, audit=store, store=store,
+                              registry=actions_v2.REGISTRY, policy=policy)
     token = env.get("CONTROLLER_API_TOKEN") or None
     required = env.get("CONTROLLER_API_ALLOW_NO_TOKEN", "").strip().lower() not in ("1", "true", "yes")
     if required and not token:

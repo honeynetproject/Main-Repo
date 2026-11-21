@@ -1,0 +1,346 @@
+{
+ "comment": "D-234/D-238: synthetic content only; regenerate with scripts/phase13v2/content_manifest.py build",
+ "sets": {
+  "breadcrumbs": {
+   "files": {
+    "breadcrumbs/bash_history": "58eaf62c7f336181ee69270c9abece8b27d0342d3640628eb92869d9a6400ea9",
+    "breadcrumbs/hosts_append": "3de66a619b0b6e8a0edaa06e93ebb9b602ab1e0fc1af4919573e26adfdb4d385",
+    "breadcrumbs/known_hosts": "ddf878bb2086c63607e4ebb0b1ce511f8854a0672e6da715d3b8a1e96eec75f1",
+    "breadcrumbs/ssh_config": "b0309865304009f787bbe584c4bf5687b21dbd550918fb48f4dfa3cda52fb010"
+   },
+   "items": [
+    {
+     "age_days": 0,
+     "append": true,
+     "file": "breadcrumbs/hosts_append",
+     "gid": 0,
+     "id": "B-HOSTS",
+     "mode": "0644",
+     "path": "/etc/hosts",
+     "uid": 0
+    },
+    {
+     "age_days": 33,
+     "append": false,
+     "file": "breadcrumbs/known_hosts",
+     "gid": 0,
+     "id": "B-KNOWN",
+     "mode": "0644",
+     "path": "/root/.ssh/known_hosts",
+     "uid": 0
+    },
+    {
+     "age_days": 120,
+     "append": false,
+     "file": "breadcrumbs/ssh_config",
+     "gid": 0,
+     "id": "B-SSHCFG",
+     "mode": "0600",
+     "path": "/root/.ssh/config",
+     "uid": 0
+    },
+    {
+     "age_days": 1,
+     "append": false,
+     "file": "breadcrumbs/bash_history",
+     "gid": 0,
+     "id": "B-HIST",
+     "mode": "0600",
+     "path": "/root/.bash_history",
+     "uid": 0
+    }
+   ],
+   "lures": [
+    {
+     "id": "L-DB01",
+     "ip": "192.0.2.21",
+     "names": [
+      "db-prod-01.corp.internal",
+      "db-prod-01"
+     ]
+    },
+    {
+     "id": "L-NAS",
+     "ip": "192.0.2.35",
+     "names": [
+      "backup-nas.corp.internal",
+      "backup-nas"
+     ]
+    },
+    {
+     "id": "L-GIT",
+     "ip": "192.0.2.40",
+     "names": [
+      "git.corp.internal"
+     ]
+    },
+    {
+     "id": "L-JUMP",
+     "ip": "198.51.100.10",
+     "names": [
+      "jump01.corp.internal",
+      "jump01"
+     ]
+    },
+    {
+     "id": "L-MON",
+     "ip": "198.51.100.25",
+     "names": [
+      "monitor.corp.internal",
+      "monitor"
+     ]
+    }
+   ],
+   "version": "cdp-breadcrumbs-v1"
+  },
+  "decoys": {
+   "files": {
+    "decoys/app_config.yml": "14aa143fea3218db069d6dd2758c5d055a1e8d1b86bb038deb7e07270e4262e5",
+    "decoys/aws_credentials": "858ac0951f5e6c2944052374aa4608f73b535728b7e89d8678d81e44d70b018f",
+    "decoys/db_dump.sql": "791795f5638cca0ec2f12ab4bdfb887ae2702fab6ad1cdd12d386efdbbdbdccb",
+    "decoys/env": "afff33171bea12b5139399ad38045b93dd575f0a39b8e878061570868c1b3187",
+    "decoys/git_credentials": "ad2b4c5bfd210194b04496ffdd7415538d857e77ba4e1c6aa74ae3f7daec45ac",
+    "decoys/id_rsa": "8bd7c4bf51d5e0e83f95bd334dc86b089c01626b9e58baa3a8c247d18a90956d",
+    "decoys/id_rsa.pub": "e079644769a7d6ab18df92cbe2206738b096715730d4a6472e5474630a2ba2f5",
+    "decoys/my.cnf": "033703459ce9af25be27d425f38da9d1396023fbebe7a195fcacb3e3b04d4673",
+    "decoys/passwords.txt": "259bb7b6869c2004ae41c02cb5aa87b2b827399597a704783c65cb62f854ae98",
+    "decoys/pgpass": "ef9d60b3bc0e73baae052e8acea438cb9e93b9d861e93f04d04c5b2e332df72c"
+   },
+   "items": [
+    {
+     "age_days": 143,
+     "file": "decoys/aws_credentials",
+     "gid": 0,
+     "id": "D-AWS",
+     "mode": "0600",
+     "path": "/root/.aws/credentials",
+     "uid": 0
+    },
+    {
+     "age_days": 388,
+     "file": "decoys/id_rsa",
+     "gid": 0,
+     "id": "D-SSHKEY",
+     "mode": "0600",
+     "path": "/root/.ssh/id_rsa",
+     "uid": 0
+    },
+    {
+     "age_days": 388,
+     "file": "decoys/id_rsa.pub",
+     "gid": 0,
+     "id": "D-SSHPUB",
+     "mode": "0644",
+     "path": "/root/.ssh/id_rsa.pub",
+     "uid": 0
+    },
+    {
+     "age_days": 2,
+     "file": "decoys/db_dump.sql",
+     "gid": 0,
+     "id": "D-DBDUMP",
+     "mode": "0640",
+     "path": "/var/backups/db_dump.sql",
+     "uid": 0
+    },
+    {
+     "age_days": 61,
+     "file": "decoys/passwords.txt",
+     "gid": 1000,
+     "id": "D-PASSWD",
+     "mode": "0600",
+     "path": "/home/phil/passwords.txt",
+     "uid": 1000
+    },
+    {
+     "age_days": 97,
+     "file": "decoys/app_config.yml",
+     "gid": 0,
+     "id": "D-APPCFG",
+     "mode": "0640",
+     "path": "/etc/app/config.yml",
+     "uid": 0
+    },
+    {
+     "age_days": 210,
+     "file": "decoys/my.cnf",
+     "gid": 0,
+     "id": "D-MYCNF",
+     "mode": "0600",
+     "path": "/root/.my.cnf",
+     "uid": 0
+    },
+    {
+     "age_days": 175,
+     "file": "decoys/pgpass",
+     "gid": 0,
+     "id": "D-PGPASS",
+     "mode": "0600",
+     "path": "/root/.pgpass",
+     "uid": 0
+    },
+    {
+     "age_days": 52,
+     "file": "decoys/git_credentials",
+     "gid": 0,
+     "id": "D-GITCRED",
+     "mode": "0600",
+     "path": "/root/.git-credentials",
+     "uid": 0
+    },
+    {
+     "age_days": 97,
+     "file": "decoys/env",
+     "gid": 0,
+     "id": "D-ENV",
+     "mode": "0640",
+     "path": "/opt/app/.env",
+     "uid": 0
+    }
+   ],
+   "version": "cdp-decoys-v1"
+  },
+  "placeholders": {
+   "files": {
+    "placeholders/elf.bin": "4a56a334c45fe3ce60dcc594b93e853e332559a497ed6645453c62d2b0ceefdc",
+    "placeholders/php.txt": "285bbc294492d1f22a35b18b4af2cbd4769939991fae31328c5f4e0bf70b68fb",
+    "placeholders/pl.txt": "6e8a8cf2a263ac9a4a2a56b17dbc8db8f4ca6bd85e14a0f199c29a597ee1b7c3",
+    "placeholders/py.txt": "7dee6a746d3ffc0b9797848325904c9ee2c14df7c47ee1efae3148f6235c19a2",
+    "placeholders/sh.txt": "506f7abd49cbb50510d18d5d19fd7d6bd7320d4e33849f99a4bff0a2b81522af",
+    "placeholders/text.txt": "16fd80dc3200ef2dd89727d9c75b040837af7b9dd12c31b716a7143043233b9c",
+    "placeholders/tgz.bin": "d137d6635d6ea2bf465dc91d8fa8bd0c7d2816a3799f9e20163a19087416c546",
+    "placeholders/zip.bin": "793cda54204a9001f9e7af02068c34ca67f5eefdd3a43a3c40d1bf0edc1701ce"
+   },
+   "kinds": {
+    "elf": "placeholders/elf.bin",
+    "php": "placeholders/php.txt",
+    "pl": "placeholders/pl.txt",
+    "py": "placeholders/py.txt",
+    "sh": "placeholders/sh.txt",
+    "text": "placeholders/text.txt",
+    "tgz": "placeholders/tgz.bin",
+    "zip": "placeholders/zip.bin"
+   },
+   "version": "cdp-placeholders-v1"
+  },
+  "templates_e": {
+   "files": {
+    "templates_e/arp_a.txt": "6c839d8f2984c3552272f7915457dddeb5cf565c4b9fd336c9e7e2e97fc91df9",
+    "templates_e/ifconfig.txt": "8485753a9c810aac4f0e68e58dcc12f78bcef44ed910ae9830edb7d12116c338",
+    "templates_e/ip_addr.txt": "3c7631054ae66d2faf961e31f85184f7505978c8c644d1af71697c585ea48087",
+    "templates_e/ip_neigh.txt": "556382d56e4cfc900677b85322656243113c80a3de8c04d1747df9f21a1d7746",
+    "templates_e/ip_route.txt": "96fc32a4d286c1363f0d2405fe0bdcaf5efb78d5a6b845a69f8ab360dbe0b8b5",
+    "templates_e/netstat_an.txt": "da96a647eafeaaf894b8eba2684d2a00c2d2c82dae6ef19f9c1c6607664d0fa9",
+    "templates_e/ss_an.txt": "d7e412fae32899795b552ad2490008d9e926f8936da37c4d7679a3c5b232fddc"
+   },
+   "templates": {
+    "e_arp_a": "templates_e/arp_a.txt",
+    "e_ifconfig": "templates_e/ifconfig.txt",
+    "e_ip_addr": "templates_e/ip_addr.txt",
+    "e_ip_neigh": "templates_e/ip_neigh.txt",
+    "e_ip_route": "templates_e/ip_route.txt",
+    "e_netstat_an": "templates_e/netstat_an.txt",
+    "e_ss_an": "templates_e/ss_an.txt"
+   },
+   "version": "cdp-e-templates-v1"
+  },
+  "templates_g": {
+   "exact": {
+    "docker": {
+     "image ls": "g_docker_images",
+     "images": "g_docker_images",
+     "ps": "g_docker_ps",
+     "ps --all": "g_docker_ps_a",
+     "ps -a": "g_docker_ps_a"
+    }
+   },
+   "files": {
+    "templates_g/crontab_l.txt": "5ecd658e4b565700aa74acf532ca11bc9d0b2fd111d5340e466ceff30aef3c0f",
+    "templates_g/df.txt": "340a3265bf14a1f14a2ec1f90bff2c7f6deb6528f57a9bf70cf9dc4828e3d7c9",
+    "templates_g/df_h.txt": "be2670b3d45e352ddd134e76f6d2214e80b6da3187eadaedc4bdc97bc6dd9443",
+    "templates_g/dmesg.txt": "503a9c074652c171d2c118e4ed6a034a90bc6ab41e2adc4f939b0f48dd2bf591",
+    "templates_g/docker_images.txt": "835fe150bc9c7cf733165ee2a826e1ad493db4b68e4102cf087c080f4571ff35",
+    "templates_g/docker_ps.txt": "0dc3ec8372ccb513c44d3607ea7ec5a9266b59ab6fe55d5a2bc98d9f92cf5c78",
+    "templates_g/docker_ps_a.txt": "b4ee3227ca858dcf38223940dd2c6ecc05f5ee53d8a449da5d4b7ca238736f17",
+    "templates_g/last.txt": "b71a53c9ba619cf92f4914b669ec50a831813c60d246d70115cf3d77dc468d78",
+    "templates_g/mount.txt": "10747662e567c99e7ae056277da8a64f8d3900adab616b1ea84f98110e000e5b",
+    "templates_g/netstat_all.txt": "77958de1bfd2d091f9f27ffab890116bc07b4168b175b0b8b95f1d7a69445907",
+    "templates_g/netstat_all_p.txt": "f0c3b77576d3f9b1fb1f04c3eaebfa410a6f83497c8280b4a6d8a18f0fcd0341",
+    "templates_g/netstat_listen.txt": "1864f226cddd313105db9035825cbb670e79d1a939f68960827368967f80aef2",
+    "templates_g/netstat_listen_p.txt": "de181782f73a48e06053d75782f2459362c36ed170bf159293608da2d23e142c",
+    "templates_g/ps_aux.txt": "dcd22f906389025155919f6235ff4324fdd9abbb86273bdf9f767dbc4052eca4",
+    "templates_g/ps_ef.txt": "c9d181ebf4a52716f86e2c728b7dc363d030b37be1fd62e699a9d8db8e5af5c4",
+    "templates_g/ss_all.txt": "bf469c5874d00b606aa6ec292c3a9c983fb81de7c843b224f8a1f4e59a1dfee6",
+    "templates_g/ss_all_p.txt": "026e1daf8c3e937533ac7de985d23a26e5633529f50e7f46e7e308574083d2fd",
+    "templates_g/ss_listen.txt": "47dbf1f67805391c3361ab1dbbd3c8394dd1b310dcb5102dc095dc94457e05aa",
+    "templates_g/ss_listen_p.txt": "3f4d210b934386324896b874bd6d2529b9b82926b5b98db4906add2cf115a3cb",
+    "templates_g/systemctl_active.txt": "45df5ad5e0ecfa54d3226343e0e6857337494ba6e32f189d1174070665d8c659",
+    "templates_g/systemctl_inactive.txt": "cb6f82a52d11c260ee6936511d22d5a7db55f8e7c5afe9f03ea847350ce860c5",
+    "templates_g/systemctl_list_units.txt": "6246912d87da0d8dff520710ab246ef5743becbacf24c1b9df7d2583066a8a3c",
+    "templates_g/systemctl_status_cron.txt": "5b431482c38271ed38e1e0db3eff968f62fbf3520bd3208339f71cb06a1355d0",
+    "templates_g/systemctl_status_docker.txt": "7ab433ef1174c8351097930423489a3faebfc44f609344ee506ba9112ae4470f",
+    "templates_g/systemctl_status_mariadb.txt": "214ae097522a09ac06b76df7353e4e9d7670dc95803214f8ac0aec18b0b7e3d7",
+    "templates_g/systemctl_status_nginx.txt": "5f4bb156035a5c94299508553521a06cda5b5e0b6459543fe66e5178b7d6500f",
+    "templates_g/systemctl_status_redis.txt": "b52713f578e48e435e03ff70072eb8b3b1ce3c88127c1d53ba3f2cc9a9df561f",
+    "templates_g/systemctl_status_rsyslog.txt": "deca5d9ae3e45b417eb1959b1552652e66f458f229637729651d0a6bc765c452",
+    "templates_g/systemctl_status_ssh.txt": "6a6509f0e185f94286f1a288b4212dc1198dc393ec1b9de44abf4aadfa8049d8",
+    "templates_g/systemctl_unknown.txt": "b83c28423a7f8d1541d2d5774d23944541fecff2f4e9898960b4bec6aa4f49f5",
+    "templates_g/top_batch.txt": "1b03ffaf4fdd852ac68d1c852a2cc9637f5c9ed00cd8950ec04892035f472ad8",
+    "templates_g/uptime.txt": "74349e7d31f209c3ccc2d8ac90ad65f215427d46aa259029a9e25e1b5e226c43",
+    "templates_g/w.txt": "a198700556f382252e762024871fc63fa040af09719bd8aa302469da8b336d78"
+   },
+   "services": {
+    "cron": "cron",
+    "crond": "cron",
+    "docker": "docker",
+    "dockerd": "docker",
+    "mariadb": "mariadb",
+    "mysql": "mariadb",
+    "mysqld": "mariadb",
+    "nginx": "nginx",
+    "redis": "redis",
+    "redis-server": "redis",
+    "rsyslog": "rsyslog",
+    "ssh": "ssh",
+    "sshd": "ssh"
+   },
+   "templates": {
+    "g_crontab_l": "templates_g/crontab_l.txt",
+    "g_df": "templates_g/df.txt",
+    "g_df_h": "templates_g/df_h.txt",
+    "g_dmesg": "templates_g/dmesg.txt",
+    "g_docker_images": "templates_g/docker_images.txt",
+    "g_docker_ps": "templates_g/docker_ps.txt",
+    "g_docker_ps_a": "templates_g/docker_ps_a.txt",
+    "g_last": "templates_g/last.txt",
+    "g_mount": "templates_g/mount.txt",
+    "g_netstat_all": "templates_g/netstat_all.txt",
+    "g_netstat_all_p": "templates_g/netstat_all_p.txt",
+    "g_netstat_listen": "templates_g/netstat_listen.txt",
+    "g_netstat_listen_p": "templates_g/netstat_listen_p.txt",
+    "g_ps_aux": "templates_g/ps_aux.txt",
+    "g_ps_ef": "templates_g/ps_ef.txt",
+    "g_ss_all": "templates_g/ss_all.txt",
+    "g_ss_all_p": "templates_g/ss_all_p.txt",
+    "g_ss_listen": "templates_g/ss_listen.txt",
+    "g_ss_listen_p": "templates_g/ss_listen_p.txt",
+    "g_systemctl_active": "templates_g/systemctl_active.txt",
+    "g_systemctl_inactive": "templates_g/systemctl_inactive.txt",
+    "g_systemctl_list_units": "templates_g/systemctl_list_units.txt",
+    "g_systemctl_status_cron": "templates_g/systemctl_status_cron.txt",
+    "g_systemctl_status_docker": "templates_g/systemctl_status_docker.txt",
+    "g_systemctl_status_mariadb": "templates_g/systemctl_status_mariadb.txt",
+    "g_systemctl_status_nginx": "templates_g/systemctl_status_nginx.txt",
+    "g_systemctl_status_redis": "templates_g/systemctl_status_redis.txt",
+    "g_systemctl_status_rsyslog": "templates_g/systemctl_status_rsyslog.txt",
+    "g_systemctl_status_ssh": "templates_g/systemctl_status_ssh.txt",
+    "g_systemctl_unknown": "templates_g/systemctl_unknown.txt",
+    "g_top_batch": "templates_g/top_batch.txt",
+    "g_uptime": "templates_g/uptime.txt",
+    "g_w": "templates_g/w.txt"
+   },
+   "version": "cdp-g-templates-v2"
+  }
+ },
+ "version": "cdp-deception-content-v1"
+}

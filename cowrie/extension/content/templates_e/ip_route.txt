@@ -1,0 +1,4 @@
+default via {{host_net}}.1 dev eth0 onlink
+{{host_net}}.0/24 dev eth0 proto kernel scope link src {{host_ip}}
+192.0.2.0/24 dev eth1 proto kernel scope link src 192.0.2.130
+198.51.100.0/24 via 192.0.2.1 dev eth1

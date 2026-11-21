@@ -1,15 +1,16 @@
-"""Pure logic of the CDP Cowrie control extension ``cdp-cowrie-ext-v2`` (D-129, D-130, D-134, D-171).
+"""Pure control logic of the CDP Cowrie extension ``cdp-cowrie-ext-v3`` (D-129, D-134, D-171, D-217 to D-220, D-233).
 
-This module has no Twisted and no Cowrie import, so the repository tests run it in the plain
-venvs, and the image copies it next to the plugin as ``cowrie.output.cdpcontrol_core``. It holds:
+No Twisted and no Cowrie import: the repository tests run it in the plain venvs, and the image copies it next to
+the plugin as ``cowrie.output.cdpcontrol_core``. It holds:
 
-- the pinned facts a running Cowrie must match before the hook is installed (the SHA-256 of
-  ``HoneyPotBaseProtocol.getCommand`` at tag v3.1.5 and the 15-name egress deny set);
-- the per-session profile registry (liveness-based expiry, no TTL; D-130, design v3 section 2.4);
-- profile resolution for ``SAFE_BASELINE`` and ``PROFILE_G``, with the fail-closed rule that a
-  resolution error can never let a suppressed egress command run;
-- request validation, token comparison and the global unauthenticated-failure limiter (D-134);
-- the static ``/health`` metadata, including the running Cowrie's version string.
+- the pinned facts a running Cowrie must match (``PINS``: source hashes of every Cowrie internal the modules use,
+  plus the 15-name egress deny set) and which module needs which pin (``MODULE_PINS``);
+- module health: a module is *applicable* when the hook is installed, its pins match and its content verified; it is
+  *verified* when it is also listed as lab-verified (``lab_verified_modules``, D-233). The extension applies
+  applicable profiles (so the owner's lab tool can exercise them); the controller binds only verified ones;
+- the per-session registry: the profile plus the module state of ``cdpdeception_core.DeceptionState``, the command
+  count from ``cowrie.command.input`` events and the time of the last profile change (switch limit, D-224, D-239);
+- request validation, token comparison and the unauthenticated-failure limiter (D-134), and the static health facts.
 
 Python 3.9+ (the image runs Python 3.13). Standard library only.
 """
@@ -21,40 +22,85 @@ import hmac
 import importlib
 import json
 import os
+import random
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
-from typing import Callable, Dict, FrozenSet, List, Mapping, Optional, Tuple
+from typing import Callable, Dict, FrozenSet, Iterable, List, Mapping, Optional, Tuple
 
-EXTENSION_VERSION = "cdp-cowrie-ext-v2"        # v2 (D-171): SAFE_BASELINE also denies by resolved command class
-TEMPLATE_SET_VERSION = "cdp-g-templates-v1"
+try:
+    from . import cdpdeception_core as dc
+except ImportError:  # imported as a top-level module in the repository tests
+    import cdpdeception_core as dc  # type: ignore[no-redef]
+
+EXTENSION_VERSION = "cdp-cowrie-ext-v3"
+EVENTS_VERSION = dc.EVENTS_VERSION
+CATALOGUE_VERSION = dc.CATALOGUE_VERSION
 BASE_IMAGE_DIGEST = "sha256:797d45ca8823d313bec0994232b982f3b99412d4e68e234608d6c1f78d32e3fe"   # D-060/D-129
 COWRIE_VERSION_PINNED = "3.1.5"
-# SHA-256 of the source of HoneyPotBaseProtocol.getCommand at tag v3.1.5, computed by
-# function_source_sha256() (AST segment of the function, decorators included). D-129.
+# SHA-256 of the source of HoneyPotBaseProtocol.getCommand at tag v3.1.5 (AST segment, decorators included). D-129.
 PINNED_GETCOMMAND_SHA256 = "65b935bac63e94e05be01894d5fbef89c43d77de0992f7c47499e0ad3fd1c1d1"
 
-# The registry profiles and the action -> profile mapping of ai_core/rl/actions.py (D-103). Restated
-# here because the image cannot import ai_core; tests/unit/test_cowrie_extension_core.py asserts equality.
-PROFILES: Tuple[str, ...] = ("SAFE_BASELINE", "PROFILE_A", "PROFILE_B", "PROFILE_C", "PROFILE_D", "PROFILE_E",
-                             "PROFILE_F", "PROFILE_G")
-ACTION_TO_PROFILE: Mapping[int, str] = MappingProxyType({i + 1: p for i, p in enumerate(PROFILES)})
-SUPPORTED_PROFILES: FrozenSet[str] = frozenset({"SAFE_BASELINE", "PROFILE_A", "PROFILE_G"})       # D-130
-STOCK_PROFILE = "PROFILE_A"
+PROFILES: Tuple[str, ...] = dc.PROFILES
+ACTION_TO_PROFILE: Mapping[int, str] = dc.ACTION_TO_PROFILE
+STOCK_PROFILE = dc.STOCK_PROFILE
+MODULES: Tuple[str, ...] = dc.MODULES
+PROFILE_MODULES = dc.PROFILE_MODULES
 
-# The five Cowrie 3.1.5 command modules that open real network connections (design v3 section 6.2).
-EGRESS_MODULES: FrozenSet[str] = frozenset({"cowrie.commands.wget", "cowrie.commands.curl", "cowrie.commands.tftp",
-                                            "cowrie.commands.ftpget", "cowrie.commands.nc"})
+EGRESS_MODULES: FrozenSet[str] = dc.EGRESS_MODULES
+# Historical (extension v2, D-130): the six static Profile G names. v3 does not use it; it is kept only because the
+# frozen Phase 13A response model (ai_core/rl_training/mechanical.py) restates it and its test compares the two.
+PROFILE_G_TEMPLATES: Mapping[str, Tuple[str, ...]] = MappingProxyType({
+    "uptime": ("uptime", "/usr/bin/uptime"), "w": ("w", "/usr/bin/w"), "last": ("last", "/usr/bin/last"),
+    "dmesg": ("dmesg", "/bin/dmesg"), "lscpu": ("lscpu", "/usr/bin/lscpu"), "nproc": ("nproc", "/usr/bin/nproc")})
 PINNED_SAFE_BASELINE_DENY: FrozenSet[str] = frozenset({
     "wget", "/usr/bin/wget", "dget", "/usr/bin/dget", "curl", "/usr/bin/curl", "tftp", "/usr/bin/tftp",
     "ftpget", "/usr/bin/ftpget", "nc", "/bin/nc", "/usr/bin/nc", "netcat", "/bin/netcat"})
 
-# Profile G: template name -> the command names it answers (bare name and registered full path).
-PROFILE_G_TEMPLATES: Mapping[str, Tuple[str, ...]] = MappingProxyType({
-    "uptime": ("uptime", "/usr/bin/uptime"), "w": ("w", "/usr/bin/w"), "last": ("last", "/usr/bin/last"),
-    "dmesg": ("dmesg", "/bin/dmesg"), "lscpu": ("lscpu", "/usr/bin/lscpu"), "nproc": ("nproc", "/usr/bin/nproc")})
-MAX_TEMPLATE_BYTES = 65536
+# Pins (stage-0 audit, D-233): name -> (source file relative to the cowrie package, class, function or None for the
+# whole class, SHA-256 of the AST segment). Computed against the cowrie==3.1.5 wheel whose RECORD hashes all match
+# (docs/phases/evidence/phase13v2_mechanism_audit.json); re-checked at runtime against the running classes.
+PINS: Mapping[str, Tuple[str, str, Optional[str], str]] = MappingProxyType({
+    "HoneyPotBaseProtocol.getCommand": ("shell/protocol.py", "HoneyPotBaseProtocol", "getCommand",
+                                        PINNED_GETCOMMAND_SHA256),
+    "HoneyPotFilesystem.mkfile": ("shell/fs.py", "HoneyPotFilesystem", "mkfile", "85512e18ef2dff6865d09cb3c509df9e04369ed9e72a29758017625cbe677ad3"),
+    "HoneyPotFilesystem.mkdir": ("shell/fs.py", "HoneyPotFilesystem", "mkdir", "87a3406afae2dd25a2d3d988688377d8f11fd6cd33bea5ab14a80a0675541a9c"),
+    "HoneyPotFilesystem.getfile": ("shell/fs.py", "HoneyPotFilesystem", "getfile", "57a3d2b313e20b18d2017dfa6af9d917a1f7997f8ce99b6438dfccc32e2401e0"),
+    "HoneyPotFilesystem.file_contents": ("shell/fs.py", "HoneyPotFilesystem", "file_contents", "97a07a66e1ecf1e3c05ebe22553e72eecaebf014f6b84ab3a713652e1565bea8"),
+    "HoneyPotFilesystem._ensure_private_fs": ("shell/fs.py", "HoneyPotFilesystem", "_ensure_private_fs", "263c8d1b0f1c29613eb23be6a6cfe8b54adc127cef09e26294b105522fee5bdc"),
+    "EventLog.dispatch": ("core/events.py", "EventLog", "dispatch", "3e71c37bb52f7272386229ec4747b90a2ed1ac02938b2e5e2d773537943e3962"),
+    "HoneyPotCommand.start": ("shell/command.py", "HoneyPotCommand", "start", "68f95a633a66ab301bd4da2e759e39fd2b3907248444662ec9a58c8ea4aec1b6"),
+    "HoneyPotCommand.exit": ("shell/command.py", "HoneyPotCommand", "exit", "a2efbaa29a6d631b7d7f543775897532449e33ed3de7d34cd64546236a99aadb"),
+    "HoneyPotCommand.exec_command": ("shell/command.py", "HoneyPotCommand", "exec_command", "6679ff98e763e0a8ab524a5b7c860809ce66da51fd0ad60d49c0296a88abc0bb"),
+    "HoneyPotCommand.callLater": ("shell/command.py", "HoneyPotCommand", "callLater", "98d940d14566a0ccbec2710a690aab238e90b089f8d5fa1bcc93f1ab415f4a5d"),
+    "PipeProtocol._prepare_output_file": ("shell/pipe.py", "PipeProtocol", "_prepare_output_file", "04190082ab56c49c0c23d3f4bb055d59e0d1270480ca2580c6e4ac4eb3662336"),
+    "PipeProtocol._setup_redirections": ("shell/pipe.py", "PipeProtocol", "_setup_redirections", "873c8799a4e12b4d35a82ceae685c4930cf9ee92c64e4be6c4332cc5c21f3202"),
+    "HoneyPotShell.command_not_found_message": ("shell/honeypot.py", "HoneyPotShell", "command_not_found_message",
+                                                "856ae94ed7de02ccf83ac33ac5dc24018aeee36e3471a5e47414e67258fdb35d"),
+    "Command_ssh": ("commands/ssh.py", "Command_ssh", None, "11e6b81bcd84e443e88a6cbe2476a23bbc5553217568b5da883b67b33e61d69f"),
+    "Command_scp": ("commands/scp.py", "Command_scp", None, "91ac5a3e92b78b96d552683e2d0de054ec671145df28347098a3baa0d91ef1e7"),
+    "Command_tee.start": ("commands/tee.py", "Command_tee", "start", "a3d833c3ebe62d4b85668dededce2ca2709a348162ee3787cd455813374c793f"),
+    "Command_sh": ("commands/bash.py", "Command_sh", None, "8de27e1bc3dc3c460c842d3d30b2e247e19ef3f337caebb4041addf91ecaff63"),
+})
+GETCOMMAND_PIN = "HoneyPotBaseProtocol.getCommand"
+_FS = ("HoneyPotFilesystem.mkfile", "HoneyPotFilesystem.mkdir", "HoneyPotFilesystem.getfile",
+       "HoneyPotFilesystem.file_contents", "HoneyPotFilesystem._ensure_private_fs")
+_TEXT = ("HoneyPotCommand.exec_command", "HoneyPotShell.command_not_found_message")
+MODULE_PINS: Mapping[str, Tuple[str, ...]] = MappingProxyType({
+    dc.M_NET_DENY: (GETCOMMAND_PIN,),
+    dc.M_NET_OFFLINE: (GETCOMMAND_PIN, "EventLog.dispatch"),
+    dc.M_NET_SIMULATE: (GETCOMMAND_PIN, "EventLog.dispatch") + _FS,
+    dc.M_EXEC_SIMULATE: (GETCOMMAND_PIN, "EventLog.dispatch", "Command_sh"),
+    dc.M_PKG_SIMULATE: (GETCOMMAND_PIN, "EventLog.dispatch") + _TEXT,
+    dc.M_DELAY: (GETCOMMAND_PIN, "EventLog.dispatch", "HoneyPotCommand.start", "HoneyPotCommand.exit",
+                 "HoneyPotCommand.callLater"),
+    dc.M_DECOY: (GETCOMMAND_PIN, "EventLog.dispatch") + _FS,
+    dc.M_BREADCRUMB: (GETCOMMAND_PIN, "EventLog.dispatch", "Command_ssh", "Command_scp") + _FS + _TEXT,
+    dc.M_FRICTION: (GETCOMMAND_PIN, "EventLog.dispatch", "PipeProtocol._prepare_output_file",
+                    "PipeProtocol._setup_redirections", "Command_tee.start") + _TEXT,
+    dc.M_TEMPLATES: (GETCOMMAND_PIN, "EventLog.dispatch") + _TEXT,
+})
 
 REGISTRY_CAP = 10000
 ORPHAN_BOUND_S = 24 * 3600.0
@@ -72,22 +118,7 @@ CODE_NO_TRANSPORT = "no_transport_reference"
 CODE_FORBIDDEN = "forbidden_for_this_token"
 
 
-class _Deny:
-    """Sentinel: resolve to Cowrie's own "command not found"."""
-    __slots__ = ()
-
-    def __repr__(self) -> str:
-        return "DENY"
-
-
-DENY = _Deny()
-
-
 class ExtensionError(Exception):
-    pass
-
-
-class TemplateError(ExtensionError):
     pass
 
 
@@ -100,31 +131,32 @@ class RequestError(ExtensionError):
 
 # ---- pinned facts ---------------------------------------------------------------------------------
 
-def function_source_sha256(path, class_name: str, func_name: str) -> Optional[str]:
-    """SHA-256 of a method's source segment (AST lines, decorators included). None if absent."""
+def _segment_sha256(lines: List[str], node) -> str:
+    start = (node.decorator_list[0].lineno if getattr(node, "decorator_list", None) else node.lineno) - 1
+    return hashlib.sha256("".join(lines[start:node.end_lineno]).encode("utf-8")).hexdigest()
+
+
+def function_source_sha256(path, class_name: str, func_name: Optional[str]) -> Optional[str]:
+    """SHA-256 of a method's (or, with ``func_name=None``, a whole class's) source segment. None if absent."""
     src = Path(path).read_text(encoding="utf-8")
     lines = src.splitlines(keepends=True)
     for node in ast.walk(ast.parse(src)):
         if isinstance(node, ast.ClassDef) and node.name == class_name:
+            if func_name is None:
+                return _segment_sha256(lines, node)
             for fn in node.body:
                 if isinstance(fn, ast.FunctionDef) and fn.name == func_name:
-                    start = (fn.decorator_list[0].lineno if fn.decorator_list else fn.lineno) - 1
-                    segment = "".join(lines[start:fn.end_lineno])
-                    return hashlib.sha256(segment.encode("utf-8")).hexdigest()
+                    return _segment_sha256(lines, fn)
     return None
 
 
 def compute_deny_set(command_table: Mapping[str, object]) -> FrozenSet[str]:
     """Every registered name whose command class comes from an egress module."""
-    out = set()
-    for name, cls in command_table.items():
-        if getattr(cls, "__module__", None) in EGRESS_MODULES:
-            out.add(name)
-    return frozenset(out)
+    return frozenset(name for name, cls in command_table.items() if getattr(cls, "__module__", None) in EGRESS_MODULES)
 
 
 def is_egress_command(resolved) -> bool:
-    """True when a resolved Cowrie command class comes from one of the egress modules (F-15)."""
+    """True when a resolved Cowrie command class comes from one of the egress modules (F-15, D-218)."""
     try:
         return getattr(resolved, "__module__", None) in EGRESS_MODULES
     except Exception:  # noqa: BLE001 - an unreadable object is treated as egress (fail closed)
@@ -136,12 +168,72 @@ def deny_set_matches(command_table: Mapping[str, object]) -> Tuple[bool, FrozenS
     return computed == PINNED_SAFE_BASELINE_DENY, computed
 
 
+@dataclass(frozen=True)
+class PinResult:
+    name: str
+    expected: str
+    actual: Optional[str]
+
+    @property
+    def ok(self) -> bool:
+        return self.actual is not None and self.actual == self.expected
+
+    def to_dict(self) -> dict:
+        return {"expected": self.expected, "actual": self.actual, "ok": self.ok}
+
+
+@dataclass(frozen=True)
+class ModuleHealth:
+    module: str
+    pin_ok: bool
+    content_ok: bool
+    applicable: bool          # the extension may apply profiles that use it
+    verified: bool            # also lab-verified (D-233): the controller may bind it
+    content_sha256: Optional[str]
+
+    def to_dict(self) -> dict:
+        return {"pin_ok": self.pin_ok, "content_ok": self.content_ok, "applicable": self.applicable,
+                "verified": self.verified, "content_sha256": self.content_sha256}
+
+
+def module_content_sha256(content, module: str) -> Optional[str]:
+    sets = dc.SET_MODULES.get(module, ())
+    if not sets or content is None:
+        return None
+    digests = [content.set_sha256(s) or "" for s in sets]
+    return hashlib.sha256("|".join(digests).encode("ascii")).hexdigest()
+
+
+def module_health(pins: Mapping[str, PinResult], content, *, hook_installed: bool,
+                  lab_verified: Iterable[str]) -> Dict[str, ModuleHealth]:
+    verified_set = frozenset(lab_verified)
+    out = {}
+    for module in MODULES:
+        pin_ok = all(name in pins and pins[name].ok for name in MODULE_PINS[module])
+        content_ok = dc.module_content_ok(content, module)
+        applicable = bool(hook_installed and pin_ok and content_ok)
+        out[module] = ModuleHealth(module, pin_ok, content_ok, applicable, applicable and module in verified_set,
+                                   module_content_sha256(content, module))
+    return out
+
+
+def profiles_where(health: Mapping[str, ModuleHealth], attr: str) -> FrozenSet[str]:
+    """Profiles all of whose modules have ``attr`` (``applicable`` or ``verified``) set."""
+    return frozenset(p for p, mods in PROFILE_MODULES.items() if all(getattr(health[m], attr) for m in mods))
+
+
+def parse_module_list(text) -> FrozenSet[str]:
+    """``lab_verified_modules`` from the configuration: names separated by spaces or commas; unknown names ignored."""
+    if not isinstance(text, str):
+        return frozenset()
+    return frozenset(w for w in re.split(r"[\s,]+", text.strip()) if w in MODULES)
+
+
 # ---- health metadata ------------------------------------------------------------------------------
 
-# A plausible version string: PEP 440 characters, short, matched in full (no trailing newline).
 VERSION_RE = re.compile(r"[0-9A-Za-z][0-9A-Za-z.+!_-]{0,63}")
-HEALTH_INFO_KEYS = ("extension_version", "template_set", "extension_commit", "base_image_digest", "cowrie_version",
-                    "started_at", "pinned_getcommand_sha256")
+HEALTH_INFO_KEYS = ("extension_version", "events_version", "catalogue_version", "content_version", "extension_commit",
+                    "base_image_digest", "cowrie_version", "started_at", "pinned_getcommand_sha256")
 
 
 def _version_text(value) -> Optional[str]:
@@ -151,16 +243,8 @@ def _version_text(value) -> Optional[str]:
 def cowrie_version(import_module: Callable[[str], object] = importlib.import_module) -> Optional[str]:
     """The running Cowrie's version string, or None when no plausible string can be read.
 
-    Cowrie 3.1.5 generates ``src/cowrie/_version.py`` at build time (setuptools-scm ``version_file``),
-    which sets ``__version__ = version = '3.1.5'``. Its package ``__init__`` then binds
-    ``cowrie.__version__`` to that *module*, not to the string (``import cowrie._version as
-    cowrie_version; __version__ = cowrie_version``). So the string is read from
-    ``cowrie._version.__version__``. The package attribute is used only if it is itself a version
-    string, as it would be in a Cowrie that binds the string. A module, tuple, number, empty or
-    implausible string, or an import error gives None: nothing but a short string or None can reach
-    ``/health``. The plugin lives inside the ``cowrie`` package, so the package is already imported
-    when this runs.
-    """
+    Cowrie 3.1.5 binds ``cowrie.__version__`` to the generated ``cowrie._version`` *module*, so the string is read
+    from ``cowrie._version.__version__``; the package attribute is used only when it is itself a version string."""
     for name in ("cowrie._version", "cowrie"):
         try:
             value = getattr(import_module(name), "__version__", None)
@@ -174,54 +258,19 @@ def cowrie_version(import_module: Callable[[str], object] = importlib.import_mod
 
 def health_info(*, started_at: str, environ: Optional[Mapping[str, str]] = None,
                 import_module: Callable[[str], object] = importlib.import_module) -> Dict[str, Optional[str]]:
-    """The static part of the ``/health`` response, built once by the plugin's ``start()``.
-
-    Every value is a string or None (``HEALTH_INFO_KEYS``)."""
+    """The static part of the ``/health`` response (strings or None only)."""
     env = os.environ if environ is None else environ
-    return {"extension_version": EXTENSION_VERSION, "template_set": TEMPLATE_SET_VERSION,
+    return {"extension_version": EXTENSION_VERSION, "events_version": EVENTS_VERSION,
+            "catalogue_version": CATALOGUE_VERSION, "content_version": dc.CONTENT_VERSION,
             "extension_commit": env.get("CDP_EXTENSION_COMMIT"),
             "base_image_digest": env.get("CDP_BASE_IMAGE_DIGEST", BASE_IMAGE_DIGEST),
             "cowrie_version": cowrie_version(import_module), "started_at": started_at,
             "pinned_getcommand_sha256": PINNED_GETCOMMAND_SHA256}
 
 
-# ---- templates ------------------------------------------------------------------------------------
-
-def _check_template(name: str, data: bytes) -> bytes:
-    if not data or len(data) > MAX_TEMPLATE_BYTES:
-        raise TemplateError(f"template {name}: empty or larger than {MAX_TEMPLATE_BYTES} bytes")
-    if not data.endswith(b"\n"):
-        raise TemplateError(f"template {name}: must end with a newline")
-    try:
-        text = data.decode("ascii")
-    except UnicodeDecodeError:
-        raise TemplateError(f"template {name}: must be ASCII") from None
-    if any((ord(c) < 32 and c not in "\n\t") or ord(c) == 127 for c in text):
-        raise TemplateError(f"template {name}: control characters are not allowed")
-    return data
-
-
-def load_templates(directory) -> Mapping[str, bytes]:
-    """Exactly the six Profile G templates, validated. Raises TemplateError otherwise."""
-    directory = Path(directory)
-    out: Dict[str, bytes] = {}
-    for name in PROFILE_G_TEMPLATES:
-        path = directory / f"{name}.txt"
-        if not path.is_file():
-            raise TemplateError(f"missing template {path.name}")
-        out[name] = _check_template(name, path.read_bytes())
-    extra = sorted(p.name for p in directory.glob("*.txt") if p.stem not in PROFILE_G_TEMPLATES)
-    if extra:
-        raise TemplateError(f"unexpected template files: {extra}")
-    return MappingProxyType(out)
-
-
-def template_hashes(templates: Mapping[str, bytes]) -> Dict[str, str]:
-    return {name: hashlib.sha256(templates[name]).hexdigest() for name in sorted(templates)}
-
-
-_G_LOOKUP: Mapping[str, str] = MappingProxyType({alias: name for name, aliases in PROFILE_G_TEMPLATES.items()
-                                                 for alias in aliases})
+def delay_bounds() -> dict:
+    return {"min_ms": dc.DELAY_MIN_MS, "max_ms": dc.DELAY_MAX_MS, "cap_ms": dc.DELAY_CAP_MS,
+            "budget_ms": dc.DELAY_BUDGET_MS}
 
 
 # ---- registry -------------------------------------------------------------------------------------
@@ -254,23 +303,36 @@ class ApplyResult:
     previous_profile: Optional[str]
     previous_source: Optional[str]
     active_profile: Optional[str]
+    changed: bool = False
+
+
+@dataclass
+class _Live:
+    connected_at: float
+    state: dc.DeceptionState
+    command_count: int = 0
+    changed_at: Optional[float] = None          # monotonic time of the last profile change
+    changed_at_count: Optional[int] = None      # command count at the last profile change
+    previous_profile: Optional[str] = None      # profile before the last change
 
 
 class Registry:
-    """Per-session profiles keyed by Cowrie's ``transportId``. Single-threaded (reactor thread)."""
+    """Per-session profiles and module state keyed by Cowrie's ``transportId``. Single-threaded (reactor thread)."""
 
     def __init__(self, *, instance_id: str, clock: Callable[[], float], cap: int = REGISTRY_CAP,
-                 orphan_bound_s: float = ORPHAN_BOUND_S):
+                 orphan_bound_s: float = ORPHAN_BOUND_S, seed_fn: Optional[Callable[[str], int]] = None):
         if not isinstance(instance_id, str) or not instance_id:
             raise ExtensionError("instance_id must be a non-empty string")
         self.instance_id = instance_id
         self._clock = clock
         self._cap = int(cap)
         self._orphan_bound = float(orphan_bound_s)
-        self._live: Dict[str, float] = {}                     # sid -> connected_at
+        self._seed_fn = seed_fn or (lambda sid: random.SystemRandom().getrandbits(64))
+        self._live: Dict[str, _Live] = {}
         self._entries: Dict[str, SessionProfile] = {}
-        self._refs: Dict[str, Callable[[], object]] = {}      # sid -> weak reference callable
+        self._refs: Dict[str, Callable[[], object]] = {}      # sid -> weak reference callable (SSH transport)
         self._last_event: Dict[str, float] = {}
+        self.applicable: FrozenSet[str] = frozenset()        # set by the plugin from module health
         self.applied_total = 0
         self.purged_total = 0
 
@@ -278,7 +340,8 @@ class Registry:
     def session_connected(self, sid: str, now: Optional[float] = None) -> None:
         if valid_session_id(sid):
             now = self._clock() if now is None else now
-            self._live[sid] = now
+            if sid not in self._live:
+                self._live[sid] = _Live(now, dc.DeceptionState(seed=int(self._seed_fn(sid))))
             self._last_event[sid] = now
 
     def session_closed(self, sid: str) -> None:
@@ -291,10 +354,22 @@ class Registry:
         if sid in self._live or sid in self._entries:
             self._last_event[sid] = self._clock() if now is None else now
 
+    def command_input(self, sid: str, line, now: Optional[float] = None) -> None:
+        """A ``cowrie.command.input`` event: the command Phase 7 counts (switch limit) and the consistency line."""
+        live = self._live.get(sid)
+        if live is None:
+            return
+        live.command_count += 1
+        live.state.last_line_digest = dc.line_digest(line)
+        self.event(sid, now)
+
     def touch(self, sid: Optional[str], ref: Optional[Callable[[], object]]) -> None:
         """Remember a weak reference to the session's transport the first time it runs a command."""
         if sid and ref is not None and sid not in self._refs and (sid in self._live or sid in self._entries):
             self._refs[sid] = ref
+
+    def set_applicable(self, profiles: Iterable[str]) -> None:
+        self.applicable = frozenset(p for p in profiles if p in PROFILES)
 
     # -- queries -------------------------------------------------------------------------------------
     def is_live(self, sid: str) -> bool:
@@ -308,6 +383,35 @@ class Registry:
             return SessionView(sid, STOCK_PROFILE, "stock", None, True)
         return SessionView(sid, entry.profile, "applied", entry.decision_id, True)
 
+    def entry(self, sid: Optional[str]) -> Optional[SessionProfile]:
+        return self._entries.get(sid) if sid else None
+
+    def state_of(self, sid: Optional[str]) -> Optional[dc.DeceptionState]:
+        live = self._live.get(sid) if sid else None
+        return live.state if live is not None else None
+
+    def previous_profile_of(self, sid: Optional[str]) -> Optional[str]:
+        live = self._live.get(sid) if sid else None
+        return live.previous_profile if live is not None else None
+
+    def session_info(self, sid: str, now: Optional[float] = None) -> Optional[dict]:
+        """The ``/profile`` read-back with the v3 fields the controller's switch limit and delay budget use."""
+        view = self.get(sid)
+        if view is None:
+            return None
+        live = self._live[sid]
+        now = self._clock() if now is None else now
+        d = view.to_dict()
+        d.update({"instance_id": self.instance_id, "command_count": live.command_count,
+                  "commands_since_change": (None if live.changed_at_count is None
+                                            else live.command_count - live.changed_at_count),
+                  "seconds_since_change": (None if live.changed_at is None
+                                           else round(max(0.0, now - live.changed_at), 3)),
+                  "delay_spent_ms": live.state.delay_spent_ms, "delay_budget_ms": dc.DELAY_BUDGET_MS,
+                  "delay_budget_exhausted": live.state.delay_exhausted,
+                  "overlays": sorted(live.state.overlays_applied)})
+        return d
+
     def transport_of(self, sid: str):
         """The live session's transport (weakly referenced once it ran a command), or None (D-175)."""
         ref = self._refs.get(sid)
@@ -320,19 +424,9 @@ class Registry:
         entry = self._entries.get(sid) if sid else None
         return entry.profile if entry is not None else STOCK_PROFILE
 
-    def resolve(self, sid: Optional[str], cmd: str, deny: FrozenSet[str], templates: Mapping[str, bytes]):
-        """None (stock), DENY, or the template bytes for this session and command name."""
-        profile = self.profile_of(sid)
-        if profile == "SAFE_BASELINE":
-            return DENY if cmd in deny else None
-        if profile == "PROFILE_G":
-            name = _G_LOOKUP.get(cmd)
-            return templates[name] if name is not None and name in templates else None
-        return None
-
     # -- mutation ------------------------------------------------------------------------------------
     def apply(self, sid: str, profile: str, decision_id: Optional[str], now: Optional[float] = None) -> ApplyResult:
-        if profile not in SUPPORTED_PROFILES:
+        if profile not in PROFILES or profile not in self.applicable:
             return ApplyResult(False, CODE_UNSUPPORTED_PROFILE, None, None, None)
         if sid not in self._live:
             return ApplyResult(False, CODE_SESSION_NOT_FOUND, None, None, None)
@@ -340,10 +434,18 @@ class Registry:
         if sid not in self._entries and len(self._entries) >= self._cap:
             return ApplyResult(False, CODE_REGISTRY_FULL, previous.active_profile, previous.source, None)
         now = self._clock() if now is None else now
+        live = self._live[sid]
+        changed = previous.active_profile != profile
         self._entries[sid] = SessionProfile(profile, decision_id, now, self.instance_id)
+        if changed:
+            live.changed_at, live.changed_at_count = now, live.command_count
+            live.previous_profile = previous.active_profile
+        overlay = {"PROFILE_D": "D", "PROFILE_E": "E"}.get(profile)
+        if overlay and overlay not in live.state.overlays_applied:
+            live.state.overlay_pending.add(overlay)
         self._last_event[sid] = now
         self.applied_total += 1
-        return ApplyResult(True, "profile_applied", previous.active_profile, previous.source, profile)
+        return ApplyResult(True, "profile_applied", previous.active_profile, previous.source, profile, changed)
 
     def sweep(self, now: Optional[float] = None) -> List[str]:
         """Purge entries whose transport is gone, plus 24 h orphans without any reference or event."""
@@ -370,13 +472,9 @@ class Registry:
 
 
 def find_transport_by_id(readers_source: Callable[[], object], sid: str):
-    """The SSH transport whose ``transportId`` is ``sid`` among the reactor's open connections, or None.
+    """The SSH transport whose ``transportId`` is ``sid`` among the reactor's open connections, or None (R-04, D-189).
 
-    Re-audit R-04 (D-189): ``Registry.transport_of`` knows a session only after it ran a shell command, so sessions
-    that never open a shell (``ssh -N -L`` port forwarding, connection floods) could not be closed. ``readers_source``
-    is ``reactor.getReaders`` (Twisted ``IReactorFDSet``): each TCP connection's ``protocol`` is Cowrie's SSH
-    transport (or a protocol wrapper around it), the same object ``getProtoTransport()`` returns in the hook. Any
-    error, or a connection already closed, gives None. Pure lookup: nothing is changed here."""
+    Pure lookup over ``reactor.getReaders``; any error, or a connection already closed, gives None."""
     if not valid_session_id(sid):
         return None
     try:
@@ -396,18 +494,6 @@ def find_transport_by_id(readers_source: Callable[[], object], sid: str):
     return None
 
 
-def safe_resolve(registry: Registry, sid: Optional[str], cmd: str, deny: FrozenSet[str],
-                 templates: Mapping[str, bytes]) -> Tuple[object, Optional[str]]:
-    """Resolution that can never let a suppressed egress command run on a failure (owner item 2).
-
-    Returns ``(decision, error)``. On any exception the decision is DENY for a name in the pinned
-    deny set and None (stock) otherwise, and ``error`` names the exception for logging."""
-    try:
-        return registry.resolve(sid, cmd, deny, templates), None
-    except Exception as e:  # noqa: BLE001 - fail closed, never raise into Cowrie
-        return (DENY if cmd in PINNED_SAFE_BASELINE_DENY else None), f"{type(e).__name__}"
-
-
 # ---- requests, token, limiter ----------------------------------------------------------------------
 
 def valid_session_id(value) -> bool:
@@ -415,7 +501,9 @@ def valid_session_id(value) -> bool:
 
 
 def parse_apply_request(body: bytes) -> dict:
-    """Validate the POST body: exactly decision_id, action_id, parameters, profile (+ optional previous)."""
+    """Validate the POST body: exactly decision_id, action_id, parameters, profile (+ optional previous).
+
+    Whether the profile can be applied (module health) is decided by ``Registry.apply``."""
     if not isinstance(body, (bytes, bytearray)) or len(body) > MAX_BODY_BYTES:
         raise RequestError(CODE_INVALID_REQUEST, "body too large")
     try:
@@ -443,8 +531,6 @@ def parse_apply_request(body: bytes) -> dict:
     previous = payload.get("previous")
     if previous is not None and previous not in PROFILES:
         raise RequestError(CODE_INVALID_REQUEST, "previous must be a registry profile or null")
-    if profile not in SUPPORTED_PROFILES:
-        raise RequestError(CODE_UNSUPPORTED_PROFILE, f"{profile} has no verified binding")
     return {"decision_id": did, "action_id": action, "profile": profile, "previous": previous}
 
 

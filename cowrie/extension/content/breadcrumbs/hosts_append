@@ -1,0 +1,7 @@
+
+# backend network (managed by ansible -- do not edit by hand)
+192.0.2.21	db-prod-01.corp.internal db-prod-01
+192.0.2.35	backup-nas.corp.internal backup-nas
+192.0.2.40	git.corp.internal git
+198.51.100.10	jump01.corp.internal jump01
+198.51.100.25	monitor.corp.internal monitor

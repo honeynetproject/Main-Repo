@@ -1,0 +1,11 @@
+* mariadb.service - MariaDB 10.11.6 database server
+     Loaded: loaded (/lib/systemd/system/mariadb.service; enabled; preset: enabled)
+     Active: active (running) since {{boot_long}}; {{uptime_ago}} ago
+       Docs: man:mariadbd(8)
+   Main PID: 701 (mariadbd)
+     Status: "Taking your SQL requests now..."
+      Tasks: 14 (limit: 4645)
+     Memory: 451.2M
+        CPU: 1h 52min 40.871s
+     CGroup: /system.slice/mariadb.service
+             `-701 /usr/sbin/mariadbd

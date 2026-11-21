@@ -1,0 +1,13 @@
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:Y2RwZGVjb3ktRU5WMDEtbm90LWEtcmVhbC1rZXk=
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=appdb
+DB_USERNAME=app
+DB_PASSWORD=cdpdecoy-ENV02-db-password
+REDIS_PASSWORD=cdpdecoy-ENV03-redis
+MAIL_HOST=smtp.example.com
+MAIL_PASSWORD=cdpdecoy-ENV04-smtp
+PAYMENT_API_KEY=cdpdecoy-ENV05-payment-key

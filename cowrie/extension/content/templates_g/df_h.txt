@@ -1,0 +1,9 @@
+Filesystem      Size  Used Avail Use% Mounted on
+udev            1.9G     0  1.9G   0% /dev
+tmpfs           396M  1.1M  395M   1% /run
+/dev/vda1        39G   17G   20G  47% /
+tmpfs           2.0G     0  2.0G   0% /dev/shm
+tmpfs           5.0M     0  5.0M   0% /run/lock
+overlay          39G   17G   20G  47% /var/lib/docker/overlay2/5c1e9a3f7b2d4c6e8a0f1b3d5e7a9c2b/merged
+overlay          39G   17G   20G  47% /var/lib/docker/overlay2/a4d6f8b0c2e4a6c8e0b2d4f6a8c0e2d4/merged
+tmpfs           396M     0  396M   0% /run/user/0

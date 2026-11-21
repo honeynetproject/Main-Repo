@@ -1,0 +1,3 @@
+<?php
+// cdp-placeholder php v1
+exit(0);

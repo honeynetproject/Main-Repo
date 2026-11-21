@@ -9,9 +9,11 @@ this package, and this package never imports the classifier, torch or transforme
 
 Standard library only. No action can carry parameters, run a command, change networking,
 credentials or containment (D-029), and the controller itself never touches Cowrie: it only calls
-the adapter it was constructed with. Adapters: ``CowrieHttpAdapter`` (verified profiles SAFE_BASELINE, PROFILE_A,
-PROFILE_G through the Cowrie extension ``cdp-cowrie-ext-v2``) and ``UnverifiedCowrieAdapter`` (no mechanism: No-op
-is applied and every profile action is ``rejected`` / ``profile_unsupported``). Audit remediation (2026-11-19):
+the adapter it was constructed with. Adapters: ``CowrieHttpAdapter`` (the Cowrie extension ``cdp-cowrie-ext-v3``;
+a profile is verified only while every one of its modules is lab-verified in the extension's health, D-233) and
+``UnverifiedCowrieAdapter`` (no mechanism: No-op is applied and every profile action is ``rejected`` /
+``profile_unsupported``). Phase 13 v2 adds the ``cdp-actions-v2`` registry (``controller.actions_v2``) and the
+permitted-action policy, switch limit and delay budget (``controller.policy``, D-224), used by the service. Audit remediation (2026-11-19):
 ``controller.service`` is the REST service (D-179) and ``controller.store`` keeps results and states durable
 (D-172). Containment is not here: it is the separate ``safety_guard`` package (D-175).
 """

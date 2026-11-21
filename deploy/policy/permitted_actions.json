@@ -1,0 +1,7 @@
+{
+  "version": "cdp-permitted-actions-v1",
+  "comment": "D-224 (2026-11-21). Change only with a dated DECISIONS.md entry.",
+  "permitted": {"SAFE": [0,1,2,3,4,5,6,7,8], "RISKY": [0,1,2,3,4,5,6,7,8]},
+  "switch_limit": {"min_commands_between_changes": 2, "min_seconds_between_changes": 5},
+  "delay_budget_ms": 90000
+}

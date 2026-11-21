@@ -1,34 +1,27 @@
-"""The per-session command-resolution hook of the CDP Cowrie extension (D-129, D-130).
+"""The per-session hooks of the CDP Cowrie extension v3 (D-129, D-171, D-218, D-233).
 
-No Twisted and no Cowrie import: the protocol class is passed in, so the repository tests run this
-against a stand-in class and the image build runs it against the real
-``cowrie.shell.protocol.HoneyPotBaseProtocol``.
+No Twisted and no Cowrie import: the classes are passed in, so the repository tests run this against stand-ins and
+the image build runs it against the real Cowrie 3.1.5 classes.
 
-``verify_pins`` checks that the running class matches the pinned facts (the SHA-256 of the
-``getCommand`` source and the 15-name egress deny set computed from the live command table).
-``install`` replaces ``getCommand`` on the class with a wrapper that resolves the session's profile
-first. Fail-closed rule (owner item 2): **no failure can let a suppressed egress command run.**
+``verify_pins`` hashes the source of every pinned Cowrie internal (``cdpcontrol_core.PINS``) from the running
+classes. ``install`` replaces ``HoneyPotBaseProtocol.getCommand`` with a wrapper that runs Cowrie's own resolution
+and then asks the *binder* (``cdpdeception_cowrie.Binder`` in the image) which class answers for this session.
 
-- the session lookup raises            -> egress names DENY, others stock, error reported;
-- the registry resolution raises       -> egress names DENY, others stock, error reported;
-- ``transportId`` simply absent        -> stock (no session can hold a profile; Telnet is disabled);
-- a template is missing                -> stock for that name (Profile G only; never an egress name).
+Fail-closed rule (D-218, owner item 2): **no failure can let a stock egress class run.**
+- the session lookup raises            -> egress classes denied, everything else stock, error reported;
+- the binder raises                    -> egress classes denied, everything else stock, error reported;
+- the binder returns an egress class   -> denied, error reported (an invariant the wrapper enforces itself);
+- ``transportId`` absent               -> the binder answers as for PROFILE_A (network offline).
 
-Class-based egress denial (``cdp-cowrie-ext-v2``, audit F-15, D-171): the name check alone missed
-path variants (``./wget``, ``/usr/bin/../bin/wget``, ``//usr/bin/wget``) that Cowrie's own
-resolution maps to the same egress command classes. For a ``SAFE_BASELINE`` session the wrapper
-therefore also runs the stock resolution and denies its result when the resolved command class comes
-from an egress module (``core.is_egress_command``). The same applies when the session or its profile
-cannot be determined (fail closed). Other profiles are unchanged.
-
-Errors are reported through ``on_error``; the plugin counts them and ``/health`` turns
-``hook_ok`` false, so the controller stops applying profiles.
+``install_redirect_hook`` wraps ``PipeProtocol._prepare_output_file`` for Profile F's friction on shell
+redirections into persistence paths; any error there falls back to Cowrie's own behaviour, which is safe.
+Errors are reported through ``on_error``; the plugin counts them and ``/health`` turns ``hook_ok`` false.
 """
 from __future__ import annotations
 
 import inspect
 import weakref
-from typing import Callable, Mapping, Optional, Tuple
+from typing import Callable, Dict, Mapping, Optional, Tuple
 
 try:
     from . import cdpcontrol_core as core
@@ -38,38 +31,47 @@ except ImportError:  # imported as a top-level module in the repository tests
 MARKER = "_cdpcontrol_wrapped"
 
 
-def verify_pins(base_cls, source_path: Optional[str] = None) -> Tuple[bool, str]:
-    """(ok, reason). ``source_path`` defaults to the file that defines ``base_cls``."""
-    if getattr(base_cls.getCommand, MARKER, False):
-        return False, "getCommand is already wrapped"
-    try:
-        path = source_path or inspect.getsourcefile(base_cls)
-        actual = core.function_source_sha256(path, base_cls.__name__, "getCommand") if path else None
-    except (OSError, TypeError, SyntaxError, UnicodeDecodeError) as e:
-        return False, f"cannot read the protocol source: {type(e).__name__}"
-    if actual != core.PINNED_GETCOMMAND_SHA256:
-        return False, f"getCommand source hash {actual} differs from the pin"
+def verify_pins(targets: Mapping[str, Tuple[object, Optional[str]]],
+                expected: Mapping[str, Tuple[str, str, Optional[str], str]] = core.PINS) -> Dict[str, core.PinResult]:
+    """Hash each pinned internal from its running class. ``targets`` maps a pin name to (class, function name or
+    None for the whole class); a missing target, an unreadable source or an already wrapped method fails its pin."""
+    out: Dict[str, core.PinResult] = {}
+    for name, (_rel, cls_name, func, want) in expected.items():
+        actual = None
+        target = targets.get(name)
+        if target is not None:
+            cls, fname = target
+            try:
+                if fname is not None and getattr(getattr(cls, fname, None), MARKER, False):
+                    actual = "wrapped"
+                else:
+                    path = inspect.getsourcefile(cls)
+                    actual = core.function_source_sha256(path, cls_name, fname) if path else None
+            except (OSError, TypeError, SyntaxError, UnicodeDecodeError):
+                actual = None
+        out[name] = core.PinResult(name, want, actual)
+    return out
+
+
+def deny_set_ok(base_cls) -> Tuple[bool, list]:
     ok, computed = core.deny_set_matches(getattr(base_cls, "commands", {}))
-    if not ok:
-        return False, f"egress deny set differs from the pin: {sorted(computed)}"
-    return True, "pins verified"
+    return ok, sorted(computed)
 
 
-def _fail_closed(cmd) -> object:
-    return core.DENY if cmd in core.PINNED_SAFE_BASELINE_DENY else None
+def _deny_if_egress(resolved):
+    return None if core.is_egress_command(resolved) else resolved
 
 
-def install(base_cls, registry: "core.Registry", templates: Mapping[str, bytes],
-            on_error: Callable[[str, Optional[str]], None]):
-    """Wrap ``base_cls.getCommand``; returns the original for ``uninstall``. Call ``verify_pins`` first."""
+def install(base_cls, registry: "core.Registry", binder, on_error: Callable[[str, Optional[str]], None]):
+    """Wrap ``base_cls.getCommand``; returns the original for ``uninstall``. Verify the pins first.
+
+    ``binder.bind(proto, sid, cmd, paths, cwd, resolved)`` returns the class that answers (or None)."""
     original = base_cls.getCommand
     if getattr(original, MARKER, False):
         raise RuntimeError("getCommand is already wrapped")
-    deny = core.PINNED_SAFE_BASELINE_DENY
 
     def getCommand(proto, cmd, paths, cwd):
         sid = None
-        uncertain = False
         try:
             transport = proto.getProtoTransport()
             sid = getattr(transport, "transportId", None)
@@ -79,28 +81,17 @@ def install(base_cls, registry: "core.Registry", templates: Mapping[str, bytes],
                 sid = None
         except Exception as e:  # noqa: BLE001 - the session is unknown: deny egress, never raise into Cowrie
             on_error(f"session_lookup:{type(e).__name__}", None)
-            decision, uncertain = _fail_closed(cmd), True
-        else:
-            decision, error = core.safe_resolve(registry, sid, cmd, deny, templates)
-            if error is not None:
-                on_error(f"resolve:{error}", sid)
-                uncertain = True
-        if decision is core.DENY:
-            return None                                   # Cowrie prints its own "command not found"
-        if decision is not None:
-            return proto.txtcmd(decision)                 # static response, arguments ignored
-        resolved = original(proto, cmd, paths, cwd)
-        if resolved is not None and core.is_egress_command(resolved):
-            if uncertain:
-                return None                               # fail closed: the profile is unknown
-            try:
-                safe = registry.profile_of(sid) == "SAFE_BASELINE"
-            except Exception as e:  # noqa: BLE001
-                on_error(f"profile_lookup:{type(e).__name__}", sid)
-                return None
-            if safe:
-                return None                               # a path variant of a suppressed egress command (F-15)
-        return resolved
+            return _deny_if_egress(original(proto, cmd, paths, cwd))
+        resolved = original(proto, cmd, paths, cwd)       # Cowrie's own resolution; its errors stay stock
+        try:
+            result = binder.bind(proto, sid, cmd, paths, cwd, resolved)
+        except Exception as e:  # noqa: BLE001 - fail closed for egress, stock for the rest
+            on_error(f"bind:{type(e).__name__}", sid)
+            return _deny_if_egress(resolved)
+        if result is not None and core.is_egress_command(result):
+            on_error("bind:egress_class_returned", sid)
+            return None
+        return result
 
     setattr(getCommand, MARKER, True)
     getCommand.__wrapped__ = original
@@ -111,3 +102,45 @@ def install(base_cls, registry: "core.Registry", templates: Mapping[str, bytes],
 def uninstall(base_cls, original) -> None:
     if getattr(base_cls.getCommand, MARKER, False):
         base_cls.getCommand = original
+
+
+def install_redirect_hook(pipe_cls, binder, on_error: Callable[[str, Optional[str]], None]):
+    """Wrap ``pipe_cls._prepare_output_file``: ``binder.redirect_refusal(pp, target)`` returns an error line to
+    refuse the redirection (Cowrie then skips the command, as for its own redirection errors) or None."""
+    original = pipe_cls._prepare_output_file
+    if getattr(original, MARKER, False):
+        raise RuntimeError("_prepare_output_file is already wrapped")
+
+    def _prepare_output_file(pp, target, append):
+        try:
+            refusal = binder.redirect_refusal(pp, target)
+        except Exception as e:  # noqa: BLE001 - friction is a deception, not a control: stock behaviour is safe
+            on_error(f"redirect:{type(e).__name__}", None)
+            refusal = None
+        if refusal is not None:
+            pp._emit_redirection_error(refusal)
+            return None
+        return original(pp, target, append)
+
+    setattr(_prepare_output_file, MARKER, True)
+    _prepare_output_file.__wrapped__ = original
+    pipe_cls._prepare_output_file = _prepare_output_file
+    return original
+
+
+def uninstall_redirect_hook(pipe_cls, original) -> None:
+    if getattr(pipe_cls._prepare_output_file, MARKER, False):
+        pipe_cls._prepare_output_file = original
+
+
+def purge_egress(base_cls) -> list:
+    """Last-resort D-218 defence when the hook cannot be installed: remove every egress class from the shared command
+    table, so no session can resolve one by name or by path (paths then fall through to Cowrie's file execution,
+    which has no network). Returns the removed names."""
+    table = getattr(base_cls, "commands", None)
+    if not isinstance(table, dict):
+        return []
+    removed = sorted(name for name, cls in table.items() if core.is_egress_command(cls))
+    for name in removed:
+        del table[name]
+    return removed

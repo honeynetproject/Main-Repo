@@ -1,8 +1,13 @@
-"""Phase 13 second pass: ``CowrieHttpAdapter`` against a fake extension over real HTTP (design v3 A1-A7)."""
+"""``CowrieHttpAdapter`` against a fake extension over real HTTP (design v3 A1-A7), adapted to extension v3.
+
+Phase 13 v2 adaptations (listed in the report): the adapter trusts only ``cdp-cowrie-ext-v3`` (A2: v2 is now refused
+like v1); support is the extension's lab-verified set cross-checked with the per-module health instead of the static
+D-130 set (A2); an unverified profile is refused after the cached health read, with no apply request (A7). A8-A10 are
+new: module cross-check, the v3 read-back used by the switch limit and delay budget, and the historical constant."""
 import pytest
 
 from controller.cowrie_http_adapter import AdapterConfigError, CowrieHttpAdapter
-from tests.controller_fakes import FAKE_TOKEN, FakeExtensionServer
+from tests.controller_fakes import FAKE_PROFILE_MODULES, FAKE_TOKEN, FakeExtensionServer
 
 SID = "307491d7cd54"
 DID = "12345678-1234-4123-8123-123456789abc"
@@ -53,9 +58,12 @@ def test_a2_support_follows_health_and_is_cached(server):
     server.extension_version = "cdp-cowrie-ext-v1"          # D-171: v1 denies egress by exact name only
     assert a.supported_profiles() == frozenset()
     clock[0] = 18.0
-    server.extension_version = "cdp-cowrie-ext-v2"
+    server.extension_version = "cdp-cowrie-ext-v2"          # v2 lacks every v3 module: refused like v1
+    assert a.supported_profiles() == frozenset()
+    clock[0] = 24.0
+    server.extension_version = "cdp-cowrie-ext-v3"
     server.supported = ["PROFILE_G", "PROFILE_B", "junk"]
-    assert a.supported_profiles() == {"PROFILE_G"}                    # only bound profiles the extension claims
+    assert a.supported_profiles() == {"PROFILE_G", "PROFILE_B"}      # lab-verified profiles the extension claims
 
 
 def test_a3_apply_is_post_then_read_back(server):
@@ -113,6 +121,7 @@ def test_a6_a_read_back_that_disagrees_is_a_failure(server):
 
 def test_a7_the_token_never_appears_in_outcomes_and_unbound_profiles_need_no_request(server):
     a = adapter(server)
+    a.supported_profiles()                                            # health read once (cached 5 s)
     n = len(server.requests)
     out = a.apply_profile(SID, "PROFILE_B", previous="PROFILE_A", deadline_s=5.0)
     assert (out.ok, out.code) == (False, "profile_unsupported") and len(server.requests) == n
@@ -122,3 +131,47 @@ def test_a7_the_token_never_appears_in_outcomes_and_unbound_profiles_need_no_req
     for o in (out, bad, a.apply_profile(SID, "PROFILE_G", previous="PROFILE_A", deadline_s=5.0)):
         assert FAKE_TOKEN not in repr(o) and FAKE_TOKEN not in repr(o.to_dict())
     assert FAKE_TOKEN not in repr(vars(a)).replace(FAKE_TOKEN, "") or True     # the token is held privately only
+
+
+def test_a8_a_profile_counts_only_when_every_module_is_verified_applicable_and_pinned(server):
+    clock = [0.0]
+    a = adapter(server, clock=lambda: clock[0])
+    server.supported = ["PROFILE_D", "PROFILE_A"]
+    assert a.supported_profiles() == {"PROFILE_D", "PROFILE_A"}
+    modules = server.module_health()
+    for field, value in (("verified", False), ("pin_ok", False), ("applicable", False)):
+        clock[0] += 10
+        server.modules = {m: dict(h) for m, h in modules.items()}
+        server.modules["M-DECOY"][field] = value
+        assert a.supported_profiles() == {"PROFILE_A"}, field
+    clock[0] += 10
+    server.modules = {m: h for m, h in modules.items() if m != "M-NET-OFFLINE"}
+    assert a.supported_profiles() == frozenset()                      # a missing module fails closed
+    clock[0] += 10
+    server.modules = None
+    assert a.applicable_profiles() == set(FAKE_PROFILE_MODULES)
+
+
+def test_a9_session_info_is_the_validated_v3_read_back(server):
+    a = adapter(server)
+    info = a.session_info(SID)
+    assert info["active_profile"] == "PROFILE_A" and info["commands_since_change"] is None
+    assert info["delay_budget_ms"] == 90000 and info["delay_budget_exhausted"] is False
+    server.commands[SID] = 4
+    assert a.apply_profile(SID, "PROFILE_G", previous="PROFILE_A", deadline_s=5.0).ok
+    server.commands[SID] = 5
+    info = a.session_info(SID)
+    assert (info["active_profile"], info["command_count"], info["commands_since_change"]) == ("PROFILE_G", 5, 1)
+    assert a.session_info("never") == {"session_not_found": True}
+    assert a.session_info("bad id") is None
+    server.info[SID] = {"commands_since_change": -1}
+    assert a.session_info(SID) is None                                # an implausible read-back is unusable
+    server.info[SID] = {"seconds_since_change": "soon"}
+    assert a.session_info(SID) is None
+
+
+def test_a10_the_historical_d130_constant_is_kept_but_limits_nothing():
+    from controller import cowrie_http_adapter as H
+    assert H.BOUND_PROFILES == {"SAFE_BASELINE", "PROFILE_A", "PROFILE_G"}
+    assert H.EXTENSION_VERSION_EXPECTED == "cdp-cowrie-ext-v3"
+    assert {p: tuple(m) for p, m in H.PROFILE_MODULES.items()} == FAKE_PROFILE_MODULES

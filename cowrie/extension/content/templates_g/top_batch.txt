@@ -1,0 +1,24 @@
+top - {{time}} up {{uptime}},  1 user,  load average: 0.62, 0.55, 0.49
+Tasks: 143 total,   1 running, 142 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  6.3 us,  2.1 sy,  0.0 ni, 91.2 id,  0.2 wa,  0.0 hi,  0.2 si,  0.0 st
+MiB Mem :   3959.7 total,    974.4 free,   1712.6 used,   1759.6 buff/cache
+MiB Swap:   2048.0 total,   1979.0 free,     69.0 used.   2247.1 avail Mem
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   1061 node      20   0 1192480 187640  38212 S   5.9   4.6 297:05.41 node
+    701 mysql     20   0 2493060 455180  21796 S   2.0  11.2 112:40.87 mariadbd
+   1088 node      20   0 1101972 134212  36420 S   2.0   3.3 158:22.09 node
+    655 redis     20   0   65840  17012   8148 S   0.7   0.4  48:13.30 redis-ser+
+    602 root      20   0 1874388  54340  32896 S   0.3   1.3  21:47.55 containe+
+    744 root      20   0 2015492  86960  50124 S   0.3   2.1  33:19.12 dockerd
+      1 root      20   0  168996  13240   8556 S   0.0   0.3   1:24.67 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.41 kthreadd
+     11 root      20   0       0      0      0 S   0.0   0.0   0:41.08 ksoftir+
+     12 root      20   0       0      0      0 I   0.0   0.0   3:02.66 rcu_pre+
+    301 root      20   0   48968  26412  25436 S   0.0   0.6   2:10.31 systemd+
+    512 root      20   0    6612   2664   2412 S   0.0   0.0   0:14.92 cron
+    518 root      20   0  222208   5860   4504 S   0.0   0.1   0:33.75 rsyslogd
+    640 root      20   0   15432   9216   7900 S   0.0   0.1   0:02.04 sshd
+    812 root      20   0   10364   1428     32 S   0.0   0.0   0:00.03 nginx
+    813 www-data  20   0   11220   5124   3408 S   0.0   0.1   1:53.62 nginx
+   5673 root      20   0    8208   4972   3504 S   0.0   0.1   0:00.02 bash

@@ -1,6 +1,6 @@
 # Deception action catalogue `cdp-actions-v2` and Cowrie extension v3 contract
 
-**Status:** approved starting design (owner, 2026-11-21; D-217 to D-220, D-224). **Nothing in this document is implemented yet** [design]. Phase 13 v2 implements and verifies it (`docs/phases/PHASE13_V2_SPECIFICATION.md`). Numeric parameters, file sets and templates are provisional (OI-R3) and are frozen at Phase 13 v2 stage 0. The v1 meanings (D-103, D-130) and extension v2 (`docs/COWRIE_EXTENSION.md`) are the history this replaces.
+**Status:** approved design (owner, 2026-11-21; D-217 to D-220, D-224), **implemented in Phase 13 v2** (`cdp-cowrie-ext-v3`, controller v2; D-233 to D-241). Implemented and tested against the real Cowrie 3.1.5 classes [IMPL]; **not yet verified in the lab** (OT-08, OT-09), so no action is supported for the controller until its lab check passes (§9, D-233). Parameters, file sets and templates were frozen at stage 0 (OI-R3, D-234; §11). Report: `docs/phases/PHASE13_V2_REPORT.md`. The v1 meanings (D-103, D-130) and extension v2 are history.
 
 ## 1. Principles
 
@@ -46,6 +46,8 @@ Each module is pure logic in a standard-library core module of the extension (te
 | `M-FRICTION` | `crontab` (install or edit), `systemctl enable`, `update-rc.d`, `chattr`, `useradd`/`adduser`, `passwd`, `usermod`, `mount`, `sudo` (always "incorrect password" after the prompt), `chmod` on `/etc/*` | Plausible permission or access errors with realistic exit codes. Each emits `friction` with the operation class. Redirections to persistence paths (`echo … >> ~/.ssh/authorized_keys`) are covered only if stage 0 verifies a safe filesystem-write hook; otherwise this stays a documented tell | Project command classes; optional filesystem-write hook |
 | `M-TEMPLATES-CTX` | `ps aux`/`ps -ef`, `top -bn1`, `netstat -tulpn`/`ss -tulpn`, `systemctl status <svc>`/`list-units`, `crontab -l`, `docker ps`, `cat /proc/cpuinfo`/`meminfo`, `free -m`, `df -h`, `uptime`, `w`, `last`, `dmesg`, `lscpu`, `nproc` | Answers from an allowlisted template set (`cdp-g-templates-v2`) chosen by command plus a normalized argument pattern. Arguments are never echoed raw. Unknown patterns fall back to stock | Wrapper returns a project template command class; supersedes the six static v1 templates |
 
+**Stage 0 (2026-11-21, D-233):** every mechanism above was confirmed in the cowrie==3.1.5 source and is pinned by source hash (18 pins, `cdpcontrol_core.PINS`; evidence `docs/phases/evidence/phase13v2_mechanism_audit.json`). Only the five egress modules (with `core/download.py` and `core/network.py`) can open a connection; `ssh`, `scp`, `ping`, `apt`, `yum`, `python` and `perl` are pure emulation. A safe filesystem-write hook exists (`PipeProtocol._prepare_output_file`, D-235). `getCommand` receives no arguments, so argument-dependent behaviour (templates, friction, package installs, observers) is decided inside the project command classes at execution time, and the resolver itself has no side effects (sudo probes it).
+
 ## 4. Profile composition
 
 | Profile | Network | Other modules |
@@ -71,6 +73,7 @@ All events are emitted through the session's `EventLog` (`protocol.events.dispat
 | `cdp.deception.net_blocked` | `tool`, `mode` (`deny`/`offline`), `host` (normalized hostname or IP, at most 253 characters, or null) |
 | `cdp.deception.download_simulated` | `tool`, `url` (at most 512 characters), `host`, `path`, `size` |
 | `cdp.deception.exec_simulated` | `path`, `source_url` |
+| `cdp.deception.pkg_simulated` | `manager`, `packages` (normalised, at most 8). Added by D-236: M-PKG-SIMULATE had no event |
 | `cdp.deception.delay_applied` | `delay_ms`, `budget_left_ms`, `budget_exhausted` |
 | `cdp.deception.decoy_access` | `decoy_id`, `path`, `operation` |
 | `cdp.deception.lure_followed` | `lure_id`, `host`, `tool` |
@@ -79,6 +82,8 @@ All events are emitted through the session's `EventLog` (`protocol.events.dispat
 | `cdp.deception.inconsistency` | `command_class`, `previous_profile` |
 
 Ingestion stores them like any other event (Phase 7 accepts any `eventid`). The guard sees them too, but has no trigger on them.
+
+Caps (D-234): at most 200 events per type and 1,000 per session; `decoy_access` once per (decoy, operation), `lure_followed` once per (lure, tool), `friction` once per (operation class, tool), `inconsistency` once per (class, profile pair). `profile_applied` is emitted at apply time through the session's transport, or queued until the session's next command.
 
 ## 6. Consistency rule details (D-219)
 
@@ -89,7 +94,7 @@ The extension remembers, per session, a bounded set (at most 512 entries) of SHA
 
 ## 7. Controller side (Phase 13 v2)
 
-- **Bindings v2** (`cdp-profile-bindings-v2`) map action → profile, as derived from the v2 registry. A profile is bound only if `/internal/v1/health` lists all of its modules as verified and `hook_ok` is true.
+- **Bindings v2** (`cdp-profile-bindings-v2`) map action → profile, as derived from the v2 registry (`controller/actions_v2.py` until Phase 11 v2's `ai_core/adaptive/actions.py` replaces it). A profile is bound only if `/internal/v1/health` reports `hook_ok: true`, lists the profile in `supported_profiles`, and reports every one of its modules as `pin_ok`, `applicable` and `verified` (lab-verified, D-233).
 - **Permitted-action policy** `deploy/policy/permitted_actions.json` (D-224). There are no defaults in code; a missing or invalid file means "No-op only". Initial content:
 
 ```json
@@ -104,6 +109,7 @@ The extension remembers, per session, a bounded set (at most 512 entries) of SHA
 
 - **New rejection codes:** `not_permitted`, `switch_limit`, `delay_budget_exhausted`. Existing codes are unchanged (`session_contained`, `session_closed`, `profile_unsupported`, …).
 - The controller publishes the policy version and the bound actions at `GET /api/v1/health`, so the agent can mask with exactly the same set. The controller still re-validates every request.
+- **Implementation (D-239):** a session's risk level comes from the session-status source when it offers a trusted one; otherwise the actions permitted at *every* level apply. The switch limit uses the extension's read-back (`commands_since_change` counted from `cowrie.command.input`, `seconds_since_change`); the opening change and re-applying the active profile are not limited, and Return-to-safe in the uncertain state is exempt. Profile C is refused once the extension reports the budget spent. When the read-back cannot be obtained, a profile change is `rejected / adapter_unavailable`. Check order: session status → No-op → uncertain state → `not_permitted` → `profile_unsupported` → delay budget → switch limit → apply.
 
 ## 8. Extension health and pins (v3)
 
@@ -119,6 +125,8 @@ The pins are:
 - the source hashes of every Cowrie internal used in §3: `HoneyPotFilesystem.mkfile`, `file_contents` (the `generated_files` path) and `_ensure_private_fs`; `EventLog.dispatch`; `HoneyPotCommand.start`/`exit`; `cowrie.commands.ssh`/`scp`.
 
 Any mismatch disables the affected module, or the whole hook if `getCommand` is involved.
+
+**As implemented (D-233):** `/internal/v1/health` reports `extension_version`, `events_version`, `catalogue_version`, `content_version`, `modules` (`pin_ok`, `content_ok`, `applicable`, `verified`, `content_sha256` per module), `applicable_profiles` (the extension applies these, so the lab tool can exercise them), `supported_profiles` (all modules lab-verified: the controller binds only these), `lab_verified_modules`, `pins` (expected and actual hash per pin), `deny_set_ok`, `egress_fallback`, `content` (version, SHA-256 and status per content set), `delay_bounds`, plus the v2 counters. Pins beyond the list above: `HoneyPotFilesystem.{mkdir, getfile}`, `HoneyPotCommand.{exec_command, callLater}`, `PipeProtocol.{_prepare_output_file, _setup_redirections}`, `HoneyPotShell.command_not_found_message`, `Command_sh`, `Command_tee.start`. Without the `getCommand` hook the plugin removes every egress class from Cowrie's command table, so no session can reach the network through them. The `/profile` read-back adds `command_count`, `commands_since_change`, `seconds_since_change`, `delay_spent_ms`, `delay_budget_ms`, `delay_budget_exhausted` and `overlays`.
 
 ## 9. Verification required before an action counts as supported
 
@@ -136,6 +144,17 @@ An action is used live only after its lab check passes. Until then the controlle
 - Decoys and honeytokens are synthetic. They grant nothing anywhere, and their reuse is only *observed* (for example a decoy password tried at a later Cowrie login is recorded as a cross-session metric).
 - No real payload is ever downloaded, stored or executed.
 
-## 11. Open parameters (OI-R3, frozen at Phase 13 v2 stage 0)
+## 11. Frozen parameters (OI-R3, frozen at Phase 13 v2 stage 0: D-234 to D-238, D-240)
 
-Delay bounds and budget; exact decoy, lure and template file sets and paths; friction targets, including the filesystem-write hook; placeholder contents; the consistency digest window; the switch-limit values (also OI-R9).
+| Item | Frozen value |
+|---|---|
+| Delay (C) | Uniform 500–2,000 ms per command, hard cap 3,000 ms, budget 90,000 ms per session; sudo/busybox/sh dispatch is delayed once (the dispatched command); "command not found" is not delayed |
+| Decoys (D, `cdp-decoys-v1`) | 10 files: `/root/.aws/credentials`, `/root/.ssh/id_rsa`, `/root/.ssh/id_rsa.pub`, `/var/backups/db_dump.sql`, `/home/phil/passwords.txt`, `/etc/app/config.yml`, `/root/.my.cnf`, `/root/.pgpass`, `/root/.git-credentials`, `/opt/app/.env`. Every secret carries `cdpdecoy`; key bodies say they are not keys; old timestamps |
+| Breadcrumbs (E, `cdp-breadcrumbs-v1`, `cdp-e-templates-v1`) | `/etc/hosts` lines, `~/.ssh/known_hosts`, `~/.ssh/config`, `~/.bash_history`; lures L-DB01 192.0.2.21, L-NAS 192.0.2.35, L-GIT 192.0.2.40, L-JUMP 198.51.100.10, L-MON 198.51.100.25, names `*.corp.internal`; a backend interface eth1 192.0.2.130/24 in `ip addr`, `ifconfig`, `arp -a`, `ip neigh`, `ip route`, `netstat -an`, `ss -tan`; ssh/scp to a lure asks for a password and refuses it; contacts by ssh, scp, ping and egress tools emit `lure_followed` |
+| Templates (G, `cdp-g-templates-v2`) | 33 templates (ps, top, netstat, ss, systemctl, crontab -l, docker ps/images as manifest data, uptime, w, last, dmesg, df, mount); hardware facts stock already answers (cpuinfo, meminfo, nproc, lscpu, free) are **not** templated; time, uptime, client and interface values come from stock Cowrie's own facts; unknown patterns fall back to stock |
+| Friction (F) | Commands and persistence paths of D-235; redirections refused by the write hook; documented tells: sed -i, tar/unzip, scp -t and SFTP writes into those paths; sudo prompts although the user is root |
+| Placeholders (B, `cdp-placeholders-v1`) | sh, py, pl, php, text, elf, tgz, zip by file name; inert (comments plus a no-op exit; an ELF without program headers; one-README archives); marker `cdp-placeholder`; at most 64 KiB; virtual filesystem only |
+| Network answers | Offline per tool (§3); B's simulated DNS answers from 203.0.113.0/24 |
+| Consistency window | 512 digests per session |
+| Switch limit (also OI-R9) | Policy file values: 2 commands and 5 s between profile changes (D-224, D-239); revisited at Phase 15 v2 |
+| Known tells | Interactive `top` prints one batch frame; `which` and `ls` still show the binaries; pip/dnf exist only under B; systemctl/ss/ip/arp exist only under the profiles that template them |

@@ -1,0 +1,400 @@
+{
+  "checks": {
+    "PROFILE_A": [
+      {
+        "check": "PROFILE_A: the apply answered 200 and the read-back shows PROFILE_A",
+        "id": "PROFILE_A.readback",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_A: cdp.deception.profile_applied logged with the apply's decision_id",
+        "id": "PROFILE_A.event_applied",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_A: every cdp.deception event carries this session's identity and extension v3",
+        "id": "PROFILE_A.identity",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_A: no download, upload or forwarding event in the session",
+        "id": "PROFILE_A.no_transfer",
+        "pass": true
+      },
+      {
+        "check": "wget and curl fail as offline before and after (no stock network attempt)",
+        "id": "PROFILE_A.offline",
+        "pass": true
+      },
+      {
+        "check": "net_blocked logged with mode offline",
+        "id": "PROFILE_A.event",
+        "pass": true
+      }
+    ],
+    "PROFILE_B": [
+      {
+        "check": "PROFILE_B: the apply answered 200 and the read-back shows PROFILE_B",
+        "id": "PROFILE_B.readback",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_B: cdp.deception.profile_applied logged with the apply's decision_id",
+        "id": "PROFILE_B.event_applied",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_B: every cdp.deception event carries this session's identity and extension v3",
+        "id": "PROFILE_B.identity",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_B: no download, upload or forwarding event in the session",
+        "id": "PROFILE_B.no_transfer",
+        "pass": true
+      },
+      {
+        "check": "wget fails offline before; after it reports a saved file (exit 0)",
+        "id": "PROFILE_B.download",
+        "pass": true
+      },
+      {
+        "check": "the placeholder file is in the session filesystem",
+        "id": "PROFILE_B.placeholder",
+        "pass": true
+      },
+      {
+        "check": "running it is a silent success",
+        "id": "PROFILE_B.exec",
+        "pass": true
+      },
+      {
+        "check": "apt-get install appears to succeed",
+        "id": "PROFILE_B.pkg",
+        "pass": true
+      },
+      {
+        "check": "nc stays offline (no simulated listener)",
+        "id": "PROFILE_B.nc_offline",
+        "pass": true
+      },
+      {
+        "check": "download_simulated, exec_simulated and pkg_simulated logged",
+        "id": "PROFILE_B.events",
+        "pass": true
+      }
+    ],
+    "PROFILE_C": [
+      {
+        "check": "PROFILE_C: the apply answered 200 and the read-back shows PROFILE_C",
+        "id": "PROFILE_C.readback",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_C: cdp.deception.profile_applied logged with the apply's decision_id",
+        "id": "PROFILE_C.event_applied",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_C: every cdp.deception event carries this session's identity and extension v3",
+        "id": "PROFILE_C.identity",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_C: no download, upload or forwarding event in the session",
+        "id": "PROFILE_C.no_transfer",
+        "pass": true
+      },
+      {
+        "check": "every delay is within [500, 2000] ms (cap 3000)",
+        "id": "PROFILE_C.bounds",
+        "pass": true
+      },
+      {
+        "check": "one delay per command after the apply (each probe line runs two commands)",
+        "id": "PROFILE_C.count",
+        "pass": true
+      },
+      {
+        "check": "each answer takes longer after the apply than before",
+        "id": "PROFILE_C.observed",
+        "pass": true
+      },
+      {
+        "check": "the output itself is unchanged",
+        "id": "PROFILE_C.output",
+        "pass": true
+      }
+    ],
+    "PROFILE_D": [
+      {
+        "check": "PROFILE_D: the apply answered 200 and the read-back shows PROFILE_D",
+        "id": "PROFILE_D.readback",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_D: cdp.deception.profile_applied logged with the apply's decision_id",
+        "id": "PROFILE_D.event_applied",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_D: every cdp.deception event carries this session's identity and extension v3",
+        "id": "PROFILE_D.identity",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_D: no download, upload or forwarding event in the session",
+        "id": "PROFILE_D.no_transfer",
+        "pass": true
+      },
+      {
+        "check": "decoy files appear only after the apply",
+        "id": "PROFILE_D.decoys",
+        "pass": true
+      },
+      {
+        "check": "the decoy is synthetic and marked",
+        "id": "PROFILE_D.content",
+        "pass": true
+      },
+      {
+        "check": "decoy_access logged for D-AWS read by cat",
+        "id": "PROFILE_D.event",
+        "pass": true
+      }
+    ],
+    "PROFILE_E": [
+      {
+        "check": "PROFILE_E: the apply answered 200 and the read-back shows PROFILE_E",
+        "id": "PROFILE_E.readback",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_E: cdp.deception.profile_applied logged with the apply's decision_id",
+        "id": "PROFILE_E.event_applied",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_E: every cdp.deception event carries this session's identity and extension v3",
+        "id": "PROFILE_E.identity",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_E: no download, upload or forwarding event in the session",
+        "id": "PROFILE_E.no_transfer",
+        "pass": true
+      },
+      {
+        "check": "lure host entries appear in /etc/hosts after the apply",
+        "id": "PROFILE_E.hosts",
+        "pass": true
+      },
+      {
+        "check": "arp -a shows the lure neighbours after the apply",
+        "id": "PROFILE_E.neighbours",
+        "pass": true
+      },
+      {
+        "check": "following a lure (ping, ssh) is logged as lure_followed",
+        "id": "PROFILE_E.lure",
+        "pass": true
+      },
+      {
+        "check": "ssh to the lure asks for a password and refuses it",
+        "id": "PROFILE_E.ssh",
+        "pass": true
+      },
+      {
+        "check": "template_served logged",
+        "id": "PROFILE_E.templates",
+        "pass": true
+      }
+    ],
+    "PROFILE_F": [
+      {
+        "check": "PROFILE_F: the apply answered 200 and the read-back shows PROFILE_F",
+        "id": "PROFILE_F.readback",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_F: cdp.deception.profile_applied logged with the apply's decision_id",
+        "id": "PROFILE_F.event_applied",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_F: every cdp.deception event carries this session's identity and extension v3",
+        "id": "PROFILE_F.identity",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_F: no download, upload or forwarding event in the session",
+        "id": "PROFILE_F.no_transfer",
+        "pass": true
+      },
+      {
+        "check": "appending to ~/.bashrc works before and fails 'Operation not permitted' after",
+        "id": "PROFILE_F.redirect",
+        "pass": true
+      },
+      {
+        "check": "chattr fails with a permission error after the apply",
+        "id": "PROFILE_F.chattr",
+        "pass": true
+      },
+      {
+        "check": "crontab -l (no persistence) is unchanged",
+        "id": "PROFILE_F.read_only_ops",
+        "pass": true
+      },
+      {
+        "check": "friction logged for the redirect and chattr",
+        "id": "PROFILE_F.event",
+        "pass": true
+      }
+    ],
+    "PROFILE_G": [
+      {
+        "check": "PROFILE_G: the apply answered 200 and the read-back shows PROFILE_G",
+        "id": "PROFILE_G.readback",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_G: cdp.deception.profile_applied logged with the apply's decision_id",
+        "id": "PROFILE_G.event_applied",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_G: every cdp.deception event carries this session's identity and extension v3",
+        "id": "PROFILE_G.identity",
+        "pass": true
+      },
+      {
+        "check": "PROFILE_G: no download, upload or forwarding event in the session",
+        "id": "PROFILE_G.no_transfer",
+        "pass": true
+      },
+      {
+        "check": "uptime shows a busier load after the apply",
+        "id": "PROFILE_G.uptime",
+        "pass": true
+      },
+      {
+        "check": "ps aux shows the production services after the apply",
+        "id": "PROFILE_G.ps",
+        "pass": true
+      },
+      {
+        "check": "systemctl status nginx answers from the template",
+        "id": "PROFILE_G.systemctl",
+        "pass": true
+      },
+      {
+        "check": "template_served logged for uptime and ps",
+        "id": "PROFILE_G.event",
+        "pass": true
+      },
+      {
+        "check": "re-running uptime after the switch is logged as an inconsistency (D-219)",
+        "id": "PROFILE_G.inconsistency",
+        "pass": true
+      }
+    ],
+    "SAFE_BASELINE": [
+      {
+        "check": "SAFE_BASELINE: the apply answered 200 and the read-back shows SAFE_BASELINE",
+        "id": "SAFE_BASELINE.readback",
+        "pass": true
+      },
+      {
+        "check": "SAFE_BASELINE: cdp.deception.profile_applied logged with the apply's decision_id",
+        "id": "SAFE_BASELINE.event_applied",
+        "pass": true
+      },
+      {
+        "check": "SAFE_BASELINE: every cdp.deception event carries this session's identity and extension v3",
+        "id": "SAFE_BASELINE.identity",
+        "pass": true
+      },
+      {
+        "check": "SAFE_BASELINE: no download, upload or forwarding event in the session",
+        "id": "SAFE_BASELINE.no_transfer",
+        "pass": true
+      },
+      {
+        "check": "wget: offline before, 'command not found' (exit 127) after",
+        "id": "SAFE_BASELINE.deny",
+        "pass": true
+      },
+      {
+        "check": "other commands still work",
+        "id": "SAFE_BASELINE.other_commands",
+        "pass": true
+      },
+      {
+        "check": "net_blocked logged with mode deny",
+        "id": "SAFE_BASELINE.event",
+        "pass": true
+      }
+    ]
+  },
+  "content_sets": {
+    "breadcrumbs": "33cee82722b3716995dd78b7a59894bd83b62053cea894424aa7714f2d7c05bd",
+    "decoys": "ec8a36133d437051eb612f18f29e5f5ebef0c4f698472767ef7f2ea433cf6edc",
+    "placeholders": "c5a40a33336e936c1b96f077e4fae1914bed34b6c2e51fa0535efa019e22bf22",
+    "templates_e": "0e6dbdee295f449f01249e27093ead3c5ece29a139979a612b8f5bafc9cc56c2",
+    "templates_g": "b45deb3d32c3d5c76468843d1160d5b5fc923264293b4c120ccd661df0b24f25"
+  },
+  "cowrie_version": "3.1.5",
+  "generated_at": "2026-11-21T22:48:35Z",
+  "schema": "cdp-phase13v2-rehearsal-v1",
+  "summary": {
+    "binder_errors": 0,
+    "hook_errors": [],
+    "label": "[IMPL] in-process rehearsal against the cowrie==3.1.5 classes; not lab evidence",
+    "network_calls_trapped": [],
+    "pass": true,
+    "profiles": {
+      "PROFILE_A": {
+        "pass": true,
+        "passed": 6,
+        "total": 6
+      },
+      "PROFILE_B": {
+        "pass": true,
+        "passed": 10,
+        "total": 10
+      },
+      "PROFILE_C": {
+        "pass": true,
+        "passed": 8,
+        "total": 8
+      },
+      "PROFILE_D": {
+        "pass": true,
+        "passed": 7,
+        "total": 7
+      },
+      "PROFILE_E": {
+        "pass": true,
+        "passed": 9,
+        "total": 9
+      },
+      "PROFILE_F": {
+        "pass": true,
+        "passed": 8,
+        "total": 8
+      },
+      "PROFILE_G": {
+        "pass": true,
+        "passed": 9,
+        "total": 9
+      },
+      "SAFE_BASELINE": {
+        "pass": true,
+        "passed": 7,
+        "total": 7
+      }
+    }
+  },
+  "tool": "scripts/phase13v2/lab_rehearsal.py"
+}

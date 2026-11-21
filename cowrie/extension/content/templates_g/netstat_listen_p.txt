@@ -1,0 +1,13 @@
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name
+tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN      640/sshd: /usr/sbin
+tcp        0      0 0.0.0.0:80              0.0.0.0:*               LISTEN      812/nginx: master p
+tcp        0      0 0.0.0.0:443             0.0.0.0:*               LISTEN      812/nginx: master p
+tcp        0      0 127.0.0.1:3306          0.0.0.0:*               LISTEN      701/mariadbd
+tcp        0      0 127.0.0.1:6379          0.0.0.0:*               LISTEN      655/redis-server 12
+tcp        0      0 127.0.0.1:3000          0.0.0.0:*               LISTEN      1061/node
+tcp6       0      0 :::22                   :::*                    LISTEN      640/sshd: /usr/sbin
+tcp6       0      0 :::80                   :::*                    LISTEN      812/nginx: master p
+tcp6       0      0 :::443                  :::*                    LISTEN      812/nginx: master p
+udp        0      0 127.0.0.1:323           0.0.0.0:*                           498/chronyd
+udp6       0      0 ::1:323                 :::*                                498/chronyd

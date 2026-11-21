@@ -1,0 +1,17 @@
+Host backup-nas
+    HostName backup-nas.corp.internal
+    User backup
+    Port 22
+
+Host db-prod-01
+    HostName 192.0.2.21
+    User postgres
+
+Host jump01
+    HostName jump01.corp.internal
+    User admin
+    ForwardAgent yes
+
+Host git
+    HostName git.corp.internal
+    User git

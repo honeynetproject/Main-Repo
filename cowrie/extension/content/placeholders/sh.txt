@@ -1,0 +1,3 @@
+#!/bin/sh
+# installer stub (cdp-placeholder sh v1)
+exit 0

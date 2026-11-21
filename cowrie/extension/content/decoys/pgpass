@@ -1,0 +1,2 @@
+127.0.0.1:5432:appdb:app:cdpdecoy-PG01-app-password
+127.0.0.1:5432:*:postgres:cdpdecoy-PG02-postgres

@@ -1,0 +1,17 @@
+# application configuration -- do not commit
+environment: production
+database:
+  host: 127.0.0.1
+  port: 5432
+  name: appdb
+  user: app
+  password: cdpdecoy-APP01-db-password
+redis:
+  url: redis://:cdpdecoy-APP02-redis@127.0.0.1:6379/0
+mail:
+  smtp_host: smtp.example.com
+  smtp_user: noreply@example.com
+  smtp_password: cdpdecoy-APP03-smtp
+secrets:
+  session_key: cdpdecoy-APP04-0000000000000000000000000000000000
+  api_token: cdpdecoy-APP05-synthetic-token

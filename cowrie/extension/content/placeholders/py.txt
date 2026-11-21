@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+# cdp-placeholder py v1
+import sys
+sys.exit(0)

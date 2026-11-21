@@ -1,0 +1,3 @@
+CONTAINER ID   IMAGE                    COMMAND                  CREATED        STATUS        PORTS                      NAMES
+6f1c2a9d4e3b   registry.local/app:2.14  "docker-entrypoint.s..."   5 weeks ago    Up {{uptime_short}}   127.0.0.1:3000->3000/tcp   app-web
+9b7e5d1f0a2c   registry.local/app:2.14  "docker-entrypoint.s..."   5 weeks ago    Up {{uptime_short}}                              app-worker

@@ -1,0 +1,27 @@
+eth0      Link encap:Ethernet  HWaddr {{hwaddr}}
+          inet addr:{{host_ip}}  Bcast:{{host_net}}.255  Mask:255.255.255.0
+          inet6 addr: {{inet6}} Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:{{rx_packets}} errors:0 dropped:0 overruns:0 frame:0
+          TX packets:{{tx_packets}} errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000
+          RX bytes:{{rx_bytes}}  TX bytes:{{tx_bytes}}
+
+
+eth1      Link encap:Ethernet  HWaddr 52:54:00:c4:7d:19
+          inet addr:192.0.2.130  Bcast:192.0.2.255  Mask:255.255.255.0
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:4471820 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:3902117 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000
+          RX bytes:2984115732 (2.9 GB)  TX bytes:1107442618 (1.1 GB)
+
+
+lo        Link encap:Local Loopback
+          inet addr:127.0.0.1  Mask:255.0.0.0
+          inet6 addr: ::1/128 Scope:Host
+          UP LOOPBACK RUNNING  MTU:65536  Metric:1
+          RX packets:{{lo_packets}} errors:0 dropped:0 overruns:0 frame:0
+          TX packets:{{lo_packets}} errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:0
+          RX bytes:{{lo_bytes}}  TX bytes:{{lo_bytes}}

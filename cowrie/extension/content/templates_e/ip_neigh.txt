@@ -1,0 +1,5 @@
+{{host_net}}.1 dev eth0 lladdr 52:54:00:3a:1c:07 REACHABLE
+192.0.2.21 dev eth1 lladdr 52:54:00:9e:41:d2 REACHABLE
+192.0.2.35 dev eth1 lladdr 52:54:00:17:c8:5a STALE
+192.0.2.40 dev eth1 lladdr 52:54:00:b3:02:6e REACHABLE
+192.0.2.1 dev eth1 lladdr 52:54:00:4f:aa:10 REACHABLE

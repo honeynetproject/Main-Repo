@@ -1,0 +1,14 @@
+* nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/lib/systemd/system/nginx.service; enabled; preset: enabled)
+     Active: active (running) since {{boot_long}}; {{uptime_ago}} ago
+       Docs: man:nginx(8)
+    Process: 798 ExecStartPre=/usr/sbin/nginx -t -q -g daemon on; master_process on; (code=exited, status=0/SUCCESS)
+    Process: 808 ExecStart=/usr/sbin/nginx -g daemon on; master_process on; (code=exited, status=0/SUCCESS)
+   Main PID: 812 (nginx)
+      Tasks: 3 (limit: 4645)
+     Memory: 11.6M
+        CPU: 3min 42.110s
+     CGroup: /system.slice/nginx.service
+             |-812 "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;"
+             |-813 "nginx: worker process"
+             `-814 "nginx: worker process"

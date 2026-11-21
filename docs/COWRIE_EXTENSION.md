@@ -1,84 +1,72 @@
-# Cowrie control extension contract (`cdp-cowrie-ext-v2`)
+# Cowrie control extension contract (`cdp-cowrie-ext-v3`)
 
-> **2026-11-21 (2026-11-21 reconstruction (D-211–D-232)):** the next version, `cdp-cowrie-ext-v3`, implements every profile of `cdp-actions-v2` as an observable per-session deception module, removes outbound network access from every profile (D-218), adds the consistency rule (D-219) and emits `cdp.deception.*` telemetry (D-220). Its contract is `docs/DECEPTION_ACTIONS.md`, and this document is revised when v3 lands. The v2 text below describes the extension as implemented (and v1 as deployed on the VM).
+**Decisions:** D-129 (mechanism), D-131 (closed sessions), D-134 (endpoint security), D-135 (session timeouts), D-171 (class-based egress denial), D-175 (guard-only disconnect), D-217 to D-220 (catalogue, no egress, consistency, telemetry), D-233 to D-241 (Phase 13 v2). **Status:** implemented and tested against the real Cowrie 3.1.5 classes [IMPL] (trial suites in the image build; repository tests in both venvs). **Not yet deployed or lab-verified**: Cowrie still runs extension v1 until OT-08, and no profile is `supported` for the controller until OT-09 passes and a dated decision lists the lab-verified modules (D-233). The behaviour contract is `docs/DECEPTION_ACTIONS.md`; this document is the extension's technical contract. Report: `docs/phases/PHASE13_V2_REPORT.md`.
 
-> **v2 (2026-11-19, D-171, D-175).** (1) Under `SAFE_BASELINE` the hook also runs Cowrie's own resolution and denies
-> any result whose command class comes from an egress module, so path variants (`./wget`, `/usr/bin/../bin/wget`,
-> `//usr/bin/wget`, `../usr/bin/curl`) are "command not found" too; a session or profile that cannot be determined
-> fails closed. (2) Optional guard token (`[output_cdpcontrol] guard_token`, env `COWRIE_OUTPUT_CDPCONTROL_GUARD_TOKEN`,
-> must differ from the control token) authorizes exactly `POST /internal/v1/sessions/{id}/disconnect` (closes the
-> session's SSH transport; 404 not live, 409 no transport reference yet) and `GET /internal/v1/sessions/{id}/live`;
-> the control token gets 403 on the disconnect route and the guard token 403 everywhere else. `CowrieHttpAdapter`
-> trusts only v2. The rest of this document describes v1 and still applies.
-
-**Decisions:** D-129 (mechanism), D-130 (profiles), D-131 (closed sessions), D-134 (endpoint security), D-135 (Cowrie session timeouts). **Status:** implemented; the owner-run VM/Kali lab tests passed on 2026-11-17 (`docs/phases/PHASE13_REPORT.md` section 16.8). Bound profiles: `SAFE_BASELINE`, `PROFILE_A`, `PROFILE_G`; B–F are unsupported (D-130). **Design:** `docs/phases/PHASE13_COWRIE_EXTENSION_DESIGN.md` (v3, approved 2026-11-17, with implementation notes). **Code:** `cowrie/extension/`, `cowrie/config/cowrie.cfg`, `cowrie/Dockerfile`; controller side `controller/cowrie_http_adapter.py`.
+**History:** v1 (2026-11-17; D-129/D-130: SAFE_BASELINE by name, PROFILE_A stock, PROFILE_G six static templates; owner lab 77/77, `docs/phases/evidence/phase13_cowrie_lab.json`) and v2 (2026-11-19; D-171 class-based SAFE_BASELINE denial, D-175 guard route). v3 keeps the v2 endpoint, its hardening, the guard route and the SAFE_BASELINE behaviour, and replaces the v2 profile set (D-229). The six v1 template files stay in `cowrie/extension/templates/profile_g/` as history only (the Phase 13 lab script reads them); v3 never loads them and the image no longer copies them.
 
 ## 1. What it is
 
-A Cowrie output plugin, `cowrie.output.cdpcontrol`, baked into the project image `autonomous-deception/cowrie:3.1.5-cdp1` (`FROM cowrie/cowrie:3.1.5@sha256:797d45ca…`). It keeps a per-session profile registry, wraps `HoneyPotBaseProtocol.getCommand` so each session resolves commands according to its profile, and serves a private control endpoint. It cannot end, block, disconnect or contain a session, and it touches no network, firewall or credential setting.
+A Cowrie output plugin, `cowrie.output.cdpcontrol`, baked into the project image `autonomous-deception/cowrie:3.1.5-cdp1` (`FROM cowrie/cowrie:3.1.5@sha256:797d45ca…`). It keeps a per-session registry (profile plus module state), wraps `HoneyPotBaseProtocol.getCommand` so each session's commands are answered by its profile's deception modules, adds Profile D/E files to each session's own virtual filesystem, logs `cdp.deception.*` events in the session's own Cowrie log stream, and serves a private control endpoint. No profile ever opens a network connection (D-218). It cannot end, block or contain a session except through the guard-token route (D-175), and it touches no network, firewall or credential setting.
 
 | Module | Role | Imports |
 |---|---|---|
-| `cdpcontrol_core.py` | pinned facts, registry, resolution, request validation, token check, limiter | standard library |
-| `cdpcontrol_hook.py` | pin verification and the fail-closed `getCommand` wrapper | `cdpcontrol_core` |
+| `cdpdeception_core.py` | pure behaviour core: catalogue, frozen parameters, `decide`, response texts of every module, delay budget, consistency tracker, telemetry caps, content loader. The Phase 13C simulator imports it | standard library |
+| `cdpcontrol_core.py` | pins (`PINS`, `MODULE_PINS`), module health, registry, request validation, token check, limiter, health facts | standard library (+ `cdpdeception_core`) |
+| `cdpcontrol_hook.py` | pin verification, the fail-closed `getCommand` wrapper, the friction redirect hook, the egress purge | `cdpcontrol_core` |
+| `cdpdeception_cowrie.py` | the Cowrie binding: project command classes, M-DELAY wrapper, observers, overlays, telemetry, the binder | Cowrie, the cores |
 | `cdpcontrol_http.py` | the hardened HTTP endpoint | Twisted |
-| `cdpcontrol.py` | the Cowrie plugin: start, hook, listener, event tracking, sweep, stop | Twisted, Cowrie |
-| `cdpcontrol_trial.py`, `cdpcontrol_hook_trial.py` | `twisted.trial` tests run during the image build | Twisted (+ Cowrie) |
+| `cdpcontrol.py` | the plugin: start, content, pins, hooks, module health, event tracking, sweep, listener | Twisted, Cowrie |
+| `content/` | decoys, breadcrumbs, templates, placeholders, `manifest.json` (SHA-256 per file) | data |
+| `cdpcontrol_hook_trial.py`, `cdpcontrol_trial.py`, `cdpdeception_trial.py` | `twisted.trial` suites run during the image build (`CDP_REQUIRE_COWRIE=1`: a missing Cowrie fails, never skips) | Twisted, Cowrie |
 
-## 2. Pins (checked at start; any mismatch disables the hook)
+## 2. Pins, module health and support
 
-| Pin | Value |
+At start the plugin hashes every pinned Cowrie internal from the running classes (`cdpcontrol_core.PINS`, 18 entries, AST source segments; values from the stage-0 audit, `docs/phases/evidence/phase13v2_mechanism_audit.json`) and computes the egress deny set from the live command table:
+
+| Pin | Used by |
 |---|---|
-| Base image | `sha256:797d45ca8823d313bec0994232b982f3b99412d4e68e234608d6c1f78d32e3fe` (Cowrie 3.1.5) |
-| `HoneyPotBaseProtocol.getCommand` source SHA-256 (AST segment) | `65b935bac63e94e05be01894d5fbef89c43d77de0992f7c47499e0ad3fd1c1d1` |
-| Egress deny set (computed from the live command table, modules `wget`, `curl`, `tftp`, `ftpget`, `nc`) | `wget`, `/usr/bin/wget`, `dget`, `/usr/bin/dget`, `curl`, `/usr/bin/curl`, `tftp`, `/usr/bin/tftp`, `ftpget`, `/usr/bin/ftpget`, `nc`, `/bin/nc`, `/usr/bin/nc`, `netcat`, `/bin/netcat` |
-| Templates | `cdp-g-templates-v1`; per-file SHA-256 reported by `/health` |
+| `HoneyPotBaseProtocol.getCommand` (`65b935ba…`) and the 15-name egress deny set | the hook (all modules) |
+| `HoneyPotFilesystem.mkfile`, `mkdir`, `getfile`, `file_contents`, `_ensure_private_fs` | M-NET-SIMULATE, M-DECOY, M-BREADCRUMB |
+| `EventLog.dispatch` | every module (telemetry) |
+| `HoneyPotCommand.start`, `exit`, `callLater` | M-DELAY |
+| `HoneyPotCommand.exec_command`, `HoneyPotShell.command_not_found_message` | M-PKG-SIMULATE, M-FRICTION, M-TEMPLATES-CTX, M-BREADCRUMB (fallback to stock) |
+| `PipeProtocol._prepare_output_file`, `_setup_redirections`, `Command_tee.start` | M-FRICTION |
+| `Command_ssh`, `Command_scp` | M-BREADCRUMB (lure observers) |
+| `Command_sh` | M-EXEC-SIMULATE |
 
-When a pin fails, `/internal/v1/health` reports `hook_ok: false`, applies return 503 `hook_unavailable`, the adapter reports no supported profiles, and the controller rejects every profile action (`profile_unsupported`). Cowrie keeps running unchanged.
+A module is **applicable** when the hook is installed, its pins match and its content sets verify (`content/manifest.json`); the endpoint applies a profile only if all its modules are applicable. A module is **verified** when it is also listed in `[output_cdpcontrol] lab_verified_modules` (empty until the owner's lab check passes, D-233). `/health` reports both: `applicable_profiles` and `supported_profiles`; the controller binds only `supported_profiles`. If the `getCommand` pin or the deny set fails, the hook is not installed, every egress class is removed from Cowrie's shared command table (`egress_fallback`), `hook_ok` is false, applies get 503 `hook_unavailable`, and the controller rejects every profile action. A failing M-FRICTION pin leaves the redirect hook uninstalled and Profile F not applicable.
 
-## 3. Profiles (D-130)
+## 3. The getCommand wrapper and the binder
 
-| Profile | Behaviour in the session it is applied to |
-|---|---|
-| `PROFILE_A` | stock Cowrie 3.1.5 (no override). A session without an entry is reported as `PROFILE_A`, `source: stock` |
-| `SAFE_BASELINE` | stock, except the 15 egress names resolve to Cowrie's own "command not found" (exit 127, `cowrie.command.failed` logged). Profile G templates are cleared. A per-session command-surface reduction; **not** network isolation or egress control. Cowrie 3.1.5 already refuses non-global targets for those commands (`cowrie/core/network.py`) |
-| `PROFILE_G` | per-session static persona/template profile: `uptime`, `w`, `last`, `dmesg`, `lscpu`, `nproc` (bare names and registered paths) answer from the six templates; arguments are ignored; no contextual selection in v1 |
-| B–F | undefined and unsupported |
+For every resolution (the shell, `;`, `&&`, pipelines, `$(…)`, `bash -c`, scripts, busybox, sudo, `exec`), the wrapper looks up the session (`transportId`), runs Cowrie's own resolution, and asks the binder which class answers:
 
-Every execution path in 3.1.5 resolves commands through the wrapped method: the shell (`;`, `&&`, `||`, `&`, pipelines, `$(…)`, backticks, `exec`), `bash -c`/`sh -c`, scripts, `busybox`, `sudo`. `nohup` and `env` never run their argument and `alias` is a no-op. `which`, `ls` and `isCommand` still show the binaries (accepted tells). A relative path such as `./wget` was left to stock resolution in v1; v2 denies it by resolved command class (D-171).
+1. it applies pending Profile D/E overlays and, once per session, installs the `/etc/hosts` reader of M-BREADCRUMB;
+2. `cdpdeception_core.decide(profile, cmd, resolved_module, …)` picks the module;
+3. the binder returns a project class, a per-call subclass of the stock class (observers, M-DELAY), the stock class, or None (Cowrie's own "command not found", SAFE_BASELINE's egress denial).
 
-**`applied`** means the registry state was configured and the adapter's read-back agreed. It does not mean every response of the profile was behaviourally verified in that session; that is the lab test.
+Fail-closed rules (the wrapper enforces them itself, independent of the binder): a session-lookup failure or a binder exception denies every egress class and leaves everything else stock; a binder that returns a stock egress class is overruled (None) and counted as an error. Every error turns `hook_ok` false. `getCommand` receives no arguments, so argument-dependent choices happen inside the project classes at execution; the resolver has no side effects (sudo probes it). The behaviour of each module is `docs/DECEPTION_ACTIONS.md` §3 and §11.
 
-## 4. Session lifecycle
+## 4. Session lifecycle and registry
 
 - Key: Cowrie's `transportId`, the JSONL `session` field and the Phase 7 `session_id`.
-- `cowrie.session.connect` makes a session live; `cowrie.session.closed` deletes its entry.
-- A 60 s sweep purges an entry only when the session's transport is gone (weak reference dead, or `transport` set to `None` by Cowrie's `connectionLost`). **There is no time-based expiry for a live session.** An entry with no transport reference and no event for 24 h is purged as an orphan.
-- Cap: 10,000 entries; at the cap new applies get 503 `registry_full`; nothing is evicted.
+- `cowrie.session.connect` makes a session live (module state created); `cowrie.session.closed` deletes it; `cowrie.command.input` counts commands (the switch limit's count, the same events Phase 7 counts) and records the line for the consistency rule.
+- A 60 s sweep purges an entry only when the session's transport is gone, or after 24 h without any reference or event (no time-based expiry for a live session).
+- Cap: 10,000 entries; at the cap new applies get 503 `registry_full`.
 - One reactor thread: the handler, the event sink and the hook never interleave.
-- Every start has a new random `instance_id`. A restart empties the registry; the controller detects the new instance and resets its own state (D-129, `controller/core.py`).
+- Every start has a new random `instance_id`; a restart empties the registry and the controller resets its state (D-129).
 
-## 5. Endpoint (D-134)
+## 5. Endpoint (D-134; unchanged except the v3 fields)
 
-Listens on `tcp:2224:interface=172.28.0.10` (static `control_plane` address; never published). Base URL from the VM host: `http://172.28.0.10:2224`; from a container on `control_plane`: `http://cowrie:2224`.
+Listens on `tcp:2224:interface=172.28.0.10` (static `control_plane` address; never published).
 
 | Method and path | Request | Responses |
 |---|---|---|
-| `POST /internal/v1/sessions/{id}/actions` | `{decision_id, action_id 1..8, parameters: {}, profile, previous?}`; profile must match the registry action and be bound | 200 `{previous_profile, previous_source, previous_matches_claim, active_profile, applied, decision_id, extension_version, extension_commit, instance_id, hook_ok}`; 401; 404 `session_not_found`; 411; 413; 422 `invalid_request` / `unsupported_profile`; 503 `hook_unavailable` / `registry_full` |
-| `GET /internal/v1/sessions/{id}/profile` | — | 200 `{session_id, active_profile, source, decision_id, live, instance_id}`; 401; 404 |
-| `GET /internal/v1/health` | — | 200 versions, pins, `instance_id`, `hook_ok`, `supported_profiles`, `template_hashes`, counters; 401 |
+| `POST /internal/v1/sessions/{id}/actions` | `{decision_id, action_id 1..8, parameters: {}, profile, previous?}`; the profile must match the action and be applicable | 200 `{previous_profile, previous_source, previous_matches_claim, active_profile, applied, changed, decision_id, extension_version, extension_commit, instance_id, hook_ok, command_count, commands_since_change, seconds_since_change, delay_spent_ms, delay_budget_ms, delay_budget_exhausted}`; 401; 404 `session_not_found`; 411; 413; 422 `invalid_request` / `unsupported_profile`; 503 `hook_unavailable` / `registry_full`. After a 200 the plugin emits `cdp.deception.profile_applied` and applies pending D/E overlays |
+| `GET /internal/v1/sessions/{id}/profile` | — | 200 `{session_id, active_profile, source, decision_id, live, instance_id, command_count, commands_since_change, seconds_since_change, delay_spent_ms, delay_budget_ms, delay_budget_exhausted, overlays}`; 401; 404 |
+| `GET /internal/v1/health` | — | 200: versions (`extension_version`, `events_version`, `catalogue_version`, `content_version`), `extension_commit`, `base_image_digest`, `cowrie_version`, `instance_id`, `hook_ok`, `modules`, `applicable_profiles`, `supported_profiles`, `lab_verified_modules`, `pins`, `deny_set_ok`, `egress_fallback`, `content`, `delay_bounds`, counters; 401 |
+| `POST /internal/v1/sessions/{id}/disconnect`, `GET …/live` | guard token only (D-175) | as in v2: the control token gets 403 on the disconnect route, the guard token 403 everywhere else |
 
-The static `/health` fields (`extension_version`, `template_set`, `extension_commit`, `base_image_digest`, `cowrie_version`, `started_at`, `pinned_getcommand_sha256`) are strings or null. `cowrie_version` is read from `cowrie._version.__version__`, the module setuptools-scm generates at the image build (`"3.1.5"` in the pinned image). Cowrie 3.1.5 binds `cowrie.__version__` to that module rather than to the string, so the package attribute is used only when it is itself a version string. An unreadable or implausible value is reported as `null` (`cdpcontrol_core.cowrie_version`).
-
-| Limit | Value |
-|---|---|
-| Authentication | `Authorization: Bearer <CDP_CONTROL_TOKEN>` (≥ 32 characters, environment only, constant-time compare, never logged); checked when the headers are parsed, before any body byte is buffered |
-| Lines / headers | 16,384 bytes per line (Twisted); 4,096 bytes of headers in total |
-| Body | `Content-Length` required on POST; ≤ 4,096 bytes; a transfer coding gets 411; a larger declared length 413; a client sending more than it declared is aborted; Twisted's disk-spill path is never reached |
-| Timeouts | 5 s idle; forced abort 15 s after the timeout |
-| Connections | 16 total, 4 per peer; beyond that the socket is closed |
-| Unauthenticated limiter | after 10 failures in 10 s, unauthenticated requests are closed without a reply for 60 s; authenticated requests never consult it |
-| Methods | GET, HEAD (as GET), POST; others 501 (Twisted) |
+`cowrie_version` is read from `cowrie._version.__version__` (Cowrie 3.1.5 binds `cowrie.__version__` to that module). Limits are unchanged from v2: bearer token ≥ 32 characters checked before any body byte; 4,096-byte headers and body; `Content-Length` required on POST; 5 s idle timeout; 16 connections, 4 per peer; the unauthenticated limiter (10 failures in 10 s → 60 s hold).
 
 ## 6. Configuration
 
@@ -88,27 +76,17 @@ Image-level `/etc/cowrie/cowrie.cfg` (from `cowrie/config/cowrie.cfg`), read bef
 [output_cdpcontrol]
 enabled = true
 listen_endpoints = tcp:2224:interface=172.28.0.10
-templates_path = cdp/templates/profile_g
+content_path = cdp/content
+lab_verified_modules =
 ```
 
-The token is `COWRIE_OUTPUT_CDPCONTROL_TOKEN`, set by `compose.yaml` from `CDP_CONTROL_TOKEN` in `.env`. Without a valid token the plugin does not start.
-
-Session timeouts (D-135) are set in the mounted `data/cowrie/etc/cowrie.cfg`, which otherwise holds only `auth_class = UserDB`:
-
-```
-[honeypot]
-auth_class = UserDB
-idle_timeout = 180
-interactive_timeout = 1200
-```
-
-`idle_timeout` (the bundled default) closes a session after 180 s without input. `interactive_timeout` (code fallback 300 s) is armed by Cowrie 3.1.5's SSH transport after authentication and never reset by activity, so every SSH session ends at most 20 minutes after login. When Cowrie closes a session, the extension forgets it and later requests get 404 `session_not_found`. Configuration is read only when Cowrie starts.
+The token is `COWRIE_OUTPUT_CDPCONTROL_TOKEN` (from `CDP_CONTROL_TOKEN` in `.env`); the guard token `COWRIE_OUTPUT_CDPCONTROL_GUARD_TOKEN`. Without a valid token the plugin does not start. Session timeouts (D-135) stay in the mounted `data/cowrie/etc/cowrie.cfg` (`idle_timeout = 180`, `interactive_timeout = 1200`); Profile C's delays (≤ 3 s per command, 90 s per session) stay far below both.
 
 ## 7. Verification
 
-| Where | What |
-|---|---|
-| Repository, both venvs | `tests/unit/test_cowrie_extension_core.py`, `test_cowrie_extension_hook.py`, `test_cowrie_http_adapter.py`; controller tests |
-| Image build | `cdpcontrol_hook_trial` (real Cowrie: pins, deny set, wrapper) and `cdpcontrol_trial` (endpoint hardening H1–H8 and API) |
-| Lab (owner) | `scripts/phase13/cowrie_lab_check.sh` (N4, N6 facts) and `scripts/phase13/cowrie_lab_test.py` (N1–N3, N5, L1–L7, B1–B14). Template checks ignore only the set/reset-mode sequences Cowrie's shell writes (`ESC[4l`); B6 (`wget &`) is judged from exact JSONL events, which show rejection in S1 and none in S2, not any download. Tests of the script: `tests/unit/test_cowrie_lab_script.py` |
-| Lab results (2026-11-17) | 77 of 77 check results passed in the final runs: network 6, restart 6, liveness 4, sessions 55, Kali direct 3, Kali routed 3 (`docs/phases/evidence/phase13_cowrie_lab.json`; report section 16.8) |
+| Where | What | Label |
+|---|---|---|
+| Repository, both venvs | `test_phase13v2_deception_core.py` (every module, bounds, seeded determinism, decisions, consistency, telemetry), `test_phase13v2_content.py` (hashes, addresses, names, markers, inert placeholders, damaged sets), `test_phase13v2_scans.py` (no network import or call in production modules), `test_cowrie_extension_core.py`, `test_cowrie_extension_hook.py`, `test_remediation_extension.py`, `test_cowrie_http_adapter.py` | [IMPL] |
+| Image build (and a local Cowrie 3.1.5 copy) | `cdpcontrol_hook_trial` (18 pins, deny set, fail-closed wrapper, every egress path variant in every profile, the real plugin's `/health`), `cdpcontrol_trial` (H1–H8, API, guard routes), `cdpdeception_trial` (every module in a real Cowrie shell, telemetry identity, isolation, monotone world, delay bounds and budget, no network call from any profile with a positive control) | [IMPL] (real Cowrie classes) |
+| Rehearsal | `scripts/phase13v2/lab_rehearsal.py`: the lab probes in-process against the real classes, scored by the lab tool (`docs/phases/evidence/phase13v2_rehearsal.json`) | [IMPL] |
+| Lab (owner, OT-08, OT-09) | `scripts/phase13v2/deception_lab_test.py vm-actions`, `isolation`, `kali`, `import-kali`, `egress`; evidence `docs/phases/evidence/phase13v2_lab.json` | [LAB], pending |

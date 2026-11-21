@@ -1,0 +1,6 @@
+{{user8}} pts/0        {{client16}} {{last_login}}   still logged in
+admin    pts/1        198.51.100.23    {{last_prev1}}
+admin    pts/1        198.51.100.23    {{last_prev2}}
+deploy   pts/1        198.51.100.31    {{last_prev3}}
+
+wtmp begins {{wtmp_begins}}

@@ -1,0 +1,3 @@
+ {{time}} up {{uptime}},  1 user,  load average: 0.62, 0.55, 0.49
+USER     TTY      FROM              LOGIN@   IDLE   JCPU   PCPU WHAT
+{{user8}} pts/0    {{client17}} {{login_hm}}    0.00s  0.03s  0.00s w

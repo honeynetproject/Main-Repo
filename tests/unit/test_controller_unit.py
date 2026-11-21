@@ -460,7 +460,14 @@ def test_no_action_can_invoke_containment_or_command_execution():
     assert len(files) >= 10
     for p in files:
         code = "\n".join(l for l in p.read_text().splitlines() if not l.lstrip().startswith(("#", '"""')))
-        assert not banned.findall(code), p
+        words = set(banned.findall(code))
+        if p.name.endswith("_trial.py"):
+            # D-241 (Phase 13 v2): the image-build trial suite must instrument socket.socket to prove that no
+            # deception profile ever calls it (PHASE13_V2_SPECIFICATION.md section 6), so only that word is allowed,
+            # only in trial modules. Production modules stay fully scanned and must also import no network module
+            # (tests/unit/test_phase13v2_scans.py).
+            words -= {"socket"}
+        assert not words, (p, words)
         defs = re.findall(r"^\s*def\s+([a-zA-Z_]\w*)", p.read_text(), re.M)
         # D-175 (2026-11-19): the extension gains exactly one approved containment operation, the Safety Guard's
         # per-session close (guard token only; the controller's token is refused). The controller stays clean.

@@ -1,0 +1,11 @@
+* docker.service - Docker Application Container Engine
+     Loaded: loaded (/lib/systemd/system/docker.service; enabled; preset: enabled)
+     Active: active (running) since {{boot_long}}; {{uptime_ago}} ago
+TriggeredBy: * docker.socket
+       Docs: man:dockerd(8)
+   Main PID: 744 (dockerd)
+      Tasks: 21
+     Memory: 85.4M
+        CPU: 33min 19.120s
+     CGroup: /system.slice/docker.service
+             `-744 /usr/sbin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock

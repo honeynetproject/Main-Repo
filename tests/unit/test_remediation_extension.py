@@ -2,7 +2,11 @@
 
 Uses a stand-in written by this test whose getCommand resolves paths the way Cowrie 3.1.5 does (exact name,
 then path normalisation). The same behaviour is checked against the real Cowrie class by
-cowrie/extension/cdpcontrol_hook_trial.py::RealCowriePathVariantTests (image build, or a local Cowrie 3.1.5)."""
+cowrie/extension/cdpcontrol_hook_trial.py::RealCowriePathVariantTests (image build, or a local Cowrie 3.1.5).
+
+Phase 13 v2 (D-218, D-233): the hook takes a binder instead of the six templates, and sessions other than SAFE_BASELINE
+now answer every egress variant offline (a project class) instead of stock; the SAFE_BASELINE denial and the
+fail-closed profile-lookup rule are asserted exactly as before. Listed in docs/phases/PHASE13_V2_REPORT.md."""
 import importlib.util
 import sys
 from pathlib import Path
@@ -13,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "cowrie" / "extension"))
 import cdpcontrol_core as core  # noqa: E402
 import cdpcontrol_hook as hook  # noqa: E402
+import cdpdeception_core as dc  # noqa: E402
 
 STANDIN = '''
 import posixpath
@@ -79,9 +84,25 @@ def proto(cls, transport):
     return p
 
 
+class Binder:
+    """cdpdeception_core.decide mapped to marker classes (the real binder runs in the trial suites)."""
+
+    def __init__(self, reg):
+        self.reg = reg
+
+    def bind(self, proto, sid, cmd, paths, cwd, resolved):
+        d = dc.decide(self.reg.profile_of(sid), cmd, getattr(resolved, "__module__", None))
+        if d.kind == "deny":
+            return None
+        if d.kind == "net":
+            return type(f"Command_cdp_{d.tool}", (), {"__module__": "cdpdeception_cowrie", "mode": d.mode})
+        return resolved
+
+
 @pytest.fixture
 def registry():
     reg = core.Registry(instance_id="i", clock=lambda: 0.0)
+    reg.set_applicable(core.PROFILES)
     for s in ("safe1", "plain", "prof_g"):
         reg.session_connected(s)
     reg.apply("safe1", "SAFE_BASELINE", None)
@@ -94,16 +115,16 @@ def test_stand_in_reproduces_the_bypass_without_the_hook(base):
     assert all(core.is_egress_command(p.getCommand(v, ["/bin", "/usr/bin"], cwd)) for v, cwd in VARIANTS)
 
 
-def test_safe_baseline_denies_every_path_variant_and_other_sessions_keep_stock(base, registry):
-    templates = core.load_templates(ROOT / "cowrie" / "extension" / "templates" / "profile_g")
+def test_safe_baseline_denies_every_path_variant_and_other_sessions_answer_offline(base, registry):
     errors = []
-    original = hook.install(base, registry, templates, lambda k, s: errors.append((k, s)))
+    original = hook.install(base, registry, Binder(registry), lambda k, s: errors.append((k, s)))
     try:
         safe, plain, g = (proto(base, Transport(s)) for s in ("safe1", "plain", "prof_g"))
         for v, cwd in VARIANTS:
             assert safe.getCommand(v, ["/bin", "/usr/bin"], cwd) is None, v
-            assert core.is_egress_command(plain.getCommand(v, ["/bin", "/usr/bin"], cwd)), v
-            assert core.is_egress_command(g.getCommand(v, ["/bin", "/usr/bin"], cwd)), v
+            for other in (plain, g):
+                cls = other.getCommand(v, ["/bin", "/usr/bin"], cwd)
+                assert not core.is_egress_command(cls) and cls.mode == "offline", v
         assert safe.getCommand("/bin/../bin/ls", ["/bin"], "/") is base.commands["/bin/ls"]
         assert errors == []
     finally:
@@ -112,13 +133,13 @@ def test_safe_baseline_denies_every_path_variant_and_other_sessions_keep_stock(b
 
 def test_profile_lookup_failure_denies_resolved_egress_classes(base, registry, monkeypatch):
     errors = []
-    original = hook.install(base, registry, {}, lambda k, s: errors.append((k, s)))
+    original = hook.install(base, registry, Binder(registry), lambda k, s: errors.append((k, s)))
     try:
         monkeypatch.setattr(registry, "profile_of", lambda sid: (_ for _ in ()).throw(RuntimeError("x")))
-        monkeypatch.setattr(registry, "resolve", lambda *a, **k: None)
         p = proto(base, Transport("plain"))
         assert p.getCommand("./wget", ["/usr/bin"], "/usr/bin") is None
-        assert errors == [("profile_lookup:RuntimeError", "plain")]
+        assert p.getCommand("/bin/../bin/ls", ["/bin"], "/") is base.commands["/bin/ls"]
+        assert errors == [("bind:RuntimeError", "plain")] * 2
     finally:
         hook.uninstall(base, original)
 
@@ -131,5 +152,5 @@ def test_is_egress_command_fails_closed_on_unreadable_objects():
     assert core.is_egress_command(None) is False and core.is_egress_command("STOCK:./wget") is False
 
 
-def test_extension_version_is_v2():
-    assert core.EXTENSION_VERSION == "cdp-cowrie-ext-v2"
+def test_extension_version_is_v3():
+    assert core.EXTENSION_VERSION == "cdp-cowrie-ext-v3"

@@ -1,4 +1,4 @@
-"""twisted.trial tests for the control endpoint (design v3 H1-H8 plus the API contract).
+"""twisted.trial tests for the control endpoint of extension v3 (design v3 H1-H8 plus the API contract, D-233).
 
 Runs in two places: inside the project image build (``python3 -m twisted.trial cowrie.output.cdpcontrol_trial``)
 and in any environment with the pinned Twisted (``python -m twisted.trial cdpcontrol_trial`` from this
@@ -10,10 +10,8 @@ from __future__ import annotations
 
 import importlib
 import json
-import os
 import time
 import types
-from pathlib import Path
 
 from twisted.internet import defer, protocol, reactor, task
 from twisted.internet.endpoints import TCP4ClientEndpoint
@@ -31,9 +29,17 @@ TOKEN = "t" * 40
 SID = "abc123abc123"
 DID = "12345678-1234-4123-8123-123456789abc"
 STARTED_AT = "2026-11-17T00:00:00.000000Z"
-DYNAMIC_HEALTH_KEYS = {"instance_id", "hook_ok", "hook_installed", "resolve_errors", "supported_profiles",
-                       "template_hashes", "unauthorized_total", "rejected_total", "refused_connections", "limiter",
-                       "live_sessions", "entries", "applied_total", "purged_total", "cap"}
+DYNAMIC_HEALTH_KEYS = {"instance_id", "hook_ok", "hook_installed", "resolve_errors", "callback_errors",
+                       "applicable_profiles", "supported_profiles", "unauthorized_total", "rejected_total",
+                       "refused_connections", "limiter", "live_sessions", "entries", "applied_total", "purged_total",
+                       "cap"}
+ALL_PROFILES = sorted(core.PROFILES)
+
+
+def fake_health_extra(applicable=ALL_PROFILES, supported=("PROFILE_A", "SAFE_BASELINE")):
+    """What the plugin's health source returns: per-module health is the plugin's; here only the profile lists."""
+    return lambda: {"applicable_profiles": sorted(applicable), "supported_profiles": sorted(supported),
+                    "modules": {}, "lab_verified_modules": []}
 
 
 def cowrie_3_1_5_importer():
@@ -54,14 +60,6 @@ def cowrie_3_1_5_importer():
 
 def no_cowrie(name):
     raise ModuleNotFoundError(f"No module named {name!r}")
-
-
-def templates_dir() -> Path:
-    for candidate in (os.environ.get("CDP_TEMPLATES_PATH"), Path(__file__).parent / "templates" / "profile_g",
-                      Path("/cowrie/cowrie-git/cdp/templates/profile_g")):
-        if candidate and Path(candidate).is_dir():
-            return Path(candidate)
-    raise RuntimeError("Profile G templates not found")
 
 
 class RawClient(protocol.Protocol):
@@ -112,8 +110,10 @@ class EndpointTests(unittest.TestCase):
         self.clock_value = [0.0]
         self.registry = core.Registry(instance_id="test-inst", clock=time.monotonic)
         self.registry.session_connected(SID)
-        self.state = H.ControlState(registry=self.registry, token=TOKEN, deny=core.PINNED_SAFE_BASELINE_DENY,
-                                    templates=core.load_templates(templates_dir()),
+        self.registry.set_applicable(core.PROFILES)
+        self.applied = []
+        self.state = H.ControlState(registry=self.registry, token=TOKEN, health_extra=fake_health_extra(),
+                                    on_applied=lambda sid, result, payload: self.applied.append((sid, result.changed)),
                                     info=core.health_info(started_at=STARTED_AT, import_module=cowrie_3_1_5_importer()))
         self.state.hook_installed = True
         self.site = H.build_site(self.state, idle_timeout=1, abort_timeout=1, max_connections=16, max_per_peer=4,
@@ -152,9 +152,10 @@ class EndpointTests(unittest.TestCase):
         self.assertEqual(headers.get(b"connection"), b"close")
         self.assertEqual(payload["instance_id"], "test-inst")
         self.assertTrue(payload["hook_ok"])
-        self.assertEqual(payload["supported_profiles"], ["PROFILE_A", "PROFILE_G", "SAFE_BASELINE"])
-        self.assertEqual(len(payload["template_hashes"]), 6)
-        self.assertEqual(payload["extension_version"], "cdp-cowrie-ext-v2")
+        self.assertEqual(payload["supported_profiles"], ["PROFILE_A", "SAFE_BASELINE"])
+        self.assertEqual(payload["applicable_profiles"], ALL_PROFILES)
+        self.assertEqual(payload["extension_version"], "cdp-cowrie-ext-v3")
+        self.assertEqual(payload["events_version"], "cdp-deception-events-v1")
         self.assertEqual(payload["cowrie_version"], "3.1.5")
         for bad in (None, "x" * 40, TOKEN[:-1] + "u"):
             status, _, body = parse((yield self.send(raw_http("GET", "/internal/v1/health", token=bad))))
@@ -181,7 +182,7 @@ class EndpointTests(unittest.TestCase):
             health = self.state.health()
             self.assertEqual(json.loads(core.encode_json(health)), health, label)
             self.assertLessEqual(set(core.HEALTH_INFO_KEYS) | DYNAMIC_HEALTH_KEYS, set(health), label)
-            self.assertEqual((health["extension_version"], health["started_at"]), ("cdp-cowrie-ext-v2", STARTED_AT))
+            self.assertEqual((health["extension_version"], health["started_at"]), ("cdp-cowrie-ext-v3", STARTED_AT))
             self.check_version(health["cowrie_version"], expected, label)
 
     @defer.inlineCallbacks
@@ -207,18 +208,22 @@ class EndpointTests(unittest.TestCase):
         status, _, p = parse((yield self.send(raw_http("POST", f"/internal/v1/sessions/{SID}/actions",
                                                         {"Content-Type": "application/json"}, body))))
         self.assertEqual(status, 200)
-        self.assertEqual((p["previous_profile"], p["active_profile"], p["applied"], p["previous_matches_claim"]),
-                         ("PROFILE_A", "PROFILE_G", True, True))
-        self.assertEqual(p["decision_id"], DID)
+        self.assertEqual((p["previous_profile"], p["active_profile"], p["applied"], p["previous_matches_claim"],
+                          p["changed"]), ("PROFILE_A", "PROFILE_G", True, True, True))
+        self.assertEqual((p["decision_id"], p["command_count"], p["commands_since_change"]), (DID, 0, 0))
+        self.assertEqual(self.applied, [(SID, True)])                    # the plugin's telemetry/overlay callback
         status, _, p = parse((yield self.send(raw_http("GET", f"/internal/v1/sessions/{SID}/profile"))))
         self.assertEqual((p["active_profile"], p["source"], p["decision_id"]), ("PROFILE_G", "applied", DID))
-        self.assertIs(self.registry.resolve(SID, "uptime", self.state.deny, self.state.templates),
-                      self.state.templates["uptime"])
+        self.assertEqual((p["delay_budget_ms"], p["delay_spent_ms"], p["delay_budget_exhausted"]), (90000, 0, False))
+        self.registry.command_input(SID, "id")
+        status, _, p = parse((yield self.send(raw_http("GET", f"/internal/v1/sessions/{SID}/profile"))))
+        self.assertEqual((p["command_count"], p["commands_since_change"]), (1, 1))
         status, _, p = parse((yield self.send(raw_http("POST", "/internal/v1/sessions/nosuch0000/actions",
                                                         {"Content-Type": "application/json"}, body))))
         self.assertEqual((status, p["code"]), (404, "session_not_found"))
         status, _, p = parse((yield self.send(raw_http("GET", "/internal/v1/sessions/nosuch0000/profile"))))
         self.assertEqual(status, 404)
+        self.registry.set_applicable(set(core.PROFILES) - {"PROFILE_B"})     # a module whose pins or content failed
         bad = json.dumps({"decision_id": DID, "action_id": 3, "parameters": {}, "profile": "PROFILE_B"}).encode()
         status, _, p = parse((yield self.send(raw_http("POST", f"/internal/v1/sessions/{SID}/actions", {}, bad))))
         self.assertEqual((status, p["code"]), (422, "unsupported_profile"))
@@ -234,7 +239,7 @@ class EndpointTests(unittest.TestCase):
         status, _, p = parse((yield self.send(raw_http("POST", f"/internal/v1/sessions/{SID}/actions", {}, body))))
         self.assertEqual((status, p["code"]), (503, "hook_unavailable"))
         status, _, p = parse((yield self.send(raw_http("GET", "/internal/v1/health"))))
-        self.assertEqual((p["hook_ok"], p["supported_profiles"]), (False, []))
+        self.assertEqual((p["hook_ok"], p["supported_profiles"], p["applicable_profiles"]), (False, [], []))
 
     # ---- hardening -----------------------------------------------------------------------------------
     @defer.inlineCallbacks
@@ -339,13 +344,14 @@ class EndpointTests(unittest.TestCase):
         self.assertEqual(self.state.unauthorized_total, 30)
 
     @defer.inlineCallbacks
-    def test_pinned_deny_set_is_what_safe_baseline_uses(self):
+    def test_safe_baseline_applies_and_denies_every_egress_class(self):
         body = json.dumps({"decision_id": DID, "action_id": 1, "parameters": {}, "profile": "SAFE_BASELINE"}).encode()
         status, _, _ = parse((yield self.send(raw_http("POST", f"/internal/v1/sessions/{SID}/actions", {}, body))))
         self.assertEqual(status, 200)
-        for name in sorted(core.PINNED_SAFE_BASELINE_DENY):
-            self.assertIs(self.registry.resolve(SID, name, self.state.deny, self.state.templates), core.DENY)
-        self.assertIsNone(self.registry.resolve(SID, "ls", self.state.deny, self.state.templates))
+        self.assertEqual(self.registry.profile_of(SID), "SAFE_BASELINE")
+        for module in sorted(core.EGRESS_MODULES):
+            self.assertEqual(core.dc.decide("SAFE_BASELINE", "x", module).kind, "deny", module)
+            self.assertNotEqual(core.dc.decide("PROFILE_A", "x", module).kind, "stock", module)
 
 
 GUARD = "g" * 40
@@ -369,8 +375,7 @@ class GuardRouteTests(unittest.TestCase):
     def setUp(self):
         self.registry = core.Registry(instance_id="guard-inst", clock=time.monotonic)
         self.registry.session_connected(SID)
-        self.state = H.ControlState(registry=self.registry, token=TOKEN, deny=core.PINNED_SAFE_BASELINE_DENY,
-                                    templates=core.load_templates(templates_dir()), guard_token=GUARD,
+        self.state = H.ControlState(registry=self.registry, token=TOKEN, guard_token=GUARD,
                                     info=core.health_info(started_at=STARTED_AT, import_module=cowrie_3_1_5_importer()))
         self.state.hook_installed = True
         self.site = H.build_site(self.state, idle_timeout=1, abort_timeout=1, reactor=reactor)
@@ -396,8 +401,7 @@ class GuardRouteTests(unittest.TestCase):
         return parse(resp)
 
     def test_tokens_must_differ(self):
-        self.assertRaises(core.ExtensionError, H.ControlState, registry=self.registry, token=TOKEN,
-                          deny=core.PINNED_SAFE_BASELINE_DENY, templates={}, guard_token=TOKEN)
+        self.assertRaises(core.ExtensionError, H.ControlState, registry=self.registry, token=TOKEN, guard_token=TOKEN)
 
     @defer.inlineCallbacks
     def test_control_token_can_never_disconnect(self):

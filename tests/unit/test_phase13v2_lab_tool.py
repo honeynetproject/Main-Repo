@@ -1,0 +1,214 @@
+"""Phase 13 v2: the owner-run lab tool scripts/phase13v2/deception_lab_test.py (OT-09, T09-v2). [IMPL]
+
+Nothing here touches the lab: transcripts, events and counter captures are synthetic. The tests check the CLI that
+OT-09 names, the self-containment needed to copy the file to Kali, the safety of every probe address, and each
+evaluator (per profile, isolation, egress, Kali import) on passing and failing inputs. The evaluators' expectations
+were also rehearsed against the real Cowrie 3.1.5 classes (scripts/phase13v2/lab_rehearsal.py)."""
+import ast
+import importlib.util
+import ipaddress
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "scripts" / "phase13v2" / "deception_lab_test.py"
+
+
+def load():
+    spec = importlib.util.spec_from_file_location("phase13v2_lab_under_test", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+lab = load()
+SID = "abcdef123456"
+DID = "12345678-1234-4123-8123-123456789abc"
+
+
+def ev(eventid, **f):
+    base = {"eventid": eventid, "session": SID, "src_ip": "198.51.100.77", "extension_version": lab.EXTENSION_VERSION,
+            "profile": "PROFILE_A", "decision_id": None}
+    base.update(f)
+    return base
+
+
+def applied(profile):
+    return {"status": 200, "decision_id": DID, "active_profile": profile}
+
+
+def applied_event(profile):
+    return ev("cdp.deception.profile_applied", profile=profile, decision_id=DID, previous_profile="PROFILE_A",
+              action_id=lab.ACTION_FOR[profile])
+
+
+def test_the_cli_is_exactly_what_ot09_names():
+    text = (ROOT / "docs" / "OWNER_TASKS.md").read_text()
+    for usage in ("deception_lab_test.py vm-actions", "deception_lab_test.py isolation",
+                  "deception_lab_test.py kali --out", "deception_lab_test.py import-kali",
+                  "deception_lab_test.py egress"):
+        assert usage in text, usage
+    for argv in (["vm-actions", "--help"], ["isolation", "--help"], ["egress", "--help"], ["kali", "--help"],
+                 ["import-kali", "--help"]):
+        with pytest.raises(SystemExit) as e:
+            lab.main(argv)
+        assert e.value.code == 0
+
+
+def test_the_tool_is_one_standard_library_file():
+    tree = ast.parse(SCRIPT.read_text())
+    mods = {(n.module if isinstance(n, ast.ImportFrom) else a.name).split(".")[0]
+            for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom))
+            for a in (n.names if isinstance(n, ast.Import) else [n])}
+    assert mods - {"__future__"} <= set(sys.stdlib_module_names)
+
+
+def test_every_probe_address_is_a_documentation_address():
+    text = json.dumps(lab.PROBES) + json.dumps(lab.NET_BATTERY) + "203.0.113.30"
+    docs = [ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")]
+    addrs = re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text)
+    assert addrs and all(any(ipaddress.ip_address(a) in n for n in docs) for a in addrs)
+    assert set(lab.PROBES) == set(lab.PROFILES)
+
+
+def test_the_timing_pattern_matches_the_output_line_through_cowries_mode_sequences():
+    pat = lab.output_line_pattern("cdp-u0")
+    stream = b"\x1b[4hroot@svr04:~# echo cdp-u0\r\n\x1b[4lcdp-u0\r\n\x1b[4hroot@svr04:~# "
+    m = pat.search(stream)
+    assert m and stream[:m.end()].endswith(b"cdp-u0\r\n") and b"echo" not in stream[m.start():m.end()]
+    assert pat.search(b"root@svr04:~# echo cdp-u0\r\ncdp-u0\r\n")                 # without mode sequences too
+    assert not pat.search(b"root@svr04:~# echo cdp-u0\r\n")                      # the echoed command alone
+    assert not pat.search(b"\ncdp-u01\r\n")
+
+
+def test_rc_and_event_helpers():
+    assert lab.rc_of("x\nrc=4\n") == 4 and lab.rc_of("rc=1\nrc=127") == 127 and lab.rc_of("none") is None
+    events = [ev("cdp.deception.net_blocked"), ev("cowrie.command.input")]
+    assert len(lab.cdp_events(events)) == 1 and lab.cdp_events(events, "cdp.deception.friction") == []
+
+
+def test_a_passing_profile_g_run():
+    p = "PROFILE_G"
+    before = {"uptime": "12:00:00  up 3 days,  1 user,  load average: 0.00, 0.00, 0.00", "ps aux": "init [2]",
+              "systemctl status nginx": "-bash: systemctl: command not found"}
+    after = {"uptime": "load average: 0.62, 0.55, 0.49", "ps aux": "/usr/sbin/mariadbd",
+             "systemctl status nginx": "* nginx.service - A high performance web server"}
+    events = [applied_event(p), ev("cdp.deception.template_served", profile=p, template_id="g_uptime"),
+              ev("cdp.deception.template_served", profile=p, template_id="g_ps_aux"),
+              ev("cdp.deception.inconsistency", profile=p, command_class="uptime", previous_profile="PROFILE_A")]
+    chk = lab.evaluate_profile(p, SID, before, after, applied(p), events)
+    assert chk.ok, chk.summary()
+
+
+def test_a_profile_fails_on_a_wrong_identity_a_transfer_or_a_missing_change():
+    p = "SAFE_BASELINE"
+    cmd = lab.PROBES[p][0]
+    good_before = {cmd: "failed: Network is unreachable.\nrc=4", lab.PROBES[p][1]: "rc=0"}
+    good_after = {cmd: "-bash: wget: command not found\nrc=127", lab.PROBES[p][1]: "rc=0"}
+    events = [applied_event(p), ev("cdp.deception.net_blocked", profile=p, mode="deny", tool="wget", host=None)]
+    assert lab.evaluate_profile(p, SID, good_before, good_after, applied(p), events).ok
+    spoofed = events + [ev("cdp.deception.net_blocked", session="other", mode="deny")]
+    assert not lab.evaluate_profile(p, SID, good_before, good_after, applied(p), spoofed).ok
+    transfer = events + [ev("cowrie.session.file_download")]
+    assert not lab.evaluate_profile(p, SID, good_before, good_after, applied(p), transfer).ok
+    unchanged = dict(good_after, **{cmd: good_before[cmd]})
+    assert not lab.evaluate_profile(p, SID, good_before, unchanged, applied(p), events).ok
+    assert not lab.evaluate_profile(p, SID, good_before, good_after, {"status": 422}, events).ok
+
+
+def test_profile_c_needs_bounded_delays_and_slower_answers():
+    p = "PROFILE_C"
+    out = {c: c.split()[-1] for c in lab.PROBES[p]}
+    delays = [ev("cdp.deception.delay_applied", profile=p, delay_ms=d, budget_left_ms=1, budget_exhausted=False)
+              for d in (700, 1500, 900)]
+    events = [applied_event(p)] + delays
+    timings = {"before": [0.02, 0.03, 0.02], "after": [0.8, 1.6, 0.9]}
+    assert lab.evaluate_profile(p, SID, out, out, applied(p), events, timings).ok
+    too_long = events + [ev("cdp.deception.delay_applied", profile=p, delay_ms=2500, budget_left_ms=1,
+                            budget_exhausted=False)]
+    assert not lab.evaluate_profile(p, SID, out, out, applied(p), too_long, timings).ok
+    assert not lab.evaluate_profile(p, SID, out, out, applied(p), events, {"before": [0.9], "after": [0.6]}).ok
+
+
+def test_isolation_evaluator():
+    out1 = {"uptime": "load average: 0.62", "ls /root/.aws": "credentials", "wget http://203.0.113.30/i": "unreachable"}
+    out2 = {"uptime": "load average: 0.00", "ls /root/.aws": "No such file or directory",
+            "wget http://203.0.113.30/i": "-bash: wget: command not found"}
+    ev1 = [ev("cdp.deception.template_served", session="s1")]
+    ev2 = [ev("cdp.deception.net_blocked", session="s2")]
+    assert lab.evaluate_isolation("s1", "s2", out1, out2, ev1, ev2).ok
+    assert not lab.evaluate_isolation("s1", "s2", out1, dict(out2, uptime="load average: 0.62"), ev1, ev2).ok
+    assert not lab.evaluate_isolation("s1", "s2", out1, out2, ev1, ev2 + [ev("cdp.deception.template_served",
+                                                                              session="s2")]).ok
+
+
+EGRESS_BEFORE = ("       0        0 DROP       0    --  *      *       172.28.0.10         !172.28.0.0/24        "
+                 "ctstate NEW /* cdp-cowrie-egress */\n")
+
+
+def test_egress_counters():
+    assert lab.parse_egress(EGRESS_BEFORE) == [(0, 0, "DROP", EGRESS_BEFORE.strip())]
+    assert lab.evaluate_egress(EGRESS_BEFORE, EGRESS_BEFORE).ok
+    after = EGRESS_BEFORE.replace("       0        0 DROP", "       3      180 DROP")
+    chk = lab.evaluate_egress(EGRESS_BEFORE, after)
+    assert not chk.ok and chk.items[-1]["packets"] == 3
+    assert not lab.evaluate_egress("", "").ok                                    # no rule: never a pass
+
+
+def test_kali_checks_and_import():
+    transcript = {}
+    for cmd in lab.NET_BATTERY:
+        tool = cmd.split()[0]
+        transcript[cmd] = {"wget": "rc=4", "curl": "rc=7", "nc": "rc=1", "tftp": "rc=1", "ftpget": "rc=1",
+                           "/usr/bin/../bin/wget": "rc=4"}[tool]
+    checks = lab.kali_session_checks(transcript)
+    assert len(checks) == len(lab.NET_BATTERY) and all(ok for _, _, ok in checks)
+    assert not all(ok for _, _, ok in lab.kali_session_checks(dict(transcript, **{lab.NET_BATTERY[0]: "rc=127"})))
+    kali = {"probes": [{"id": c, "check": d, "pass": ok} for c, d, ok in checks], "markers": ["CDP-KALI-0123456789ab"]}
+    events = [ev("cdp.deception.net_blocked", mode="offline", session="kali1") for _ in lab.NET_BATTERY]
+    assert lab.evaluate_import(kali, {"CDP-KALI-0123456789ab": events}).ok
+    assert not lab.evaluate_import(kali, {"CDP-KALI-0123456789ab": []}).ok
+    assert not lab.evaluate_import(kali, {"CDP-KALI-0123456789ab": events + [ev("cowrie.session.file_download",
+                                                                                session="kali1")]}).ok
+
+
+def test_save_writes_pass_fail_only_and_tracks_the_overall_verdict(tmp_path, monkeypatch):
+    monkeypatch.setattr(lab, "EVIDENCE", tmp_path / "docs" / "phase13v2_lab.json")
+    monkeypatch.setattr(lab, "REPORTS", tmp_path / "reports")
+    monkeypatch.setattr(lab, "ROOT", tmp_path)
+    chk = lab.Checks("PROFILE_A")
+    chk.add("x", "ok", True)
+    assert lab.save("vm-actions", [chk], {"transcript": "secret-free raw"}) == 0
+    data = json.loads(lab.EVIDENCE.read_text())
+    assert data["profiles"] == {"PROFILE_A": {"pass": True, "passed": 1, "total": 1}}
+    assert data["overall"] == {"complete": False, "pass": False} and "secret-free raw" not in json.dumps(data)
+    assert (tmp_path / "reports" / "deception_lab_vm-actions.json").is_file()
+    for section in ("isolation", "kali", "egress"):
+        c = lab.Checks(section)
+        c.add("y", "ok", True)
+        lab.save(section, [c], {})
+    assert json.loads(lab.EVIDENCE.read_text())["overall"] == {"complete": True, "pass": True}
+    bad = lab.Checks("egress")
+    bad.add("z", "no", False)
+    assert lab.save("egress", [bad], {}) == 1
+    assert json.loads(lab.EVIDENCE.read_text())["overall"]["pass"] is False
+
+
+def test_credentials_and_extension_configuration(tmp_path, monkeypatch):
+    db = tmp_path / "userdb.txt"
+    db.write_text("# comment\nroot:x:!root\nroot:x:*\n")
+    monkeypatch.setattr(lab, "USERDB", db)
+    user, pw = lab.credentials()
+    assert user == "root" and pw.startswith("cdp-lab-")
+    db.write_text("admin:x:s3cr3t\n")
+    assert lab.credentials() == ("admin", "s3cr3t")
+    with pytest.raises(SystemExit):
+        lab.Extension({"CDP_CONTROL_URL": "http://172.28.0.10:2224", "CDP_CONTROL_TOKEN": "short"})
+    with pytest.raises(SystemExit):
+        lab.Extension({"CDP_CONTROL_URL": "https://x/path", "CDP_CONTROL_TOKEN": "t" * 40})
+    ext = lab.Extension({"CDP_CONTROL_TOKEN": "t" * 40})
+    assert (ext.host, ext.port) == ("172.28.0.10", 2224)

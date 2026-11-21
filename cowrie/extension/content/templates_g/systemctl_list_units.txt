@@ -1,0 +1,25 @@
+  UNIT                               LOAD   ACTIVE SUB     DESCRIPTION
+  apparmor.service                   loaded active exited  Load AppArmor profiles
+  chrony.service                     loaded active running chrony, an NTP client/server
+  containerd.service                 loaded active running containerd container runtime
+  cron.service                       loaded active running Regular background program processing daemon
+  dbus.service                       loaded active running D-Bus System Message Bus
+  docker.service                     loaded active running Docker Application Container Engine
+  getty@tty1.service                 loaded active running Getty on tty1
+  mariadb.service                    loaded active running MariaDB 10.11.6 database server
+  networking.service                 loaded active exited  Raise network interfaces
+  nginx.service                      loaded active running A high performance web server and a reverse proxy server
+  redis-server.service               loaded active running Advanced key-value store
+  rsyslog.service                    loaded active running System Logging Service
+  ssh.service                        loaded active running OpenBSD Secure Shell server
+  systemd-journald.service           loaded active running Journal Service
+  systemd-logind.service             loaded active running User Login Management
+  systemd-timesyncd.service          loaded inactive dead  Network Time Synchronization
+  systemd-udevd.service              loaded active running Rule-based Manager for Device Events and Files
+  user@0.service                     loaded active running User Manager for UID 0
+
+LOAD   = Reflects whether the unit definition was properly loaded.
+ACTIVE = The high-level unit activation state, i.e. generalization of SUB.
+SUB    = The low-level unit activation state, values depend on unit type.
+18 loaded units listed. Pass --all to see loaded but inactive units, too.
+To show all installed unit files use 'systemctl list-unit-files'.

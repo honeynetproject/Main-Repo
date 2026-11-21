@@ -1,0 +1,16 @@
+State      Recv-Q Send-Q    Local Address:Port      Peer Address:Port Process
+LISTEN     0      128             0.0.0.0:22             0.0.0.0:*     users:(("sshd",pid=640,fd=3))
+LISTEN     0      511             0.0.0.0:80             0.0.0.0:*     users:(("nginx",pid=812,fd=6))
+LISTEN     0      511             0.0.0.0:443            0.0.0.0:*     users:(("nginx",pid=812,fd=8))
+LISTEN     0      80            127.0.0.1:3306           0.0.0.0:*     users:(("mariadbd",pid=701,fd=20))
+LISTEN     0      511           127.0.0.1:6379           0.0.0.0:*     users:(("redis-server",pid=655,fd=6))
+LISTEN     0      511           127.0.0.1:3000           0.0.0.0:*     users:(("node",pid=1061,fd=21))
+ESTAB      0      0             127.0.0.1:3306         127.0.0.1:41822 users:(("mariadbd",pid=701,fd=34))
+ESTAB      0      0             127.0.0.1:41822        127.0.0.1:3306  users:(("node",pid=1061,fd=24))
+ESTAB      0      0             127.0.0.1:6379         127.0.0.1:52210 users:(("redis-server",pid=655,fd=9))
+ESTAB      0      0             127.0.0.1:52210        127.0.0.1:6379  users:(("node",pid=1088,fd=19))
+TIME-WAIT  0      0             127.0.0.1:3000         127.0.0.1:38464
+ESTAB      0      308         {{host_ip}}:22         {{client_ip}}:{{client_port}} users:(("sshd",pid=5671,fd=4))
+LISTEN     0      128                [::]:22                [::]:*     users:(("sshd",pid=640,fd=4))
+LISTEN     0      511                [::]:80                [::]:*     users:(("nginx",pid=812,fd=7))
+LISTEN     0      511                [::]:443               [::]:*     users:(("nginx",pid=812,fd=9))

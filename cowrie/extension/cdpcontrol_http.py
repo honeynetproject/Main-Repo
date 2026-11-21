@@ -1,4 +1,4 @@
-"""HTTP control endpoint of the CDP Cowrie extension (D-134; design v3 section 3.4).
+"""HTTP control endpoint of the CDP Cowrie extension v3 (D-134; design v3 section 3.4; D-233).
 
 Twisted only (no Cowrie import), so the trial tests in ``cdpcontrol_trial.py`` run both in the image
 build and in a plain Twisted environment. Verified against Twisted 26.10.0, the version Cowrie
@@ -23,7 +23,9 @@ build and in a plain Twisted environment. Verified against Twisted 26.10.0, the 
 Methods other than GET, HEAD and POST are answered ``501`` by Twisted (``server.supportedMethods``);
 HEAD is served as GET. ``405`` therefore never occurs.
 
-The handlers perform only dictionary operations, a small JSON parse and a constant-time compare.
+The handlers perform only dictionary operations, a small JSON parse and a constant-time compare; after a
+successful apply the plugin's ``on_applied`` callback emits ``cdp.deception.profile_applied`` and applies
+pending D/E filesystem overlays (D-219, D-220). ``/health`` adds the per-module health of extension v3.
 
 Phase 14 (D-175): an optional second token, the Safety Guard's, authorizes exactly two routes and nothing else:
 ``POST /internal/v1/sessions/{id}/disconnect`` (closes one live session's SSH transport) and
@@ -60,11 +62,13 @@ GUARD_ROUTES = ((b"POST", b"disconnect"), (b"GET", b"live"), (b"HEAD", b"live"))
 
 
 class ControlState:
-    """Everything the endpoint reads: the registry, the token, pinned facts and counters."""
+    """Everything the endpoint reads: the registry, the token, health facts, counters and the apply callback."""
 
-    def __init__(self, *, registry: core.Registry, token: str, deny, templates, info: Optional[dict] = None,
+    def __init__(self, *, registry: core.Registry, token: str, info: Optional[dict] = None,
                  clock: Callable[[], float] = time.monotonic, guard_token: Optional[str] = None,
-                 transport_finder: Optional[Callable[[str], object]] = None):
+                 transport_finder: Optional[Callable[[str], object]] = None,
+                 health_extra: Optional[Callable[[], dict]] = None,
+                 on_applied: Optional[Callable[[str, "core.ApplyResult", dict], None]] = None):
         self.registry = registry
         # Re-audit R-04 (D-189): finds a live session's SSH transport among the reactor's connections when the
         # session never ran a command (the plugin passes core.find_transport_by_id over reactor.getReaders).
@@ -74,13 +78,14 @@ class ControlState:
         if self.guard_token is not None and core.token_ok("Bearer " + self.guard_token, self.token):
             raise core.ExtensionError("the guard token must differ from the control token")
         self.guard_disconnects = 0
-        self.deny = frozenset(deny)
-        self.templates = templates
         self.info = dict(info or {})
         self.clock = clock
         self.limiter = core.UnauthLimiter(clock=clock)
+        self.health_extra = health_extra          # v3 (D-233): modules, pins, content, profiles; from the plugin
+        self.on_applied = on_applied              # v3 (D-220): profile_applied telemetry and D/E overlays
         self.hook_installed = False
         self.resolve_errors = 0
+        self.callback_errors = 0
         self.unauthorized_total = 0
         self.rejected_total = 0
         self.refused_connections = 0
@@ -91,10 +96,21 @@ class ControlState:
 
     def health(self) -> dict:
         d = dict(self.info)
+        extra = {}
+        if self.health_extra is not None:
+            try:
+                extra = dict(self.health_extra())
+            except Exception:  # noqa: BLE001 - a broken health source reports nothing as supported
+                extra = {"health_extra_error": True}
+        d.update(extra)
+        if not self.hook_ok:                      # fail closed: nothing applicable or supported without the hook
+            d["applicable_profiles"] = []
+            d["supported_profiles"] = []
+        d.setdefault("applicable_profiles", [])
+        d.setdefault("supported_profiles", [])
         d.update({"instance_id": self.registry.instance_id, "hook_ok": self.hook_ok,
                   "hook_installed": self.hook_installed, "resolve_errors": self.resolve_errors,
-                  "supported_profiles": sorted(core.SUPPORTED_PROFILES) if self.hook_ok else [],
-                  "template_hashes": core.template_hashes(self.templates) if self.templates else {},
+                  "callback_errors": self.callback_errors,
                   "unauthorized_total": self.unauthorized_total, "rejected_total": self.rejected_total,
                   "refused_connections": self.refused_connections, "limiter": self.limiter.to_dict(),
                   "guard_enabled": self.guard_token is not None, "guard_disconnects": self.guard_disconnects})
@@ -234,12 +250,10 @@ class ControlResource(resource.Resource):
             return self._json(request, 200, self.state.health())
         sid, leaf = self._session_route(request.path)
         if sid is not None and leaf == b"profile":
-            view = self.state.registry.get(sid)
-            if view is None:
+            info = self.state.registry.session_info(sid)
+            if info is None:
                 return self._json(request, 404, {"code": core.CODE_SESSION_NOT_FOUND})
-            d = view.to_dict()
-            d["instance_id"] = self.state.registry.instance_id
-            return self._json(request, 200, d)
+            return self._json(request, 200, info)
         if sid is not None and leaf == b"live":
             return self._json(request, 200, {"session_id": sid, "live": self.state.registry.is_live(sid),
                                              "instance_id": self.state.registry.instance_id})
@@ -265,14 +279,24 @@ class ControlResource(resource.Resource):
         if not result.ok:
             status = {core.CODE_SESSION_NOT_FOUND: 404, core.CODE_REGISTRY_FULL: 503}.get(result.code, 422)
             return self._json(request, status, {"code": result.code, "instance_id": self.state.registry.instance_id})
+        if self.state.on_applied is not None:
+            try:
+                self.state.on_applied(sid, result, payload)
+            except Exception:  # noqa: BLE001 - telemetry or overlay failure never undoes the registry state
+                self.state.callback_errors += 1
         claim = payload["previous"]
-        return self._json(request, 200, {
+        body = {
             "session_id": sid, "previous_profile": result.previous_profile, "previous_source": result.previous_source,
             "previous_matches_claim": (claim is None) or (claim == result.previous_profile),
-            "active_profile": result.active_profile, "applied": True, "decision_id": payload["decision_id"],
-            "extension_version": self.state.info.get("extension_version"),
+            "active_profile": result.active_profile, "applied": True, "changed": result.changed,
+            "decision_id": payload["decision_id"], "extension_version": self.state.info.get("extension_version"),
             "extension_commit": self.state.info.get("extension_commit"),
-            "instance_id": self.state.registry.instance_id, "hook_ok": self.state.hook_ok})
+            "instance_id": self.state.registry.instance_id, "hook_ok": self.state.hook_ok}
+        info = self.state.registry.session_info(sid) or {}
+        for key in ("command_count", "commands_since_change", "seconds_since_change", "delay_spent_ms",
+                    "delay_budget_ms", "delay_budget_exhausted"):
+            body[key] = info.get(key)
+        return self._json(request, 200, body)
 
 
 class ControlSite(server.Site):

@@ -19,6 +19,13 @@ No-op and Return-to-safe-profile are accepted for it until the baseline is resto
 Nothing here blocks, disconnects or contains anything (D-029): the only operation the controller
 can perform is ``adapter.apply_profile(session_id, profile)``.
 
+Phase 13 v2 (D-224, D-239): constructed with the ``cdp-actions-v2`` registry (``controller.actions_v2``), the
+controller also enforces the permitted-action policy (``controller.policy``; no policy means No-op only), the per-session
+switch limit and Profile C's delay budget, with the result codes ``not_permitted``, ``switch_limit`` and
+``delay_budget_exhausted``. Both limits are checked against the extension's own read-back of the session
+(``adapter.session_info``: commands and seconds since the last profile change, delay spent); when that read-back is
+unavailable a profile change is ``rejected / adapter_unavailable`` (fail closed). The v1 registry path is unchanged.
+
 Durability and memory (audit F-10, D-172): with a ``store`` (``controller.store.SqliteControllerStore``)
 every final result, each live session's profile state and the adapter instance are persisted and
 reloaded at start-up, so a retried idempotency key is answered from the store after a restart and
@@ -40,13 +47,16 @@ from ai_core.rl.actions import EFFECT_NONE, EFFECT_SET_PROFILE, PROFILES, REGIST
 from ai_core.rl.controller_port import ActionRequest, ActionRequestError
 from ai_core.rl.intent_reward import DEFAULT_CONFIG
 
+from . import actions_v2
 from .adapter import (CODE_ADAPTER_ERROR, CODE_ADAPTER_TIMEOUT, CODE_ADAPTER_UNAVAILABLE, CODE_SESSION_NOT_FOUND,
                       AdapterOutcome, UnverifiedCowrieAdapter)
 from .audit import AuditSink, MemoryAuditSink, safe_code
+from .policy import PermittedActionPolicy, noop_only
 from .profiles import ProfileBinding, bindings, check_supported, validate_profile
 from .session_status import SESSION_ACTIVE, SESSION_CLOSED, SESSION_CONTAINED, SESSION_STATUSES
 
 CONTROLLER_VERSION = "cdp-controller-v1"
+CONTROLLER_VERSION_V2 = "cdp-controller-v2"      # the same controller constructed with the cdp-actions-v2 registry
 RESULT_SCHEMA_VERSION = "1.0"          # phase0_contracts/schemas/action-result.schema.json
 
 STATUS_REQUESTED = "requested"
@@ -73,12 +83,15 @@ CODE_PROFILE_UNSUPPORTED = "profile_unsupported"
 CODE_PROFILE_STATE_UNCERTAIN = "profile_state_uncertain"
 CODE_ADAPTER_VERIFICATION_MISMATCH = "adapter_verification_mismatch"
 CODE_SESSION_CONTAINED = "session_contained"     # re-audit R-06 (D-187): the Safety Guard contained the session
+CODE_NOT_PERMITTED = "not_permitted"             # D-224: the permitted-action policy forbids the action
+CODE_SWITCH_LIMIT = "switch_limit"               # D-224: too few commands or seconds since the last profile change
+CODE_DELAY_BUDGET_EXHAUSTED = "delay_budget_exhausted"   # D-224: Profile C's per-session delay budget is spent
 RESULT_CODES = (CODE_NO_OP, CODE_PROFILE_APPLIED, CODE_PROFILE_ALREADY_ACTIVE, CODE_MALFORMED_REQUEST,
                 CODE_DECISION_ID_REUSED, CODE_REQUEST_TIMESTAMP_INVALID, CODE_REQUEST_EXPIRED, CODE_SESSION_UNKNOWN,
                 CODE_SESSION_CLOSED, CODE_SESSION_STATUS_UNAVAILABLE, CODE_SESSION_STATUS_INVALID,
                 CODE_PROFILE_UNSUPPORTED, CODE_PROFILE_STATE_UNCERTAIN, CODE_ADAPTER_ERROR, CODE_ADAPTER_UNAVAILABLE,
                 CODE_ADAPTER_TIMEOUT, CODE_ADAPTER_VERIFICATION_MISMATCH, CODE_SESSION_NOT_FOUND,
-                CODE_SESSION_CONTAINED)
+                CODE_SESSION_CONTAINED, CODE_NOT_PERMITTED, CODE_SWITCH_LIMIT, CODE_DELAY_BUDGET_EXHAUSTED)
 ROLLBACK_RESTORED = "restored"
 ROLLBACK_FAILED = "failed"
 
@@ -205,7 +218,8 @@ class RLController:
                  max_request_age_s: float = DEFAULT_MAX_REQUEST_AGE_S, clock_skew_s: float = DEFAULT_CLOCK_SKEW_S,
                  adapter_deadline_s: float = DEFAULT_ADAPTER_DEADLINE_S,
                  clock: Callable[[], datetime] = _utc_now, store=None,
-                 max_results_in_memory: int = DEFAULT_MAX_RESULTS_IN_MEMORY):
+                 max_results_in_memory: int = DEFAULT_MAX_RESULTS_IN_MEMORY,
+                 policy: Optional[PermittedActionPolicy] = None):
         adapter = UnverifiedCowrieAdapter() if adapter is None else adapter
         for attr in ("name", "version", "mechanism"):
             if not safe_code(getattr(adapter, attr, None)):
@@ -228,6 +242,14 @@ class RLController:
                             ("adapter_deadline_s", adapter_deadline_s)):
             if not isinstance(value, (int, float)) or isinstance(value, bool) or not (0 < value < 86400):
                 raise ControllerConfigError(f"{name} must be a number of seconds in (0, 86400)")
+        self.v2 = actions_v2.is_v2(registry)
+        if policy is not None and not self.v2:
+            raise ControllerConfigError("a permitted-action policy applies only to the cdp-actions-v2 registry")
+        if self.v2 and policy is not None and not isinstance(policy, PermittedActionPolicy):
+            raise ControllerConfigError("policy must be a controller.policy.PermittedActionPolicy")
+        self.policy: Optional[PermittedActionPolicy] = (
+            (policy if policy is not None else noop_only("no policy supplied")) if self.v2 else None)
+        self.controller_version = CONTROLLER_VERSION_V2 if self.v2 else CONTROLLER_VERSION
         self.adapter = adapter
         self.registry = registry
         self.audit: AuditSink = audit if audit is not None else MemoryAuditSink()
@@ -342,7 +364,7 @@ class RLController:
                 or SessionProfileState(session_id, self._initial_profile, self._initial_profile, PROFILE_SOURCE_ASSUMED))
 
     def describe(self) -> dict:
-        return {"controller_version": CONTROLLER_VERSION, "result_schema_version": RESULT_SCHEMA_VERSION,
+        d = {"controller_version": self.controller_version, "result_schema_version": RESULT_SCHEMA_VERSION,
                 "adapter": {"name": self.adapter.name, "version": self.adapter.version,
                             "mechanism": self.adapter.mechanism,
                             "cowrie_version": getattr(self.adapter, "cowrie_version", None)},
@@ -350,6 +372,10 @@ class RLController:
                 "adapter_instance": self._adapter_instance,
                 "max_request_age_s": self._max_age, "clock_skew_s": self._skew,
                 "adapter_deadline_s": self._deadline, "allowlist": [b.to_dict() for b in self.allowlist]}
+        if self.v2:
+            d["registry_version"] = actions_v2.REGISTRY_VERSION
+            d["policy"] = self.policy.describe()
+        return d
 
     # ---- the lifecycle --------------------------------------------------------------------------
 
@@ -370,11 +396,11 @@ class RLController:
         self._prune(received)
         stored = self._stored_by_key(req.idempotency_key)
         if stored is not None:
-            self.audit.append({"record": "duplicate_request", "controller_version": CONTROLLER_VERSION,
+            self.audit.append({"record": "duplicate_request", "controller_version": self.controller_version,
                                "decision_id": req.decision_id, "idempotency_key": req.idempotency_key,
                                "original_decision_id": stored.decision_id, "received_at": _iso(received)})
             return stored
-        self.audit.append({"record": "action_request", "controller_version": CONTROLLER_VERSION,
+        self.audit.append({"record": "action_request", "controller_version": self.controller_version,
                            "received_at": _iso(received), "episode_id": episode_id, "request": req.to_dict()})
         spec = self.registry.get(req.action_id)
         state = self.profile_state(req.session_id)
@@ -383,7 +409,8 @@ class RLController:
                     requested_profile=spec.target_profile, previous_profile=state.active_profile,
                     active_profile=state.active_profile, profile_applied=False, profile_changed=False,
                     adapter_invoked=False, adapter_name=self.adapter.name, adapter_version=self.adapter.version,
-                    adapter_code=None, rollback=None, requested_at=req.requested_at, received_at=_iso(received))
+                    adapter_code=None, rollback=None, requested_at=req.requested_at, received_at=_iso(received),
+                    controller_version=self.controller_version)
 
         if self._decision_seen(req.decision_id):
             return self._finish(base, STATUS_REJECTED, CODE_DECISION_ID_REUSED,
@@ -423,10 +450,84 @@ class RLController:
         if state.uncertain and profile != SAFE_BASELINE:
             return self._finish(base, STATUS_REJECTED, CODE_PROFILE_STATE_UNCERTAIN,
                                 "profile state uncertain after a failed restore; only Return-to-safe-profile is accepted")
+        if self.v2:
+            risk = self._risk_of(req.session_id)
+            if spec.action_id not in self.policy.permitted_for(risk):
+                why = self.policy.reason or f"action {spec.action_id} is not permitted at risk level {risk or 'unknown'}"
+                return self._finish(base, STATUS_REJECTED, CODE_NOT_PERMITTED, f"{why} (policy {self.policy.version})")
         if profile not in self._supported_now():
             return self._finish(base, STATUS_REJECTED, CODE_PROFILE_UNSUPPORTED,
                                 f"no verified binding for {profile} in adapter {self.adapter.name}")
+        if self.v2:
+            refused = self._v2_limits(base, state, profile)
+            if refused is not None:
+                return refused
         return self._apply(base, state, profile)
+
+    # ---- Phase 13 v2 limits (D-224, D-239) ------------------------------------------------------
+
+    def _risk_of(self, session_id: str) -> Optional[str]:
+        """A trusted risk level from the session status source, or None (then the policy's intersection applies)."""
+        getter = getattr(self._session_status, "risk", None)
+        if not callable(getter):
+            return None
+        try:
+            risk = getter(session_id)
+        except Exception:  # noqa: BLE001 - an unusable source means "unknown", the most restrictive set
+            return None
+        return risk if risk in ("SAFE", "RISKY") else None
+
+    def _session_info(self, session_id: str) -> Optional[dict]:
+        getter = getattr(self.adapter, "session_info", None)
+        if not callable(getter):
+            return None
+        try:
+            info = getter(session_id, deadline_s=self._deadline)
+        except Exception:  # noqa: BLE001
+            return None
+        if not isinstance(info, dict):
+            return None
+        for key in ("commands_since_change", "delay_spent_ms"):
+            v = info.get(key)
+            if v is not None and (not isinstance(v, int) or isinstance(v, bool) or v < 0):
+                return None
+        secs = info.get("seconds_since_change")
+        if secs is not None and (not isinstance(secs, (int, float)) or isinstance(secs, bool) or secs < 0):
+            return None
+        if info.get("delay_budget_exhausted") not in (True, False, None):
+            return None
+        return info
+
+    def _v2_limits(self, base: dict, state: "SessionProfileState", profile: str) -> Optional["ActionResult"]:
+        """Profile C's delay budget and the switch limit, from the extension's read-back of the session."""
+        changing = profile != state.active_profile
+        if profile != "PROFILE_C" and not changing:
+            return None                                     # idempotent re-application is never limited
+        info = self._session_info(state.session_id)
+        if info is None:
+            return self._finish(base, STATUS_REJECTED, CODE_ADAPTER_UNAVAILABLE,
+                                "session read-back unavailable: switch limit and delay budget cannot be checked")
+        if info.get("session_not_found") is True:
+            return None                                     # the apply reports it as expired / session_not_found
+        observed = info.get("active_profile")
+        if observed in PROFILES:
+            changing = profile != observed
+        if profile == "PROFILE_C":
+            spent = info.get("delay_spent_ms")
+            if info.get("delay_budget_exhausted") is True or (
+                    isinstance(spent, int) and spent >= int(self.policy.delay_budget_ms or 0)):
+                return self._finish(base, STATUS_REJECTED, CODE_DELAY_BUDGET_EXHAUSTED,
+                                    f"Profile C delay budget spent ({spent} ms of {self.policy.delay_budget_ms} ms)")
+        exempt = state.uncertain and profile == SAFE_BASELINE      # the fail-closed restore is never held back
+        limit = self.policy.switch_limit
+        if changing and not exempt and limit is not None:
+            commands, seconds = info.get("commands_since_change"), info.get("seconds_since_change")
+            if (commands is not None and commands < limit.min_commands) or (
+                    seconds is not None and seconds < limit.min_seconds):
+                return self._finish(base, STATUS_REJECTED, CODE_SWITCH_LIMIT,
+                                    f"{commands} commands and {seconds} s since the last profile change; the switch "
+                                    f"limit needs {limit.min_commands} and {limit.min_seconds:g} s")
+        return None
 
     # ---- helpers --------------------------------------------------------------------------------
 
@@ -477,7 +578,8 @@ class RLController:
             result_message=why if (why.isprintable() and len(why) <= 200) else "malformed request",
             profile_applied=False, profile_changed=False, adapter_invoked=False,
             adapter_name=self.adapter.name, adapter_version=self.adapter.version, adapter_code=None, rollback=None,
-            requested_at=None, received_at=_iso(received), completed_at=_iso(self._clock()))
+            requested_at=None, received_at=_iso(received), completed_at=_iso(self._clock()),
+            controller_version=self.controller_version)
         self._remember(result)
         if self._store is not None:
             self._store.put_result(result.to_dict())
@@ -522,7 +624,7 @@ class RLController:
                                                         PROFILE_SOURCE_RESET, False, st.applied_count, st.last_decision_id,
                                                         now, None, False))
                 reset += 1
-        self.audit.append({"record": "adapter_instance_changed", "controller_version": CONTROLLER_VERSION,
+        self.audit.append({"record": "adapter_instance_changed", "controller_version": self.controller_version,
                            "previous": previous, "current": current, "reset_sessions": reset, "at": now})
         return reset
 

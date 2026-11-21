@@ -1,0 +1,33 @@
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1  0.0  0.3 168996 13240 ?        Ss   {{boot_start}}   1:24 /sbin/init
+root           2  0.0  0.0      0     0 ?        S    {{boot_start}}   0:00 [kthreadd]
+root           3  0.0  0.0      0     0 ?        I<   {{boot_start}}   0:00 [rcu_gp]
+root           4  0.0  0.0      0     0 ?        I<   {{boot_start}}   0:00 [rcu_par_gp]
+root          10  0.0  0.0      0     0 ?        I<   {{boot_start}}   0:00 [mm_percpu_wq]
+root          11  0.0  0.0      0     0 ?        S    {{boot_start}}   0:41 [ksoftirqd/0]
+root          12  0.0  0.0      0     0 ?        I    {{boot_start}}   3:02 [rcu_preempt]
+root          13  0.0  0.0      0     0 ?        S    {{boot_start}}   0:12 [migration/0]
+root          18  0.0  0.0      0     0 ?        S    {{boot_start}}   0:39 [ksoftirqd/1]
+root          21  0.0  0.0      0     0 ?        S    {{boot_start}}   0:00 [kdevtmpfs]
+root          55  0.0  0.0      0     0 ?        S    {{boot_start}}   0:07 [kswapd0]
+root         301  0.0  0.6  48968 26412 ?        Ss   {{boot_start}}   2:10 /lib/systemd/systemd-journald
+root         329  0.0  0.1  25732  6112 ?        Ss   {{boot_start}}   0:03 /lib/systemd/systemd-udevd
+root         512  0.0  0.0   6612  2664 ?        Ss   {{boot_start}}   0:14 /usr/sbin/cron -f
+message+     513  0.0  0.1   9156  4520 ?        Ss   {{boot_start}}   0:21 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+root         518  0.0  0.1 222208  5860 ?        Ssl  {{boot_start}}   0:33 /usr/sbin/rsyslogd -n -iNONE
+root         520  0.0  0.1  17220  7744 ?        Ss   {{boot_start}}   0:05 /lib/systemd/systemd-logind
+root         602  0.1  1.3 1874388 54340 ?       Ssl  {{boot_start}}  21:47 /usr/bin/containerd
+root         640  0.0  0.1  15432  9216 ?        Ss   {{boot_start}}   0:02 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+redis        655  0.2  0.4  65840 17012 ?        Ssl  {{boot_start}}  48:13 /usr/bin/redis-server 127.0.0.1:6379
+mysql        701  0.4 11.2 2493060 455180 ?      Ssl  {{boot_start}} 112:40 /usr/sbin/mariadbd
+root         744  0.1  2.1 2015492 86960 ?       Ssl  {{boot_start}}  33:19 /usr/sbin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+root         812  0.0  0.0  10364  1428 ?        Ss   {{boot_start}}   0:00 nginx: master process /usr/sbin/nginx -g daemon on; master_process on;
+www-data     813  0.0  0.1  11220  5124 ?        S    {{boot_start}}   1:53 nginx: worker process
+www-data     814  0.0  0.1  11220  4976 ?        S    {{boot_start}}   1:49 nginx: worker process
+root        1033  0.0  0.2 1238364 10456 ?       Sl   {{boot_start}}   2:41 /usr/bin/containerd-shim-runc-v2 -namespace moby -id 6f1c2a9d4e3b -address /run/containerd/containerd.sock
+root        1034  0.0  0.2 1238364 10196 ?       Sl   {{boot_start}}   2:38 /usr/bin/containerd-shim-runc-v2 -namespace moby -id 9b7e5d1f0a2c -address /run/containerd/containerd.sock
+node        1061  1.1  4.6 1192480 187640 ?      Ssl  {{boot_start}} 297:05 node /srv/app/server.js
+node        1088  0.6  3.3 1101972 134212 ?      Ssl  {{boot_start}} 158:22 node /srv/app/worker.js
+root        1102  0.0  0.0   5880  1012 tty1     Ss+  {{boot_start}}   0:00 /sbin/agetty -o -p -- \u --noclear - linux
+root        5673  0.0  0.1   8208  4972 pts/0    Ss   {{login_hm}}   0:00 -bash
+root        5681  0.0  0.0  11084  3248 pts/0    R+   {{login_hm}}   0:00 ps aux

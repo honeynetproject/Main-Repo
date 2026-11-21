@@ -13,6 +13,8 @@ COPY ai_core/ /app/ai_core/
 COPY controller/ /app/controller/
 COPY safety_guard/ /app/safety_guard/
 COPY deploy/safety/ /app/deploy/safety/
+# Phase 13 v2 (D-224): the permitted-action policy the controller service loads (CONTROLLER_POLICY_PATH).
+COPY deploy/policy/permitted_actions.json /app/deploy/policy/permitted_actions.json
 USER 1000:1000
 EXPOSE 9000 9100
 CMD ["python", "-m", "controller.service"]

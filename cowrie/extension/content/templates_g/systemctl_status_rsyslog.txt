@@ -1,0 +1,12 @@
+* rsyslog.service - System Logging Service
+     Loaded: loaded (/lib/systemd/system/rsyslog.service; enabled; preset: enabled)
+     Active: active (running) since {{boot_long}}; {{uptime_ago}} ago
+TriggeredBy: * syslog.socket
+       Docs: man:rsyslogd(8)
+             man:rsyslog.conf(5)
+   Main PID: 518 (rsyslogd)
+      Tasks: 4 (limit: 4645)
+     Memory: 3.2M
+        CPU: 33.750s
+     CGroup: /system.slice/rsyslog.service
+             `-518 /usr/sbin/rsyslogd -n -iNONE
