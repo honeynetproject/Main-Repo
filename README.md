@@ -20,7 +20,7 @@ STIX 2.1 / PDF reports show the result. Everything runs inside one Ubuntu VM. **
 | Ingestion, sessions, `full_session` (Phase 7) | `ai_core/normalizer`, `ai_core/sessions`, `ai_core/persistence` | `ai-core` |
 | ClassifierRouter + rules (Phases 8-9) | `ai_core/classifier` | `ai-core` (model only in the `Dockerfile.ml` image) |
 | Observation Builder, Q-learning, reward (Phases 11-12) | `ai_core/observations`, `ai_core/rl` | `ai-core` (builder), offline (training) |
-| Offline RL training (Phase 13A, in progress) | `ai_core/rl_training`, `scripts/phase13a` | offline |
+| Offline RL training (Phase 13A, complete: NOT READY, D-209) | `ai_core/rl_training`, `scripts/phase13a` | offline |
 | Live pipeline: checkpoint -> classify -> state -> frozen policy -> controller | `ai_core/orchestrator`, `ai_core/service.py` | `ai-core` |
 | Read API (`/api/v1`), reports (STIX 2.1 + PDF) | `ai_core/api`, `ai_core/reports` | `ai-core` |
 | RL controller service (Phase 13) | `controller/` | `controller` |
