@@ -1,21 +1,25 @@
 # Phase 13 v2 Report — Deception capability layer (extension v3, controller v2)
 
-**Date:** 2026-11-21 · **Branch:** `phase13-v2-deception-layer` (worktree `.claude/worktrees/phase13-v2-deception-layer`, from `3d2ec71`) · **Specification:** `docs/phases/PHASE13_V2_SPECIFICATION.md` · **Decisions:** D-233 to D-243 · **Authorization:** D-212 (Phases 5–15, no per-change approval) · **Commits:** `8d704c66` and `8711b5e` (2026-11-22). The section 11 fix (D-242, D-243) is not committed yet.
+**Date:** 2026-11-21 · **Branch:** `phase13-v2-deception-layer` (worktree `.claude/worktrees/phase13-v2-deception-layer`, from `3d2ec71`) · **Specification:** `docs/phases/PHASE13_V2_SPECIFICATION.md` · **Decisions:** D-233 to D-244 · **Authorization:** D-212 (Phases 5–15, no per-change approval) · **Commits:** `8d704c66`, `8711b5e` and `afad9d0` (2026-11-22). The run-2 evidence, D-244 and this verdict are not committed yet.
 
-Labels (D-226): **[IMPL]** implemented and tested (repository suites, or trial suites against the real Cowrie 3.1.5 classes); **[LAB]** verified against the deployed Cowrie in the lab. **[LAB] results so far come from the `8d704c66` build only: the deployed extension's health (OT-08, section 9) and OT-09 run 1, which passed 79 of 80 checks and found a real Profile C defect (section 11). That build is superseded by the D-242 fix, so no profile is lab-verified yet.**
+Labels (D-226): **[IMPL]** implemented and tested (repository suites, or trial suites against the real Cowrie 3.1.5 classes); **[LAB]** verified against the deployed Cowrie in the lab. **[LAB] results:**
+- **OT-08 builds:** extension health for `8d704c66` (section 9) and for `afad9d0` (section 13), each with its in-image trial run.
+- **OT-09 run 1** on `8d704c66`: 79/80. It found the Profile C defect (section 11).
+- **OT-09 run 2** on `afad9d005752`: 81/81. Every profile, isolation, Kali and egress passed (section 13). These are the lab-verified results D-244 cites.
 
 ## 1. Summary
 
 - [IMPL] Extension `cdp-cowrie-ext-v3` implements all eight profiles of `cdp-actions-v2` as per-session modules with observable effects and `cdp.deception.*` telemetry; no profile can reach the network (every egress command class resolves to deny, offline or simulate).
 - [IMPL] The behaviour logic is a pure standard-library core (`cdpdeception_core.py`) the Phase 13C simulator can import. The content (decoys, breadcrumbs, templates, placeholders) is vetted and hash-checked.
 - [IMPL] Controller v2 enforces the permitted-action policy, the switch limit and the delay budget. It binds only profiles whose modules are lab-verified.
-- [IMPL] The lab tool and its rehearsal against the real Cowrie classes are ready for OT-09.
+- [IMPL] The lab tool and its rehearsal against the real Cowrie classes; [LAB] OT-09 run 2 passed every check on build `afad9d005752`, and D-244 lists all ten modules as lab-verified.
 
-**Verdict: BLOCKED.**
-- OT-08 completed for `8d704c66` [LAB, section 9].
-- OT-09 run 1 [LAB, section 11]: everything passed except Profile C. Under Profile C, lines typed while a command waited for its delay were dropped.
-- The defect is fixed and tested [IMPL, D-242], and the lab tool now catches it (D-243).
-- Still needed: a rebuild (OT-08) and OT-09 run 2. AC13v2-5 needs them, and the instructions set BLOCKED until the lab checks pass.
+**Verdict: READY.** All seven acceptance criteria are met (section 6), backed by tests that were actually run:
+- **Lab, OT-09 run 2** [LAB]: vm-actions 65/65, isolation 4/4, kali 10/10, egress 2/2 with 0 outbound packets, on build `afad9d005752`. That build passed 53/53 in-image trial tests.
+- **Repository suites:** both D-150 suites passed.
+- **History:** run 1's failure was a real defect. It was fixed (D-242), the tool was made to catch it (D-243), and the failed run is kept as history.
+- **What READY covers:** the deception capability layer and its lab verification.
+- **Still to do:** activating the D-244 gate is an owner deployment step, OT-08 again. If that build's health does not list all eight profiles as supported, this report is reopened.
 
 ## 2. Stage 0 — mechanism audit and parameter freeze [IMPL]
 
@@ -88,11 +92,14 @@ Evidence: `docs/phases/evidence/phase13v2_mechanism_audit.json` (tool `scripts/p
 
 | Suite | Environment | Result |
 |---|---|---|
-| Trial: `cdpcontrol_hook_trial`, `cdpcontrol_trial`, `cdpdeception_trial` | local cowrie==3.1.5 copy (Twisted 26.10.0, Python 3.14), modules copied to `cowrie/output`, run from a scratch cwd | **PASSED (successes=53)** (2026-11-22, with the D-242 fix; the negative control with the `8d704c6` delay wrapper fails both new type-ahead tests) |
+| Trial: `cdpcontrol_hook_trial`, `cdpcontrol_trial`, `cdpdeception_trial` | local cowrie==3.1.5 copy (Twisted 26.10.0, Python 3.14), modules copied to `cowrie/output`, run from a scratch cwd | **PASSED (successes=53)** (2026-11-22, with the D-242 fix, and again with the D-244 `cowrie.cfg` placed as an operator config, as in the image; the negative control with the `8d704c6` delay wrapper fails both new type-ahead tests) |
 | Trial, inside the image build (OT-08, owner-run, `reports/build/build-20261121T230648Z.log`) | image Python 3.13 and Twisted, Cowrie 3.1.5 at the pinned digest, `CDP_REQUIRE_COWRIE=1`, commit `8d704c666d26` | **PASSED (successes=50)** [LAB] |
+| Trial, inside the image build (OT-08, owner-run, `reports/build/build-20261122T001817Z.log`) | same image, commit `afad9d005752` | **PASSED (successes=53)** [LAB] |
+| OT-09 run 2 (owner-run, `docs/phases/evidence/phase13v2_lab.json`) | deployed Cowrie, build `afad9d005752`, VM and Kali | **81/81: vm-actions 65, isolation 4, kali 10, egress 2 (0 outbound packets)** [LAB] |
+| Lab gate (`tests/unit/test_phase13v2_lab_gate.py`, part of both suites) | `.venv` | 4 passed; Cowrie's own config parser reads all 10 modules, which give all eight profiles |
 | Lab rehearsal (types ahead like the live tool since D-243) | same Cowrie copy, in-process | **PASS, 65/65 checks, 0 network calls trapped** (the negative control with the `8d704c6` delay wrapper fails PROFILE_C 6/9, on the same three checks a lab run would fail) |
-| D-150 suite, `.venv` | `PYTHONPATH=scripts/phase13a`, `-p data_boundary_plugin -p no:cacheprovider`, the 14 exclusions | **1956 passed, 57 skipped, 2 deselected, 0 failed; blocked opens = 0** (rerun 2026-11-22 on the final tree with the section 11 fix) (skips: torch/numpy/jsonschema absent by design, 2 tests need the owner-only Phase 13 lab report, streamlit only in the dashboard image) |
-| D-150 suite, `.venv-ml` | same form, `TMPDIR` and `--basetemp` under `~/.cache/cdp-p13v2-full-ml` (removed afterwards) | **2074 passed, 3 skipped, 2 deselected, 0 failed; blocked opens = 0** (rerun 2026-11-22 on the final tree with the section 11 fix) (skips: 2 need the owner-only Phase 13 lab report, streamlit only in the dashboard image) |
+| D-150 suite, `.venv` | `PYTHONPATH=scripts/phase13a`, `-p data_boundary_plugin -p no:cacheprovider`, the 14 exclusions | **1960 passed, 57 skipped, 2 deselected, 0 failed; blocked opens = 0** (rerun 2026-11-22 on the final tree, with D-244 and the lab gate test) (skips: torch/numpy/jsonschema absent by design, 2 tests need the owner-only Phase 13 lab report, streamlit only in the dashboard image) |
+| D-150 suite, `.venv-ml` | same form, `TMPDIR` and `--basetemp` under `~/.cache/cdp-p13v2-full-ml` (removed afterwards) | **2078 passed, 3 skipped, 2 deselected, 0 failed; blocked opens = 0** (rerun 2026-11-22 on the final tree, with D-244 and the lab gate test) (skips: 2 need the owner-only Phase 13 lab report, streamlit only in the dashboard image) |
 | `compileall` (ai_core controller safety_guard scripts tests cowrie/extension) | `.venv` | OK |
 | Content check (`content_manifest.py check`) | python3 | OK, 5 sets |
 | Pin check (`mechanism_audit.py --check`) | Cowrie copy | 19/19 (evidence regenerated with the D-242 pin) |
@@ -125,10 +132,10 @@ Evidence: `docs/phases/evidence/phase13v2_mechanism_audit.json` (tool `scripts/p
 |---|---|---|
 | AC13v2-1 stage-0 evidence; every internal pinned; OI-R3 frozen | **Met** [IMPL] | mechanism audit JSON; `PINS` 19/19 (18 at stage 0, plus D-242); D-234 to D-238, D-240 |
 | AC13v2-2 all eight profiles; repository and trial tests pass; no socket from any profile | **Met** [IMPL] | trial 53/53 (`NoSocketTests` plus a positive control that shows the trap catches stock egress); repository suites (section 4) |
-| AC13v2-3 telemetry with authoritative identity, in trial tests **and in the lab JSONL** | **Met on the `8d704c66` build** [IMPL; LAB run 1: every profile's `identity` check and `ISO.events` passed]; to be repeated in run 2 on the fixed build | `assert_identity` in every module test; the lab tool checks the JSONL |
+| AC13v2-3 telemetry with authoritative identity, in trial tests **and in the lab JSONL** | **Met** [IMPL; LAB run 2 on `afad9d005752`: every profile's `identity` check and `ISO.events` passed, and each of the 11 `cdp.deception.*` event types is required by a check that passed] | `assert_identity` in every module test; `docs/phases/evidence/phase13v2_lab.json` |
 | AC13v2-4 controller enforces the policy, switch limit and delay budget; contained/closed refused; applied only after read-back | **Met** [IMPL] | `test_phase13v2_controller.py`, adapter tests, existing controller tests |
-| AC13v2-5 lab T09-v2 per profile, plus isolation and egress | **Not met.** Run 1 had one FAIL, `PROFILE_C.output`: a real defect, D-242. Run 2 is pending, after the rebuild | `docs/phases/evidence/phase13v2_lab_run1.json` (section 11) |
-| AC13v2-6 both D-150 suites 0 failures and 0 blocked opens; the D-227 control passes | **Met** [IMPL] (D-227 applied by hand: its entry point does not exist yet) | section 4 |
+| AC13v2-5 lab T09-v2 per profile, plus isolation and egress | **Met** [LAB, run 2]. Run 1's single failure (Profile C) was a real defect, fixed by D-242 and listed in section 11; no profile remains unsupported | `docs/phases/evidence/phase13v2_lab.json` (run 2); `docs/phases/evidence/phase13v2_lab_run1.json` (run 1, history) |
+| AC13v2-6 both D-150 suites 0 failures and 0 blocked opens; the D-227 control passes | **Met** [IMPL] (D-227 applied by hand, because its entry point does not exist yet; re-checked on the final tree on 2026-11-22) | section 4 |
 | AC13v2-7 this report labels results and ends in a verdict | **Met** | this document |
 
 ## 7. Decisions, conflicts and points for the owner
@@ -237,9 +244,44 @@ Superseded by section 12.
 
 ## 12. Next steps (owner)
 
-1. OT-01: approve the commit of the section 11 fix.
-2. OT-08 again: fast-forward and rebuild Cowrie. Expected: `successes=53`, `extension_commit` = the new commit, `supported_profiles: []`.
-3. OT-09 run 2: set run 1's outputs aside, then run every step. Expected: vm-actions 65/65 (PROFILE_C 9/9), isolation 4/4, kali 9/9, import-kali 10/10, egress 2/2.
-4. Claude analyses run 2, records the lab-verified modules in a dated decision (`cowrie/config/cowrie.cfg`), and updates this report and its verdict. One more OT-08 rebuild then follows before the controller binds any profile.
+Superseded by sections 13 and 14.
 
-**Verdict: BLOCKED**
+## 13. OT-08 on `afad9d0` and OT-09 run 2 (2026-11-22): passed
+
+- **OT-08 [LAB]:**
+  - **checkout:** fast-forwarded `8d704c6..afad9d0` (15 files); the tree is clean and `grep -c cdpdeception` printed 6;
+  - **build:** `reports/build/build-20261122T001817Z.log` shows `PASSED (successes=53)`;
+  - **container:** `Up (healthy)`;
+  - **health:**
+    - `extension_commit` is `afad9d005752`; `hook_ok` and `deny_set_ok` are both `True`;
+    - all eight profiles are listed in `applicable_profiles`, `supported_profiles` is `[]` and `egress_fallback` is `None`;
+    - `pins ok: True | content ok: True` (19 pins).
+- **OT-09 run 2 [LAB]:** run by the owner on 2026-11-22 between 00:24 and 00:31 UTC, after the build at 00:18 UTC. Run 1's outputs were moved to `reports/phase13v2-run1/` first, so the evidence file is fresh. The vm-actions and isolation sections record `extension_commit` `afad9d005752`.
+
+| Section | Result |
+|---|---|
+| vm-actions | **65/65**: SAFE_BASELINE 7, A 6, B 10, C 9, D 7, E 9, F 8, G 9. No `.driver` failure |
+| PROFILE_C in detail | outputs identical before and after (`cdp-c1`…`cdp-c3`); 9 delays of 568–1985 ms, all within [500, 2000]; 3/3 typed-ahead markers ran; answers in 0.59–1.03 s after the apply against 0.015–0.021 s before. Cowrie's JSONL (session `4994cabf1f19`) shows each typed-ahead line logged within 10 ms of its probe and run after the probe's delay, which is stock Cowrie's queueing |
+| isolation | **4/4** |
+| kali | **9/9** on Kali, **10/10** after import (marker `CDP-KALI-71c49297aa22`) |
+| egress | **2/2**, with **0 outbound packets**. The D-177 rule held 5 packets / 300 bytes in both captures (from before run 1); the firewall executor's inbound rule held 0 |
+| overall | `{'complete': True, 'pass': True}`, all eight profiles `True` |
+
+- **Answering the owner's question:** the "evidence verification" line sent back is the verify step; nothing else needed to run.
+- **D-244 [IMPL]:** `cowrie/config/cowrie.cfg` now lists all ten modules as lab-verified, so a build from it reports all eight profiles as supported.
+  - **No overrides:** neither `compose.yaml` nor the mounted `data/cowrie/etc/cowrie.cfg` overrides the value. The in-image trial tests set their own value through the environment, so the build's tests are unaffected.
+  - **Gate test:** `tests/unit/test_phase13v2_lab_gate.py` fails if the list names an unknown module, or a module without complete, passing evidence from the build the configuration names. It also checks, with the plugin's own health functions, that all eight profiles come out as verified.
+- **Points for the owner:**
+  - **Status docs:** CLAUDE.md's phase map still shows Phase 13 v2 as "To implement". That file is not this phase's to edit.
+  - **Binding scope:** the controller will bind all eight profiles once the stack runs (Phase 15 v2). It does so only within the D-224 permitted-action policy, the switch limit and the delay budget.
+
+## 14. Next steps (owner)
+
+1. OT-01: approve the commit of the run-2 evidence, D-244 and this report.
+2. OT-08 again, to activate D-244:
+   - move the untracked evidence copy aside, fast-forward, and rebuild;
+   - expected: `successes=53`, `extension_commit` equal to the new commit, all eight profiles in `supported_profiles`, and `pins ok: True | content ok: True`.
+3. Optional: push (`git push origin rl-adaptive-reconstruction`).
+4. Next phases, by the D-213 order: 11 v2 and 12 v2, which can run alongside 13 v2's results, then 15 v2.
+
+**Verdict: READY**

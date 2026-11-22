@@ -34,7 +34,7 @@ At start the plugin hashes every pinned Cowrie internal from the running classes
 | `Command_ssh`, `Command_scp` | M-BREADCRUMB (lure observers) |
 | `Command_sh` | M-EXEC-SIMULATE |
 
-A module is **applicable** when the hook is installed, its pins match and its content sets verify (`content/manifest.json`); the endpoint applies a profile only if all its modules are applicable. A module is **verified** when it is also listed in `[output_cdpcontrol] lab_verified_modules` (empty until the owner's lab check passes, D-233). `/health` reports both: `applicable_profiles` and `supported_profiles`; the controller binds only `supported_profiles`. If the `getCommand` pin or the deny set fails, the hook is not installed, every egress class is removed from Cowrie's shared command table (`egress_fallback`), `hook_ok` is false, applies get 503 `hook_unavailable`, and the controller rejects every profile action. A failing M-FRICTION pin leaves the redirect hook uninstalled and Profile F not applicable.
+A module is **applicable** when the hook is installed, its pins match and its content sets verify (`content/manifest.json`); the endpoint applies a profile only if all its modules are applicable. A module is **verified** when it is also listed in `[output_cdpcontrol] lab_verified_modules` (D-233). Since D-244 (2026-11-22) it lists all ten modules, from OT-09 run 2 on build `afad9d005752`; a build from this configuration reports all eight profiles as supported. `tests/unit/test_phase13v2_lab_gate.py` keeps the list tied to `docs/phases/evidence/phase13v2_lab.json`. `/health` reports both: `applicable_profiles` and `supported_profiles`; the controller binds only `supported_profiles`. If the `getCommand` pin or the deny set fails, the hook is not installed, every egress class is removed from Cowrie's shared command table (`egress_fallback`), `hook_ok` is false, applies get 503 `hook_unavailable`, and the controller rejects every profile action. A failing M-FRICTION pin leaves the redirect hook uninstalled and Profile F not applicable.
 
 ## 3. The getCommand wrapper and the binder
 
@@ -77,7 +77,7 @@ Image-level `/etc/cowrie/cowrie.cfg` (from `cowrie/config/cowrie.cfg`), read bef
 enabled = true
 listen_endpoints = tcp:2224:interface=172.28.0.10
 content_path = cdp/content
-lab_verified_modules =
+lab_verified_modules = M-NET-DENY M-NET-OFFLINE M-NET-SIMULATE M-EXEC-SIMULATE M-PKG-SIMULATE M-DELAY M-DECOY M-BREADCRUMB M-FRICTION M-TEMPLATES-CTX
 ```
 
 The token is `COWRIE_OUTPUT_CDPCONTROL_TOKEN` (from `CDP_CONTROL_TOKEN` in `.env`); the guard token `COWRIE_OUTPUT_CDPCONTROL_GUARD_TOKEN`. Without a valid token the plugin does not start. Session timeouts (D-135) stay in the mounted `data/cowrie/etc/cowrie.cfg` (`idle_timeout = 180`, `interactive_timeout = 1200`); Profile C's delays (≤ 3 s per command, 90 s per session) stay far below both. Input during a delay (D-242): a line typed while a command waits is never lost. If the command does not read typed input, the line is queued on the shell at once (logged, then run after the command, in order, with no prompt in between). If it reads input, the line is held for it, and lines it leaves unread go to the next reader. EOF waits for the command, and CTRL-C cancels the command.
