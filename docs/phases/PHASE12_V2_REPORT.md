@@ -133,8 +133,43 @@ An item first seen in a window whose cap is used up is still marked seen, so cap
 - Review D-265 (IoC source) (part of OT-14).
 - Approve the commit (OT-01). Nothing is committed or pushed.
 
-## 10. Verdict
+## 10. Verdict at first writing (2026-11-22)
 
-Every criterion except AC12v2-4 is met with tests that were run. AC12v2-4 cannot be met before the Phase 13C simulator exists: calibration may use only that simulator and its validation personas, so the provisional values stay. What remains is the Phase 13C T0 calibration runs, the `phase12v2_calibration.json` [SIM] evidence and a dated decision that freezes the values.
+Every criterion except AC12v2-4 was met with tests that were run. AC12v2-4 could not be met before the Phase 13C simulator existed. The verdict then was BLOCKED; §11 records what changed it.
 
-BLOCKED
+## 11. Addendum, 2026-11-22: the Phase 13C T0 calibration (D-319) [SIM]
+
+The sections above are kept as written. This addendum records the calibration that AC12v2-4 waited for.
+
+- **Evidence** [SIM]: `docs/phases/evidence/phase12v2_calibration.json`, produced by `scripts/phase13c/train.py t0` on validation personas only. It is deterministic.
+  - **Criteria** fixed before the first run (D-314):
+    - C1: no component above 0.70 of Σ|component|;
+    - C2: no collapse under a random policy (unforced decisions: largest share ≤ 0.40, entropy ≥ 0.75·log2(9) bits);
+    - C3: no policy gains more than +0.25 over Static-A on the non-reactive controls P2 and P7.
+  - **Calibration log** (every run in the evidence file):
+    - **Run 1** (v1, provisional values): C1 per family failed (novelty 0.81 for P2, 0.75 for P4, 0.93 for P6, 0.75 for P7). C3 failed: always-Profile-B gained +0.81 on P2 and +1.04 on P7, because a fake `wget` success paid engagement to bots that never react.
+    - **Run 2** (exploration, `download_simulated` removed): C3 worst +0.21.
+    - **Run 3** (novelty weight grid): pooled novelty share 0.73, 0.68, 0.65 and 0.62 at weights 1.0, 0.8, 0.7 and 0.6. P6 stays at or above 0.89 at every weight, because novelty is the only reward it can ever earn.
+- **Owner decisions, 2026-11-22:**
+  - "Reward v2": engagement no longer counts `download_simulated`.
+  - "Pooled, novelty 0.8": C1 is gated on the pooled validation population, and per-family shares are reported as a diagnostic.
+- **Run 4, frozen** (D-319):
+  - **Reward:** `cdp-adaptive-reward-v2`, configuration `cdp-adaptive-reward-config-v1` with SHA-256 `985bd78ca8dab484e6aa59bb3d6b90694e120b994a4c092f3f97128d178b15cc`. Novelty 0.8; every other value as in the contract.
+  - **Bounds:** −3.0 ≤ r ≤ +8.9 per window; positive terms at most 41 per session.
+  - **C1:** pooled 0.694, a pass with a narrow margin. Per family, P2, P4, P6 and P7 stay above 0.70 (diagnostic).
+  - **C2:** pass. The largest share among unforced decisions is 0.124, entropy 3.15 bits; 62 % of decisions offer only No-op (the switch limit).
+  - **C3:** pass. Worst +0.207, from always-D and rule-v2 on P2 (blind reads of a decoy path).
+- **Code** [IMPL]:
+  - `reward.py`: `ENGAGEMENT_TARGET` without `download_simulated`, and `DEFAULT_CONFIG.novelty_weight` 0.8.
+  - `agent.py`: `REWARD_VERSION` is `cdp-adaptive-reward-v2`, so the tracker, tables and bundles refuse v1 breakdowns.
+  - The interface double and the reward and store tests were updated: the counts stay the same and the weights are scaled. A test checks that `download_simulated` earns nothing.
+  - The state feature `engaged` still counts `download_simulated`: it is an observation, not a payment.
+- **Merge note:** `phase15-v2-live-loop` imports these values. After it merges, its tests that pin v1 or the old configuration need the same update.
+- **AC12v2-4: met [SIM].** The calibration evidence exists and the values are frozen by a dated decision. C1 is applied pooled, an owner-approved deviation from the per-family wording.
+- **AC12v2-5:** the D-150 suites on the Phase 13C tree are listed in `PHASE13C_REPORT.md` §6. The v1 pins are untouched.
+
+## 12. Verdict
+
+All criteria are met with tests that were run. The values are calibrated in the simulator [SIM] and frozen (D-319). How the reward behaves on live traffic is measured in Phase 13C T2.
+
+READY

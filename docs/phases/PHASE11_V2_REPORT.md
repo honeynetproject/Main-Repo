@@ -114,8 +114,25 @@ The owner reviewed D-250 to D-254 and chose "Adopt targeted rule". The sections 
 - **Evidence:** `phase11v2_state_gate.json` was regenerated. Only its `features.py` hash changed: the fixture has no `rm`, so its reachability numbers (5 of 540) are unchanged.
 - **Acceptance criteria and verdict:** unchanged.
 
-## 11. Verdict
+## 11. Verdict at first writing (2026-11-22)
 
-Every criterion except AC11v2-5 is met with tests that were run. AC11v2-5 cannot be met before the Phase 13C simulator exists, and freezing the observation on 13 benign lab sessions would be unjustified.
+Every criterion except AC11v2-5 was met with tests that were run. AC11v2-5 could not be met before the Phase 13C simulator existed, and freezing the observation on 13 benign lab sessions would have been unjustified. The verdict then was NOT READY; §12 records what changed it.
 
-NOT READY
+## 12. Addendum, 2026-11-22: the Phase 13C state gate (D-318) [SIM]
+
+The sections above are kept as written. This addendum records the simulator-based state gate that AC11v2-5 waited for.
+
+- **Evidence** [SIM]: `docs/phases/evidence/phase11v2_state_gate_sim.json`, produced by `scripts/phase13c/train.py t0`. It is deterministic, and `--check` reproduces it.
+  - **Setup:** 700 validation personas of `cdp-personas-v2` in `cdp-adaptive-sim-v1`, with the unchanged tracker, under a random policy and nine other policies.
+  - **Reach:** 4,935 random-policy decisions (7.05 per session) reach 124 of 540 states; all policies together reach 133. Every value of every feature is visited, and 23 of 54 behaviour combinations occur.
+  - **Forecast for a 1,500-session live budget:** 83 states expected to get at least 10 visits, 61 at least 30. 98.2 % of decisions fall in states expected to get at least 10 visits (criterion 90 %, fixed before the run, D-314).
+- **Decision D-318:** `cdp-adaptive-state-v1` is frozen unchanged. OI-R1 is closed. The interim file `phase11v2_state_gate.json` (D-254) is unchanged and stays the fixture evidence.
+- **Code:** no `ai_core/adaptive/` state, feature or tracker file changed. `agent.py` changed only its `REWARD_VERSION` constant for Phase 12 v2's reward v2 (D-319).
+- **AC11v2-5: met [SIM].** Live coverage is measured in Phase 13C T2, not assumed from the simulator.
+- **AC11v2-6:** the D-150 suites on the Phase 13C tree are listed in `PHASE13C_REPORT.md` §6.
+
+## 13. Verdict
+
+All criteria are met with tests that were run. The state gate is met on simulator evidence [SIM], as the specification allows. Live coverage remains a Phase 13C T2 measurement.
+
+READY

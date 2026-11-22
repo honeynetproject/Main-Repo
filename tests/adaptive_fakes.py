@@ -1,6 +1,6 @@
 """Phase 11 v2 test doubles: the Phase 12 v2 reward interface (until ``ai_core/adaptive/reward.py`` is merged), a
 scripted controller, a controller health payload, and a replay of a Cowrie JSONL through Phase 7 ingestion with
-one committed batch per line. The reward double is NOT ``cdp-adaptive-reward-v1``; it only has its shape."""
+one committed batch per line. The reward double is NOT ``cdp-adaptive-reward-v2``; it only has its shape."""
 from __future__ import annotations
 
 import types
@@ -43,7 +43,7 @@ class RewardBreakdown:
     total: float
     components: dict = field(default_factory=dict)
     reason_codes: tuple = ()
-    version: str = "cdp-adaptive-reward-v1"
+    version: str = "cdp-adaptive-reward-v2"
     config_sha256: str = "0" * 64
 
 
