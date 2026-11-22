@@ -91,6 +91,24 @@ def test_only_trial_modules_name_socket_and_only_to_trap_it():
 
 
 def test_controller_v2_modules_are_standard_library_only():
-    for name in ("actions_v2.py", "policy.py"):
-        tree = ast.parse((ROOT / "controller" / name).read_text(encoding="utf-8"))
-        assert all(m.split(".")[0] in sys.stdlib_module_names for m in imports(tree)), name
+    tree = ast.parse((ROOT / "controller" / "policy.py").read_text(encoding="utf-8"))
+    assert all(m.split(".")[0] in sys.stdlib_module_names for m in imports(tree))
+
+
+def test_the_controller_imports_only_two_leaf_modules_of_ai_core_adaptive():
+    """Phase 15 v2 (D-283): controller/actions_v2.py is replaced by the canonical ai_core.adaptive.actions; the
+    controller may import that module and ai_core.adaptive.state (v2 state IDs), and both import the standard
+    library only, so the controller loads nothing else of the agent's package."""
+    used = set()
+    for path in (ROOT / "controller").glob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("ai_core.adaptive"):
+                used |= {node.module} if node.module != "ai_core.adaptive" else {f"ai_core.adaptive.{a.name}"
+                                                                                for a in node.names}
+            elif isinstance(node, ast.Import):
+                used |= {a.name for a in node.names if a.name.startswith("ai_core.adaptive")}
+    assert used == {"ai_core.adaptive.actions", "ai_core.adaptive.state"}
+    assert not (ROOT / "controller" / "actions_v2.py").exists()
+    for name in ("actions.py", "state.py"):
+        tree = ast.parse((ROOT / "ai_core" / "adaptive" / name).read_text(encoding="utf-8"))
+        assert {m.split(".")[0] for m in imports(tree)} - {"__future__"} <= set(sys.stdlib_module_names), name

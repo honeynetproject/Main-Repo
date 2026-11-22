@@ -1,26 +1,34 @@
-"""AI Core service (audit F-01/F-03, D-173, D-179): ``python -m ai_core.service``.
+"""AI Core service (audit F-01/F-03, D-173, D-179; Phase 15 v2, D-275 to D-285): ``python -m ai_core.service``.
 
 One process (D-006), one database writer (D-042): the Phase 7 follower ingests Cowrie's log; after every
-committed batch the live pipeline (``ai_core.orchestrator``) and the report sweep (``ai_core.reports``) run in the
-follower's thread on the same connection; the read API (``ai_core.api``) serves ``/api/v1`` from read-only
-connections in its own threads. ``python -m ai_core.ingest`` remains the Phase 7 ingestion-only command.
+committed batch the live adaptive loop (``ai_core.orchestrator``) and the report sweep (``ai_core.reports``) run in
+the follower's thread on the same connection. The loop's controller worker is the only other thread that talks to
+the controller; its results are written back on the follower's thread (also on its idle tick). The read API
+(``ai_core.api``) serves ``/api/v1`` from read-only connections in its own threads. ``python -m ai_core.ingest``
+remains the Phase 7 ingestion-only command.
 
-Environment (validated; invalid values fall back to the default with a logged warning):
+Environment (validated; invalid values fall back to a safe default with a logged warning):
 
-* ``ORCHESTRATOR_MODE`` off | shadow | act (default shadow: classify and decide, never submit);
-* ``POLICY_PATH`` (default ``deploy/policy/rb2_policy_table.json``), ``CHECKPOINT_FIRST_COMMANDS`` (15);
-* ``CONTROLLER_URL`` (e.g. ``http://controller:9000``) and ``CONTROLLER_API_TOKEN``: needed for ``act``;
+* ``ORCHESTRATOR_MODE`` off | shadow | act-frozen | act-learn (default shadow: decide, never submit or learn);
+  ``act`` is a deprecated alias of ``act-frozen``; an act mode needs ``CONTROLLER_URL``;
+* ``ADAPTIVE_POLICY`` agent | static-a | random | rule-v2 (default agent; the baselines need act-frozen);
+* ``ADAPTIVE_QTABLE`` (default ``$STATE_DIR/adaptive/qtable.json``), ``ADAPTIVE_QTABLE_SHA256`` (the act-frozen pin)
+  and ``ADAPTIVE_CONFIG`` (a ``cdp-adaptive-config-v1`` file; default: the code's provisional values). act-frozen
+  without its pinned table, an unusable configuration or table, or a writer lock held elsewhere run as shadow;
+* ``CHECKPOINT_FIRST_COMMANDS`` (15): the D-072 classification cadence, for labels only (D-222);
+* ``CONTROLLER_URL`` (e.g. ``http://controller:9000``) and ``CONTROLLER_API_TOKEN``;
 * ``REPORTS_ENABLED`` (1), ``REPORT_DIR`` (``reports/generated``);
 * ``API_HOST`` (0.0.0.0), ``API_PORT`` (8000), ``AI_CORE_API_TOKEN`` (bearer token, required: without it the API
   answers 503 to every request; ``AI_CORE_API_ALLOW_NO_TOKEN=1`` opts out explicitly, re-audit R-07);
 * ``GUARD_DB_PATH``: the Safety Guard's store, mounted read-only, shown by the API and in reports;
-* plus every Phase 7 setting of ``ai_core.config``.
+* plus every Phase 7 setting of ``ai_core.config`` (compose sets ``FOLLOW_POLL_INTERVAL_S`` to the 0.25 s target, D-222).
 """
 from __future__ import annotations
 
 import argparse
 import logging
 import os
+import re
 import signal
 import sqlite3
 import threading
@@ -28,13 +36,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List, Optional, Tuple
 
+from ai_core.adaptive import config as adaptive_config
+from ai_core.adaptive import store
+from ai_core.adaptive.agent import AdaptiveAgent
+from ai_core.adaptive.baselines import POLICIES, BaselinePolicy
 from ai_core.api.server import ApiContext, serve_in_thread
 from ai_core.config import Settings
 from ai_core.normalizer.follower import LogFollower
 from ai_core.orchestrator.checkpoint import DEFAULT_FIRST_COMMANDS, CheckpointPolicy
 from ai_core.orchestrator.controller_client import ControllerClient
-from ai_core.orchestrator.pipeline import MODE_ACT, MODE_OFF, MODES, LivePipeline, default_router_factory
-from ai_core.orchestrator.policy import LivePolicy
+from ai_core.orchestrator.pipeline import (ACT_MODES, MODE_FROZEN, MODE_LEARN, MODE_OFF, MODE_SHADOW, MODES,
+                                           LivePipeline, default_router_factory)
 from ai_core.persistence import connect, init_schema
 from ai_core.reports.service import ReportService
 
@@ -44,7 +56,10 @@ log = logging.getLogger("ai_core.service")
 @dataclass(frozen=True)
 class ServiceSettings:
     mode: str = "shadow"
-    policy_path: Optional[Path] = None
+    policy: str = "agent"
+    qtable_path: Path = Path("data/app/state/adaptive") / store.TABLE_FILE
+    qtable_sha256: Optional[str] = None
+    adaptive_config: Optional[Path] = None
     first_commands: int = DEFAULT_FIRST_COMMANDS
     controller_url: Optional[str] = None
     controller_token: Optional[str] = None
@@ -62,12 +77,26 @@ class ServiceSettings:
         env = os.environ if env is None else env
         w: List[str] = []
         mode = env.get("ORCHESTRATOR_MODE", "shadow").strip().lower()
+        if mode == "act":
+            w.append("ORCHESTRATOR_MODE_act_is_a_deprecated_alias_of_act-frozen")
+            mode = MODE_FROZEN
         if mode not in MODES:
             w.append("ORCHESTRATOR_MODE_invalid")
-            mode = "shadow"
-        if mode == MODE_ACT and not env.get("CONTROLLER_URL"):
-            w.append("ORCHESTRATOR_MODE_act_without_CONTROLLER_URL")
-            mode = "shadow"
+            mode = MODE_SHADOW
+        if mode in ACT_MODES and not env.get("CONTROLLER_URL"):
+            w.append(f"ORCHESTRATOR_MODE_{mode}_without_CONTROLLER_URL")
+            mode = MODE_SHADOW
+        policy = (env.get("ADAPTIVE_POLICY") or "agent").strip().lower()
+        if policy not in POLICIES:
+            w.append("ADAPTIVE_POLICY_invalid")
+            policy = "agent"
+        if policy != "agent" and mode != MODE_FROZEN:
+            w.append(f"ADAPTIVE_POLICY_{policy}_needs_act-frozen")
+            policy = "agent"
+        pin = (env.get("ADAPTIVE_QTABLE_SHA256") or "").strip().lower() or None
+        if pin is not None and not re.fullmatch(r"[0-9a-f]{64}", pin):
+            w.append("ADAPTIVE_QTABLE_SHA256_invalid")
+            pin = None
 
         def integer(name, default, lo, hi):
             raw = env.get(name)
@@ -81,7 +110,10 @@ class ServiceSettings:
                 pass
             w.append(f"{name}_invalid")
             return default
-        return cls(mode=mode, policy_path=Path(env["POLICY_PATH"]) if env.get("POLICY_PATH") else None,
+        return cls(mode=mode, policy=policy,
+                   qtable_path=Path(env.get("ADAPTIVE_QTABLE") or store.adaptive_dir(env) / store.TABLE_FILE),
+                   qtable_sha256=pin,
+                   adaptive_config=Path(env["ADAPTIVE_CONFIG"]) if env.get("ADAPTIVE_CONFIG") else None,
                    first_commands=integer("CHECKPOINT_FIRST_COMMANDS", DEFAULT_FIRST_COMMANDS, 1, 1000),
                    controller_url=env.get("CONTROLLER_URL") or None,
                    controller_token=env.get("CONTROLLER_API_TOKEN") or None,
@@ -95,19 +127,62 @@ class ServiceSettings:
                    warnings=tuple(w))
 
 
+def open_agent(svc: ServiceSettings):
+    """``(mode, config, agent, table_path, lock, errors)``. Fail safe (D-276): act-frozen without its pinned table, an
+    unusable configuration or table, or a writer lock held elsewhere run as shadow (decide, never submit or learn)
+    with ``table_path`` None, so nothing is written. A missing table is created empty (except in act-frozen), so every
+    decision names the SHA-256 of the table it used."""
+    errors, mode = [], svc.mode
+    try:
+        config = adaptive_config.load(svc.adaptive_config)
+    except adaptive_config.ConfigError as e:
+        errors.append(f"ADAPTIVE_CONFIG_unusable: {e}")
+        config, mode = adaptive_config.AdaptiveConfig(), MODE_SHADOW
+    path = svc.qtable_path
+    try:
+        lock = store.WriterLock(path.parent)
+    except (store.StoreError, OSError) as e:
+        return MODE_SHADOW, config, AdaptiveAgent(config.agent), None, None, errors + [f"adaptive_writer_lock: {e}"]
+    if mode == MODE_FROZEN and svc.qtable_sha256 is None:
+        return MODE_SHADOW, config, AdaptiveAgent(config.agent), None, lock, errors + [
+            "act-frozen needs ADAPTIVE_QTABLE_SHA256 (the pinned table)"]
+    if errors:                       # an unusable ADAPTIVE_CONFIG: shadow on defaults, and nothing is written
+        return MODE_SHADOW, config, AdaptiveAgent(config.agent), None, lock, errors
+    try:
+        if path.is_file():
+            agent = store.load(path, expected_config_sha256=config.agent.sha256() if mode == MODE_LEARN else None,
+                               expected_file_sha256=svc.qtable_sha256 if mode == MODE_FROZEN else None)
+        elif mode == MODE_FROZEN:
+            raise store.StoreError(f"{path} does not exist")
+        else:
+            agent = AdaptiveAgent(config.agent)
+            store.save(agent, path)
+    except (store.StoreError, OSError) as e:
+        return MODE_SHADOW, config, AdaptiveAgent(config.agent), None, lock, errors + [f"ADAPTIVE_QTABLE_unusable: {e}"]
+    return mode, config, agent, path, lock, errors
+
+
 def build(settings: Settings, svc: ServiceSettings, conn: sqlite3.Connection, *, router_factory=default_router_factory,
           controller=None):
-    """Wire the components (no threads started). Returns (follower, pipeline, reports, api_context)."""
+    """Wire the components (only the controller worker thread starts). Returns (follower, pipeline, reports, api)."""
     if controller is None and svc.controller_url:
         controller = ControllerClient(svc.controller_url, token=svc.controller_token)
     api_ctx = ApiContext(settings.database_path, report_dir=svc.report_dir, guard_db_path=svc.guard_db_path,
                          token=svc.api_token, require_token=svc.api_token_required)
     pipeline = None
     if svc.mode != MODE_OFF:
+        mode, config, agent, table, lock, errors = open_agent(svc)
+        for e in errors:
+            log.error("adaptive_agent %s; running as %s", e, mode)
+        baseline = svc.policy != "agent" and mode == MODE_FROZEN
         # re-audit R-06 (D-187): contained sessions get no deception decision
-        pipeline = LivePipeline(conn, router_factory=router_factory, policy=LivePolicy.load(svc.policy_path),
-                                checkpoint=CheckpointPolicy(svc.first_commands), controller=controller, mode=svc.mode,
+        pipeline = LivePipeline(conn, router_factory=router_factory, agent=agent, mode=mode,
+                                policy=BaselinePolicy(svc.policy, config.agent.seed) if baseline else None,
+                                policy_name=svc.policy if baseline else "agent", controller=controller, config=config,
+                                table_path=table, lock=lock, checkpoint=CheckpointPolicy(svc.first_commands),
                                 containment_lookup=api_ctx.containment_of)
+        if pipeline.mode == MODE_LEARN:
+            pipeline.save_checkpoint("start")
     reports = None
     if svc.reports_enabled:
         reports = ReportService(conn, svc.report_dir, require_finalized=pipeline is not None,
@@ -122,15 +197,19 @@ def build(settings: Settings, svc: ServiceSettings, conn: sqlite3.Connection, *,
                 log.error("post_commit_hook_failed category=%s", type(exc).__name__)
 
     def status():
-        st = {"service": "ai-core", "orchestrator_mode": svc.mode, "reports_enabled": svc.reports_enabled}
+        st = {"service": "ai-core", "orchestrator_mode": pipeline.mode if pipeline else MODE_OFF,
+              "requested_mode": svc.mode, "reports_enabled": svc.reports_enabled}
         if pipeline is not None:
             st["pipeline"] = pipeline.describe()
+            st["agent"] = pipeline.status
             health = pipeline.classifier_health()
             st["classifier_mode"] = health["mode"] if health else "not_started"
             st["classifier"] = health
         else:
             st["classifier_mode"] = "unavailable"
-        if controller is not None:
+        if pipeline is not None and pipeline.worker is not None:
+            st["controller_status"] = "ok" if pipeline.health() else "unreachable"   # the worker's cached copy
+        elif controller is not None:
             st["controller_status"] = "ok" if controller.health() else "unreachable"
         else:
             st["controller_status"] = "not_configured"
@@ -158,9 +237,12 @@ def main(argv=None) -> int:
         pipeline.sweep_closed()
     if reports is not None:
         reports.sweep()
-    log.info("ai-core service started mode=%s reports=%s", svc.mode, svc.reports_enabled)
+    log.info("ai-core service started mode=%s requested=%s policy=%s reports=%s",
+             pipeline.mode if pipeline else MODE_OFF, svc.mode, svc.policy, svc.reports_enabled)
     if args.once:
         follower.replay()
+        if pipeline is not None:
+            pipeline.close()
         return 0
     if svc.api_token_required and not svc.api_token:
         log.error("AI_CORE_API_TOKEN is not set: the read API refuses every request (503) until it is configured")
@@ -169,9 +251,11 @@ def main(argv=None) -> int:
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
     try:
-        follower.run(stop, settings.poll_interval_s)
+        follower.run(stop, settings.poll_interval_s, on_tick=pipeline.tick if pipeline is not None else None)
     finally:
         srv.shutdown()
+        if pipeline is not None:
+            pipeline.close()                                 # last results, final save and checkpoint (act-learn)
     return 0
 
 

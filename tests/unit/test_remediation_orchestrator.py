@@ -1,8 +1,12 @@
-"""Audit remediation F-04/F-20/F-21 (D-173, D-174, D-178): live policy, checkpoint policy, decision gating."""
+"""Audit remediation F-04/F-20/F-21 (D-173, D-174, D-178): the RB-2 baseline file, the checkpoint policy and decision
+gating. Phase 15 v2 (D-275): the RB-2 loader is off the live path but still verifies the baseline file (D-229); the
+D-174 gate is gone, so the gating tests now assert the opening decision without a classification (each adaptation is
+listed in PHASE15_V2_REPORT.md)."""
 import json
 
 import pytest
 
+from ai_core.adaptive.agent import AdaptiveAgent
 from ai_core.observations.encoder import N_STATES, StateFeatures, decode, encode
 from ai_core.observations.features import BehavioralRisk, SessionPhase
 from ai_core.orchestrator.checkpoint import CheckpointPolicy
@@ -93,7 +97,7 @@ def test_usable_classification_definition():
 
 
 class UncertainRouter:
-    """Every classification is 'uncertain' (no label): F-21 says no decision may follow."""
+    """Every classification is 'uncertain' (no label). Before Phase 15 v2 (F-21) no decision could follow."""
 
     def classify(self, sid, text, md):
         class R:
@@ -106,34 +110,41 @@ class UncertainRouter:
         raise AssertionError("unused")
 
 
-def test_no_decision_before_the_first_usable_classification(tmp_path, policy):
+def test_the_opening_decision_needs_no_classification(tmp_path):
+    """Phase 15 v2 (D-222, replaces the F-21 gate test): an uncertain classification gates nothing."""
     conn = connect(tmp_path / "p.sqlite3"); init_schema(conn)
-    ingest_dicts(conn, [make_event(session="s", ts=f"2026-11-19T10:00:{i:02d}.000000Z", input=f"echo {chr(97 + i)}")
-                        for i in range(16)])
-    pipe = LivePipeline(conn, router_factory=UncertainRouter, policy=policy, mode="shadow")
+    ingest_dicts(conn, [make_event(session="s", eventid="cowrie.login.success", ts="2026-11-19T09:59:59.000000Z")]
+                 + [make_event(session="s", ts=f"2026-11-19T10:00:{i:02d}.000000Z", input=f"echo {chr(97 + i)}")
+                    for i in range(16)])
+    pipe = LivePipeline(conn, router_factory=UncertainRouter, agent=AdaptiveAgent(), mode="shadow")
     pipe.process(["s"])
-    assert conn.execute("SELECT COUNT(*) FROM predictions").fetchone()[0] == 1
-    assert conn.execute("SELECT COUNT(*) FROM rl_decisions").fetchone()[0] == 0
-    assert pipe.counters["decisions_skipped_before_first_usable_classification"] == 1
+    assert conn.execute("SELECT COUNT(*) FROM predictions").fetchone()[0] == 1          # D-072 cadence kept
+    assert [tuple(r) for r in conn.execute("SELECT kind, mode, submitted FROM adaptive_decisions")] == [
+        ("opening", "shadow", 0)]
+    assert conn.execute("SELECT COUNT(*) FROM rl_decisions").fetchone()[0] == 0          # the v1 table is unused
 
 
-def test_a_failing_session_never_stops_the_others(tmp_path, policy, monkeypatch):
+def test_a_failing_session_never_stops_the_others(tmp_path, monkeypatch):
     conn = connect(tmp_path / "p.sqlite3"); init_schema(conn)
-    pipe = LivePipeline(conn, router_factory=UncertainRouter, policy=policy, mode="shadow")
-    monkeypatch.setattr(pipe, "_process_one", lambda sid: (_ for _ in ()).throw(RuntimeError("x")))
+    pipe = LivePipeline(conn, router_factory=UncertainRouter, agent=AdaptiveAgent(), mode="shadow")
+    monkeypatch.setattr(pipe, "_process_one", lambda sid, committed: (_ for _ in ()).throw(RuntimeError("x")))
     pipe.process(["a", "b"])
     assert pipe.counters["session_errors"] == 2
 
 
-def test_act_mode_requires_a_controller(tmp_path, policy):
+@pytest.mark.parametrize("mode", ["act-frozen", "act-learn"])
+def test_act_modes_require_a_controller(tmp_path, mode):
     conn = connect(tmp_path / "p.sqlite3"); init_schema(conn)
     with pytest.raises(ValueError):
-        LivePipeline(conn, router_factory=UncertainRouter, policy=policy, mode="act")
+        LivePipeline(conn, router_factory=UncertainRouter, agent=AdaptiveAgent(), mode=mode)
+    with pytest.raises(ValueError):                                             # "act" is a settings alias only
+        LivePipeline(conn, router_factory=UncertainRouter, agent=AdaptiveAgent(), mode="act")
 
 
 def test_service_settings_fall_back_safely():
     from ai_core.service import ServiceSettings
     s = ServiceSettings.from_env({"ORCHESTRATOR_MODE": "act"})                 # act without a controller URL
-    assert s.mode == "shadow" and "ORCHESTRATOR_MODE_act_without_CONTROLLER_URL" in s.warnings
+    assert s.mode == "shadow" and s.warnings == ("ORCHESTRATOR_MODE_act_is_a_deprecated_alias_of_act-frozen",
+                                                 "ORCHESTRATOR_MODE_act-frozen_without_CONTROLLER_URL")
     s = ServiceSettings.from_env({"ORCHESTRATOR_MODE": "bogus", "API_PORT": "99999"})
     assert s.mode == "shadow" and s.api_port == 8000 and len(s.warnings) == 2

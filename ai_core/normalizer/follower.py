@@ -144,14 +144,21 @@ class LogFollower:
             if not s.progressed:
                 return total
 
-    def run(self, stop: threading.Event, interval: float = 1.0) -> None:
-        """Follow mode. Stops cleanly when `stop` is set; anything not committed is re-read on restart."""
+    def run(self, stop: threading.Event, interval: float = 1.0, on_tick: Optional[Callable[[], None]] = None) -> None:
+        """Follow mode. Stops cleanly when `stop` is set; anything not committed is re-read on restart.
+        ``on_tick`` runs on this thread after every poll, also when nothing was committed (Phase 15 v2, D-277: the
+        live loop writes the controller's results from here, the only writer)."""
         while not stop.is_set():
             try:
                 progressed = self.poll_once().progressed
             except (OSError, sqlite3.Error) as exc:
                 log.error("poll_failed file=%s category=%s detail=%s", self.path, type(exc).__name__, exc)
                 progressed = False
+            if on_tick is not None:
+                try:
+                    on_tick()
+                except Exception as exc:  # noqa: BLE001 - downstream processing never affects ingestion
+                    log.error("on_tick_failed category=%s", type(exc).__name__)
             if not progressed:
                 stop.wait(interval)
 

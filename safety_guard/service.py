@@ -12,6 +12,10 @@ Environment: ``GUARD_MODE`` off | detect | enforce (default detect), ``GUARD_CON
 (default ``deploy/safety/guard_triggers.json``), ``GUARD_STATE_DIR`` (store + private ingest database),
 ``COWRIE_LOG_DIR``, ``CDP_CONTROL_URL`` + ``CDP_GUARD_TOKEN`` (Cowrie guard route), ``FIREWALL_EXECUTOR_SOCKET``
 (default ``/run/cdp-firewall/executor.sock``), ``GUARD_HOST``/``GUARD_PORT`` (0.0.0.0:9100).
+
+Phase 15 v2 (D-280, D-282): every response carries ``X-Request-ID`` (the caller's safe value, else a new UUID), logged
+with the route and status; ``ROUTES`` is the complete route list (anything else is 404), checked against the OpenAPI
+contract by a test. A containment request keeps its own ``request_id`` in the body.
 """
 from __future__ import annotations
 
@@ -24,6 +28,7 @@ import os
 import re
 import signal
 import threading
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -60,18 +65,34 @@ def validate_request(body) -> dict:
     return body
 
 
+RID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
+ROUTES = (("GET", "/api/v1/health"), ("GET", "/api/v1/containments"), ("POST", "/api/v1/containments"))
+
+
+def known_route(method: str, path: str) -> bool:
+    return (method, path.split("?")[0].rstrip("/") or "/") in ROUTES
+
+
 def make_handler(engine: GuardEngine, token=None, require_token: bool = False):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
         server_version = "cdp-safety-guard"
+        request_id = None
 
         def log_message(self, *a):
             pass
 
+        def _begin(self):
+            got = self.headers.get("X-Request-ID", "")
+            self.request_id = got if RID_RE.match(got) else str(uuid.uuid4())
+
         def _send(self, status, payload):
             data = json.dumps(payload, sort_keys=True, default=str).encode()
+            log.info("api_request request_id=%s method=%s path=%s status=%d", self.request_id, self.command,
+                     self.path.split("?")[0], status)
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
+            self.send_header("X-Request-ID", self.request_id or "")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
@@ -84,10 +105,13 @@ def make_handler(engine: GuardEngine, token=None, require_token: bool = False):
             return require_token and not token
 
         def do_GET(self):
+            self._begin()
             if self._unconfigured():
                 return self._send(503, {"error": "api_token_not_configured"})
             if not self._ok():
                 return self._send(401, {"error": "unauthorized"})
+            if not known_route("GET", self.path):
+                return self._send(404, {"error": "not_found"})
             if self.path == "/api/v1/health":
                 return self._send(200, {"status": "ok" if engine.config else "unconfigured", "mode": engine.mode,
                                         "counters": engine.counters})
@@ -96,11 +120,12 @@ def make_handler(engine: GuardEngine, token=None, require_token: bool = False):
             return self._send(404, {"error": "not_found"})
 
         def do_POST(self):
+            self._begin()
             if self._unconfigured():
                 return self._send(503, {"error": "api_token_not_configured"})
             if not self._ok():
                 return self._send(401, {"error": "unauthorized"})
-            if self.path != "/api/v1/containments":
+            if not known_route("POST", self.path) or self.path != "/api/v1/containments":
                 return self._send(404, {"error": "not_found"})
             try:
                 n = int(self.headers.get("Content-Length") or 0)

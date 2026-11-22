@@ -22,6 +22,12 @@ every request with 503 unless ``CONTROLLER_API_ALLOW_NO_TOKEN=1`` opts out expli
 Environment: ``CONTROLLER_HOST`` (0.0.0.0), ``CONTROLLER_PORT`` (9000), ``CDP_CONTROL_URL`` + ``CDP_CONTROL_TOKEN``
 (the Cowrie extension; without them the unverified adapter is used and every profile action is rejected),
 ``AI_CORE_URL`` (session status over HTTP) or ``DATABASE_PATH`` (read-only SQLite status), ``STATE_DIR``.
+
+Phase 15 v2: every response carries ``X-Request-ID`` (the caller's safe value, else a new UUID), logged with the route
+and status; the worker hands it to the session-status lookups it makes for that request, so AI Core logs the same ID
+(D-280). The request schema 2.0 carries a ``cdp-adaptive-state-v1`` state ID (D-283). When idle for ``sweep_s``, the
+worker evicts the state of closed sessions (re-audit R-08, D-281). ``ROUTES`` is the complete list of routes: anything
+else is 404, and a test checks it against the OpenAPI contract (D-282).
 """
 from __future__ import annotations
 
@@ -34,30 +40,45 @@ import queue
 import re
 import signal
 import threading
+import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Dict, Optional
 from urllib.parse import parse_qs, urlsplit
 
 from .adapter import UnverifiedCowrieAdapter
-from . import actions_v2
+from ai_core.adaptive import actions as actions_v2           # the canonical cdp-actions-v2 registry (D-283)
 from .core import CONTROLLER_VERSION, RLController
 from .policy import DEFAULT_POLICY_PATH, ENV_POLICY_PATH, RISK_LEVELS, load_policy
 from .cowrie_http_adapter import CowrieHttpAdapter
 from .profiles import PROFILE_BINDING_VERSION_V2, PROFILE_TO_ACTION
-from .session_status import HttpSessionStatus, SQLiteSessionStatus
+from .session_status import REQUEST_ID, HttpSessionStatus, SQLiteSessionStatus
 from .store import SqliteControllerStore, default_store_path
 
 log = logging.getLogger("controller.service")
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 MAX_BODY = 16384
 SERVICE_VERSION = "cdp-controller-service-v1"
+RID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
+SWEEP_S = 60.0
+ROUTES = (("GET", "/api/v1/health"), ("GET", "/api/v1/actions"), ("GET", "/api/v1/actions/{decision_id}"),
+          ("POST", "/api/v1/actions"))
+
+
+def known_route(method: str, path: str) -> bool:
+    parts = [p for p in path.split("/") if p]
+    for m, template in ROUTES:
+        tpl = [p for p in template.split("/") if p]
+        if m == method and len(tpl) == len(parts) and all(a[0] == "{" or a == b for a, b in zip(tpl, parts)):
+            return True
+    return False
 
 
 class ControllerService:
     def __init__(self, controller: RLController, store: Optional[SqliteControllerStore] = None,
-                 token: Optional[str] = None, require_token: bool = False):
+                 token: Optional[str] = None, require_token: bool = False, sweep_s: float = SWEEP_S):
         self.controller = controller
+        self.sweep_s = float(sweep_s)
         self.store = store
         self.token = token or None
         self.require_token = bool(require_token)
@@ -69,21 +90,33 @@ class ControllerService:
 
     def _run(self) -> None:
         while True:
-            req = self._queue.get()
-            if req is None:
+            try:
+                item = self._queue.get(timeout=self.sweep_s)
+            except queue.Empty:
+                try:
+                    n = self.controller.evict_closed()
+                    if n:
+                        log.info("controller_evicted_closed_sessions count=%d", n)
+                except Exception as exc:  # noqa: BLE001 - housekeeping never stops the worker
+                    log.error("controller_evict_error category=%s", type(exc).__name__)
+                continue
+            if item is None:
                 return
+            req, rid = item
+            token = REQUEST_ID.set(rid)
             try:
                 self.controller.submit(req)
             except Exception as exc:  # noqa: BLE001 - submit never raises for a bad request; this is a bug guard
-                log.error("controller_submit_error category=%s", type(exc).__name__)
+                log.error("controller_submit_error request_id=%s category=%s", rid, type(exc).__name__)
             finally:
+                REQUEST_ID.reset(token)
                 with self._lock:
                     self._pending.pop(req.get("decision_id"), None)
 
     def stop(self) -> None:
         self._queue.put(None)
 
-    def accept(self, request: dict) -> tuple:
+    def accept(self, request: dict, request_id: Optional[str] = None) -> tuple:
         did = request.get("decision_id") if isinstance(request, dict) else None
         if not (isinstance(did, str) and UUID_RE.match(did)):
             result = self.controller.submit(request if isinstance(request, dict) else {})   # malformed result
@@ -95,7 +128,7 @@ class ControllerService:
                 if self.controller.result(did) is None:
                     self._pending[did] = {"decision_id": did, "status": "accepted",
                                           "received_at": datetime.now(timezone.utc).isoformat()}
-                self._queue.put(request)
+                self._queue.put((request, request_id))
         return 202, {"decision_id": did, "status": "accepted"}
 
     def status_of(self, decision_id: str) -> Optional[dict]:
@@ -134,14 +167,22 @@ def make_handler(svc: ControllerService):
     class Handler(BaseHTTPRequestHandler):
         server_version = "cdp-controller"
         protocol_version = "HTTP/1.1"
+        request_id = None
 
         def log_message(self, fmt, *args):
             pass
 
+        def _begin(self) -> None:
+            got = self.headers.get("X-Request-ID", "")
+            self.request_id = got if RID_RE.match(got) else str(uuid.uuid4())
+
         def _send(self, status, payload):
             data = json.dumps(payload, sort_keys=True).encode()
+            log.info("api_request request_id=%s method=%s path=%s status=%d", self.request_id, self.command,
+                     urlsplit(self.path).path, status)
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
+            self.send_header("X-Request-ID", self.request_id or "")
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
@@ -156,11 +197,14 @@ def make_handler(svc: ControllerService):
             return hmac.compare_digest(self.headers.get("Authorization", "").encode(), ("Bearer " + svc.token).encode())
 
         def do_GET(self):
+            self._begin()
             if self._unconfigured():
                 return self._send(503, {"error": "api_token_not_configured"})
             if not self._authorized():
                 return self._send(401, {"error": "unauthorized"})
             url = urlsplit(self.path)
+            if not known_route("GET", url.path):
+                return self._send(404, {"error": "not_found"})
             parts = [p for p in url.path.split("/") if p]
             if parts == ["api", "v1", "health"]:
                 return self._send(200, svc.health())
@@ -173,11 +217,12 @@ def make_handler(svc: ControllerService):
             return self._send(404, {"error": "not_found"})
 
         def do_POST(self):
+            self._begin()
             if self._unconfigured():
                 return self._send(503, {"error": "api_token_not_configured"})
             if not self._authorized():
                 return self._send(401, {"error": "unauthorized"})
-            if urlsplit(self.path).path.rstrip("/") != "/api/v1/actions":
+            if not known_route("POST", urlsplit(self.path).path):
                 return self._send(404, {"error": "not_found"})
             length = int(self.headers.get("Content-Length") or 0)
             if length <= 0 or length > MAX_BODY:
@@ -186,7 +231,7 @@ def make_handler(svc: ControllerService):
                 request = json.loads(self.rfile.read(length).decode("utf-8"))
             except (UnicodeDecodeError, ValueError):
                 return self._send(422, {"error": "invalid_json"})
-            status, payload = svc.accept(request)
+            status, payload = svc.accept(request, self.request_id)
             return self._send(status, payload)
     return Handler
 

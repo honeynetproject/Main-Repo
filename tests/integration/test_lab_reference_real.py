@@ -62,7 +62,7 @@ def test_live_pipeline_runs_on_the_real_model_in_shadow_mode(tmp_path):
     settings = Settings.from_env({"COWRIE_LOG_DIR": str(tmp_path), "DATABASE_DIR": str(tmp_path),
                                   "FOLLOW_BATCH_LINES": "1"})          # one line per batch: sessions are live
     svc = ServiceSettings.from_env({"ORCHESTRATOR_MODE": "shadow", "CHECKPOINT_FIRST_COMMANDS": "1",
-                                    "REPORT_DIR": str(tmp_path / "reports")})
+                                    "REPORT_DIR": str(tmp_path / "reports"), "STATE_DIR": str(tmp_path / "state")})
     os.environ.setdefault("MODEL_DIR", str(REAL))
     follower, pipeline, reports, _ = build(settings, svc, conn)
     follower.replay()
@@ -70,6 +70,8 @@ def test_live_pipeline_runs_on_the_real_model_in_shadow_mode(tmp_path):
     methods = {r[0] for r in conn.execute("SELECT method FROM predictions")}
     assert methods <= {"distilbert", "distilbert_with_rule_evidence"} and methods
     assert conn.execute("SELECT COUNT(*) FROM reports").fetchone()[0] == 14          # every fixture session closed
-    states = [r[0] for r in conn.execute("SELECT state_id FROM rl_decisions")]
-    assert states and all(0 <= s < 144 for s in states)
-    assert {r[0] for r in conn.execute("SELECT selected_action FROM rl_decisions")} <= {0, 1, 2, 8}
+    # Phase 15 v2 (D-275): the adaptive agent decides in shadow; without a controller P(s) is No-op only (fail closed)
+    states = [r[0] for r in conn.execute("SELECT state_id FROM adaptive_decisions")]
+    assert states and all(0 <= s < 540 for s in states)
+    assert {tuple(r) for r in conn.execute("SELECT selected_action, submitted FROM adaptive_decisions")} == {(0, 0)}
+    pipeline.close()

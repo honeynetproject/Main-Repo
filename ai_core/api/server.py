@@ -5,7 +5,13 @@ Endpoints (``phase0_contracts/contracts/openapi.yaml``): ``/api/v1/health``, ``/
 ``/api/v1/sessions/{id}/decisions``, ``/api/v1/sessions/{id}/status`` (small status for the controller, R-02),
 ``/api/v1/sessions/{id}/events`` (credentials redacted, F-18, R-03),
 ``/api/v1/predictions``, ``/api/v1/action-results``, ``/api/v1/containments``, ``/api/v1/reports`` and
-``/api/v1/reports/{report_id}/download?format=pdf|stix``.
+``/api/v1/reports/{report_id}/download?format=pdf|stix``; Phase 15 v2 (D-279) adds ``/api/v1/agent/status``,
+``/api/v1/agent/transitions`` and ``/api/v1/agent/learning``, and ``/sessions/{id}/decisions`` now lists the adaptive
+agent's decisions (state features, P(s), selected and executed action, reward components, latency). ``ROUTES`` is
+the complete list: anything else is 404, and a test checks every entry against the OpenAPI contract (D-282).
+
+Every response carries ``X-Request-ID``: the caller's value when it is a short safe token, otherwise a new UUID; it
+is logged with the route and status (D-280). ``accepted`` is never shown as ``applied`` (D-031).
 
 Every request opens its own read-only connection (``mode=ro``), so the API never writes the platform database
 and never competes with the single writer (D-042). The server listens only on the container's private networks
@@ -20,6 +26,7 @@ import logging
 import re
 import sqlite3
 import threading
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Callable, Optional
@@ -33,6 +40,32 @@ API_VERSION = "cdp-ai-core-api-v1"
 SID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
 REPORT_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 MAX_LIMIT = 1000
+RID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
+ROUTES = (("GET", "/api/v1/health"), ("GET", "/api/v1/status"), ("GET", "/api/v1/sessions"),
+          ("GET", "/api/v1/sessions/{session_id}"), ("GET", "/api/v1/sessions/{session_id}/decisions"),
+          ("GET", "/api/v1/sessions/{session_id}/status"), ("GET", "/api/v1/sessions/{session_id}/events"),
+          ("GET", "/api/v1/predictions"), ("GET", "/api/v1/action-results"), ("GET", "/api/v1/containments"),
+          ("GET", "/api/v1/reports"), ("GET", "/api/v1/reports/{report_id}/download"),
+          ("GET", "/api/v1/agent/status"), ("GET", "/api/v1/agent/transitions"), ("GET", "/api/v1/agent/learning"))
+DECISION_SQL = (
+    "SELECT d.decision_id, d.step_id, d.session_id, d.kind, d.mode, d.policy, d.state_version, d.state_id, "
+    "d.features_json AS features, d.derivation_json AS derivation, d.permitted_json AS permitted, d.switch_allowed, "
+    "d.selected_action, d.explored, d.epsilon, d.q_values_json AS q_values, d.submitted, d.target_profile, "
+    "d.qtable_sha256, d.config_sha256, d.committed_at, d.decided_at, d.applied_at, d.effect_event_at, "
+    "d.first_command_at, r.status AS result_status, r.result_code, r.result_json, t.reward, "
+    "t.components_json AS reward_components, t.reason_codes_json AS reward_reason_codes, t.closed_by "
+    "FROM adaptive_decisions d LEFT JOIN action_results r ON r.decision_id = d.decision_id "
+    "LEFT JOIN adaptive_transitions t ON t.decision_id = d.decision_id WHERE d.session_id=? "
+    "ORDER BY d.decided_at, d.rowid")
+
+
+def known_route(method: str, path: str) -> bool:
+    parts = [p for p in path.split("/") if p]
+    for m, template in ROUTES:
+        tpl = [p for p in template.split("/") if p]
+        if m == method and len(tpl) == len(parts) and all(a[0] == "{" or a == b for a, b in zip(tpl, parts)):
+            return True
+    return False
 
 
 def _ro(path: Path) -> sqlite3.Connection:
@@ -115,13 +148,18 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     ctx: ApiContext = None  # set by make_server
 
+    request_id = None
+
     def log_message(self, fmt, *args):  # no request lines with query strings in the logs
         pass
 
     def _send(self, status: int, payload, content_type: str = "application/json", extra=None) -> None:
         data = payload if isinstance(payload, bytes) else json.dumps(payload, sort_keys=True, default=str).encode()
+        log.info("api_request request_id=%s method=%s path=%s status=%d", self.request_id, self.command,
+                 urlsplit(self.path).path, status)
         self.send_response(status)
         self.send_header("Content-Type", content_type)
+        self.send_header("X-Request-ID", self.request_id or "")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -137,6 +175,8 @@ class Handler(BaseHTTPRequestHandler):
         return hmac.compare_digest(got.encode(), ("Bearer " + self.ctx.token).encode())
 
     def do_GET(self):  # noqa: C901 - one route per branch
+        got = self.headers.get("X-Request-ID", "")
+        self.request_id = got if RID_RE.match(got) else str(uuid.uuid4())
         if self.ctx.require_token and not self.ctx.token:
             return self._send(503, {"error": "api_token_not_configured"})
         if not self._authorized():
@@ -145,7 +185,7 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[-1] for k, v in parse_qs(url.query).items()}
         parts = [p for p in url.path.split("/") if p]
         try:
-            if parts[:2] != ["api", "v1"]:
+            if not known_route("GET", url.path):
                 return self._send(404, {"error": "not_found"})
             route = parts[2:]
             if route == ["health"]:
@@ -232,6 +272,24 @@ class Handler(BaseHTTPRequestHandler):
             sql = "SELECT * FROM predictions" + (" WHERE session_id=?" if sid else "") + " ORDER BY created_at DESC LIMIT ?"
             rows = _rows(conn, sql, ((sid,) if sid else ()) + (self._limit(q),))
             return self._send(200, {"items": _json_fields(rows, "predicted_labels", "result_json")})
+        if route == ["agent", "status"]:
+            st = ctx.status_provider()
+            agent = dict(st.get("agent") or {"mode": st.get("orchestrator_mode", "off")})
+            agent["last_checkpoint"] = next(iter(_rows(conn, "SELECT * FROM agent_checkpoints ORDER BY checkpoint_id "
+                                                             "DESC LIMIT 1")), None)
+            agent["decisions_total"] = conn.execute("SELECT COUNT(*) FROM adaptive_decisions").fetchone()[0]
+            agent["transitions_total"] = conn.execute("SELECT COUNT(*) FROM adaptive_transitions").fetchone()[0]
+            return self._send(200, agent)
+        if route == ["agent", "transitions"]:
+            sid = q.get("session_id")
+            if sid is not None and not SID_RE.match(sid):
+                raise ValueError("session_id")
+            sql = ("SELECT * FROM adaptive_transitions" + (" WHERE session_id=?" if sid else "")
+                   + " ORDER BY created_at DESC, rowid DESC LIMIT ?")
+            rows = _rows(conn, sql, ((sid,) if sid else ()) + (self._limit(q),))
+            return self._send(200, {"items": _json_fields(rows, "components_json", "reason_codes_json")})
+        if route == ["agent", "learning"]:
+            return self._send(200, self._learning(conn, self._limit(q)))
         if route == ["action-results"]:
             rows = _rows(conn, "SELECT * FROM action_results ORDER BY recorded_at DESC LIMIT ?", (self._limit(q),))
             return self._send(200, {"items": _json_fields(rows, "result_json")})
@@ -257,15 +315,39 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, {"error": "not_found"})
 
     def _decisions(self, conn, sid: str) -> list:
-        rows = _rows(conn, "SELECT d.decision_id, d.session_id, d.state_id, d.policy_id, d.table_action, "
-                           "d.selected_action, d.submitted, d.selection_source, d.mode, d.reason_codes, d.created_at, "
-                           "r.status AS result_status, r.result_code, r.result_json FROM rl_decisions d LEFT JOIN "
-                           "action_results r ON r.decision_id = d.decision_id WHERE d.session_id=? ORDER BY d.created_at",
-                     (sid,))
-        for r in _json_fields(rows, "reason_codes", "result_json"):
-            # ActionStatus shape (openapi): an unsubmitted decision has no controller status
-            r["status"] = r["result_status"] or ("not_submitted" if not r["submitted"] else "accepted")
+        rows = _json_fields(_rows(conn, DECISION_SQL, (sid,)), "features", "derivation", "permitted", "q_values",
+                            "result_json", "reward_components", "reward_reason_codes")
+        for r in rows:
+            # ActionStatus shape (openapi): only a final controller result gives a status beyond accepted (D-031)
+            r["status"] = r["result_status"] or ("accepted" if r["submitted"] else "not_submitted")
+            # RL_ADAPTIVE_AGENT §4: applied -> the selected action; not submitted or not applied -> No-op; pending -> unknown
+            r["executed_action"] = (r["selected_action"] if r["result_status"] == "applied" else
+                                    None if r["submitted"] and r["result_status"] is None else 0)
+            r.update(policy_id=r["policy"], table_action=r["selected_action"], created_at=r["decided_at"])  # Phase 16 keys
         return rows
+
+    def _learning(self, conn, limit: int) -> dict:
+        """Aggregates per episode (session) over the recorded transitions (act-learn only), newest first."""
+        episodes = _rows(conn, "SELECT session_id, COUNT(*) AS transitions, SUM(reward) AS reward_total, "
+                               "AVG(reward) AS reward_mean, MAX(terminal) AS ended, MAX(terminal_reason) AS terminal_reason,"
+                               " MIN(created_at) AS first_update_at, MAX(created_at) AS last_update_at, "
+                               "MAX(updates) AS updates_after FROM adaptive_transitions GROUP BY session_id "
+                               "ORDER BY last_update_at DESC LIMIT ?", (limit,))
+        sums = {e["session_id"]: {} for e in episodes}
+        if sums:
+            marks = ",".join("?" * len(sums))
+            for sid, comps in conn.execute(f"SELECT session_id, components_json FROM adaptive_transitions "
+                                           f"WHERE session_id IN ({marks})", tuple(sums)):
+                for k, v in json.loads(comps).items():
+                    sums[sid][k] = sums[sid].get(k, 0) + v
+        for e in episodes:
+            e["reward_components"] = sums[e["session_id"]]
+        tot = conn.execute("SELECT COUNT(DISTINCT session_id), COUNT(*), COALESCE(SUM(reward), 0) "
+                           "FROM adaptive_transitions").fetchone()
+        executed = {str(a): n for a, n in conn.execute("SELECT executed_action, COUNT(*) FROM adaptive_transitions "
+                                                         "GROUP BY executed_action ORDER BY executed_action")}
+        return {"episodes": episodes, "totals": {"episodes": tot[0], "transitions": tot[1], "reward_total": tot[2],
+                                                 "executed_actions": executed}}
 
 
 def make_server(ctx: ApiContext, host: str = "0.0.0.0", port: int = 8000) -> ThreadingHTTPServer:

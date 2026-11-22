@@ -14,7 +14,7 @@ import pytest
 import controller as C
 from ai_core.rl.actions import REGISTRY as V1_REGISTRY
 from ai_core.rl.controller_port import ActionRequest
-from controller import actions_v2 as A
+from ai_core.adaptive import actions as A        # Phase 15 v2 (D-283): the canonical registry; actions_v2.py is gone
 from controller import policy as P
 from controller.adapter import AdapterOutcome
 from controller.cowrie_http_adapter import PROFILE_MODULES, CowrieHttpAdapter

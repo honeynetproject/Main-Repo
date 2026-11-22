@@ -221,9 +221,15 @@ There is one AI Core writer. `event_uid` is unique.
 
 Shared identifiers: `event_uid`, `session_id`, `classification_id`, `decision_id`, `transition_id`, `action_result_id`, `containment_event_id`, `report_id`, and `request_id` (Phase 15 v2). Each decision record also carries the Q-table SHA-256 and the agent, state, reward and action-catalogue versions, so any live decision can be reproduced from its checkpoint. Logs are structured and never contain secrets or unnecessary raw session content.
 
-## 10. Implementation status and history (2026-11-21)
+## 10. Implementation status and history (2026-11-21; updated 2026-11-22)
 
-**What the code does today.** The loop above is the target. As of `35ed780`:
+**Phase 15 v2 (2026-11-22, branch `phase15-v2-live-loop`, D-275 to D-288) [IMPL]:** the live loop above runs in code.
+The orchestrator decides with the adaptive agent at the opening batch and at every command batch. It submits through
+a bounded worker queue with action-request schema 2.0, and records `adaptive_decisions`, `adaptive_transitions` and
+`agent_checkpoints` (schema 3). The read API serves the agent routes. The RB-2 stage and the D-174 gate are gone.
+Not lab-verified yet (OT-11, verdict BLOCKED). The paragraph below describes the code before Phase 15 v2.
+
+**What the code did before Phase 15 v2.** As of `35ed780`:
 - The live pipeline (`ai_core/orchestrator`, D-173) still classifies at 15 commands, encodes the v1 144-state observation and decides with the **frozen RB-2 table** (D-178), limited to actions {0, 1, 2, 8}. Only after a usable classification (D-174), in `shadow` or `act` mode.
 - Cowrie extension v2 supports three near-identical profiles: stock, stock with egress commands denied, and six static templates.
 - None of the application containers has ever been deployed; only Cowrie (extension v1) runs on the VM.

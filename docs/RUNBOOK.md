@@ -1,6 +1,6 @@
 # Deployment and operations runbook
 
-> **2026-11-21 (reconstruction, D-211–D-232):** this runbook operates the code **as it is today**: extension v2, the frozen RB-2 policy (superseded by D-215) and modes `off`/`shadow`/`act`. The owner's step-by-step guides for the reconstructed platform, covering tokens, egress, executor, Cowrie v3 rebuild, lab verification, the mode sequence `shadow` → `act-frozen` → `act-learn` and persona campaigns, are in [`docs/OWNER_TASKS.md`](OWNER_TASKS.md). This runbook is revised when Phases 13 v2 and 15 v2 land. Do not start the dashboard (Phase 16) for project work until the owner authorizes Phases 16–20 (D-212).
+> **2026-11-22 (Phase 15 v2, D-275–D-288):** this runbook operates extension v3 (Phase 13 v2, D-244) and the live adaptive loop: the adaptive agent decides, with modes `off`/`shadow`/`act-frozen`/`act-learn` (section 5). The RB-2 policy and the D-174 gate are gone from the live path. The owner's step-by-step guides (tokens, egress, executor, Cowrie rebuild, lab verification, the mode sequence with its lab checks, persona campaigns) are in [`docs/OWNER_TASKS.md`](OWNER_TASKS.md); OT-11 is the mode sequence. Do not start the dashboard (Phase 16) for project work until the owner authorizes Phases 16–20 (D-212). Nothing of this has been verified in the lab yet ([IMPL] only).
 
 Audit remediation, 2026-11-19 (D-168 to D-185). Every command runs on the Ubuntu VM from the repository root.
 Steps marked **sudo** need the owner (Docker and the firewall need root). Nothing here changes the VM's own network
@@ -53,43 +53,76 @@ control plane and the VM-to-host NAT network are refused. Audit log: `/var/log/c
 
 ```bash
 sudo -E deploy/build.sh            # or --ml for the DistilBERT image (D-182); keeps reports/build/build-*.log
-sudo docker compose up -d cowrie   # recreates Cowrie with the hardened settings and extension v2 (D-171, D-176)
+sudo docker compose up -d cowrie   # recreates Cowrie with extension v3 and the D-244 lab-verified modules
 sudo docker compose --profile application up -d
 ```
 
-The build runs the extension's 27 trial tests against the real Cowrie class; a failure fails the build. If Cowrie
+The build runs the extension's 53 trial tests against the real Cowrie classes; a failure fails the build. If Cowrie
 does not start with the read-only root filesystem, set `COWRIE_READ_ONLY=false` in `.env`, restart, and record why.
-Until the Cowrie image is rebuilt, the controller refuses every profile action (it trusts only extension v2).
+The controller binds a profile only while the extension reports all its modules lab-verified (D-233, D-244), and
+only within the permitted-action policy, the switch limit and the delay budget (D-224, D-239).
 
-## 5. Roll-out order
+The first start of the Phase 15 v2 ai-core migrates the platform database to schema 3 (three new tables, D-278) and
+copies it first to `data/app/db/platform.sqlite3.bak-schema2-<UTC>`. Take OT-07's backup before it anyway.
 
-1. `ORCHESTRATOR_MODE=shadow`, `GUARD_MODE=detect` (defaults). Run the Phase 13 lab sessions from Kali; check the
-   dashboard (`http://<DASHBOARD_BIND_IP>:8501`): predictions after 15 commands, decisions, reports at close,
-   would-be containments.
-2. Re-run the owner lab tests (`scripts/phase13/cowrie_lab_test.py kali|sessions|liveness|restart`) and add the
-   SAFE_BASELINE path-variant cases (`./wget`, `/usr/bin/../bin/wget`, `//usr/bin/wget` under SAFE_BASELINE must
-   print "command not found").
-3. `ORCHESTRATOR_MODE=act`, restart ai-core: decisions are submitted; results show `applied` only after the
-   extension's read-back.
-4. `GUARD_MODE=enforce`, restart safety-guard; acceptance T10/T11 from Kali: a port-forward attempt
+## 5. The live adaptive loop: modes, tables and roll-out (Phase 15 v2)
+
+**Modes** (`ORCHESTRATOR_MODE` in `.env`, then `sudo docker compose --profile application up -d ai-core`):
+
+| Mode | Decides | Submits | Learns | Table |
+|---|---|---|---|---|
+| `off` | no | no | no | not opened |
+| `shadow` (default) | greedy | no | no | `ADAPTIVE_QTABLE`, created empty if missing |
+| `act-frozen` | greedy | yes | no | `ADAPTIVE_QTABLE`, which must match `ADAPTIVE_QTABLE_SHA256` |
+| `act-learn` | ε-greedy | yes | yes | `ADAPTIVE_QTABLE`; saved after every batch that changed it; checkpoints at start, every `checkpoint_every` updates and at shutdown |
+
+- `act` still works as an alias of `act-frozen` (logged as deprecated). `ADAPTIVE_POLICY=static-a|random|rule-v2` replaces the agent by an evaluation baseline, and only in `act-frozen` (D-215, D-276).
+- `ADAPTIVE_CONFIG` names a `cdp-adaptive-config-v1` file (agent, reward and checkpoint values). Without it the provisional values apply. Its SHA-256 is recorded with every decision.
+- **Fail safe:** an act mode without `CONTROLLER_URL`, act-frozen without the matching pin, an unreadable table or configuration, or a second writer all run as `shadow`, write nothing, and log an `adaptive_agent` error. The effective mode is in `GET /api/v1/agent/status` (`mode`), next to `requested_mode` in `/api/v1/status`.
+- **Decisions** come at the first batch after a login and at every batch with a command (D-222). Classification still runs at 15 commands, re-runs while the model input is not truncated, and runs once at close, but only for labels. P(s) comes from the controller's `GET /api/v1/health`; while the controller is unreachable, P(s) is No-op only (D-287).
+- **Submission** runs on a bounded queue (64) with one worker thread; ingestion never waits. A full queue records `failed / queue_full` (R-10, D-277). `applied` appears only after the controller's read-back.
+- **Pinning a table for act-frozen:**
+  ```bash
+  echo "ADAPTIVE_QTABLE_SHA256=$(sha256sum data/app/state/adaptive/qtable.json | cut -d' ' -f1)" >> .env
+  ```
+  (use the path that `ADAPTIVE_QTABLE` names; `/app/state` in the container is `data/app/state` on the VM).
+- **Table operations** (`python -m ai_core.adaptive.cli`, run inside ai-core): `status`, `checkpoints`, `rollback --to <checkpoint>` (only while ai-core is stopped; it refuses while ai-core holds the writer lock), `export` (a bundle) and `probe-table` (a hand-made lab table, never a learned one). For example:
+  ```bash
+  sudo docker compose --profile application exec -T ai-core python3 -m ai_core.adaptive.cli status
+  ```
+- **Read endpoints** (token required, read-only): `/api/v1/agent/status`, `/api/v1/agent/transitions`, `/api/v1/agent/learning` and `/api/v1/sessions/{id}/decisions`. Every response carries `X-Request-ID`. A submission's request ID is its decision ID in all three services' logs (D-280).
+- Session reports (Phase 17 code, unchanged) do not list v2 decisions until Phase 17 is authorized (D-279).
+
+**Roll-out order** (OT-11 has the exact commands and the lab checks):
+
+1. `ORCHESTRATOR_MODE=shadow`, `GUARD_MODE=detect` (defaults). Run a Kali session; decisions are recorded at the
+   opening and per command batch, and nothing is submitted (`lab_checks.py shadow --last-session`).
+2. `act-frozen` with a pinned table: decisions are submitted, and results show `applied` only after the extension's
+   read-back. The session's output changes as the profile specifies (`lab_checks.py act --last-session`).
+3. `act-learn`: transitions with reward components, table saves, checkpoints, resume after a restart
+   (`lab_checks.py learn --last-session`, `learn --resume-check`). OT-11 does this on a scratch table that is deleted
+   afterwards. D-254's state gate (Phase 13C) precedes any learning run whose table is kept (D-286).
+4. `GUARD_MODE=enforce`, restart safety-guard (Phase 14, OT-10); acceptance T10/T11 from Kali: a port-forward attempt
    (`ssh -N -L 9999:198.51.100.1:80 …`) must give `block_status=verified`, `disconnect_status=verified|not_live`;
    with the executor stopped, the same must give `block_status=failed`, `verified=0` (T11). Unblock with
    `printf '{"op":"unblock_source_ip","ip":"10.77.10.20"}\n' | sudo nc -U /run/cdp-firewall/executor.sock`.
    The `ssh -N` session never runs a command: the extension finds it among Twisted's open connections (re-audit
    R-04, D-189). Also check that the containment is enforced only for live attacks: after a guard restart, hits from
    old log data are recorded with mode `historical` and nothing is blocked (R-05, D-190); and that the controller
-   then answers `rejected / session_contained` for that session (R-06, D-187).
+   then answers `rejected / session_contained` for that session (R-06, D-187). The live loop ends that session's
+   episode with a terminal transition and makes no further decision for it.
 
 ## 6. Verification
 
 ```bash
-PYTHONPATH=scripts/phase13a ./.venv-ml/bin/python -m pytest -q -rs -p data_boundary_plugin -p no:cacheprovider $(grep -v '^#' scripts/phase13a/regression_exclusions.txt)   # D-150 form (owner rule)
+python3 scripts/regression_v2.py                                         # D-150 form in both venvs + the D-227 control
 sudo deploy/reboot_check.sh                                              # T13 after a full reboot
 sudo docker compose exec cowrie /cowrie/cowrie-env/bin/python3 -c "import urllib.request,os; print(urllib.request.urlopen(urllib.request.Request('http://172.28.0.10:2224/internal/v1/health', headers={'Authorization':'Bearer '+os.environ['COWRIE_OUTPUT_CDPCONTROL_TOKEN']})).read()[:200])"
 ```
 
-`/internal/v1/health` must report `extension_version: cdp-cowrie-ext-v2`, a real `extension_commit` and
-`hook_ok: true`.
+`/internal/v1/health` must report `extension_version: cdp-cowrie-ext-v3`, a real `extension_commit`,
+`hook_ok: true` and all eight profiles in `supported_profiles` (D-244). The lab checks of the live loop are
+`scripts/phase15v2/lab_checks.py health|shadow|act|learn|controller-down` (OT-11).
 
 ## 7. Data handling
 

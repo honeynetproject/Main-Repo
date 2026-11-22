@@ -1,8 +1,8 @@
-"""Live decision pipeline of AI Core (audit F-01, D-173): checkpoint policy -> ClassifierRouter -> Observation
-Builder -> frozen live policy (masked to the verified actions) -> controller service.
+"""The live adaptive loop of AI Core (Phase 15 v2, D-215, D-275): classification at the D-072 cadence for labels
+-> the adaptive agent's transition tracker (decision points, state, P(s) from the controller, outcome reward, Q
+update in act-learn) -> the controller service through a bounded worker queue (R-10).
 
-The only ``ai_core`` package allowed to import the classifier, ``ai_core.observations`` and ``ai_core.rl``
-besides their own packages (deliberate guard revision, D-173). It never imports ``controller`` or
-``ai_core.rl_training``: the controller is reached over its private REST API, and the policy is a frozen,
-hash-checked document (``policy.py``).
+The only ``ai_core`` package allowed to import both the classifier and ``ai_core.adaptive`` (D-173, D-228, D-251).
+It never imports ``controller`` or ``ai_core.rl_training``: the controller is reached over its private REST API.
+``policy.py`` is the historical RB-2 table loader, kept for the baseline file and off the live path (D-229).
 """

@@ -31,12 +31,15 @@ def test_no_action_takes_parameters():
             A.REGISTRY.get(bad)
 
 
-@pytest.mark.skipif(importlib.util.find_spec("controller.actions_v2") is None,
-                    reason="controller/actions_v2.py (Phase 13 v2) is not on this branch yet")
-def test_registry_equals_the_controller_copy():
-    from controller import actions_v2 as C
-    assert C.REGISTRY.snapshot() == A.REGISTRY.snapshot()
-    assert dict(C.PROFILE_FAMILY) == dict(A.PROFILE_FAMILY) and C.PROFILES == A.PROFILES
+def test_the_controller_uses_this_registry_itself():
+    """Phase 15 v2 (D-283): controller/actions_v2.py (the Phase 13 v2 copy) is gone; the controller imports this module,
+    so the agent's and the controller's catalogues are one object and cannot drift."""
+    import controller.core
+    import controller.profiles
+    import controller.service
+    assert controller.core.actions_v2 is A and controller.profiles.actions_v2 is A and controller.service.actions_v2 is A
+    assert controller.service.actions_v2.REGISTRY.snapshot() == A.REGISTRY.snapshot()
+    assert importlib.util.find_spec("controller.actions_v2") is None
 
 
 def test_encoder_is_a_bijection_over_all_540_states():

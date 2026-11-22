@@ -276,7 +276,8 @@ def test_controller_package_loads_no_ml_library_and_ai_core_never_imports_it():
     assert out.stdout.strip() == "[]"
     for p in (ROOT / "ai_core").rglob("*.py"):
         assert not re.search(r"^\s*(import|from)\s+controller\b", p.read_text(), re.M), p
-    allowed = re.compile(r"^\s*(?:from|import)\s+(ai_core\.rl|ai_core\.observations|\.|controller\.)")
+    # Phase 15 v2 (D-283): plus ai_core.adaptive, restricted to its actions and state modules by test_phase13v2_scans.
+    allowed = re.compile(r"^\s*(?:from|import)\s+(ai_core\.rl|ai_core\.observations|ai_core\.adaptive|\.|controller\.)")
     # D-179 (2026-11-19): the controller service adds standard-library modules (argparse, hmac, logging, queue,
     # signal); the intent is unchanged - standard library only - so the hand-written list became the interpreter's.
     stdlib = set(sys.stdlib_module_names)

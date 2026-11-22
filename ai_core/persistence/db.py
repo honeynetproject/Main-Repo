@@ -5,6 +5,11 @@ Schema version 2 (audit remediation, D-168..D-170) adds, without touching any ve
 incremental full_session state, F-22). ``init_schema`` migrates a version-1 database in place with
 ``ALTER TABLE ... ADD COLUMN`` only, so a version-1 writer that is still running keeps working.
 
+Schema version 3 (Phase 15 v2, D-278) adds three tables and changes nothing else: ``adaptive_decisions``,
+``adaptive_transitions`` and ``agent_checkpoints``. Before it migrates an existing database from an older version,
+``init_schema`` copies it to ``<file>.bak-schema<old>-<UTC>`` (0600, SQLite backup API); a database already at
+version 3 is never copied again, so the migration is idempotent.
+
 The database file holds attacker-typed passwords in ``events.raw_event`` (Cowrie login events; the
 raw log stays the evidence source, D-040), so ``connect`` creates it, and tightens an existing file
 it owns, to mode 0600 (F-18). API projections redact credentials (``redact.py``).
@@ -17,7 +22,7 @@ import stat
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 DB_FILE_MODE = 0o600
 
 DDL = """
@@ -168,6 +173,76 @@ CREATE TABLE IF NOT EXISTS normalization_errors (
     created_at   TEXT NOT NULL,
     UNIQUE (log_file_id, byte_offset, error_type)
 );
+-- Phase 15 v2 (D-278): the adaptive live loop. Written only by the AI Core process.
+CREATE TABLE IF NOT EXISTS adaptive_decisions (
+    decision_id       TEXT PRIMARY KEY,
+    step_id           TEXT NOT NULL,
+    session_id        TEXT NOT NULL,
+    kind              TEXT NOT NULL,
+    mode              TEXT NOT NULL,
+    policy            TEXT NOT NULL,
+    state_version     TEXT NOT NULL,
+    state_id          INTEGER NOT NULL,
+    features_json     TEXT NOT NULL,
+    derivation_json   TEXT NOT NULL,
+    permitted_json    TEXT NOT NULL,
+    switch_allowed    INTEGER NOT NULL,
+    selected_action   INTEGER NOT NULL,
+    explored          INTEGER NOT NULL,
+    epsilon           REAL NOT NULL,
+    q_values_json     TEXT NOT NULL,
+    submitted         INTEGER NOT NULL,
+    target_profile    TEXT,
+    qtable_sha256     TEXT,
+    config_sha256     TEXT NOT NULL,
+    committed_at      TEXT NOT NULL,
+    decided_at        TEXT NOT NULL,
+    applied_at        TEXT,
+    effect_event_at   TEXT,
+    first_command_at  TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_adaptive_decisions_session ON adaptive_decisions(session_id, decided_at);
+
+CREATE TABLE IF NOT EXISTS adaptive_transitions (
+    decision_id           TEXT PRIMARY KEY,
+    session_id            TEXT NOT NULL,
+    closed_by             TEXT,
+    state_id              INTEGER NOT NULL,
+    selected_action       INTEGER NOT NULL,
+    executed_action       INTEGER NOT NULL,
+    result                TEXT NOT NULL,
+    reward                REAL NOT NULL,
+    components_json       TEXT NOT NULL,
+    reason_codes_json     TEXT NOT NULL,
+    reward_version        TEXT NOT NULL,
+    reward_config_sha256  TEXT NOT NULL,
+    next_state_id         INTEGER,
+    terminal              INTEGER NOT NULL,
+    terminal_reason       TEXT,
+    target                REAL NOT NULL,
+    old_q                 REAL NOT NULL,
+    new_q                 REAL NOT NULL,
+    alpha                 REAL NOT NULL,
+    visits                INTEGER NOT NULL,
+    window_events         INTEGER NOT NULL,
+    updates               INTEGER NOT NULL,
+    created_at            TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_adaptive_transitions_session ON adaptive_transitions(session_id, created_at);
+
+CREATE TABLE IF NOT EXISTS agent_checkpoints (
+    checkpoint_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    reason               TEXT NOT NULL,
+    path                 TEXT NOT NULL,
+    file_sha256          TEXT NOT NULL,
+    payload_sha256       TEXT NOT NULL,
+    config_sha256        TEXT NOT NULL,
+    agent_config_sha256  TEXT NOT NULL,
+    updates              INTEGER NOT NULL,
+    states               INTEGER NOT NULL,
+    episodes             INTEGER NOT NULL,
+    created_at           TEXT NOT NULL
+);
 """
 
 
@@ -209,7 +284,33 @@ def connect(path) -> sqlite3.Connection:
     return conn
 
 
+def _schema_version(conn: sqlite3.Connection):
+    try:
+        row = conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
+    except sqlite3.OperationalError:
+        return None                  # a new database: nothing to back up
+    return int(row[0]) if row else None
+
+
+def backup_before_migration(conn: sqlite3.Connection, old_version: int):
+    """Copy a file database (0600) before migrating it; returns the copy's path, or None for an in-memory one."""
+    path = conn.execute("PRAGMA database_list").fetchone()[2]
+    if not path:
+        return None
+    dest = f"{path}.bak-schema{old_version}-{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}"
+    os.close(os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL, DB_FILE_MODE))
+    copy = sqlite3.connect(dest)
+    try:
+        conn.backup(copy)
+    finally:
+        copy.close()
+    return dest
+
+
 def init_schema(conn: sqlite3.Connection) -> None:
+    old = _schema_version(conn)
+    if old is not None and old < SCHEMA_VERSION:
+        backup_before_migration(conn, old)
     conn.executescript(DDL)
     for table, column, decl in _MIGRATIONS_V2:
         have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}

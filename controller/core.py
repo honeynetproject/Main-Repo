@@ -19,7 +19,7 @@ No-op and Return-to-safe-profile are accepted for it until the baseline is resto
 Nothing here blocks, disconnects or contains anything (D-029): the only operation the controller
 can perform is ``adapter.apply_profile(session_id, profile)``.
 
-Phase 13 v2 (D-224, D-239): constructed with the ``cdp-actions-v2`` registry (``controller.actions_v2``), the
+Phase 13 v2 (D-224, D-239): constructed with the ``cdp-actions-v2`` registry (``ai_core.adaptive.actions``, D-283), the
 controller also enforces the permitted-action policy (``controller.policy``; no policy means No-op only), the per-session
 switch limit and Profile C's delay budget, with the result codes ``not_permitted``, ``switch_limit`` and
 ``delay_budget_exhausted``. Both limits are checked against the extension's own read-back of the session
@@ -32,7 +32,12 @@ reloaded at start-up, so a retried idempotency key is answered from the store af
 is never applied twice. In memory, the result list is bounded and the key/decision indexes keep only
 entries younger than the replay window (max request age + clock skew + 60 s): an older request is
 ``expired`` before it can reach the adapter, so pruning cannot cause a second application. A session
-reported closed is evicted from memory and from the store.
+reported closed is evicted from memory and from the store: when a request for it arrives, and by ``evict_closed``,
+which the service's worker runs when idle (re-audit R-08, D-281).
+
+Phase 15 v2 (D-283): besides the v1.0 action-request, the controller accepts schema 2.0 (``ActionRequestV2``), whose
+``state_id`` is a ``cdp-adaptive-state-v1`` state (0..539). The state ID is only validated and recorded, never used
+to decide.
 """
 from __future__ import annotations
 
@@ -47,7 +52,9 @@ from ai_core.rl.actions import EFFECT_NONE, EFFECT_SET_PROFILE, PROFILES, REGIST
 from ai_core.rl.controller_port import ActionRequest, ActionRequestError
 from ai_core.rl.intent_reward import DEFAULT_CONFIG
 
-from . import actions_v2
+from ai_core.adaptive import actions as actions_v2           # the canonical cdp-actions-v2 registry (D-283)
+from ai_core.adaptive.state import validate_state_id as validate_v2_state
+
 from .adapter import (CODE_ADAPTER_ERROR, CODE_ADAPTER_TIMEOUT, CODE_ADAPTER_UNAVAILABLE, CODE_SESSION_NOT_FOUND,
                       AdapterOutcome, UnverifiedCowrieAdapter)
 from .audit import AuditSink, MemoryAuditSink, safe_code
@@ -58,6 +65,7 @@ from .session_status import SESSION_ACTIVE, SESSION_CLOSED, SESSION_CONTAINED, S
 CONTROLLER_VERSION = "cdp-controller-v1"
 CONTROLLER_VERSION_V2 = "cdp-controller-v2"      # the same controller constructed with the cdp-actions-v2 registry
 RESULT_SCHEMA_VERSION = "1.0"          # phase0_contracts/schemas/action-result.schema.json
+REQUEST_SCHEMA_VERSION_V2 = "2.0"      # phase0_contracts/schemas/action-request-v2.schema.json (D-283)
 
 STATUS_REQUESTED = "requested"
 STATUS_ACCEPTED = "accepted"
@@ -212,6 +220,22 @@ class ActionResult:
                 "received_at": self.received_at, "completed_at": self.completed_at}
 
 
+@dataclass(frozen=True)
+class ActionRequestV2(ActionRequest):
+    """The v2 action-request (D-283): v1.0 with ``schema_version`` "2.0" and a ``cdp-adaptive-state-v1`` state ID. The
+    pinned v1 class runs every other check (UUID, key, session, action and parameters, reason codes, timestamp)."""
+    schema_version: str = REQUEST_SCHEMA_VERSION_V2
+
+    def __post_init__(self):
+        if self.schema_version != REQUEST_SCHEMA_VERSION_V2:
+            raise ActionRequestError("schema_version must be 2.0")
+        ActionRequest(**{**self.__dict__, "state_id": 0, "schema_version": "1.0"})
+        try:
+            validate_v2_state(self.state_id)
+        except ValueError as e:
+            raise ActionRequestError(str(e)) from None
+
+
 class RLController:
     def __init__(self, adapter=None, *, session_status, audit: Optional[AuditSink] = None,
                  registry: ActionRegistry = REGISTRY, initial_profile: str = DEFAULT_CONFIG.initial_profile,
@@ -317,6 +341,21 @@ class RLController:
         self._states[session_id] = state
         if self._store is not None:
             self._store.put_state(state.to_dict())
+
+    def evict_closed(self) -> int:
+        """Re-audit R-08 (D-281): drop the live state of every session the status source reports closed. A status
+        that cannot be read keeps the state (eviction is housekeeping; the request path still fails closed)."""
+        evicted = 0
+        for sid in list(self._states):
+            try:
+                closed = self._session_status.status(sid) == SESSION_CLOSED
+            except Exception:  # noqa: BLE001
+                continue
+            if closed:
+                with self._lock:
+                    self.forget_session(sid)
+                evicted += 1
+        return evicted
 
     def forget_session(self, session_id: str) -> None:
         """A closed session leaves the live state (memory and store); its last state stays readable in a
@@ -548,8 +587,9 @@ class RLController:
             fields["reason_codes"] = tuple(fields["reason_codes"])
         if fields.get("parameters", None) is None:
             fields["parameters"] = {}
+        cls = ActionRequestV2 if fields.get("schema_version") == REQUEST_SCHEMA_VERSION_V2 else ActionRequest
         try:
-            req = ActionRequest(**fields)
+            req = cls(**fields)
         except TypeError:
             raise ActionRequestError("missing request fields") from None
         if len(req.reason_codes) > MAX_REASON_CODES or not all(safe_code(r) for r in req.reason_codes):

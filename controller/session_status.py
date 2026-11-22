@@ -7,6 +7,7 @@ writer, ``ai_core.ingest``) strictly read-only.
 from __future__ import annotations
 
 import json
+from contextvars import ContextVar
 import sqlite3
 import urllib.error
 import urllib.request
@@ -73,6 +74,12 @@ class SQLiteSessionStatus:
         return None if row is None else row[0]
 
 
+# Phase 15 v2 (D-280): the request ID of the controller request being processed, set by the service's worker and sent
+# with the status lookups it makes, so AI Core's log carries the same ID.
+REQUEST_ID: ContextVar[Optional[str]] = ContextVar("cdp_request_id", default=None)
+STATUS_RETRIES = 1                      # transport errors only (a read; D-280)
+
+
 class HttpSessionStatus:
     """Reads a session's status from the AI Core read API (``GET /api/v1/sessions/{id}/status``): the controller
     container never opens AI Core's database (D-043, audit F-03). 404 means unknown; any other failure raises
@@ -94,15 +101,20 @@ class HttpSessionStatus:
         req = urllib.request.Request(f"{self._base}/api/v1/sessions/{quote(session_id, safe='')}/status")
         if self._token:
             req.add_header("Authorization", "Bearer " + self._token)
-        try:
-            with urllib.request.urlopen(req, timeout=self._timeout) as resp:
-                raw = resp.read(MAX_STATUS_BYTES + 1)
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
-                return None
-            raise SessionStatusError(f"AI Core answered {e.code}") from None
-        except OSError as e:
-            raise SessionStatusError(f"AI Core unreachable: {type(e).__name__}") from None
+        if REQUEST_ID.get():
+            req.add_header("X-Request-ID", REQUEST_ID.get())
+        for attempt in range(STATUS_RETRIES + 1):
+            try:
+                with urllib.request.urlopen(req, timeout=self._timeout) as resp:
+                    raw = resp.read(MAX_STATUS_BYTES + 1)
+                break
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    return None
+                raise SessionStatusError(f"AI Core answered {e.code}") from None
+            except OSError as e:
+                if attempt == STATUS_RETRIES:
+                    raise SessionStatusError(f"AI Core unreachable: {type(e).__name__}") from None
         if len(raw) > MAX_STATUS_BYTES:
             raise SessionStatusError("AI Core status reply too large")
         try:

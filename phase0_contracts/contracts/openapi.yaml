@@ -2,7 +2,12 @@ openapi: 3.1.0
 info:
   title: Autonomous Cyber Deception Platform API
   version: 1.0.0
-  description: Phase 0 API contract. This describes proposed service boundaries; endpoints must be implemented and integration-tested.
+  description: >-
+    Phase 0 API contract. This describes proposed service boundaries; endpoints must be implemented and
+    integration-tested. Phase 15 v2 (D-279 to D-283): the agent read endpoints, the extended decisions route and the
+    action-request schema 2.0 are added. Every operation of the AI Core, controller and Safety Guard APIs accepts an
+    optional X-Request-ID header (a safe token of at most 128 characters; otherwise a new UUID is used) and echoes it
+    in the response (parameter RequestId). Every implemented route is listed here (parity test, D-282).
 servers:
   - url: http://ai-core:8000
     description: Private Docker backend network; service discovery by Compose name
@@ -105,6 +110,69 @@ paths:
                   containment_mode: {type: [string, 'null']}
         '404':
           description: Unknown session
+  /api/v1/sessions/{session_id}/events:
+    get:
+      summary: Stored events of a session in event order, credentials redacted (F-18, R-03)
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': {description: 'items: event_uid, source_event_type, timestamp_utc, raw_event (redacted)'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/predictions:
+    get:
+      summary: Classification results, newest first (labels only; they never gate a decision, D-222)
+      parameters:
+        - {in: query, name: session_id, required: false, schema: {type: string}}
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': {description: 'items: predictions rows with result_json'}
+  /api/v1/action-results:
+    get:
+      summary: Final controller results recorded by AI Core, newest first (accepted is never applied, D-031)
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': {description: 'items: decision_id, session_id, status, result_code, result_json, recorded_at'}
+  /api/v1/agent/status:
+    get:
+      summary: Adaptive agent status (Phase 15 v2) - mode, policy, versions, table SHA-256s, epsilon, counters
+      responses:
+        '200':
+          description: Live snapshot plus the last checkpoint and totals from the database
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [mode]
+                properties:
+                  mode: {type: string, enum: ['off', shadow, act-frozen, act-learn]}
+                  policy: {type: string, enum: [agent, static-a, random, rule-v2]}
+                  learning: {type: boolean}
+                  versions: {type: object}
+                  config_sha256: {type: string}
+                  qtable_loaded_sha256: {type: [string, 'null']}
+                  qtable_payload_sha256: {type: [string, 'null']}
+                  epsilon: {type: number}
+                  updates: {type: integer, minimum: 0}
+                  last_checkpoint: {type: [object, 'null']}
+                  decisions_total: {type: integer, minimum: 0}
+                  transitions_total: {type: integer, minimum: 0}
+  /api/v1/agent/transitions:
+    get:
+      summary: Learning transitions (act-learn only) - s, executed action, reward and components, s', terminal, Q update
+      parameters:
+        - {in: query, name: session_id, required: false, schema: {type: string}}
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': {description: 'items: adaptive_transitions rows, newest first'}
+  /api/v1/agent/learning:
+    get:
+      summary: Learning aggregates per episode (session) and totals, including executed-action counts
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': {description: 'episodes (newest first) with reward totals and component sums; totals'}
   /api/v1/reports:
     get:
       summary: List generated reports
@@ -135,6 +203,14 @@ paths:
         '200': {description: Report file}
         '404': {$ref: '#/components/responses/NotFound'}
   /api/v1/actions:
+    get:
+      summary: Controller endpoint — recent final results from the durable store
+      servers:
+        - url: http://controller:9000
+      parameters:
+        - {in: query, name: session_id, required: false, schema: {type: string}}
+      responses:
+        '200': {description: 'items: action-result records, newest first'}
     post:
       summary: Controller endpoint — submit allowlisted RL deception action
       description: In deployment this path is hosted by the controller service at http://controller:9000, not by the AI Core server.
@@ -144,7 +220,10 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/ActionRequest'}
+            schema:
+              oneOf:
+                - {$ref: '#/components/schemas/ActionRequest'}
+                - {$ref: '#/components/schemas/ActionRequestV2'}
       responses:
         '202':
           description: Accepted for validation/execution; not confirmation of application
@@ -186,10 +265,14 @@ paths:
                     expired: '#/components/schemas/ActionResult'
         '404': {$ref: '#/components/responses/NotFound'}
   /api/v1/containments:
+    get:
+      summary: Containment records - served by AI Core (read-only view of the guard's store) and by the Safety Guard
+      responses:
+        '200': {description: 'items: containment records'}
     post:
-      summary: Controller endpoint — request Safety Guard containment, independent of RL
+      summary: Safety Guard endpoint — request containment, independent of RL (D-175 moved it from the controller)
       servers:
-        - url: http://controller:9000
+        - url: http://safety-guard:9100
       requestBody:
         required: true
         content:
@@ -299,6 +382,17 @@ components:
       name: session_id
       required: true
       schema: {type: string}
+    Limit:
+      in: query
+      name: limit
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 1000, default: 200}
+    RequestId:
+      in: header
+      name: X-Request-ID
+      required: false
+      description: Correlation ID, echoed in the response; AI Core sends the decision ID for a submission (D-280)
+      schema: {type: string, pattern: '^[A-Za-z0-9._:-]{1,128}$'}
   responses:
     NotFound:
       description: Requested record not found
@@ -322,6 +416,20 @@ components:
         idempotency_key: {type: string}
         session_id: {type: string}
         state_id: {type: integer, minimum: 0, maximum: 143}
+        action_id: {type: integer, minimum: 0, maximum: 8}
+        parameters: {type: object}
+        reason_codes: {type: array, items: {type: string}}
+        requested_at: {type: string, format: date-time}
+    ActionRequestV2:
+      type: object
+      description: Phase 15 v2 (D-283) - as ActionRequest, with a cdp-adaptive-state-v1 state ID.
+      required: [schema_version, decision_id, idempotency_key, session_id, state_id, action_id, parameters, reason_codes, requested_at]
+      properties:
+        schema_version: {type: string, const: '2.0'}
+        decision_id: {type: string, format: uuid}
+        idempotency_key: {type: string}
+        session_id: {type: string}
+        state_id: {type: integer, minimum: 0, maximum: 539}
         action_id: {type: integer, minimum: 0, maximum: 8}
         parameters: {type: object}
         reason_codes: {type: array, items: {type: string}}

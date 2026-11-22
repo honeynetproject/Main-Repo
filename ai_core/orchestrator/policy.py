@@ -1,4 +1,5 @@
-"""The frozen live policy (audit F-04, D-178).
+"""The frozen live policy (audit F-04, D-178). Phase 15 v2 (D-229, D-275): no longer on the live path; kept only as
+the loader of the historical RB-2 baseline file ``deploy/policy/rb2_policy_table.json``.
 
 ``LivePolicy.load(path)`` reads a ``cdp-policy-table-v1`` document (``scripts/remediation/build_live_policy.py``),
 verifies its SHA-256 over the canonical JSON of every other field, its state encoding, its 144 entries and the

@@ -98,7 +98,8 @@ def test_unknown_action_ids_are_rejected_without_touching_the_adapter(bad):
     lambda f: f.update(requested_at="2026-11-16T10:00:00"),
     lambda f: f.update(state_id=144),
     lambda f: f.pop("session_id"),
-    lambda f: f.update(schema_version="2.0"),
+    lambda f: f.update(schema_version="3.0"),         # Phase 15 v2 (D-283): 2.0 is now a valid version
+    lambda f: f.update(schema_version="2.0", state_id=540),
 ])
 def test_malformed_requests_are_rejected_and_never_logged_verbatim(mutate):
     ctrl, adapter, _ = make()
@@ -619,6 +620,19 @@ def test_unverified_and_first_pass_fakes_carry_no_instance_and_keep_their_behavi
     r = ctrl.submit(new_request(3))
     assert r.status == "applied" and ctrl.describe()["adapter_instance"] is None and adapter.decision_ids == [r.decision_id]
     assert ctrl.profile_state(SID).adapter_instance is None
+
+
+def test_request_schema_2_0_carries_an_adaptive_state_id():
+    """Phase 15 v2 (D-283): the live loop's requests use cdp-adaptive-state-v1 state IDs (0..539); the controller only
+    validates and records them. v1.0 keeps its 0..143 range."""
+    ctrl, adapter, _ = make()
+    fields = new_request(3).to_dict()
+    fields.update(schema_version="2.0", state_id=539)
+    assert ctrl.submit(fields).status == "applied"
+    v1 = new_request(3).to_dict()
+    v1.update(state_id=539)
+    r = ctrl.submit(v1)
+    assert (r.status, r.result_code) == ("rejected", "malformed_request")
 
 
 # ---- D-133: the OpenAPI and the JSON schema describe the same final record ---------------------------

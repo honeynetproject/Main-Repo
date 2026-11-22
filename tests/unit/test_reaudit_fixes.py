@@ -144,22 +144,24 @@ def test_r06_the_controller_rejects_every_action_for_a_contained_session():
 
 
 def test_r06_the_live_pipeline_makes_no_decision_for_a_contained_session(tmp_path):
+    """Phase 15 v2 (D-275): the adaptive loop's decisions; containment ends the episode (terminal)."""
     from tests.classifier_fakes import MISSING, make_router
+    from ai_core.adaptive.agent import AdaptiveAgent
     from ai_core.orchestrator.checkpoint import CheckpointPolicy
     from ai_core.orchestrator.pipeline import LivePipeline
-    from ai_core.orchestrator.policy import LivePolicy
     conn = connect(tmp_path / "db.sqlite3")
     init_schema(conn)
     contained = {"c1": {"mode": "enforce"}, "d1": {"mode": "detect"}}
-    pipe = LivePipeline(conn, router_factory=lambda: make_router(check_exc=MISSING)[0], policy=LivePolicy.load(),
+    pipe = LivePipeline(conn, router_factory=lambda: make_router(check_exc=MISSING)[0], agent=AdaptiveAgent(),
                         checkpoint=CheckpointPolicy(1), containment_lookup=contained.get)
     evs = []
     for sid in ("c1", "d1", "n1"):
-        evs += [make_event(sid, "cowrie.session.connect"), make_event(sid, input="uname -a")]   # rule R-DIS-001
+        evs += [make_event(sid, "cowrie.session.connect"), make_event(sid, "cowrie.login.success"),
+                make_event(sid, input="uname -a")]                                   # rule R-DIS-001
     write_log(tmp_path / "cowrie.json", evs)
     LogFollower(conn, tmp_path / "cowrie.json", on_commit=pipe.process).replay()
-    decided = {r[0] for r in conn.execute("SELECT session_id FROM rl_decisions")}
-    assert decided == {"d1", "n1"} and pipe.counters["decisions_skipped_contained"] == 1
+    decided = {r[0] for r in conn.execute("SELECT session_id FROM adaptive_decisions")}
+    assert decided == {"d1", "n1"} and pipe.counters["episodes_ended_contained"] == 1
 
 
 # ---- R-03 (D-188): passwords never leave through Cowrie's login message ---------------------------------------

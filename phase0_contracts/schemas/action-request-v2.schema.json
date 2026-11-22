@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/action-request-v2.schema.json",
+  "title": "CDP action request v2 (Phase 15 v2, D-283)",
+  "description": "As action-request v1.0, with schema_version 2.0 and a cdp-adaptive-state-v1 state ID (0-539). The controller only validates and records the state ID.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "decision_id", "idempotency_key", "session_id", "state_id", "action_id", "parameters", "reason_codes", "requested_at"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "2.0"},
+    "decision_id": {"type": "string", "format": "uuid"},
+    "idempotency_key": {"type": "string", "minLength": 8},
+    "session_id": {"type": "string", "minLength": 1},
+    "state_id": {"type": "integer", "minimum": 0, "maximum": 539},
+    "action_id": {"type": "integer", "minimum": 0, "maximum": 8},
+    "parameters": {"type": "object"},
+    "reason_codes": {"type": "array", "items": {"type": "string"}},
+    "requested_at": {"type": "string", "format": "date-time"}
+  }
+}

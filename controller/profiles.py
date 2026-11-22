@@ -50,7 +50,7 @@ SAFE_BASELINE_ACTION = PROFILE_TO_ACTION[SAFE_BASELINE]      # action 1
 
 # Phase 13 v2 (D-217, D-233): bindings v2, derived the same way from the cdp-actions-v2 registry. A v2 binding is
 # verified only while extension v3 reports every module of the profile as lab-verified (supported_profiles).
-from . import actions_v2  # noqa: E402
+from ai_core.adaptive import actions as actions_v2  # noqa: E402  (the canonical registry, D-283)
 
 PROFILE_BINDING_VERSION_V2 = "cdp-profile-bindings-v2"
 ACTION_TO_PROFILE_V2: Mapping[int, str] = action_to_profile(actions_v2.REGISTRY)

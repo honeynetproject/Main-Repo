@@ -93,8 +93,13 @@ services:
       STATE_DIR: /app/state
       DATABASE_DIR: /app/db
       REPORT_DIR: /app/reports/generated
-      # D-173: off | shadow (classify + decide, never submit) | act (submit to the controller service).
+      # Phase 15 v2 (D-215, D-276): off | shadow (decide, never submit or learn) | act-frozen | act-learn ("act" = act-frozen).
       ORCHESTRATOR_MODE: ${ORCHESTRATOR_MODE:-shadow}
+      ADAPTIVE_POLICY: ${ADAPTIVE_POLICY:-agent}
+      ADAPTIVE_QTABLE: ${ADAPTIVE_QTABLE:-/app/state/adaptive/qtable.json}
+      ADAPTIVE_QTABLE_SHA256: ${ADAPTIVE_QTABLE_SHA256:-}
+      ADAPTIVE_CONFIG: ${ADAPTIVE_CONFIG:-}
+      FOLLOW_POLL_INTERVAL_S: ${FOLLOW_POLL_INTERVAL_S:-0.25}
       CONTROLLER_URL: http://controller:9000
       CONTROLLER_API_TOKEN: ${CONTROLLER_API_TOKEN:-}
       AI_CORE_API_TOKEN: ${AI_CORE_API_TOKEN:-}
