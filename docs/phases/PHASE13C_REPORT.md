@@ -1,6 +1,6 @@
 # Phase 13C Report — Persona lab, calibrated simulator, T0 and T1 (interim)
 
-**Date:** 2026-11-22 · **Branch:** `phase13c-persona-lab` (worktree), from `5d4a498` (Phase 11 v2, 12 v2 and 13 v2 merged) · **Spec:** `PHASE13C_SPECIFICATION.md` · **Decisions:** D-310 to D-323 (range D-310 to D-329, owner) · **Committed** on `phase13c-persona-lab` with the owner's permission (OT-01: "you can commit it when it's suitable", 2026-11-22); not pushed.
+**Date:** 2026-11-22 · **Branch:** `phase13c-persona-lab` (worktree), from `5d4a498` (Phase 11 v2, 12 v2 and 13 v2 merged) · **Spec:** `PHASE13C_SPECIFICATION.md` · **Decisions:** D-310 to D-324 (range D-310 to D-329, owner) · **Committed** on `phase13c-persona-lab` with the owner's permission (OT-01: "you can commit it when it's suitable", 2026-11-22); not pushed.
 
 **Evidence labels (D-226).** Everything measured below is **[SIM]**: the simulator `cdp-adaptive-sim-v1` under the declared persona population `cdp-personas-v2`. The tools and tests are **[IMPL]**. There is no **[LAB]** result in this report: no persona has run against the real Cowrie yet. Nothing here says anything about real attackers.
 
@@ -188,7 +188,7 @@ D-150 form, run with `scripts/regression_v2.py --venv-root ~/projects/Main-Repo`
 
 - **OT-14: done** (2026-11-22, "Approve, cap 20", D-321). The plan is binding at SHA-256 `53e6688e…` and is not edited again; any change is a dated deviation.
 - **OT-12: decided** (2026-11-22, "VM by Claude, plus Kali", D-322). Claude runs from the VM after your go-ahead for each run; you run the Kali probes and containment checks after OT-10.
-- **OT-16: decided** (2026-11-22, "yes", D-323). TRAIN-split sequences may seed personas; TEST never. The frozen `cdp-personas-v2` is unchanged, and a TRAIN-derived library would be a plan deviation needing a new OT-14.
+- **OT-16: decided** (2026-11-22, "yes", D-323): TRAIN-split sequences may seed personas, TEST never. The owner then chose "keep v2 frozen" for Phase 13C (D-324).
 - **OT-01:** the owner allowed the commit (2026-11-22). The branch is committed and not pushed.
 
 ## 11. Addendum, 2026-11-22: OT-14 approval and the warm start
@@ -207,7 +207,12 @@ D-150 form, run with `scripts/regression_v2.py --venv-root ~/projects/Main-Repo`
   - 0 failures, 0 errors, 0 blocked opens; the D-227 control passes.
 - **Decided afterwards:** OT-12 (D-322: VM by Claude with a go-ahead per run, plus Kali by the owner) and OT-16 (D-323, yes).
 - **Already done on `phase15-v2-live-loop`:** OT-11 (L15-1 to L15-8, D-289).
-- **Partly done:** OT-10 run 3, recorded on that branch (`phase14_lab.json`, 2026-11-22). L14-1 to L14-6 and L14-7-before passed; after the reboot, `l14-7-after`, `l14-8` and `finish` were still to run. Kali-originated runs wait for them.
+- **Partly done:** OT-10 run 3, recorded on that branch (`phase14_lab.json`, 2026-11-22).
+  - L14-1 to L14-6, L14-7-before, L14-8 and `finish` passed.
+  - `l14-7-after` produced no result: the helper captures the output of `sudo deploy/reboot_check.sh`, and the script stopped after its executor checks.
+  - The executor's audit log (`/var/log/cdp-firewall/executor.jsonl`) shows the persisted Kali block restored at the reboot (15:59:35 UTC, `restored` [10.77.10.20], `missing` []) [LAB].
+  - L14-7 has to be redone in order; `l14-8` and `finish` unblocked Kali before `l14-7-after` could check it.
+  - Kali-originated runs wait for it.
 - **T2 needs** this branch merged with `phase15-v2-live-loop` and the images rebuilt.
 
 ## 12. Verdict (interim)
