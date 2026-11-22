@@ -1,14 +1,16 @@
-"""Phase 12 v2: the outcome-based reward ``cdp-adaptive-reward-v1`` (D-223; RL_ADAPTIVE_AGENT §5; D-265 to D-267).
-Standard library only.
+"""Phase 12 v2: the outcome-based reward ``cdp-adaptive-reward-v2`` (D-223; RL_ADAPTIVE_AGENT §5; D-265 to D-267;
+D-319). Standard library only.
 
 ``compute_window_reward(events, outcome, state, config)`` is a pure function of one decision window: the stored
 ``events`` rows of one session inside the window (the tracker delimits and orders them, D-253), the controller
 outcome of the decision, and the session's ``SessionRewardState``. It returns a ``RewardBreakdown`` (total, every
 component, reason codes, version, configuration SHA-256) and the next state. No database access.
 
-Components (``RewardConfig``; provisional until calibrated in the Phase 13C simulator, OI-R2):
+Components (``RewardConfig``; values frozen by the Phase 13C T0 calibration, OI-R2, D-319):
   + novelty     ``cdp-cmdtype-v1`` command types new to the session
-  + engagement  new (event type, target) among decoy_access, lure_followed, download_simulated, exec_simulated
+  + engagement  new (event type, target) among decoy_access, lure_followed, exec_simulated. v2 (D-319, owner):
+                download_simulated no longer counts; it is the honeypot's immediate answer to the attacker's own
+                command, so a bot that never reacts earned it (T0: criterion C3)
   + ioc         new URLs and hosts named as the target of an egress command in its text, whatever mode answered it,
                 and SHA-256s of uploaded files; the deception address space (D-237) is never an IoC, so lure contacts
                 count under engagement only
@@ -42,7 +44,7 @@ EV_COMMAND = "cowrie.command.input"
 EV_UPLOAD = "cowrie.session.file_upload"
 EV_INCONSISTENCY = "cdp.deception.inconsistency"
 ENGAGEMENT_TARGET = {"cdp.deception.decoy_access": "decoy_id", "cdp.deception.lure_followed": "lure_id",
-                     "cdp.deception.download_simulated": "url", "cdp.deception.exec_simulated": "path"}
+                     "cdp.deception.exec_simulated": "path"}           # v2 (D-319): download_simulated removed
 
 # The extension's egress tools with the short and long options that take a value, copied from its target parsers
 # (cowrie/extension/cdpdeception_core.py, *_VALUE_SHORT and *_VALUE_LONG): the first positional is the target.
@@ -79,8 +81,9 @@ def _is_int(v) -> bool:
 
 @dataclass(frozen=True)
 class RewardConfig:
-    """``cdp-adaptive-reward-config-v1``: the provisional values of RL_ADAPTIVE_AGENT §5. Penalties are magnitudes."""
-    novelty_weight: float = 1.0
+    """``cdp-adaptive-reward-config-v1``: the values of RL_ADAPTIVE_AGENT §5 as frozen by D-319 (novelty 0.8; the
+    rest unchanged from the provisional contract values). Penalties are magnitudes."""
+    novelty_weight: float = 0.8               # D-319: 1.0 -> 0.8 (T0, pooled criterion C1)
     novelty_cap_window: int = 3
     novelty_cap_session: int = 15
     engagement_weight: float = 2.0

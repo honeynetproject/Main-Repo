@@ -21,7 +21,7 @@ from .actions import N_ACTIONS
 from .state import validate_state_id
 
 AGENT_VERSION = "cdp-adaptive-agent-v1"
-REWARD_VERSION = "cdp-adaptive-reward-v1"     # the version Phase 12 v2's reward module must report (D-223)
+REWARD_VERSION = "cdp-adaptive-reward-v2"     # the version the reward module must report (D-223; v2: D-319)
 ALPHA_MODES = ("visit", "constant")
 
 

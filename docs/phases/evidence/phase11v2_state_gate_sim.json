@@ -1,0 +1,441 @@
+{
+ "all_t0_policies": {
+  "behaviour_combinations_nominal": 54,
+  "behaviour_combinations_visited": 23,
+  "behaviour_never_visited": [
+   "PAYLOAD|AUTOMATED_LIKE|NONE|RISKY",
+   "PAYLOAD|AUTOMATED_LIKE|NONE|SAFE",
+   "PAYLOAD|AUTOMATED_LIKE|PROGRESSED|SAFE",
+   "PAYLOAD|INTERACTIVE_LIKE|NONE|RISKY",
+   "PAYLOAD|INTERACTIVE_LIKE|NONE|SAFE",
+   "PAYLOAD|UNKNOWN|NONE|RISKY",
+   "PAYLOAD|UNKNOWN|NONE|SAFE",
+   "PAYLOAD|UNKNOWN|PROGRESSED|SAFE",
+   "PAYLOAD|UNKNOWN|REPEATED_OR_RETRIED|RISKY",
+   "PAYLOAD|UNKNOWN|REPEATED_OR_RETRIED|SAFE",
+   "POST|AUTOMATED_LIKE|NONE|RISKY",
+   "POST|AUTOMATED_LIKE|NONE|SAFE",
+   "POST|AUTOMATED_LIKE|PROGRESSED|SAFE",
+   "POST|AUTOMATED_LIKE|REPEATED_OR_RETRIED|SAFE",
+   "POST|INTERACTIVE_LIKE|NONE|RISKY",
+   "POST|INTERACTIVE_LIKE|NONE|SAFE",
+   "POST|UNKNOWN|NONE|RISKY",
+   "POST|UNKNOWN|NONE|SAFE",
+   "POST|UNKNOWN|PROGRESSED|SAFE",
+   "POST|UNKNOWN|REPEATED_OR_RETRIED|RISKY",
+   "POST|UNKNOWN|REPEATED_OR_RETRIED|SAFE",
+   "RECON|AUTOMATED_LIKE|NONE|RISKY",
+   "RECON|AUTOMATED_LIKE|PROGRESSED|RISKY",
+   "RECON|AUTOMATED_LIKE|REPEATED_OR_RETRIED|RISKY",
+   "RECON|INTERACTIVE_LIKE|NONE|RISKY",
+   "RECON|INTERACTIVE_LIKE|NONE|SAFE",
+   "RECON|INTERACTIVE_LIKE|PROGRESSED|RISKY",
+   "RECON|INTERACTIVE_LIKE|REPEATED_OR_RETRIED|RISKY",
+   "RECON|UNKNOWN|NONE|RISKY",
+   "RECON|UNKNOWN|PROGRESSED|RISKY",
+   "RECON|UNKNOWN|REPEATED_OR_RETRIED|RISKY"
+  ],
+  "decisions": 49020,
+  "distinct_states": 133,
+  "feature_value_visits": {
+   "engaged": {
+    "NO": 44655,
+    "YES": 4365
+   },
+   "last_reaction": {
+    "NONE": 7120,
+    "PROGRESSED": 33775,
+    "REPEATED_OR_RETRIED": 8125
+   },
+   "profile_family": {
+    "BASELINE": 11326,
+    "ENGAGE": 9574,
+    "FRICTION": 9037,
+    "LURE": 14425,
+    "SAFE": 4658
+   },
+   "risk": {
+    "RISKY": 10804,
+    "SAFE": 38216
+   },
+   "stage": {
+    "PAYLOAD": 8331,
+    "POST": 3630,
+    "RECON": 37059
+   },
+   "tempo": {
+    "AUTOMATED_LIKE": 11067,
+    "INTERACTIVE_LIKE": 18557,
+    "UNKNOWN": 19396
+   }
+  },
+  "never_visited_states": 407
+ },
+ "code_sha256": {
+  "ai_core/adaptive/agent.py": "88a99fe4fd9cf61367e5e4617db025a5d78d12cf96780a7bf28b3d6b345997ac",
+  "ai_core/adaptive/decision_points.py": "1a1de4376719c6da50911bec176db99bb505520b70b86013a513683e7aeed41a",
+  "ai_core/adaptive/features.py": "19ef28f318e7e2af92aa22533b99e681233f54bd75ac180171e28ab33bfab539",
+  "ai_core/adaptive/reward.py": "86ca6d0784622bb197c06ff575321b5d9d7584f8b04a15f3f15d5a48d6378309",
+  "ai_core/adaptive/state.py": "4a1a05a26e19430bf6f3cabfdce2f4f2ede125218cddfb74b365f98eebdc4c3d",
+  "ai_core/adaptive/tracker.py": "b7b431f3473b96fb3558b4270342bae102e3a401639b03f315251613fa4ab9d9",
+  "cowrie/extension/cdpdeception_core.py": "cf4e2dcdef19e0e209ac396230afb38f2cfe93343cd4480d8ef07c5a305797dc",
+  "deploy/policy/permitted_actions.json": "dfa410c5259324a7fe5cb8ee049d1e3e567119029d77f961abff85506f8acbc2",
+  "scripts/phase13c/analysis.py": "46c99d17e95e79cd7496fc531cb32d7b58757ebe0cdbef62d512e9c235773991",
+  "scripts/phase13c/personas.py": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf",
+  "scripts/phase13c/sim.py": "d73b0b1d1309f2f2e26d5fd735e5c8dd89c8b87b15c8b31d360b784f7e6c9a84",
+  "scripts/phase13c/stock_model.json": "1a835ea3b80fb4db7194c5152e8290e932ba534e08d31edc84ab3cd299ee6ce9",
+  "scripts/phase13c/train.py": "cb5c628aa2ea2ce43e6d5e46288641e7ed0f95a2f8e064e0a5811e973d63dc48"
+ },
+ "coverage_forecast": {
+  "decision_mass_in_states_with_expected_visits_at_least_k": 0.9815602836879432,
+  "expected_decisions": 10575.0,
+  "k": 10,
+  "live_budget_sessions": 1500,
+  "states_with_expected_visits_at_least": {
+   "1": 124,
+   "10": 83,
+   "100": 25,
+   "30": 61,
+   "5": 100
+  }
+ },
+ "criteria": {
+  "C1_max_component_share_per_family": 0.7,
+  "C2_unforced_entropy_min_bits": 2.377443751081734,
+  "C2_unforced_largest_action_share_max": 0.4,
+  "C3_max_mean_advantage_vs_static_a": 0.25,
+  "C3_nonreactive_families": [
+   "P2",
+   "P7"
+  ],
+  "SG_live_budget_sessions": 1500,
+  "SG_min_decision_mass_covered": 0.9,
+  "SG_min_expected_visits": 10
+ },
+ "criterion": {
+  "SG_min_decision_mass_covered": 0.9,
+  "pass": true
+ },
+ "evidence_label": "[SIM] cdp-adaptive-sim-v1 under cdp-personas-v2 validation personas; not [LAB]",
+ "gate": "Phase 11 v2 state gate (spec \u00a73.3, AC11v2-5, OI-R1), simulator half",
+ "per_family_random": {
+  "P1": {
+   "decisions": 909,
+   "distinct_states": 31,
+   "stage": {
+    "PAYLOAD": 375,
+    "POST": 34,
+    "RECON": 500
+   },
+   "tempo": {
+    "AUTOMATED_LIKE": 492,
+    "INTERACTIVE_LIKE": 49,
+    "UNKNOWN": 368
+   }
+  },
+  "P2": {
+   "decisions": 317,
+   "distinct_states": 28,
+   "stage": {
+    "PAYLOAD": 88,
+    "RECON": 229
+   },
+   "tempo": {
+    "AUTOMATED_LIKE": 202,
+    "INTERACTIVE_LIKE": 15,
+    "UNKNOWN": 100
+   }
+  },
+  "P3": {
+   "decisions": 806,
+   "distinct_states": 55,
+   "stage": {
+    "PAYLOAD": 94,
+    "POST": 11,
+    "RECON": 701
+   },
+   "tempo": {
+    "AUTOMATED_LIKE": 151,
+    "INTERACTIVE_LIKE": 340,
+    "UNKNOWN": 315
+   }
+  },
+  "P4": {
+   "decisions": 1083,
+   "distinct_states": 32,
+   "stage": {
+    "POST": 1,
+    "RECON": 1082
+   },
+   "tempo": {
+    "INTERACTIVE_LIKE": 768,
+    "UNKNOWN": 315
+   }
+  },
+  "P5": {
+   "decisions": 723,
+   "distinct_states": 36,
+   "stage": {
+    "PAYLOAD": 189,
+    "RECON": 534
+   },
+   "tempo": {
+    "INTERACTIVE_LIKE": 408,
+    "UNKNOWN": 315
+   }
+  },
+  "P6": {
+   "decisions": 644,
+   "distinct_states": 36,
+   "stage": {
+    "POST": 320,
+    "RECON": 324
+   },
+   "tempo": {
+    "AUTOMATED_LIKE": 205,
+    "INTERACTIVE_LIKE": 124,
+    "UNKNOWN": 315
+   }
+  },
+  "P7": {
+   "decisions": 453,
+   "distinct_states": 44,
+   "stage": {
+    "PAYLOAD": 54,
+    "RECON": 399
+   },
+   "tempo": {
+    "AUTOMATED_LIKE": 16,
+    "INTERACTIVE_LIKE": 224,
+    "UNKNOWN": 213
+   }
+  }
+ },
+ "personas_sha256": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf",
+ "random_policy": {
+  "decisions": 4935,
+  "decisions_per_session": 7.05,
+  "distinct_states": 124,
+  "feature_value_visits": {
+   "engaged": {
+    "NO": 4423,
+    "YES": 512
+   },
+   "last_reaction": {
+    "NONE": 712,
+    "PROGRESSED": 3399,
+    "REPEATED_OR_RETRIED": 824
+   },
+   "profile_family": {
+    "BASELINE": 1000,
+    "ENGAGE": 1063,
+    "FRICTION": 1035,
+    "LURE": 1241,
+    "SAFE": 596
+   },
+   "risk": {
+    "RISKY": 1071,
+    "SAFE": 3864
+   },
+   "stage": {
+    "PAYLOAD": 800,
+    "POST": 366,
+    "RECON": 3769
+   },
+   "tempo": {
+    "AUTOMATED_LIKE": 1066,
+    "INTERACTIVE_LIKE": 1928,
+    "UNKNOWN": 1941
+   }
+  },
+  "sessions": 700,
+  "visits_per_state": {
+   "0": 699,
+   "100": 1,
+   "102": 16,
+   "104": 37,
+   "106": 24,
+   "108": 14,
+   "116": 3,
+   "118": 1,
+   "140": 90,
+   "142": 118,
+   "144": 220,
+   "146": 208,
+   "148": 259,
+   "150": 20,
+   "152": 29,
+   "154": 52,
+   "156": 56,
+   "158": 33,
+   "160": 22,
+   "162": 43,
+   "164": 84,
+   "166": 84,
+   "168": 66,
+   "170": 12,
+   "172": 9,
+   "174": 18,
+   "176": 28,
+   "178": 22,
+   "2": 3,
+   "20": 80,
+   "201": 2,
+   "203": 3,
+   "207": 4,
+   "209": 8,
+   "215": 1,
+   "22": 167,
+   "24": 265,
+   "26": 353,
+   "261": 6,
+   "263": 50,
+   "265": 77,
+   "267": 127,
+   "269": 60,
+   "275": 39,
+   "277": 4,
+   "28": 309,
+   "283": 20,
+   "285": 8,
+   "287": 29,
+   "289": 13,
+   "290": 6,
+   "292": 1,
+   "294": 1,
+   "295": 1,
+   "296": 4,
+   "298": 1,
+   "321": 18,
+   "323": 27,
+   "325": 14,
+   "327": 34,
+   "329": 57,
+   "334": 1,
+   "335": 25,
+   "337": 2,
+   "339": 1,
+   "341": 9,
+   "343": 5,
+   "345": 14,
+   "347": 17,
+   "349": 27,
+   "350": 18,
+   "352": 9,
+   "353": 1,
+   "354": 15,
+   "355": 3,
+   "356": 25,
+   "358": 13,
+   "36": 4,
+   "383": 5,
+   "385": 3,
+   "387": 5,
+   "389": 7,
+   "4": 2,
+   "42": 2,
+   "44": 3,
+   "443": 20,
+   "445": 33,
+   "447": 61,
+   "449": 23,
+   "455": 33,
+   "457": 3,
+   "459": 1,
+   "46": 6,
+   "463": 9,
+   "465": 9,
+   "467": 19,
+   "469": 15,
+   "48": 4,
+   "501": 3,
+   "503": 8,
+   "505": 16,
+   "507": 21,
+   "509": 31,
+   "511": 2,
+   "515": 2,
+   "517": 3,
+   "519": 1,
+   "521": 2,
+   "523": 3,
+   "525": 4,
+   "527": 10,
+   "529": 13,
+   "532": 1,
+   "6": 2,
+   "60": 2,
+   "8": 4,
+   "80": 7,
+   "82": 46,
+   "84": 83,
+   "86": 99,
+   "88": 52,
+   "90": 1,
+   "92": 1,
+   "96": 6
+  }
+ },
+ "state_version": "cdp-adaptive-state-v1",
+ "t0": {
+  "policies": [
+   "random",
+   "static-a",
+   "static:SAFE_BASELINE",
+   "static:PROFILE_B",
+   "static:PROFILE_C",
+   "static:PROFILE_D",
+   "static:PROFILE_E",
+   "static:PROFILE_F",
+   "static:PROFILE_G",
+   "rule-v2"
+  ],
+  "val_sessions": 700
+ },
+ "world": {
+  "content_sha256": {
+   "breadcrumbs": "33cee82722b3716995dd78b7a59894bd83b62053cea894424aa7714f2d7c05bd",
+   "decoys": "ec8a36133d437051eb612f18f29e5f5ebef0c4f698472767ef7f2ea433cf6edc",
+   "placeholders": "c5a40a33336e936c1b96f077e4fae1914bed34b6c2e51fa0535efa019e22bf22",
+   "templates_e": "0e6dbdee295f449f01249e27093ead3c5ece29a139979a612b8f5bafc9cc56c2",
+   "templates_g": "b45deb3d32c3d5c76468843d1160d5b5fc923264293b4c120ccd661df0b24f25"
+  },
+  "core_sha256": "cf4e2dcdef19e0e209ac396230afb38f2cfe93343cd4480d8ef07c5a305797dc",
+  "personas_sha256": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf",
+  "policy_sha256": "dfa410c5259324a7fe5cb8ee049d1e3e567119029d77f961abff85506f8acbc2",
+  "sim": "cdp-adaptive-sim-v1",
+  "stock_model_sha256": "cba7e0a617faa8e6a178bccdb4a487cc25e791ae125ddbd3e29da7155292948e",
+  "stock_version": "cdp-sim-stock-v1",
+  "timing": {
+   "apply_s": [
+    0.017,
+    0.128
+   ],
+   "commit_after_tick_s": [
+    0.005,
+    0.03
+   ],
+   "decide_s": [
+    0.0013,
+    0.0097
+   ],
+   "first_tick_phase_s": [
+    0.0,
+    0.25
+   ],
+   "login_s": [
+    0.2,
+    0.6
+   ],
+   "poll_s": 0.25,
+   "response_s": [
+    0.005,
+    0.04
+   ],
+   "result_after_apply_s": [
+    0.001,
+    0.006
+   ]
+  }
+ }
+}
