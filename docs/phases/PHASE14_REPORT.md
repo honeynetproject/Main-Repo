@@ -1,23 +1,122 @@
 # Phase 14 Report — Independent Safety Guard and Ubuntu VM Firewall Execution
 
-> **Note (2026-11-21):** this assessment of the Phase 14 code at `e1032c7` remains valid; the 2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`) does not change Phase 14's scope. Live verification of Phase 14 is now also a precondition for Kali-originated live learning runs (Phase 13C). Nothing below was changed.
+**Date:** 2026-11-22 (first assessment 2026-11-20) · **Branch:** `phase14-ot10-reboot-fix`, on `c9ead18` (`phase15-v2-live-loop`); not pushed · **Decision: READY** (D-296)
+**Governing documents:** `docs/phases/PHASE14_SPECIFICATION.md`; playbook Phase 14; `DECISIONS.md` D-032 to D-036, D-175, D-177, D-185, D-187, D-189 to D-191 and D-290 to D-296.
 
-**Date:** 2026-11-20 · **Branch:** `audit-remediation-2026-11-19` at `e1032c7` (clean tree; nothing pushed after
-`512b53d`/`52cfbea`) · **Decision: NOT READY**
-**Governing documents:** `docs/phases/PHASE14_SPECIFICATION.md` (written 2026-11-20); playbook Phase 14;
-`DECISIONS.md` D-032 to D-036, D-175, D-177, D-185, D-187, D-189, D-190, D-191.
+Section 0 is the current state. Sections 1 to 12 are dated snapshots, kept as written (only their superseded verdict headings are marked) as the record of how Phase 14 got here. Their verdicts (NOT READY, then BLOCKED) are superseded. The decision register and the owner guides cite them by number.
 
-**How this report was produced.** The Phase 14 code was written during the audit remediation (`c509b03`) and the
+---
+
+## 0. Current status (2026-11-22): READY
+
+### 0.1 Summary
+
+Phase 14 delivers the containment path that the learning agent cannot influence (D-175, D-225):
+- the **Safety Guard**, an independent follower of Cowrie's log with configured triggers only (D-185);
+- the **firewall executor** on the VM, with fixed operations, refusals for protected and invalid targets, persistence, and restore at start;
+- the extension's **guard-only disconnect**;
+- the controller's **refusal for contained sessions**.
+
+All of it is implemented and tested [IMPL]. Its live behaviour was verified in the lab from Kali [LAB]: OT-10, L14-1 to L14-8, all PASS. The three defects found on 2026-11-20 are fixed: R-13 (D-290), R-11 (D-291) and R-09 (D-292). The open observation A-02 is resolved (OT-06, D-296). All twelve acceptance criteria of the specification's §10 are met.
+
+Consequence: Kali-originated live act-learn runs (Phase 13C) no longer wait on Phase 14 (D-225).
+
+### 0.2 Acceptance criteria (specification §10)
+
+The detailed evidence for each row is in §12.2.
+
+| AC | Status | Proven by |
+|---|---|---|
+| AC14-1 triggers only from configuration; brute force per a decision | Met | D-290 (owner, OT-15 (a)); tests |
+| AC14-2 guard independent; contains while ai-core runs on the rule fallback | Met | Test; lab: containment with the standard-library ai-core image |
+| AC14-3 executor fixed operations and refusals | Met | Tests plus L14-1 |
+| AC14-4 T10 live | Met | L14-3. The controller's refusal is accepted on tests (D-295) |
+| AC14-5 T11 live | Met | L14-4; its report also says `failed` |
+| AC14-6 catch-up and unblock | Met | L14-5, L14-6 |
+| AC14-7 blocks survive a reboot | Met | L14-7 |
+| AC14-8 report shows the final outcome | Met | Reports of all verified containments [LAB]; the D-292 delay [IMPL] |
+| AC14-9 unreachable from Kali | Met | L14-8 |
+| AC14-10 no privileged container, Docker socket or NET_ADMIN | Met | `compose.yaml` (configuration) |
+| AC14-11 D-150 suites and extension trials | Met | §0.5; trials 53/53 in the `c9ead18` build |
+| AC14-12 evidence and READY report | Met | `docs/phases/evidence/phase14_lab.json`; this report |
+
+### 0.3 Lab results (OT-10) [LAB]
+
+Recorded by `scripts/phase14/lab_checks.py` in `docs/phases/evidence/phase14_lab.json`. Times are UTC, 2026-11-22.
+
+| Check | Result | Run | Evidence |
+|---|---|---|---|
+| `setup` | PASS | 3, 15:34 | `detect` mode; five services running; executor healthy and empty |
+| L14-1 executor refusals | PASS | 3, 15:34 (also run 2) | `protected_address` ×2, `outside_attacker_networks`, `invalid_ip`; audited |
+| L14-2 detect mode | PASS | 3, 15:36 | Guard record 4: T-PF, detect, `skipped`; nothing blocked |
+| L14-3 enforce mode (T10) | PASS | 3, 15:38 | Record 5: block and disconnect `verified`; Kali in the set; 62 packets dropped; the reconnect timed out |
+| L14-4 failure reported (T11) | PASS | 3, 15:39 | Executor stopped; record 6: block `failed`, `verified` 0; the executor came back |
+| L14-5 historical catch-up | PASS | 3, 15:40 | No new record after the guard's restart; nothing blocked |
+| L14-6 unblock | PASS | 3, 15:42 | Nothing blocked; the reconnect reached the password prompt; audited |
+| L14-7 reboot with an active block | PASS | redo, 18:53 | Record 8 at `l14-7-before`; reboot `9673e2bd` → `8fd98349`; `T13: PASS`; block restored, nothing missing |
+| L14-8 boundary (T15) | PASS | 3, 17:53 | Only 2222 open from Kali |
+| `finish` | PASS | redo, 18:54 | Back to `detect`; nothing blocked |
+
+Run 3's first `l14-7-after` hung, because sudo-rs stopped a `docker compose exec -T` that read the terminal (§10.2). The helper was fixed (D-294), and the redo passed (§11).
+
+### 0.4 What changed in Phase 14 [IMPL]
+
+| Decision | Change |
+|---|---|
+| D-290 (R-13) | T-CF counts authenticated connections only; brute force never triggers it |
+| D-291 (R-11) | The executor persists blocks, restores them at start, and reports `persisted` and `missing`; `reboot_check.sh` fails on a missing block |
+| D-292 (R-09) | A closed session is finalized only after a 15 s grace period, and once the guard has no pending status (300 s cap) |
+| D-293 | OT-10 rewritten; the lab helper `scripts/phase14/lab_checks.py`; no `nc -U`; the `ssh -W` trigger |
+| D-294 | The helper never lets a captured command touch the terminal (`sudo -v`, then `sudo -n` with stdin `/dev/null`); `reboot_check.sh` output is live; `l14-8` and `finish` are gated on L14-7; every `reboot_check.sh` check is bounded |
+| D-295 (owner) | The controller's `session_contained` refusal is accepted on its R-06 tests: it cannot be exercised live |
+| D-296 | A-02 resolved by OT-06; verdict READY |
+
+### 0.5 Tests actually run
+
+- **D-150 regression of the final tree** (`scripts/regression_v2.py`, both venvs):
+
+  | Suite | Passed | Skipped | Failed | Blocked opens |
+  |---|---|---|---|---|
+  | `.venv` | 2307 | 55 | 0 | 0 |
+  | `.venv-ml` | 2425 | 1 (Streamlit) | 0 | 0 |
+
+  The tool reports `ok`, and the D-227 control passes. Details are in §12.3.
+- **The 76 Phase 14 cases**, inside that regression:
+  - `test_remediation_safety_guard.py`: 18;
+  - `test_phase14_fixes.py`: 9;
+  - `test_phase14_lab_checks.py`: 29;
+  - `test_remediation_deploy.py`: 2;
+  - `test_remediation_extension.py`: 5;
+  - `test_reaudit_fixes.py` R-04 to R-07: 12;
+  - one isolation test.
+- **Extension trial suites:** 53/53 in the image build at `c9ead18`.
+
+### 0.6 Observations and what remains
+
+**Observations, outside the Phase 14 criteria (§12.1):**
+- The non-deception containers (ai-core, dashboard, controller, guard) have a route out through the VM's NAT; only Cowrie's egress is dropped (D-177). Restricting it would be a separate compose decision.
+- The dashboard container runs an image its tag no longer points to (Phase 16, not authorized).
+
+**What remains for the owner:**
+- Fast-forward the main checkout to this branch, then push. The VM has no GitHub credentials.
+
+---
+
+## History: dated snapshots (superseded by section 0)
+
+> **Note (2026-11-21):** this assessment of the Phase 14 code at `e1032c7` remains valid; the 2026-11-21 reconstruction (D-211–D-232, `docs/RECONSTRUCTION_PLAN.md`) does not change Phase 14's scope. Live verification of Phase 14 is now also a precondition for Kali-originated live learning runs (Phase 13C). Nothing below was changed. (On 2026-11-22, the headings of the superseded verdicts were marked as such; their text is unchanged.)
+
+**Original header (2026-11-20).** **Date:** 2026-11-20 · **Branch:** `audit-remediation-2026-11-19` at `e1032c7` (clean tree; nothing pushed after `512b53d`/`52cfbea`) · **Decision: NOT READY** (superseded).
+
+**How the first assessment was produced.** The Phase 14 code was written during the audit remediation (`c509b03`) and the
 re-audit fixes (`1150b35`), before a Phase 14 specification existed, so this report was written afterwards. Sources:
 - the code at `e1032c7`;
 - the D-150 test runs of 2026-11-20;
 - the remediation report (`docs/phases/AUDIT_REMEDIATION_REPORT.md`);
 - read-only host checks (no sudo).
 
-Nothing was deployed, built, installed or started for this report, and no project file other than this report and
+Nothing was deployed, built, installed or started for that assessment, and no project file other than this report and
 the new specifications was written.
-
----
 
 ## 1. Summary
 
@@ -117,7 +216,7 @@ Whole suites: `.venv` 1,803 passed, 55 skipped, 0 failed; `.venv-ml` 1,921 passe
 
 The step-by-step commands are in `audit/CDP_PHASES_12_13A_14_15_COMPLETION_GUIDE.pdf`.
 
-## 8. Decision
+## 8. Decision (2026-11-20; superseded by section 0)
 
 **NOT READY.** The Phase 14 code exists and its 37 Phase 14 test cases pass in both environments, but:
 - AC14-1, AC14-7 and AC14-8 fail on known defects (R-13, R-11, R-09);
@@ -166,7 +265,7 @@ Also fixed:
 - **A-02** (an unidentified container on `control_plane` and an undeclared `172.19.0.0/16` bridge): the owner's inventory OT-06. The bridge `br-ee309d8d5b3c` (172.19.0.1/16) still exists on the VM as of 2026-11-22.
 - *(done)* The D-150 regression of this change set (`scripts/regression_v2.py`): `.venv` 2289 passed, 55 skipped; `.venv-ml` 2407 passed, 1 skipped; 0 failures, 0 blocked opens; the D-227 control passes.
 
-### 9.4 Verdict
+### 9.4 Verdict (superseded by section 0)
 
 **BLOCKED.** The three code defects are fixed and tested, and L14-1 to L14-3 passed in the lab. AC14-4 (T11), AC14-6, AC14-7 and AC14-9 need OT-10 run 3, and A-02 needs OT-06; both are owner steps. After run 3, Claude writes `docs/phases/evidence/phase14_lab.json`'s analysis into this report and gives the final verdict.
 
@@ -283,7 +382,7 @@ The paths prohibited by the D-150 data-boundary plugin (`models/models/eval`, `m
 
 **Not run:** nothing on the VM with sudo or Docker. The fixed helper and `reboot_check.sh` meet the real sudo-rs and Docker only in the owner's L14-7 redo.
 
-### 10.6 Still open, and verdict
+### 10.6 Still open, and verdict (superseded by section 0)
 
 - **The L14-7 redo** (OT-10 steps b and c): fast-forward the main checkout to this commit, then run `l14-7-before` (Kali trigger), `sudo systemctl reboot -i`, `sudo -v`, `l14-7-after` and `finish`. L14-8 is not repeated.
 - **The two L14-3 items** in the scope note above: a read-only check by Claude.
@@ -336,7 +435,7 @@ Read with read-only `sqlite3` connections from the guard database, the platform 
 | AC14-9 unreachable from Kali | Met live: L14-8 |
 | AC14-12 evidence and report | The evidence is complete for L14-1 to L14-8. The report's verdict is below |
 
-### 11.4 Still open, and verdict
+### 11.4 Still open, and verdict (superseded by section 0)
 
 - **A-02 (OT-06):** the undeclared bridge `br-ee309d8d5b3c` (172.19.0.1/16) came back up after the 18:49 reboot, so Docker recreates it from a defined network. The owner's inventory (OT-06) still has to identify it and the unidentified container on `control_plane`.
 - *(decided)* **The controller's `session_contained` refusal:** the owner accepted the test coverage on 2026-11-22 ("Yes, accept tests", D-295). The specification's L14-3 row carries the amendment.
