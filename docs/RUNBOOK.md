@@ -52,6 +52,7 @@ control plane and the VM-to-host NAT network are refused. Audit log: `/var/log/c
 ## 4. Build and start **sudo**
 
 ```bash
+mkdir -p data/app/state/safety_guard   # as yourself, before the first up: Docker would create it as root (D-289)
 sudo -E deploy/build.sh            # or --ml for the DistilBERT image (D-182); keeps reports/build/build-*.log
 sudo docker compose up -d cowrie   # recreates Cowrie with extension v3 and the D-244 lab-verified modules
 sudo docker compose --profile application up -d

@@ -1,0 +1,1690 @@
+{
+  "checks": {
+    "L15-1": {
+      "at": "2026-11-22T12:42:57.670944+00:00",
+      "check": "health",
+      "pass": true,
+      "reasons": []
+    },
+    "L15-2": {
+      "at": "2026-11-22T12:47:17.499332+00:00",
+      "check": "shadow",
+      "pass": true,
+      "reasons": []
+    },
+    "L15-3": {
+      "at": "2026-11-22T12:51:34.464994+00:00",
+      "check": "act",
+      "pass": true,
+      "reasons": []
+    },
+    "L15-4": {
+      "at": "2026-11-22T13:03:56.133188+00:00",
+      "check": "learn",
+      "pass": true,
+      "reasons": []
+    },
+    "L15-4-resume": {
+      "at": "2026-11-22T12:57:03.457550+00:00",
+      "check": "resume",
+      "pass": true,
+      "reasons": []
+    },
+    "L15-5": {
+      "at": "2026-11-22T13:03:56.133188+00:00",
+      "check": "learn",
+      "pass": true,
+      "reasons": []
+    },
+    "L15-6": {
+      "at": "2026-11-22T13:01:08.765150+00:00",
+      "check": "controller-down",
+      "pass": true,
+      "reasons": []
+    },
+    "L15-8": {
+      "at": "2026-11-22T12:51:34.464994+00:00",
+      "check": "act",
+      "pass": true,
+      "reasons": []
+    },
+    "L15-8-burst": {
+      "at": "2026-11-22T13:37:31.646333+00:00",
+      "check": "burst",
+      "pass": true,
+      "reasons": []
+    }
+  },
+  "format": "cdp-phase15v2-lab-v1",
+  "runs": [
+    {
+      "at": "2026-11-22T12:14:03.695093+00:00",
+      "check": "health",
+      "commit": "b875c10ec007",
+      "facts": {
+        "services": {
+          "ai-core": "running",
+          "controller": "running",
+          "cowrie": "running",
+          "dashboard": "running",
+          "safety-guard": "restarting"
+        }
+      },
+      "ids": [
+        "L15-1"
+      ],
+      "pass": false,
+      "reasons": [
+        "the check did not run inside ai-core (exit 1):   File \"/usr/local/lib/python3.14/pathlib/__init__.py\", line 68, in __getitem__ |     raise IndexError(idx) | IndexError: 2",
+        "service not running: safety-guard (restarting)"
+      ]
+    },
+    {
+      "at": "2026-11-22T12:24:20.435221+00:00",
+      "check": "health",
+      "commit": "b875c10ec007",
+      "facts": {
+        "services": {
+          "ai-core": "running",
+          "controller": "running",
+          "cowrie": "running",
+          "dashboard": "running",
+          "safety-guard": "running"
+        }
+      },
+      "ids": [
+        "L15-1"
+      ],
+      "pass": false,
+      "reasons": [
+        "the check did not run inside ai-core (exit 1):   File \"/usr/local/lib/python3.14/pathlib/__init__.py\", line 68, in __getitem__ |     raise IndexError(idx) | IndexError: 2"
+      ]
+    },
+    {
+      "at": "2026-11-22T12:32:53.855651+00:00",
+      "check": "health",
+      "commit": "b875c10ec007",
+      "facts": {
+        "agent": {
+          "config_sha256": "481e68873a1b953a1f7a12b8fdf6297f68411cc93ac816a43c4b5e9393794ece",
+          "controller_health_ok": false,
+          "mode": "shadow",
+          "policy": "agent",
+          "qtable_loaded_sha256": "e4c0e45fefa2269caf7094d45415c6a3d374ee2a257aaa7e352cac40b519626f",
+          "qtable_path": "/app/state/adaptive/qtable.json",
+          "versions": {
+            "actions": "cdp-actions-v2",
+            "agent": "cdp-adaptive-agent-v1",
+            "reward": "cdp-adaptive-reward-v1",
+            "state": "cdp-adaptive-state-v1"
+          }
+        },
+        "ai_core_with_token": 200,
+        "ai_core_without_token": 401,
+        "controller": {
+          "binding_version": "cdp-profile-bindings-v2",
+          "bound_action_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "controller_version": "cdp-controller-v2",
+          "policy_valid": true,
+          "registry_version": "cdp-actions-v2",
+          "supported_profiles": [
+            "PROFILE_A",
+            "PROFILE_B",
+            "PROFILE_C",
+            "PROFILE_D",
+            "PROFILE_E",
+            "PROFILE_F",
+            "PROFILE_G",
+            "SAFE_BASELINE"
+          ],
+          "switch_limit": {
+            "min_commands_between_changes": 2,
+            "min_seconds_between_changes": 5.0
+          }
+        },
+        "controller_with_token": 200,
+        "controller_without_token": 401,
+        "guard_without_token": 401,
+        "services": {
+          "ai-core": "running",
+          "controller": "running",
+          "cowrie": "running",
+          "dashboard": "running",
+          "safety-guard": "running"
+        }
+      },
+      "ids": [
+        "L15-1"
+      ],
+      "pass": true,
+      "reasons": []
+    },
+    {
+      "at": "2026-11-22T12:42:57.670944+00:00",
+      "check": "health",
+      "commit": "b875c10ec007",
+      "facts": {
+        "agent": {
+          "config_sha256": "481e68873a1b953a1f7a12b8fdf6297f68411cc93ac816a43c4b5e9393794ece",
+          "controller_health_ok": true,
+          "mode": "shadow",
+          "policy": "agent",
+          "qtable_loaded_sha256": "e4c0e45fefa2269caf7094d45415c6a3d374ee2a257aaa7e352cac40b519626f",
+          "qtable_path": "/app/state/adaptive/qtable.json",
+          "versions": {
+            "actions": "cdp-actions-v2",
+            "agent": "cdp-adaptive-agent-v1",
+            "reward": "cdp-adaptive-reward-v1",
+            "state": "cdp-adaptive-state-v1"
+          }
+        },
+        "ai_core_with_token": 200,
+        "ai_core_without_token": 401,
+        "controller": {
+          "binding_version": "cdp-profile-bindings-v2",
+          "bound_action_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "controller_version": "cdp-controller-v2",
+          "policy_valid": true,
+          "registry_version": "cdp-actions-v2",
+          "supported_profiles": [
+            "PROFILE_A",
+            "PROFILE_B",
+            "PROFILE_C",
+            "PROFILE_D",
+            "PROFILE_E",
+            "PROFILE_F",
+            "PROFILE_G",
+            "SAFE_BASELINE"
+          ],
+          "switch_limit": {
+            "min_commands_between_changes": 2,
+            "min_seconds_between_changes": 5.0
+          }
+        },
+        "controller_with_token": 200,
+        "controller_without_token": 401,
+        "guard_without_token": 401,
+        "services": {
+          "ai-core": "running",
+          "controller": "running",
+          "cowrie": "running",
+          "dashboard": "running",
+          "safety-guard": "running"
+        }
+      },
+      "ids": [
+        "L15-1"
+      ],
+      "pass": true,
+      "reasons": []
+    },
+    {
+      "at": "2026-11-22T12:47:17.499332+00:00",
+      "check": "shadow",
+      "commit": "b875c10ec007",
+      "facts": {
+        "agent_mode": "shadow",
+        "commands": 6,
+        "decisions": [
+          {
+            "decision_id": "86e3cf81-e6b9-42f0-a10e-859e3b5fbedd",
+            "kind": "opening",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:44:46.141443Z",
+              "decide_ms": 1.4,
+              "decided_at": "2026-11-22T12:44:46.142844Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "shadow",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 8,
+            "state_id": 0,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "6b46b303-011e-42d3-8181-8c8b85b81627",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:45:04.004228Z",
+              "decide_ms": 1.4,
+              "decided_at": "2026-11-22T12:45:04.005587Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "shadow",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 3,
+            "state_id": 20,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "0346a09a-5387-4c8a-a733-c741840cf29b",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:45:24.631113Z",
+              "decide_ms": 2.8,
+              "decided_at": "2026-11-22T12:45:24.633908Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "shadow",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 3,
+            "state_id": 20,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "4cc90b5e-2526-4d37-bf8c-885839f0e7d8",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:45:44.487409Z",
+              "decide_ms": 2.4,
+              "decided_at": "2026-11-22T12:45:44.489851Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "shadow",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 140,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "825dac4b-1314-4b63-bdd0-43cc7e68e835",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:46:02.820936Z",
+              "decide_ms": 1.9,
+              "decided_at": "2026-11-22T12:46:02.822847Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "shadow",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 7,
+            "state_id": 160,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "6d162f4d-03fe-43c5-adf5-a813b727c3b7",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:46:25.698007Z",
+              "decide_ms": 4.3,
+              "decided_at": "2026-11-22T12:46:25.702316Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "shadow",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 1,
+            "state_id": 321,
+            "submitted": 0,
+            "target_profile": null
+          }
+        ],
+        "session": {
+          "closure_reason": "cowrie.session.closed",
+          "command_count": 6,
+          "status": "closed"
+        },
+        "session_id": "7c4e6d2936f6",
+        "table_unchanged": true,
+        "transitions": 0,
+        "updates": 0
+      },
+      "ids": [
+        "L15-2"
+      ],
+      "pass": true,
+      "reasons": []
+    },
+    {
+      "at": "2026-11-22T12:51:34.464994+00:00",
+      "check": "act",
+      "commit": "b875c10ec007",
+      "facts": {
+        "agent_mode": "act-frozen",
+        "commands": 6,
+        "decisions": [
+          {
+            "decision_id": "b25f3d51-dc1f-4d1d-80b4-d1179ab29da2",
+            "kind": "opening",
+            "latency": {
+              "applied_at": "2026-11-22T12:49:02.934360Z",
+              "apply_ms": 126.5,
+              "committed_at": "2026-11-22T12:49:02.806548Z",
+              "decide_ms": 1.3,
+              "decided_at": "2026-11-22T12:49:02.807895Z",
+              "effect_event_at": "2026-11-22T12:49:02.928245Z",
+              "effect_to_command_ms": 15383.5,
+              "first_command_at": "2026-11-22T12:49:18.311779Z"
+            },
+            "mode": "act-frozen",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": true,
+            "readback_profile": "PROFILE_D",
+            "result": "applied",
+            "result_code": "profile_applied",
+            "selected": 5,
+            "state_id": 0,
+            "submitted": 1,
+            "target_profile": "PROFILE_D"
+          },
+          {
+            "decision_id": "d0aac021-1535-4a2e-b73b-67a21bdca977",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:49:18.423231Z",
+              "decide_ms": 2.4,
+              "decided_at": "2026-11-22T12:49:18.425585Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-frozen",
+            "permitted": [
+              0
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 26,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "c735cffc-8c6c-455c-8e65-44cbdcc8fdf5",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:49:37.274953Z",
+              "decide_ms": 1.2,
+              "decided_at": "2026-11-22T12:49:37.276159Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-frozen",
+            "permitted": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 26,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "4b7348e4-6a34-4c83-9489-a346bd5b50b4",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:49:56.137366Z",
+              "decide_ms": 2.1,
+              "decided_at": "2026-11-22T12:49:56.139502Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-frozen",
+            "permitted": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 146,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "a81ee161-9d7e-4f0c-93cb-4c68672957e7",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:50:19.756334Z",
+              "decide_ms": 2.0,
+              "decided_at": "2026-11-22T12:50:19.758364Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-frozen",
+            "permitted": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 176,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "e4517287-c2a4-4105-85e8-44ca4b6abfc3",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:50:51.676149Z",
+              "decide_ms": 1.3,
+              "decided_at": "2026-11-22T12:50:51.677413Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-frozen",
+            "permitted": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 337,
+            "submitted": 0,
+            "target_profile": null
+          }
+        ],
+        "effects": [
+          {
+            "deception_events_after": [
+              "cdp.deception.decoy_access",
+              "cdp.deception.net_blocked"
+            ],
+            "decision_id": "b25f3d51-dc1f-4d1d-80b4-d1179ab29da2",
+            "profile_applied_event": true,
+            "target_profile": "PROFILE_D"
+          }
+        ],
+        "latency": [
+          {
+            "applied_at": "2026-11-22T12:49:02.934360Z",
+            "apply_ms": 126.5,
+            "committed_at": "2026-11-22T12:49:02.806548Z",
+            "decide_ms": 1.3,
+            "decided_at": "2026-11-22T12:49:02.807895Z",
+            "effect_event_at": "2026-11-22T12:49:02.928245Z",
+            "effect_to_command_ms": 15383.5,
+            "first_command_at": "2026-11-22T12:49:18.311779Z"
+          }
+        ],
+        "pinned_sha256": "f1a7ab4c8256281c9a9f4f8ab4be3525789de7c40216df6d6db59146343cfb26",
+        "session": {
+          "closure_reason": "cowrie.session.closed",
+          "command_count": 6,
+          "status": "closed"
+        },
+        "session_id": "4691195d9b65",
+        "table_sha256": "f1a7ab4c8256281c9a9f4f8ab4be3525789de7c40216df6d6db59146343cfb26",
+        "transitions": 0
+      },
+      "ids": [
+        "L15-3",
+        "L15-8"
+      ],
+      "pass": true,
+      "reasons": []
+    },
+    {
+      "at": "2026-11-22T12:55:59.186411+00:00",
+      "check": "learn",
+      "commit": "b875c10ec007",
+      "facts": {
+        "agent_mode": "act-learn",
+        "commands": 6,
+        "decisions": [
+          {
+            "decision_id": "1ff671bf-46ab-495a-921c-cf0e7b39b4d0",
+            "kind": "opening",
+            "latency": {
+              "applied_at": "2026-11-22T12:54:01.132861Z",
+              "apply_ms": 27.9,
+              "committed_at": "2026-11-22T12:54:01.103227Z",
+              "decide_ms": 1.7,
+              "decided_at": "2026-11-22T12:54:01.104960Z",
+              "effect_event_at": "2026-11-22T12:54:01.125122Z",
+              "effect_to_command_ms": 17424.5,
+              "first_command_at": "2026-11-22T12:54:18.549597Z"
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": true,
+            "readback_profile": "SAFE_BASELINE",
+            "result": "applied",
+            "result_code": "profile_applied",
+            "selected": 1,
+            "state_id": 0,
+            "submitted": 1,
+            "target_profile": "SAFE_BASELINE"
+          },
+          {
+            "decision_id": "7a794a03-110a-4c54-a72d-e26da40d2ae2",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:54:18.710719Z",
+              "decide_ms": 7.9,
+              "decided_at": "2026-11-22T12:54:18.718664Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 22,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "36fcaa98-ae7e-433f-9268-71076cb7cabc",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:54:35.311453Z",
+              "decide_ms": 1.5,
+              "decided_at": "2026-11-22T12:54:35.312986Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 22,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "db1a36c4-3614-4abd-a24a-19197362e30b",
+            "kind": "command",
+            "latency": {
+              "applied_at": "2026-11-22T12:54:49.398117Z",
+              "apply_ms": 16.9,
+              "committed_at": "2026-11-22T12:54:49.379828Z",
+              "decide_ms": 1.4,
+              "decided_at": "2026-11-22T12:54:49.381235Z",
+              "effect_event_at": "2026-11-22T12:54:49.393984Z",
+              "effect_to_command_ms": 29282.6,
+              "first_command_at": "2026-11-22T12:55:18.676553Z"
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": true,
+            "readback_profile": "PROFILE_D",
+            "result": "applied",
+            "result_code": "profile_applied",
+            "selected": 5,
+            "state_id": 142,
+            "submitted": 1,
+            "target_profile": "PROFILE_D"
+          },
+          {
+            "decision_id": "289ddee1-6532-4cde-9f7f-9543b6a0b55b",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:55:18.861929Z",
+              "decide_ms": 5.5,
+              "decided_at": "2026-11-22T12:55:18.867418Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 176,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "5cf6934b-41b0-48e4-8af0-8468cbbf8802",
+            "kind": "command",
+            "latency": {
+              "applied_at": "2026-11-22T12:55:33.204706Z",
+              "apply_ms": 17.2,
+              "committed_at": "2026-11-22T12:55:33.185137Z",
+              "decide_ms": 2.4,
+              "decided_at": "2026-11-22T12:55:33.187543Z",
+              "effect_event_at": "2026-11-22T12:55:33.200573Z",
+              "effect_to_command_ms": 5942.6,
+              "first_command_at": "2026-11-22T12:55:39.143214Z"
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": true,
+            "readback_profile": "PROFILE_G",
+            "result": "applied",
+            "result_code": "profile_applied",
+            "selected": 8,
+            "state_id": 337,
+            "submitted": 1,
+            "target_profile": "PROFILE_G"
+          }
+        ],
+        "epsilon": 0.1988029960029988,
+        "payload_sha256": "2a64ebe632d689a4c6af17c4d9af708e4927339b1dbdd7030cd6ef12abfd66c5",
+        "session": {
+          "closure_reason": "cowrie.session.closed",
+          "command_count": 6,
+          "status": "closed"
+        },
+        "session_id": "cc630e873709",
+        "start_checkpoint": {
+          "payload_sha256": "e2034389dbf722360e9a0b7c7d83b98e6fe7f9f6d2bb98b855972dbd7fed3412",
+          "updates": 0
+        },
+        "traceability_gaps": [],
+        "transitions": [
+          {
+            "closed_by": "7a794a03-110a-4c54-a72d-e26da40d2ae2",
+            "components": {
+              "action_failure": 0.0,
+              "dwell": 0.07315270416666667,
+              "engagement": 0.0,
+              "inconsistency": 0.0,
+              "ioc": 0.0,
+              "novelty": 1.0,
+              "switch_cost": -0.25
+            },
+            "decision_id": "1ff671bf-46ab-495a-921c-cf0e7b39b4d0",
+            "executed_action": 1,
+            "new_q": 0.8231527041666666,
+            "old_q": 0.0,
+            "result": "applied",
+            "reward": 0.8231527041666666,
+            "state_id": 0,
+            "terminal": 0,
+            "terminal_reason": null,
+            "updates": 1
+          },
+          {
+            "closed_by": "36fcaa98-ae7e-433f-9268-71076cb7cabc",
+            "components": {
+              "action_failure": 0.0,
+              "dwell": 0.069771625,
+              "engagement": 0.0,
+              "inconsistency": 0.0,
+              "ioc": 0.0,
+              "novelty": 1.0,
+              "switch_cost": 0.0
+            },
+            "decision_id": "7a794a03-110a-4c54-a72d-e26da40d2ae2",
+            "executed_action": 0,
+            "new_q": 1.069771625,
+            "old_q": 0.0,
+            "result": "noop",
+            "reward": 1.069771625,
+            "state_id": 22,
+            "terminal": 0,
+            "terminal_reason": null,
+            "updates": 2
+          },
+          {
+            "closed_by": "db1a36c4-3614-4abd-a24a-19197362e30b",
+            "components": {
+              "action_failure": 0.0,
+              "dwell": 0.05845835,
+              "engagement": 0.0,
+              "inconsistency": 0.0,
+              "ioc": 0.0,
+              "novelty": 1.0,
+              "switch_cost": 0.0
+            },
+            "decision_id": "36fcaa98-ae7e-433f-9268-71076cb7cabc",
+            "executed_action": 0,
+            "new_q": 1.0632738548089355,
+            "old_q": 1.069771625,
+            "result": "noop",
+            "reward": 1.05845835,
+            "state_id": 22,
+            "terminal": 0,
+            "terminal_reason": null,
+            "updates": 3
+          },
+          {
+            "closed_by": "289ddee1-6532-4cde-9f7f-9543b6a0b55b",
+            "components": {
+              "action_failure": 0.0,
+              "dwell": 0.12234709583333334,
+              "engagement": 2.0,
+              "inconsistency": 0.0,
+              "ioc": 0.0,
+              "novelty": 0.0,
+              "switch_cost": -0.25
+            },
+            "decision_id": "db1a36c4-3614-4abd-a24a-19197362e30b",
+            "executed_action": 5,
+            "new_q": 1.8723470958333333,
+            "old_q": 0.0,
+            "result": "applied",
+            "reward": 1.8723470958333333,
+            "state_id": 142,
+            "terminal": 0,
+            "terminal_reason": null,
+            "updates": 4
+          },
+          {
+            "closed_by": "5cf6934b-41b0-48e4-8af0-8468cbbf8802",
+            "components": {
+              "action_failure": 0.0,
+              "dwell": 0.060088583333333334,
+              "engagement": 0.0,
+              "inconsistency": 0.0,
+              "ioc": 2.0,
+              "novelty": 1.0,
+              "switch_cost": 0.0
+            },
+            "decision_id": "289ddee1-6532-4cde-9f7f-9543b6a0b55b",
+            "executed_action": 0,
+            "new_q": 3.060088583333333,
+            "old_q": 0.0,
+            "result": "noop",
+            "reward": 3.060088583333333,
+            "state_id": 176,
+            "terminal": 0,
+            "terminal_reason": null,
+            "updates": 5
+          },
+          {
+            "closed_by": null,
+            "components": {
+              "action_failure": 0.0,
+              "dwell": 0.025180708333333333,
+              "engagement": 0.0,
+              "inconsistency": 0.0,
+              "ioc": 0.0,
+              "novelty": 1.0,
+              "switch_cost": -0.25
+            },
+            "decision_id": "5cf6934b-41b0-48e4-8af0-8468cbbf8802",
+            "executed_action": 8,
+            "new_q": 0.7751807083333333,
+            "old_q": 0.0,
+            "result": "applied",
+            "reward": 0.7751807083333333,
+            "state_id": 337,
+            "terminal": 1,
+            "terminal_reason": "session_closed",
+            "updates": 6
+          }
+        ],
+        "updates": 6
+      },
+      "ids": [
+        "L15-4",
+        "L15-5"
+      ],
+      "pass": true,
+      "reasons": []
+    },
+    {
+      "at": "2026-11-22T12:57:03.457550+00:00",
+      "check": "resume",
+      "commit": "b875c10ec007",
+      "facts": {
+        "agent_mode": "act-learn",
+        "checkpoints": [
+          {
+            "checkpoint_id": 3,
+            "created_at": "2026-11-22T12:56:13.317249Z",
+            "payload_sha256": "2a64ebe632d689a4c6af17c4d9af708e4927339b1dbdd7030cd6ef12abfd66c5",
+            "reason": "start",
+            "updates": 6
+          },
+          {
+            "checkpoint_id": 2,
+            "created_at": "2026-11-22T12:56:11.683983Z",
+            "payload_sha256": "2a64ebe632d689a4c6af17c4d9af708e4927339b1dbdd7030cd6ef12abfd66c5",
+            "reason": "shutdown",
+            "updates": 6
+          },
+          {
+            "checkpoint_id": 1,
+            "created_at": "2026-11-22T12:53:34.938178Z",
+            "payload_sha256": "e2034389dbf722360e9a0b7c7d83b98e6fe7f9f6d2bb98b855972dbd7fed3412",
+            "reason": "start",
+            "updates": 0
+          }
+        ],
+        "updates": 6
+      },
+      "ids": [
+        "L15-4-resume"
+      ],
+      "pass": true,
+      "reasons": []
+    },
+    {
+      "at": "2026-11-22T13:01:08.765150+00:00",
+      "check": "controller-down",
+      "commit": "b875c10ec007",
+      "facts": {
+        "ai_core_health": 200,
+        "commands": 6,
+        "controller_health_ok": false,
+        "decisions": [
+          {
+            "decision_id": "58f870d1-91cf-4d74-978e-74137d5c43f4",
+            "kind": "opening",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:59:22.145036Z",
+              "decide_ms": 1.7,
+              "decided_at": "2026-11-22T12:59:22.146741Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 0,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "227e5252-1d60-4eaa-93c0-5ef60471b7d7",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T12:59:37.762332Z",
+              "decide_ms": 2.4,
+              "decided_at": "2026-11-22T12:59:37.764742Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 20,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "405beae5-b2a0-4981-9ceb-fb605e04e252",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T13:00:00.177763Z",
+              "decide_ms": 3.0,
+              "decided_at": "2026-11-22T13:00:00.180741Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 20,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "3760548d-5b38-48fc-a72c-5d897cf7e358",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T13:00:19.081262Z",
+              "decide_ms": 10.0,
+              "decided_at": "2026-11-22T13:00:19.091288Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 140,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "7861239c-8ee5-4f9e-8e39-7ab1571c19e9",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T13:00:31.214544Z",
+              "decide_ms": 7.1,
+              "decided_at": "2026-11-22T13:00:31.221600Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 160,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "59a9e7db-d01d-4e5a-b887-11f442632e13",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T13:00:49.368194Z",
+              "decide_ms": 5.1,
+              "decided_at": "2026-11-22T13:00:49.373255Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 321,
+            "submitted": 0,
+            "target_profile": null
+          }
+        ],
+        "session": {
+          "closure_reason": "cowrie.session.closed",
+          "command_count": 6,
+          "status": "closed"
+        },
+        "session_id": "7cbdc82ab367"
+      },
+      "ids": [
+        "L15-6"
+      ],
+      "pass": true,
+      "reasons": []
+    },
+    {
+      "at": "2026-11-22T13:03:56.133188+00:00",
+      "check": "learn",
+      "commit": "b875c10ec007",
+      "facts": {
+        "agent_mode": "act-learn",
+        "commands": 6,
+        "decisions": [
+          {
+            "decision_id": "c04529e5-8d24-411f-a3e1-f5e15e205700",
+            "kind": "opening",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T13:02:26.295355Z",
+              "decide_ms": 1.3,
+              "decided_at": "2026-11-22T13:02:26.296641Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 0,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "838991fc-c11f-4246-b33b-c4162b90aae1",
+            "kind": "command",
+            "latency": {
+              "applied_at": "2026-11-22T13:02:37.064306Z",
+              "apply_ms": 128.4,
+              "committed_at": "2026-11-22T13:02:36.929021Z",
+              "decide_ms": 6.9,
+              "decided_at": "2026-11-22T13:02:36.935883Z",
+              "effect_event_at": "2026-11-22T13:02:37.058126Z",
+              "effect_to_command_ms": 11468.7,
+              "first_command_at": "2026-11-22T13:02:48.526855Z"
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": true,
+            "readback_profile": "PROFILE_G",
+            "result": "applied",
+            "result_code": "profile_applied",
+            "selected": 8,
+            "state_id": 20,
+            "submitted": 1,
+            "target_profile": "PROFILE_G"
+          },
+          {
+            "decision_id": "63257007-5f1f-4b63-a5f7-34efcf44510b",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T13:02:48.585774Z",
+              "decide_ms": 9.1,
+              "decided_at": "2026-11-22T13:02:48.594846Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 24,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "75fc3e3c-287d-42b2-9d07-0a3d8e551f0d",
+            "kind": "command",
+            "latency": {
+              "applied_at": "2026-11-22T13:02:58.751716Z",
+              "apply_ms": 47.4,
+              "committed_at": "2026-11-22T13:02:58.694660Z",
+              "decide_ms": 9.7,
+              "decided_at": "2026-11-22T13:02:58.704340Z",
+              "effect_event_at": "2026-11-22T13:02:58.744430Z",
+              "effect_to_command_ms": 13607.4,
+              "first_command_at": "2026-11-22T13:03:12.351849Z"
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "profile_applied": true,
+            "readback_profile": "PROFILE_E",
+            "result": "applied",
+            "result_code": "profile_applied",
+            "selected": 6,
+            "state_id": 144,
+            "submitted": 1,
+            "target_profile": "PROFILE_E"
+          },
+          {
+            "decision_id": "85e46c36-3248-4158-b8bf-b0e1f7eb0d5f",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T13:03:12.387992Z",
+              "decide_ms": 14.5,
+              "decided_at": "2026-11-22T13:03:12.402528Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 166,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "5b67e989-5645-42b6-a175-2bd7f32945bd",
+            "kind": "command",
+            "latency": {
+              "applied_at": "2026-11-22T13:03:25.089968Z",
+              "apply_ms": 63.9,
+              "committed_at": "2026-11-22T13:03:25.018258Z",
+              "decide_ms": 7.8,
+              "decided_at": "2026-11-22T13:03:25.026045Z",
+              "effect_event_at": "2026-11-22T13:03:25.075743Z",
+              "effect_to_command_ms": 4453.1,
+              "first_command_at": "2026-11-22T13:03:29.528870Z"
+            },
+            "mode": "act-learn",
+            "permitted": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              7,
+              8
+            ],
+            "profile_applied": true,
+            "readback_profile": "PROFILE_G",
+            "result": "applied",
+            "result_code": "profile_applied",
+            "selected": 8,
+            "state_id": 327,
+            "submitted": 1,
+            "target_profile": "PROFILE_G"
+          }
+        ],
+        "epsilon": 0.1964304374102901,
+        "payload_sha256": "d516ceb62853729fb5ce9aa7511ec03d476975486fab077082f395b45eab18f8",
+        "session": {
+          "closure_reason": "cowrie.session.closed",
+          "command_count": 6,
+          "status": "closed"
+        },
+        "session_id": "0b5cfe2e55ce",
+        "start_checkpoint": {
+          "payload_sha256": "2a64ebe632d689a4c6af17c4d9af708e4927339b1dbdd7030cd6ef12abfd66c5",
+          "updates": 6
+        },
+        "traceability_gaps": [],
+        "transitions": [
+          {
+            "closed_by": "838991fc-c11f-4246-b33b-c4162b90aae1",
+            "components": {
+              "action_failure": 0.0,
+              "dwell": 0.04449003333333333,
+              "engagement": 0.0,
+              "inconsistency": 0.0,
+              "ioc": 0.0,
+              "novelty": 1.0,
+              "switch_cost": 0.0
+            },
+            "decision_id": "c04529e5-8d24-411f-a3e1-f5e15e205700",
+            "executed_action": 0,
+            "new_q": 1.6139406201955364,
+            "old_q": 1.06460515,
+            "result": "noop",
+            "reward": 1.0444900333333333,
+            "state_id": 0,
+            "terminal": 0,
+            "terminal_reason": null,
+            "updates": 13
+          },
+          {
+            "closed_by": "63257007-5f1f-4b63-a5f7-34efcf44510b",
+            "components": {
+              "action_failure": 0.0,
+              "dwell": 0.04891386666666667,
+              "engagement": 0.0,
+              "inconsistency": 0.0,
+              "ioc": 0.0,
+              "novelty": 1.0,
+              "switch_cost": -0.25
+            },
+            "decision_id": "838991fc-c11f-4246-b33b-c4162b90aae1",
+            "executed_action": 8,
+            "new_q": 0.7989138666666666,
+            "old_q": 0.0,
+            "result": "applied",
+            "reward": 0.7989138666666666,
+            "state_id": 20,
+            "terminal": 0,
+            "terminal_reason": null,
+            "updates": 14
+          },
+          {
+            "closed_by": "75fc3e3c-287d-42b2-9d07-0a3d8e551f0d",
+            "components": {
+              "action_failure": 0.0,
+              "dwell": 0.04157992916666667,
+              "engagement": 0.0,
+              "inconsistency": 0.0,
+              "ioc": 0.0,
+              "novelty": 1.0,
+              "switch_cost": 0.0
+            },
+            "decision_id": "63257007-5f1f-4b63-a5f7-34efcf44510b",
+            "executed_action": 0,
+            "new_q": 1.0415799291666668,
+            "old_q": 0.0,
+            "result": "noop",
+            "reward": 1.0415799291666668,
+            "state_id": 24,
+            "terminal": 0,
+            "terminal_reason": null,
+            "updates": 15
+          },
+          {
+            "closed_by": "85e46c36-3248-4158-b8bf-b0e1f7eb0d5f",
+            "components": {
+              "action_failure": 0.0,
+              "dwell": 0.05769087916666667,
+              "engagement": 0.0,
+              "inconsistency": 0.0,
+              "ioc": 0.0,
+              "novelty": 0.0,
+              "switch_cost": -0.25
+            },
+            "decision_id": "75fc3e3c-287d-42b2-9d07-0a3d8e551f0d",
+            "executed_action": 6,
+            "new_q": -0.19230912083333335,
+            "old_q": 0.0,
+            "result": "applied",
+            "reward": -0.19230912083333335,
+            "state_id": 144,
+            "terminal": 0,
+            "terminal_reason": null,
+            "updates": 16
+          },
+          {
+            "closed_by": "5b67e989-5645-42b6-a175-2bd7f32945bd",
+            "components": {
+              "action_failure": 0.0,
+              "dwell": 0.05190563333333333,
+              "engagement": 0.0,
+              "inconsistency": 0.0,
+              "ioc": 2.0,
+              "novelty": 1.0,
+              "switch_cost": 0.0
+            },
+            "decision_id": "85e46c36-3248-4158-b8bf-b0e1f7eb0d5f",
+            "executed_action": 0,
+            "new_q": 3.0519056333333334,
+            "old_q": 0.0,
+            "result": "noop",
+            "reward": 3.0519056333333334,
+            "state_id": 166,
+            "terminal": 0,
+            "terminal_reason": null,
+            "updates": 17
+          },
+          {
+            "closed_by": null,
+            "components": {
+              "action_failure": 0.0,
+              "dwell": 0.01970265,
+              "engagement": 0.0,
+              "inconsistency": 0.0,
+              "ioc": 0.0,
+              "novelty": 1.0,
+              "switch_cost": -0.25
+            },
+            "decision_id": "5b67e989-5645-42b6-a175-2bd7f32945bd",
+            "executed_action": 8,
+            "new_q": 0.76970265,
+            "old_q": 0.0,
+            "result": "applied",
+            "reward": 0.76970265,
+            "state_id": 327,
+            "terminal": 1,
+            "terminal_reason": "session_closed",
+            "updates": 18
+          }
+        ],
+        "updates": 18
+      },
+      "ids": [
+        "L15-4",
+        "L15-5"
+      ],
+      "pass": true,
+      "reasons": []
+    },
+    {
+      "at": "2026-11-22T13:37:31.646333+00:00",
+      "check": "burst",
+      "commit": "b875c10ec007",
+      "facts": {
+        "commands": 6,
+        "decisions": [
+          {
+            "decision_id": "140c695d-a1dd-44fe-9d33-61a16ddd2497",
+            "kind": "opening",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-11-22T13:37:06.869539Z",
+              "decide_ms": 1.5,
+              "decided_at": "2026-11-22T13:37:06.871008Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null,
+              "ingest_ms": 239.0
+            },
+            "mode": "act-frozen",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": false,
+            "readback_profile": "PROFILE_A",
+            "result": "expired",
+            "result_code": "session_not_found",
+            "selected": 5,
+            "state_id": 0,
+            "submitted": 1,
+            "target_profile": "PROFILE_D"
+          }
+        ],
+        "ended_before_effect": [],
+        "latency": [
+          {
+            "applied_at": null,
+            "apply_ms": null,
+            "committed_at": "2026-11-22T13:37:06.869539Z",
+            "decide_ms": 1.5,
+            "decided_at": "2026-11-22T13:37:06.871008Z",
+            "effect_event_at": null,
+            "effect_to_command_ms": null,
+            "first_command_at": null,
+            "ingest_ms": 239.0,
+            "result": "expired",
+            "target_profile": "PROFILE_D"
+          }
+        ],
+        "session": {
+          "closure_reason": "cowrie.session.closed",
+          "command_count": 6,
+          "status": "closed"
+        },
+        "session_id": "a51093ad7038"
+      },
+      "ids": [
+        "L15-8-burst"
+      ],
+      "pass": true,
+      "reasons": []
+    }
+  ]
+}

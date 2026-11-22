@@ -9,6 +9,7 @@ Run on the Ubuntu VM from the repository root, with the application stack up (ea
     .venv/bin/python scripts/phase15v2/lab_checks.py learn --last-session
     .venv/bin/python scripts/phase15v2/lab_checks.py learn --resume-check
     .venv/bin/python scripts/phase15v2/lab_checks.py controller-down --last-session
+    .venv/bin/python scripts/phase15v2/lab_checks.py burst --last-session
 
 The APIs listen on the internal ``app_plane`` network, which did not exist on the VM before the stack's first start
 (so the host's reach could not be verified) and whose tokens should stay inside the containers. The script therefore
@@ -31,14 +32,17 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+# Inside ai-core the script arrives on stdin ("<stdin>" under /app): only the host side uses ROOT. Owner's fix of the
+# first OT-11 run, 2026-11-22 (D-289).
+_SCRIPT_PATH = Path(__file__).resolve()
+ROOT = _SCRIPT_PATH.parents[2] if len(_SCRIPT_PATH.parents) > 2 else Path.cwd()
 EVIDENCE = ROOT / "docs/phases/evidence/phase15v2_lab.json"
 FORMAT = "cdp-phase15v2-lab-v1"
 SERVICES = ("cowrie", "ai-core", "controller", "safety-guard", "dashboard")
 COMPONENTS = {"novelty", "engagement", "ioc", "dwell", "switch_cost", "action_failure", "inconsistency"}
-SESSION_CHECKS = ("shadow", "act", "learn", "controller-down")
+SESSION_CHECKS = ("shadow", "act", "learn", "controller-down", "burst")
 CHECK_IDS = {"health": ["L15-1"], "shadow": ["L15-2"], "act": ["L15-3", "L15-8"], "learn": ["L15-4", "L15-5"],
-             "resume": ["L15-4-resume"], "controller-down": ["L15-6"]}
+             "resume": ["L15-4-resume"], "controller-down": ["L15-6"], "burst": ["L15-8-burst"]}
 
 
 # ---- inside the ai-core container ---------------------------------------------------------------------------------
@@ -63,6 +67,12 @@ def env(name, default=None):
 
 def ai(path, token=True):
     return http(f"http://127.0.0.1:{env('API_PORT', '8000')}{path}", env("AI_CORE_API_TOKEN") if token else None)
+
+
+def agent_status() -> dict:
+    """The loop's status document, or {} when the API cannot be read (the reasons then say what is missing)."""
+    _, st = ai("/api/v1/agent/status")
+    return st if isinstance(st, dict) else {}
 
 
 def db():
@@ -114,6 +124,9 @@ def session_facts(conn, sid):
     ts = rows(conn, "SELECT * FROM adaptive_transitions WHERE session_id = ? ORDER BY created_at, rowid", sid)
     s = dict(conn.execute("SELECT status, closure_reason, command_count FROM sessions WHERE session_id = ?",
                           (sid,)).fetchone())
+    for d in ds:                      # event -> batch commit (poll interval and batch), the first leg of L15-8
+        before = [e["timestamp_utc"] for e in evs if e["timestamp_utc"] and e["timestamp_utc"] <= d["committed_at"]]
+        d["ingest_ms"] = ms(before[-1], d["committed_at"]) if before else None
     return ds, ts, deception, s, sum(1 for e in evs if e["source_event_type"] == "cowrie.command.input")
 
 
@@ -124,7 +137,7 @@ def decision_view(d):
             "submitted": d["submitted"], "target_profile": d["target_profile"], "result": d["result_status"],
             "result_code": d["result_code"], "readback_profile": res.get("active_profile"),
             "profile_applied": res.get("profile_applied"),
-            "latency": {"committed_at": d["committed_at"], "decided_at": d["decided_at"],
+            "latency": {"ingest_ms": d.get("ingest_ms"), "committed_at": d["committed_at"], "decided_at": d["decided_at"],
                         "applied_at": d["applied_at"], "effect_event_at": d["effect_event_at"],
                         "first_command_at": d["first_command_at"],
                         "decide_ms": ms(d["committed_at"], d["decided_at"]),
@@ -144,8 +157,7 @@ def check_health(_):
     f["controller"] = {k: doc.get(k) for k in ("controller_version", "registry_version", "binding_version",
                                                 "supported_profiles", "bound_action_ids", "switch_limit")}
     f["controller"]["policy_valid"] = (doc.get("policy") or {}).get("valid")
-    _, st = ai("/api/v1/agent/status")
-    st = st if isinstance(st, dict) else {}
+    st = agent_status()
     f["agent"] = {k: st.get(k) for k in ("mode", "policy", "versions", "qtable_path", "qtable_loaded_sha256",
                                          "config_sha256", "controller_health_ok")}
     for name, want in (("ai_core_with_token", 200), ("ai_core_without_token", 401), ("controller_with_token", 200),
@@ -166,8 +178,7 @@ def check_shadow(conn):
     if sid is None:
         return ["no session with a login"], {}
     ds, ts, deception, s, ncmd = session_facts(conn, sid)
-    _, st = ai("/api/v1/agent/status")
-    st = st or {}
+    st = agent_status()
     f = {"session_id": sid, "session": s, "commands": ncmd, "decisions": [decision_view(d) for d in ds],
          "transitions": len(ts), "agent_mode": st.get("mode"), "updates": st.get("updates"),
          "table_unchanged": file_sha256(st.get("qtable_path") or "") == st.get("qtable_loaded_sha256")}
@@ -205,8 +216,7 @@ def check_act(conn):
     if sid is None:
         return ["no session with a login"], {}
     ds, ts, deception, s, ncmd = session_facts(conn, sid)
-    _, st = ai("/api/v1/agent/status")
-    st = st or {}
+    st = agent_status()
     views = [decision_view(d) for d in ds]
     effects = applied_effects(ds, deception)
     f = {"session_id": sid, "session": s, "commands": ncmd, "decisions": views, "effects": effects,
@@ -237,8 +247,7 @@ def check_learn(conn):
     if sid is None:
         return ["no session with a login"], {}
     ds, ts, deception, s, ncmd = session_facts(conn, sid)
-    _, st = ai("/api/v1/agent/status")
-    st = st or {}
+    st = agent_status()
     start = conn.execute("SELECT payload_sha256, updates FROM agent_checkpoints WHERE reason = 'start' "
                          "ORDER BY checkpoint_id DESC LIMIT 1").fetchone()
     ids = {d["decision_id"] for d in ds}
@@ -273,8 +282,7 @@ def check_learn(conn):
 def check_resume(conn):
     cps = rows(conn, "SELECT checkpoint_id, reason, payload_sha256, updates, created_at FROM agent_checkpoints "
                      "ORDER BY checkpoint_id DESC LIMIT 10")
-    _, st = ai("/api/v1/agent/status")
-    st = st or {}
+    st = agent_status()
     shutdown = next((c for c in cps if c["reason"] == "shutdown"), None)
     start = next((c for c in cps if c["reason"] == "start" and shutdown and c["checkpoint_id"] > shutdown["checkpoint_id"]),
                  None)
@@ -291,8 +299,7 @@ def check_controller_down(conn):
     if sid is None:
         return ["no session with a login"], {}
     ds, _, _, s, ncmd = session_facts(conn, sid)
-    _, st = ai("/api/v1/agent/status")
-    st = st or {}
+    st = agent_status()
     views = [decision_view(d) for d in ds]
     f = {"session_id": sid, "session": s, "commands": ncmd, "decisions": views,
          "controller_health_ok": st.get("controller_health_ok"), "ai_core_health": ai("/api/v1/health")[0]}
@@ -314,8 +321,27 @@ def check_controller_down(conn):
     return reasons, f
 
 
+def check_burst(conn):
+    """L15-8 for a scripted burst: the latency of every submitted decision, and whether the attacker's commands ended
+    before the applied profile took effect (no command after its profile_applied event). Measured, not judged: it
+    passes whenever a submitted decision has a final result."""
+    sid = last_session(conn)
+    if sid is None:
+        return ["no session with a login"], {}
+    ds, _, _, s, ncmd = session_facts(conn, sid)
+    views = [decision_view(d) for d in ds]
+    sub = [v for v in views if v["submitted"]]
+    f = {"session_id": sid, "session": s, "commands": ncmd, "decisions": views,
+         "latency": [dict(v["latency"], target_profile=v["target_profile"], result=v["result"]) for v in sub],
+         "ended_before_effect": [v["decision_id"] for v in sub if v["result"] == "applied"
+                                 and not v["latency"]["first_command_at"]]}
+    if not sub or any(v["result"] is None for v in sub):
+        return ["no submitted decision with a final result"], f
+    return [], f
+
+
 CHECKS = {"health": check_health, "shadow": check_shadow, "act": check_act, "learn": check_learn,
-          "resume": check_resume, "controller-down": check_controller_down}
+          "resume": check_resume, "controller-down": check_controller_down, "burst": check_burst}
 
 
 def inside(check: str) -> dict:
@@ -373,7 +399,7 @@ def record(result: dict, commit: str) -> None:
 def main(argv=None, runner=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
-    ap.add_argument("check", choices=("health", "shadow", "act", "learn", "controller-down", "resume"))
+    ap.add_argument("check", choices=("health", "shadow", "act", "learn", "controller-down", "burst", "resume"))
     ap.add_argument("--last-session", action="store_true")
     ap.add_argument("--resume-check", action="store_true")
     args = ap.parse_args(argv)

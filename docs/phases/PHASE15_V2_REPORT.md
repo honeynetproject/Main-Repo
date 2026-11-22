@@ -4,7 +4,7 @@
 **Phase:** 15 v2 (spec `docs/phases/PHASE15_SPECIFICATION.md` v2)
 **Branch:** `phase15-v2-live-loop`, cut from `5d4a498`. That is `rl-adaptive-reconstruction` after the owner-requested merge of `phase13-v2-deception-layer` (`99b71f4`, D-244). Phases 11 v2 and 12 v2 were already merged.
 **Date:** 2026-11-22. **Decisions:** D-275 to D-288. **Authorization:** D-212.
-**Evidence labels:** everything below is **[IMPL]** (implemented and tested in process). Nothing is **[LAB]** yet, and nothing is **[SIM]**.
+**Evidence labels:** §1–§4 are **[IMPL]**. §5 and the lab rows of §6 are **[LAB]**, from OT-11 (owner, 2026-11-22: run 1 at 12:14–13:04 UTC, step h at 13:37 UTC; commit `b875c10`; D-289). Nothing is **[SIM]**.
 
 `docs/phases/PHASE15_REPORT.md` (2026-11-20, NOT READY) stays the historical assessment of the superseded RB-2 pipeline.
 
@@ -19,7 +19,9 @@
 - **An in-process end-to-end test** shows the loop working against a fake Cowrie whose outputs depend on the applied profile. The agent applies PROFILE_D, the attacker's next command produces a decoy access, the reward's engagement term sees it, the Q-value moves, and a restart resumes from the shutdown checkpoint. This is [IMPL] evidence about the code, not about Cowrie or attackers.
 - **The lab helper** `scripts/phase15v2/lab_checks.py` and the rewritten OT-11 guide are ready (D-285).
 
-**Verdict: BLOCKED**, on the owner's lab steps OT-07 and OT-11, which includes the D-244 Cowrie activation rebuild. AC15-3 (live part), AC15-8 and AC15-9 can only be met in the lab (§6).
+- **OT-11 passed L15-1 to L15-8 in the lab** [LAB], the scripted burst included (§5).
+
+**Verdict: READY.** AC15-1 to AC15-10 are met (§6). This is a statement about the platform's mechanics, not about learning: no claim is made that the agent has learned anything (§9).
 
 ## 2. Precondition and merge
 
@@ -51,13 +53,13 @@ Merge commit: `5d4a498`.
 
 ### 4.1 Regression (D-150 form, D-227 control, both venvs)
 
-`python3 scripts/regression_v2.py --out reports/regression_v2/phase15v2-final` (TMPDIR and `--basetemp` under `~/.cache`, removed afterwards):
+`python3 scripts/regression_v2.py` (TMPDIR and `--basetemp` under `~/.cache`, removed afterwards). Two runs: one at the commit `b875c10` (`--out reports/regression_v2/phase15v2-final`), and one on the final tree after the OT-11 fixes (`phase15v2-ready`):
 
 | Run | Result | Blocked opens |
 |---|---|---|
 | D-227 control | **ok**: the controlled inputs are identical to `3d2ec71`, no unexpected untracked input, and the model SHA-256 matches | — |
-| `.venv` | **2266 passed, 55 skipped, 2 deselected, 0 failed, 0 errors** (182 s) | **0** |
-| `.venv-ml` | **2384 passed, 1 skipped, 2 deselected, 0 failed, 0 errors** (198 s) | **0** |
+| `.venv` | `b875c10`: 2266 passed, 55 skipped, 0 failed. **Final tree: 2268 passed, 55 skipped, 2 deselected, 0 failed, 0 errors** (220 s) | **0** |
+| `.venv-ml` | `b875c10`: 2384 passed, 1 skipped, 0 failed. **Final tree: 2386 passed, 1 skipped, 2 deselected, 0 failed, 0 errors** (249 s) | **0** |
 
 `summary.json` reports `"ok": true` (git-ignored, under `reports/regression_v2/phase15v2-final/`). After the run `data/app/state/` was still empty (§7). `python3 -m compileall -q ai_core controller safety_guard scripts tests` is clean. No linter or type checker is configured.
 
@@ -67,7 +69,7 @@ Merge commit: `5d4a498`.
 |---|---|---|
 | `tests/unit/test_phase15v2_orchestrator.py` | 18 | Decision points (opening, per batch, none without a command, none for closed or contained sessions); shadow never submits or learns; act-frozen submits and never learns; act-learn transitions across batches plus a terminal one at close; a rejected request is an executed No-op with the failure penalty; masking with the controller's mask, the switch limit and unreadable health; the worker queue (ingestion never waits; `queue_full`; `shutdown`); replay determinism; baselines; `ADAPTIVE_CONFIG` and its hash; fail-safe `open_agent`; start and shutdown checkpoints and resume; latency fields and eviction; the v3 migration (one backup, additive, idempotent); AC15-2 |
 | `tests/unit/test_phase15v2_api.py` | 13 | Decision fields (features, P(s), selected and executed action, reward and components, latency; `accepted` never `applied`); the agent routes; read-only behaviour (501) and fail-closed tokens (401/503) on the new routes; request IDs in all three APIs, and propagation from the controller to AI Core; the retried POST; the status-lookup retry; OpenAPI parity for all three servers; every AI Core route served; the controller's idle eviction |
-| `tests/unit/test_phase15v2_lab_checks.py` | 8 | The in-container checks against a database written by the real loop; the host side (the exact docker exec command, evidence, PASS/FAIL); no token printed; standard library only; every OT-11 command line runs |
+| `tests/unit/test_phase15v2_lab_checks.py` | 10 | The in-container checks against a database written by the real loop; the host side (the exact docker exec command, evidence, PASS/FAIL); no token printed; standard library only; every OT-11 command line runs; the burst check; a run from stdin, as inside ai-core (D-289) |
 | `tests/integration/test_phase15v2_e2e.py` | 1 | The end-to-end loop with a fake extension whose outputs change per profile (§1) |
 | `tests/unit/test_controller_unit.py` | +1 | `test_request_schema_2_0_carries_an_adaptive_state_id` |
 | `tests/unit/test_phase13v2_scans.py` | +1 | `test_the_controller_imports_only_two_leaf_modules_of_ai_core_adaptive` |
@@ -92,20 +94,25 @@ Merge commit: `5d4a498`.
 
 Unchanged on purpose: the RB-2 policy tests in `test_remediation_orchestrator.py`, which verify the baseline file (D-229); the pinned v1 files and tests; `scripts/phase13a/regression.py`; `ai_core/reports/` and `dashboard/`. All Phase 13A/13B documents and evidence are unchanged.
 
-## 5. Lab checks (owner, OT-11)
+## 5. Lab checks (owner, OT-11 run 1, 2026-11-22) [LAB]
 
-Pending. `docs/phases/evidence/phase15v2_lab.json` does not exist yet; the helper writes it.
+Evidence: `docs/phases/evidence/phase15v2_lab.json` (11 runs: 10 in run 1, then step h). Six Kali transcripts: transcript 1 is an extra shadow session at 12:40, before the second health run; transcripts 2–6 are, in order, shadow, act-frozen, act-learn, controller down and recovery, matched to the helper runs by time and session ID.
 
-| ID | Test | Helper | Status |
-|---|---|---|---|
-| L15-1 | Services healthy; tokens enforced | `health` | pending |
-| L15-2 | Shadow | `shadow --last-session` | pending |
-| L15-3 | act-frozen with a pinned (probe) table; output changes | `act --last-session` | pending |
-| L15-4 | act-learn (scratch table, D-286); restart resumes | `learn --last-session`, `learn --resume-check` | pending |
-| L15-5 | Traceability, event → session → decision → transition → action result | `learn --last-session` | pending ([IMPL] in the e2e test) |
-| L15-6 | Controller down, then recovery | `controller-down --last-session`, then `learn --last-session` | pending |
-| L15-7 | T15 boundary from Kali | `nc` loop in OT-11 | pending |
-| L15-8 | Latency | `act --last-session` (per-decision latency) | pending |
+**Build.** Two builds of `b875c10`. The 12:12 UTC build ran the trial suites: `PASSED (successes=53)`. The 12:42 rebuild was fully cached. The running containers came from these builds; `ps` showed image IDs rather than names after the rebuild, which does not change the code.
+
+**Database.** On its first start, ai-core copied the database to `platform.sqlite3.bak-schema1-20261122T121319020387Z` and migrated it from schema 1 straight to 3. The database had never been through the v2 migration, because the stack had never run. Your OT-07 copy `platform.sqlite3.bak-20261122` exists, but its hash output was not sent back.
+
+| ID | Result | What the lab showed |
+|---|---|---|
+| L15-1 | **PASS** (third run) | All five services running, Cowrie healthy. AI Core and controller answer 200 with their token and 401 without; the guard answers 401 without. The controller is `cdp-controller-v2` with bindings v2, all eight profiles supported (**the D-244 activation is confirmed**), a valid policy, and a switch limit of 2 commands / 5 s. The two first runs failed in the helper itself (§7), and at 12:14 the guard was `restarting` |
+| L15-2 | **PASS** | Session `7c4e6d2936f6`: an opening decision and five command decisions, none submitted, no transition, table unchanged. Selections vary (8, 3, 3, 0, 7, 1) because the empty table's ties are broken by the agent's RNG. Transcript: no decoy file |
+| L15-3 | **PASS** | Session `4691195d9b65`: the opening decision selected action 5 and PROFILE_D was `applied`, with read-back PROFILE_D. The next decision had P(s) = {0} (switch limit); later ones excluded the active D and chose No-op (probe table). `profile_applied` carries the decision ID, followed by `decoy_access` and `net_blocked` of PROFILE_D. The table SHA-256 equals the pin. Transcript: `ls -la /root` shows `.aws`, `.ssh`, `.git-credentials`, `.my.cnf` and `.pgpass`; `cat /root/.aws/credentials` prints the `cdpdecoy` file; `wget` fails as offline. The confirmed profile entered the state (state 26 instead of 20: profile_family LURE) |
+| L15-4 | **PASS** | Session `cc630e873709` (scratch table): SAFE_BASELINE applied at the opening, PROFILE_D applied after `ls -la /root`, PROFILE_G after `wget`. Six transitions with all seven components; the PROFILE_D transition earned engagement +2.0; the `wget` window earned ioc +2.0; the last transition is terminal (`session_closed`); ε 0.199. Transcript: `ls` showed no decoys and the next `cat` printed the decoy, an adaptation within the session |
+| L15-4 resume | **PASS** | Shutdown checkpoint (6 updates, `2a64ebe6…`), then a start checkpoint with the same payload |
+| L15-5 | **PASS** | No traceability gap in either act-learn session: every submitted decision has a result, every transition and `closed_by` resolves to a decision, every applied decision has its `profile_applied` event |
+| L15-6 | **PASS** | Session `7cbdc82ab367` with the controller stopped: six decisions, all P(s) = {0}, none submitted, session ingested to its close, controller reported unreachable, AI Core healthy (D-287). Recovery (session `0b5cfe2e55ce`): P(s) full again; G, E and G applied; updates 13–18. Transcripts 5 and 6: no decoy (no PROFILE_D) |
+| L15-7 | **PASS** | From Kali, only 2222 is open. 22, 2223, 2224, 8000, 8501, 9000 and 9100 are refused (the dashboard listens on the management NIC 10.77.20.10) |
+| L15-8 | **PASS** (paced in run 1; burst in step h) | Seven applied decisions: Cowrie event → batch commit median 142 ms, p90 211 ms, max 267 ms (30 decisions, read-only from the database); commit → decision 1.3–9.7 ms; decision → applied 17–128 ms; the extension's `profile_applied` event about 6 ms before the controller's `completed_at`. So an attacker's command leads to the new profile in about 0.2–0.4 s; the human's next command came 4–29 s later. **Burst** (step h, session `a51093ad7038`, the six lines piped through `ssh -tt`): the whole session arrived in one ingestion batch, committed 239 ms after its last event. The only decision was the opening one: PROFILE_D, decided 1.5 ms later. When the controller reached the extension the session was already gone: `expired / session_not_found`. So nothing was applied, and the session ran entirely on stock Cowrie. **Finding:** a bot that sends its whole script at once finishes before any deception can apply; the opening decision needs at least one poll (≤ 0.25 s) plus the controller's round trip (ARCHITECTURE §4) |
 
 ## 6. Acceptance criteria
 
@@ -113,14 +120,14 @@ Pending. `docs/phases/evidence/phase15v2_lab.json` does not exist yet; the helpe
 |---|---|---|
 | AC15-1 Typed internal calls; import guards (D-228) pass | **Met** [IMPL] | `test_adaptive_boundaries.py`, `test_replay_e2e.py`, `test_router_isolation.py`, the D-283 scan |
 | AC15-2 The agent is the only live decision-maker; RB-2 and the D-174 gate are absent from the live path | **Met** [IMPL] | `test_rb2_bound_actions_and_the_d174_gate_are_absent_from_the_live_path` |
-| AC15-3 Mode semantics tested and verified live | **Partly:** tested [IMPL]; live pending | Mode tests §4.2; L15-2 to L15-4 |
+| AC15-3 Mode semantics tested and verified live | **Met** [IMPL] [LAB] | Mode tests §4.2; L15-2, L15-3, L15-4 |
 | AC15-4 Read endpoints exist, have OpenAPI parity and are read-only | **Met** [IMPL] | `test_phase15v2_api.py` |
-| AC15-5 Controller API: 202 then final, unpublished, validates, idempotent | **Met** [IMPL]; "unpublished" is re-checked in the lab (L15-7) | Existing controller and live-slice tests; schema 2.0 test; `compose.yaml` exposes, never publishes |
+| AC15-5 Controller API: 202 then final, unpublished, validates, idempotent | **Met** [IMPL] [LAB] | Existing controller and live-slice tests; schema 2.0 test; L15-7 (9000 refused from Kali); L15-3 (applied only with read-back) |
 | AC15-6 Every API fails closed without its token | **Met** [IMPL] | R-07 tests plus the new-route tests |
 | AC15-7 Request IDs, bounded retries, correlation; R-10; R-08 | **Met** [IMPL] | §4.2 |
-| AC15-8 One live session traced end to end; controller down and restart | **Not yet:** [IMPL] in process only | L15-4 to L15-6 |
-| AC15-9 T15 boundary holds; latency measured | **Not yet** | L15-7, L15-8 |
-| AC15-10 D-150 suites green; D-227 control; evidence file; report | **Partly:** both suites green with 0 blocked opens and the control ok (§4.1); this report exists; the evidence file waits for OT-11 | `summary.json` |
+| AC15-8 One live session traced end to end; controller down and restart | **Met** [LAB] | L15-5 (two sessions, no gap), L15-6, L15-4 resume |
+| AC15-9 T15 boundary holds; latency measured | **Met** [LAB] | L15-7; L15-8 for paced sessions and a scripted burst |
+| AC15-10 D-150 suites green; D-227 control; evidence file; report | **Met** | §4.1; `docs/phases/evidence/phase15v2_lab.json`; this report |
 
 ## 7. Decisions, conflicts and points for the owner
 
@@ -134,9 +141,17 @@ Pending. `docs/phases/evidence/phase15v2_lab.json` does not exist yet; the helpe
 - **Lab helper route (D-285).** The host's reach into `app_plane` could not be verified: the network did not exist yet, and the owner's account needs `sudo` for Docker. The helper keeps the OT-11 command lines and runs itself inside ai-core, so tokens never leave the containers.
 - **Incident during this phase, fixed.** The first full test run, before the tests were adapted, called `ai_core.service.build` with the default `STATE_DIR`. It created `data/app/state/adaptive/` (an empty `qtable.json` and `.writer.lock`) in the repository's real state directory. Both were created at 10:26 on 2026-11-22 by that run, the directory did not exist before, and the table held 0 updates. They were deleted at once. Every test that calls `build` now passes a temporary `STATE_DIR`, and CLAUDE.md records the rule. `tests/conftest.py` is a D-227 controlled path, so no autouse fixture was added.
 
+- **OT-11 run 1: two helper bugs (D-289).**
+  - **First bug.** Inside ai-core the script arrives on stdin, so `__file__` is `<stdin>` under `/app`, and `parents[2]` raised `IndexError`. The first two health runs (12:14 and 12:24) failed for that reason. You patched it at 12:31 (fall back to `Path.cwd()`); the patch is kept and is now tested.
+  - **Why the tests missed it.** My unit tests loaded the script from its real path, so they never ran it the way the lab does. A new test runs it from stdin at `/`.
+  - **Second bug.** That new test found a crash on an unreachable API, now fixed.
+- **Guard start-up crash, root cause (Phase 14 deployment; D-289).** The guard's log shows `PermissionError: … '/app/state/safety_guard/guard.sqlite3'` in a loop. Docker created the missing bind-mount source `data/app/state/safety_guard/` as root at the first `up` (12:13:15 UTC), and the guard runs as uid 1000. Its database dates from 12:20 UTC, and the directory is now owned by the owner's account with mode 750, which suggests (from the timestamps) that it was re-owned by hand. OT-11 step a and RUNBOOK §4 now create the directory as the owner before the first `up`. The guard's own lab verification is still OT-10.
+- **The burst check's `ended_before_effect`** lists applied decisions whose effect no command saw. In step h nothing was applied, so the field is empty; the `expired / session_not_found` result code is what records that the session ended before the apply.
+- **OT-11's step g expectation was wrong:** a `checkpoints` folder exists only after act-learn on the default table. Corrected in the guide.
+
 ## 8. Not done, and why
 
-- **Lab verification** (L15-1 to L15-8): owner steps, OT-07 and OT-11.
+- **Fast-bot coverage:** the burst showed that a bot sending its script at once gets no deception at all (§5, L15-8). Deciding earlier, for example at the login event itself, is a design question for Phase 13C or a later decision, not a Phase 15 defect.
 - **Persisting tracker state across an ai-core restart.** As in Phase 11 v2, a restart drops pending transitions, and a session active across it gets a new opening decision (D-275). The shutdown checkpoint keeps every learned value.
 - **A trusted risk source for the controller** (Phase 13 v2, D-239, "may add"): not needed for the loop. The controller still applies the intersection of all levels, today all nine actions.
 - **Reports and dashboard** (Phases 16–17): not authorized (D-212). The dashboard keeps working through the legacy keys of the decision rows.
@@ -151,4 +166,4 @@ Pending. `docs/phases/evidence/phase15v2_lab.json` does not exist yet; the helpe
 
 ## 10. Verdict
 
-**BLOCKED.** The implementation and its in-process tests are complete ([IMPL]). Phase 15 v2 cannot be READY until the owner runs OT-07 and OT-11 and the lab checks in `docs/phases/evidence/phase15v2_lab.json` pass.
+**READY.** The implementation and its tests are complete ([IMPL]), and OT-11 passed L15-1 to L15-8 in the lab ([LAB]), the scripted burst included. AC15-1 to AC15-10 are met. READY means the live loop's mechanics work as specified. It says nothing about learning quality: the observation and the reward stay provisional until the Phase 13C gates (D-254, D-268), and no learning claim is made.

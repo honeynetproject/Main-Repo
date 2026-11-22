@@ -66,6 +66,37 @@ def test_act_fails_when_the_profile_left_no_trace_or_the_mode_is_wrong(frozen, m
     assert not out["pass"] and any("act-frozen" in r for r in out["reasons"])
 
 
+def test_burst_records_latency_and_whether_the_attacker_finished_first(frozen):
+    lab, _ = frozen
+    out = LC.inside("burst")
+    assert out["pass"] and out["facts"]["ended_before_effect"] == []           # a command ran under PROFILE_D
+    (lat,) = out["facts"]["latency"]
+    assert lat["target_profile"] == "PROFILE_D" and lat["ingest_ms"] is not None and lat["ingest_ms"] >= 0
+    # a burst: the session closes right after the apply, before any command runs under the new profile
+    lab.send(lab.login("b1"), lab.cmd("uname -a", "b1"))
+    settle(lab.pipe, lab.conn, "action_results", 2)
+    did = lab.decisions()[-1]["decision_id"]
+    lab.send(make_event("b1", "cdp.deception.profile_applied", ts=lab.at(), profile="PROFILE_D", decision_id=did),
+             lab.close("b1"))
+    out = LC.inside("burst")
+    assert out["pass"] and out["facts"]["session_id"] == "b1" and out["facts"]["ended_before_effect"] == [did]
+
+
+def test_the_helper_runs_from_stdin_as_it_does_inside_ai_core(tmp_path):
+    """The first OT-11 runs crashed at import inside the container: from stdin, __file__ is "<stdin>" under /app, which
+    has fewer than three parents (D-289). Run it the same way from "/" (shallower still)."""
+    import subprocess
+    from ai_core.persistence import connect, init_schema
+    init_schema(connect(tmp_path / "platform.sqlite3"))
+    script = (ROOT / "scripts/phase15v2/lab_checks.py").read_bytes()
+    env = {"PATH": "/usr/bin:/bin", "DATABASE_DIR": str(tmp_path), "API_PORT": "9"}
+    out = subprocess.run([sys.executable, "-", "--inside", "learn", "--resume-check"], input=script, cwd="/",
+                         capture_output=True, env=env, timeout=60)
+    assert out.returncode == 0, out.stderr.decode()[-500:]
+    res = json.loads(out.stdout)
+    assert res["check"] == "resume" and not res["pass"]                            # no checkpoints in an empty DB
+
+
 def test_controller_down_and_learn_checks_reject_this_session(frozen):
     assert not LC.inside("controller-down")["pass"]                          # it was applied: the controller was up
     learn = LC.inside("learn")
@@ -148,7 +179,7 @@ def test_every_lab_checks_command_in_the_ot11_guide_runs(tmp_path, monkeypatch):
     ot11 = text[text.index("## OT-11"):text.index("## OT-12")]
     cmds = re.findall(r"\.venv/bin/python scripts/phase15v2/lab_checks\.py ([a-z-]+(?: --[a-z-]+)*)", ot11)
     assert set(cmds) == {"health", "shadow --last-session", "act --last-session", "learn --last-session",
-                         "learn --resume-check", "controller-down --last-session"}
+                         "learn --resume-check", "controller-down --last-session", "burst --last-session"}
 
     def runner(cmd, input=None, capture_output=True):
         body = [{"Service": s, "State": "running"} for s in LC.SERVICES] if "ps" in cmd else {
