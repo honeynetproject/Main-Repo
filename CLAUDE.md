@@ -53,7 +53,7 @@ RL is a functional live component. It is **not** an offline framework for compar
 |---|---|---|
 | 0–6 | Done | Lab, Docker, Cowrie, controlled sessions |
 | 7–10 | Done, retained | Ingestion and sessions; model contract; ClassifierRouter and fallback; prefix evaluation. The classifier is an *input* to the observation and never gates decisions (D-222) |
-| 11 v2 | Implemented [IMPL]; NOT READY until the state gate (D-254) | Adaptive observation (`cdp-adaptive-state-v1`), decision points, online masked tabular Q-learner, delayed-reward transition tracker, Q-table persistence and rollback (`ai_core/adaptive/`, D-228, D-250–D-254; branch `phase11-v2-adaptive-agent`). The v1 144-state work is history |
+| 11 v2 | Implemented [IMPL]; NOT READY until the state gate (D-254) | Adaptive observation (`cdp-adaptive-state-v1`), decision points, online masked tabular Q-learner, delayed-reward transition tracker, Q-table persistence and rollback (`ai_core/adaptive/`, D-228, D-250–D-255; branch `phase11-v2-adaptive-agent`). The v1 144-state work is history |
 | 12 v2 | To implement | Outcome-based reward `cdp-adaptive-reward-v1` from live telemetry windows. `cdp-reward-v1` is history |
 | 13 v2 | To implement | Deception capability layer: Cowrie extension `cdp-cowrie-ext-v3` implementing all eight profiles with observable effects and `cdp.deception.*` telemetry; no outbound network in any profile; controller bindings v2, permitted-action policy and switch limit. Ext v1/v2 and the 77/77 lab result are the foundation and historical evidence |
 | 13A | Historical | Offline RL training, NOT READY (D-209) |

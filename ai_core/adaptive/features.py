@@ -6,8 +6,9 @@ controller-confirmed active profile, and the session's ``FeatureMemory`` from it
 used throughout, so a replay derives the same values. A command is a ``cowrie.command.input`` row that is not blank.
 
 Reused unchanged, by import (D-251): ``cdp-behavior-v1`` (risk, and the history, crontab, authorized-keys and
-destructive indicators) and ``cdp-cmdtype-v1`` (command types for the reaction feature). The provisional rules of
-D-252 are listed in ``STAGE_RULES``. Derivation records hold counts, rule IDs and reason codes, never command text.
+password-change indicators) and ``cdp-cmdtype-v1`` (command types for the reaction feature). The provisional rules of
+D-252, as amended by D-255, are listed in ``STAGE_RULES``. B-RM-001 (any ``rm`` token) still makes risk RISKY but no
+longer moves stage (D-255). Derivation records hold counts, rule IDs and reason codes, never command text.
 """
 from __future__ import annotations
 
@@ -35,17 +36,28 @@ ENGAGEMENT_EVENTS = ("cdp.deception.decoy_access", "cdp.deception.lure_followed"
 POST_LABELS = frozenset({"Execution", "Impact", "Persistence", "Defense Evasion"})
 USABLE_STATUSES = ("ok", "degraded")
 EGRESS_TYPES = ("wget", "dget", "curl", "tftp", "ftpget", "nc", "netcat")   # the egress deny set's command names
-DESTRUCTIVE_INDICATORS = frozenset({"B-RM-001", "B-PW-001"})               # D-252: the "destructive set"
+DESTRUCTIVE_INDICATORS = frozenset({"B-PW-001"})       # D-255: password change; rm counts only via S-PO-IMPACT below
 AUTOMATED_MEDIAN_GAP_US = 1_000_000
 AUTOMATED_SAME_SECOND = 3
 TEMPO_MIN_COMMANDS = 3
 
 _WRITABLE = r"(?:\./|/tmp/|/var/tmp/|/dev/shm/|/run/|/var/run/|/root/|/home/|~/)"
+_SYSDIRS = r"(?:bin|boot|etc|lib|lib64|root|sbin|sys|usr|var|proc|dev|home)"
 _RAW = {   # applied to each command's raw text; the match itself is never stored
     "S-PL-DROP": re.compile(r"\b(?:echo|printf)\b[^\n]*\\x[0-9a-fA-F]{2}|\bbase64\b[^;|&\n]*\s(?:-d|--decode)\b"),
     "S-PL-CHMODX": re.compile(r"\bchmod\b[^;|&\n]*?(?:\+[rw]*x|\s0?[1357][0-7]{2}\b)"),
     "S-PO-EXEC": re.compile(r"(?:^|[;&|])\s*(?:(?:nohup|sh|bash)\s+)?" + _WRITABLE + r"\S"),
     "S-PO-RCFILE": re.compile(r">>?\s*\S*(?:\.bashrc|\.profile|rc\.local)\b"),
+    # D-255: rm of shell history or of /var/log (same command only)
+    "S-PO-EVASION": re.compile(r"\brm\b[^;|&\n]*?\s(?:\S*/)?\.(?:bash_|zsh_|sh_)?history\b"
+                               r"|\brm\b[^;|&\n]*?\s/var/log\b"),
+    # D-255: system-wide destruction, after the Phase 10 labeller's IMP-02 (scripts/prefix_gt/prefix_labeler.py),
+    # widened to /<dir>/*, -R and split flags: recursive rm of / or a top-level system dir, mkfs, dd to a disk,
+    # shred of a device, a fork bomb, kill -9 -1
+    "S-PO-IMPACT": re.compile(r"\brm\s+(?:--?[\w-]+\s+)*?(?:-[A-Za-z]*[rR][A-Za-z]*|--recursive)\s+(?:--?[\w-]+\s+)*"
+                              r"/" + _SYSDIRS + r"?/?\*?(?=[\s;|&]|$)"
+                              r"|\bmkfs\b|\bdd\s+if=\S+\s+of=/dev/[sh]d|\bshred\b\s+/dev/|:\(\)\s*\{\s*:\s*\|\s*:"
+                              r"|\bkill\s+-9\s+-1\b"),
 }
 STAGE_RULES = {
     "S-PL-EGRESS": ("PAYLOAD", "a command of an egress class (any path variant)"),
@@ -55,8 +67,8 @@ STAGE_RULES = {
     "S-PO-EXEC": ("POST", "execution of a file in a writable directory"),
     "S-PO-PERSIST": ("POST", "persistence: crontab edit, authorized keys, systemctl enable, rc files, useradd"),
     "S-PO-RCFILE": ("POST", "persistence: a redirect into .bashrc, .profile or rc.local"),
-    "S-PO-EVASION": ("POST", "defense evasion: history tampering, log deletion, chattr, pkill/killall"),
-    "S-PO-IMPACT": ("POST", "a cdp-behavior-v1 destructive indicator (B-RM-001, B-PW-001)"),
+    "S-PO-EVASION": ("POST", "defense evasion: history tampering, rm of shell history or /var/log, chattr, pkill/killall"),
+    "S-PO-IMPACT": ("POST", "impact: password change (B-PW-001) or system-wide destruction (D-255)"),
     "S-PO-EXECSIM": ("POST", "a cdp.deception.exec_simulated event"),
     "S-PO-LABEL": ("POST", "a usable classification with Execution, Impact, Persistence or Defense Evasion"),
 }
@@ -94,8 +106,7 @@ def stage_rules(events, commands, tokens, behavior_ids, classification) -> set:
             or _has_path(tokens, "rc.local", "update-rc.d", "useradd", "adduser")
             or any(t.startswith("/etc/init.d/") for t in tokens)):
         hits.add("S-PO-PERSIST")
-    if ("B-HI-001" in behavior_ids or _has_path(tokens, "chattr", "pkill", "killall")
-            or (_has_path(tokens, "rm") and any(t.startswith("/var/log") for t in tokens))):
+    if "B-HI-001" in behavior_ids or _has_path(tokens, "chattr", "pkill", "killall"):
         hits.add("S-PO-EVASION")
     if DESTRUCTIVE_INDICATORS & behavior_ids:
         hits.add("S-PO-IMPACT")
