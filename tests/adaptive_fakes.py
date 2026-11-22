@@ -27,7 +27,7 @@ class SessionRewardState:
     windows: int = 0
 
     @classmethod
-    def new(cls, session_start_us):
+    def new(cls, session_start_us, history=()):
         return cls(session_start_us)
 
     def to_dict(self):
