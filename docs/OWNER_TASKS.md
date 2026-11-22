@@ -26,18 +26,18 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-01 | Review, approve the commit of, and push the reconstruction (and later commits) | NOW |
 | OT-02 | Approve a download of `cowrie==3.1.5` for local trial tests (only if asked) | Only if Claude asks |
 | OT-03 | Complete `.env` (missing tokens and modes) | NOW |
-| OT-04 | Install the Cowrie egress drop | NOW |
-| OT-05 | Install the firewall executor | NOW |
+| OT-04 | Install the Cowrie egress drop | Done 2026-11-22 (verify PASS) |
+| OT-05 | Install the firewall executor | Done 2026-11-22 (health ok, GID 972 in `.env`) |
 | OT-06 | Inventory the running containers and Docker networks | NOW |
 | OT-07 | Back up the platform database | DUE before OT-11 (the new ai-core migrates the schema to v3, D-278) |
 | OT-08 | Rebuild the Cowrie image with extension v3 and restart Cowrie | Done: the D-244 activation build ran with OT-11 (`b875c10`, trial 53/53), and OT-11's health check shows all eight profiles bound (2026-11-22) |
 | OT-09 | Lab verification of every deception action (VM and Kali) | Done: run 2 passed on 2026-11-22 (D-244); run 1 found the D-242 defect |
-| OT-10 | Phase 14 live verification (L14-1 to L14-8) | LATER (after OT-08; OT-03 to OT-05 done) |
+| OT-10 | Phase 14 live verification (L14-1 to L14-8) | Runs 1–2 (2026-11-22): L14-1 to L14-3 pass; **run 3 DUE** after the Phase 14 fixes commit, with `scripts/phase14/lab_checks.py` |
 | OT-11 | Start the application stack and step through shadow → act-frozen → act-learn (L15) | Done 2026-11-22: L15-1 to L15-8 pass, burst included (step h) |
 | OT-12 | Decide where persona campaigns run, then run or authorize them | Decision NOW; runs LATER (Phase 13C) |
 | OT-13 | Optional human attacker sessions from Kali | LATER (Phase 13C) |
 | OT-14 | Approve the persona library and the Phase 13C acceptance plan | LATER (after T0/T1) |
-| OT-15 | Decide how brute force is treated by the connection-flood trigger (R-13) | NOW |
+| OT-15 | Decide how brute force is treated by the connection-flood trigger (R-13) | Decided 2026-11-22: (a), only logins count (D-290) |
 | OT-16 | Decide whether personas may use TRAIN-split command sequences | NOW |
 | OT-17 | Open the updated playbook in Word and check its layout | NOW |
 | OT-18 | Review, commit, merge and push Phase 11 v2 (adaptive agent) | NOW |
@@ -152,8 +152,9 @@ Claude finishes every independent step first and continues with whatever depends
    Copy the printed number into `.env`, replacing `<gid>`:
    ```bash
    sed -i '/^FIREWALL_EXECUTOR_GID=/d' .env && echo 'FIREWALL_EXECUTOR_GID=<gid>' >> .env
-   printf '{"op":"health"}\n' | sudo nc -U /run/cdp-firewall/executor.sock
+   sudo python3 -I -c 'import socket; s=socket.socket(socket.AF_UNIX); s.connect("/run/cdp-firewall/executor.sock"); s.sendall(b"{\"op\":\"health\"}\n"); print(s.recv(4096).decode())'
    ```
+   Don't use `nc -U` for the socket: Ubuntu's AppArmor profile for `nc.openbsd` refuses it, even under sudo ("disconnected path", because the executor runs in its own mount namespace). Python is not confined that way (2026-11-22, OT-10 run 1).
 5. **Expected:** the installer prints `FIREWALL_EXECUTOR_GID=<number>`. The health call prints a JSON line starting `{"ok": true, "rule_present": true`.
 6. **Verify:**
    ```bash
@@ -348,83 +349,83 @@ Claude finishes every independent step first and continues with whatever depends
 
    Claude reads `docs/phases/evidence/phase13v2_lab.json` directly. Don't commit it: Claude will.
 
-## OT-10 — Phase 14 live verification, L14-1 to L14-8 (LATER, after OT-08; OT-03 to OT-05 done)
+## OT-10 — Phase 14 live verification, L14-1 to L14-8 (runs 1 and 2 on 2026-11-22; run 3 DUE)
 
-1. **Why:** containment must be proven live and independent of the agent before Kali-originated learning runs (D-225; Phase 14 AC14-3 to AC14-9).
-2. **What:** run the eight checks below and record the outputs.
-3. **Where:** Ubuntu VM (repository root) and Kali. Have the honeypot test username ready. Claude adds a helper, `scripts/phase14/lab_checks.py`, for the parts that need API calls, and will confirm when it exists. The commands that need nothing new are given here.
+1. **Why:** containment must be proven live and independent of the agent before Kali-originated learning runs (D-225; Phase 14 AC14-3 to AC14-9; Phase 13C T2 needs it).
+   - **Run 1:** `nc -U` was refused by AppArmor, and `ssh -N -L` never sent a forwarding request.
+   - **Run 2:** L14-1 passed. L14-2 passed: a T-PF record in detect mode with `skipped` statuses. L14-3 passed: an enforce record with block and disconnect `verified`, Kali in the set, 20 packets dropped. The rest failed on the guide itself: the helper functions were lost in a new terminal, so Kali was never unblocked and L14-4 to L14-8 ran against a blocked Kali, and the desktop session stopped `sudo reboot`.
+   - **Since then:** the Phase 14 code was fixed. R-11, blocks persist and are restored at start (D-291); R-13, only logins count towards the flood trigger (D-290); R-09, reports wait for the guard (D-292). A helper now runs each step (D-293).
+2. **What:** install the fixed executor, rebuild the images, then run the helper one step at a time. It unblocks Kali where needed, switches the guard's mode, tells you when to act on Kali, and records each result.
+3. **Where:** Ubuntu VM (repository root) and Kali. Use the honeypot test user from `data/cowrie/etc/userdb.txt`; type it yourself and never paste it into the chat. The helper asks for your sudo password when it needs it.
 4. **Commands:**
-   - **Start the stack in detect mode:**
+   - **a. Bring the VM to the commit Claude names, install the executor, rebuild and start:**
      ```bash
+     git log -1 --oneline
+     git status --short --untracked-files=no
+     sudo deploy/firewall-executor/install.sh
+     sudo -E deploy/build.sh
      sudo docker compose --profile application up -d
-     sudo docker compose --profile application ps
      ```
-   - **L14-1, executor negative cases** (VM):
+     `git log` must show the commit Claude named, and `git status` must print nothing. The installer restarts the executor with block persistence (R-11).
+   - **b. The steps, in this order.** Each one ends with `PASS` or `FAIL: <reasons>`. When a step asks you to act on Kali, do it and answer its question.
      ```bash
-     for ip in 10.77.20.20 192.168.23.1 8.8.8.8 not-an-ip; do printf '{"op":"block_source_ip","ip":"%s","request_id":"l14-1","session_id":"l14"}\n' "$ip" | sudo nc -U /run/cdp-firewall/executor.sock; echo; done
+     .venv/bin/python scripts/phase14/lab_checks.py setup
+     .venv/bin/python scripts/phase14/lab_checks.py l14-1
+     .venv/bin/python scripts/phase14/lab_checks.py l14-2
+     .venv/bin/python scripts/phase14/lab_checks.py l14-3
+     .venv/bin/python scripts/phase14/lab_checks.py l14-4
+     .venv/bin/python scripts/phase14/lab_checks.py l14-5
+     .venv/bin/python scripts/phase14/lab_checks.py l14-6
+     .venv/bin/python scripts/phase14/lab_checks.py l14-7-before
      ```
-   - **L14-2, detect mode** (Kali). Enter the password, wait 15 s, then press Ctrl+C:
+     `l14-7-before` ends by telling you to reboot. Save your work first; this command also ends the desktop session that blocked the reboot in run 2:
      ```bash
-     ssh -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -N -L 9999:198.51.100.1:80 <user>@10.77.10.10
+     sudo systemctl reboot -i
      ```
-     Then on the VM:
+     After the reboot, open a terminal and continue:
      ```bash
-     sudo docker compose exec -T ai-core python3 -c "import os,json,urllib.request as u; r=u.urlopen(u.Request('http://127.0.0.1:8000/api/v1/containments', headers={'Authorization':'Bearer '+os.environ['AI_CORE_API_TOKEN']})); print(json.dumps(json.load(r), indent=1)[:3000])"
+     cd ~/projects/Main-Repo
+     .venv/bin/python scripts/phase14/lab_checks.py l14-7-after
+     .venv/bin/python scripts/phase14/lab_checks.py l14-8
+     .venv/bin/python scripts/phase14/lab_checks.py finish
      ```
-   - **L14-3, enforce mode** (T10). On the VM:
-     ```bash
-     sed -i 's/^GUARD_MODE=.*/GUARD_MODE=enforce/' .env && sudo docker compose --profile application up -d safety-guard
-     ```
-     Repeat the Kali port-forward command from L14-2. Then on the VM:
-     ```bash
-     sudo ipset list cdp_blocked
-     sudo iptables -L DOCKER-USER -v -n -x | head -20
-     ```
-     Then on Kali this must time out:
-     ```bash
-     ssh -p 2222 -o ConnectTimeout=5 <user>@10.77.10.10
-     ```
-   - **L14-4, failure reported as failure** (T11). Unblock first (see L14-6), then on the VM:
-     ```bash
-     sudo systemctl stop cdp-firewall-executor.service
-     ```
-     Repeat the Kali port-forward, read `/api/v1/containments` as in L14-2, then:
-     ```bash
-     sudo systemctl start cdp-firewall-executor.service
-     ```
-   - **L14-5, historical catch-up** (VM):
-     ```bash
-     sudo docker compose --profile application restart safety-guard
-     ```
-     Then read `/api/v1/containments` again. Old hits must show mode `historical`, and nothing new may be blocked.
-   - **L14-6, unblock** (VM):
-     ```bash
-     printf '{"op":"unblock_source_ip","ip":"10.77.10.20","request_id":"l14-6"}\n' | sudo nc -U /run/cdp-firewall/executor.sock
-     ```
-     Then Kali must be able to connect again with `ssh -p 2222 <user>@10.77.10.10`.
-   - **L14-7, reboot with an active block** (VM). Block once more (repeat L14-3), then run `sudo reboot`. After the reboot, from the repository root:
-     ```bash
-     sudo deploy/reboot_check.sh
-     ```
-   - **L14-8, boundary from Kali:**
-     ```bash
-     for p in 2222 2224 8000 9000 9100 8501; do nc -z -w3 10.77.10.10 $p && echo "$p OPEN" || echo "$p closed"; done
-     ```
-   - **Return to detect mode** (VM):
-     ```bash
-     sed -i 's/^GUARD_MODE=.*/GUARD_MODE=detect/' .env && sudo docker compose --profile application up -d safety-guard
-     ```
-5. **Expected:**
-   - L14-1: every reply has `"ok": false` with a code.
-   - L14-2: a containment record with `skipped` statuses; nothing in `cdp_blocked`.
-   - L14-3: `block_status` `verified`; 10.77.10.20 is in `cdp_blocked`; the DOCKER-USER counter is above 0; the Kali reconnect times out.
-   - L14-4: `block_status` `failed`, `verified` 0.
-   - L14-5: `historical` entries only.
-   - L14-6: the IP is removed and Kali connects.
-   - L14-7: `reboot_check.sh` prints PASS lines, and the block is restored or marked missing.
-   - L14-8: only `2222 OPEN`.
-6. **Verify:** Claude checks every output against Phase 14 spec §6.
-7. **Send back:** every command's output, labelled L14-1 to L14-8.
+   - **The Kali commands the helper asks for:**
+     - the trigger, a port-forward attempt to a documentation address (Cowrie only logs it). Log in, wait 15 s, then press Ctrl+C if it is still open:
+       ```bash
+       ssh -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -W 198.51.100.1:80 <user>@10.77.10.10
+       ```
+     - the reconnect test:
+       ```bash
+       ssh -p 2222 -o ConnectTimeout=5 <user>@10.77.10.10
+       ```
+     - the boundary test (`l14-8`):
+       ```bash
+       for p in 2222 2224 8000 9000 9100 8501; do nc -z -w3 10.77.10.10 $p && echo "$p OPEN" || echo "$p closed"; done
+       ```
+5. **Expected:** every step ends with `PASS`.
+   - `setup`: Kali unblocked if it still was, `GUARD_MODE=detect`, all five services running, executor healthy and empty.
+   - `l14-1`: the codes `protected_address`, `protected_address`, `outside_attacker_networks` and `invalid_ip`.
+   - `l14-2`: Cowrie logged the forward request; a T-PF record in `detect` mode with `skipped` statuses; nothing blocked.
+   - `l14-3`: a verified `enforce` record; Kali in the set; the executor's DROP counter above 0; your reconnect timed out.
+   - `l14-4`: with the executor stopped, the record says `block_status` `failed` and `verified` 0; the executor comes back.
+   - `l14-5`: no new non-historical record after the guard's restart; nothing blocked.
+   - `l14-6`: nothing blocked, and your reconnect reached the password prompt.
+   - `l14-7-before`: Kali blocked and persisted.
+   - `l14-7-after`: the boot ID changed (a real reboot); `reboot_check.sh` ends `T13: PASS`, including `firewall blocks restored (R-11)`; Kali is in the set again.
+   - `l14-8`: only 2222 open.
+   - `finish`: `GUARD_MODE=detect`, nothing blocked.
+6. **Verify:**
+   ```bash
+   python3 -c "import json; d=json.load(open('docs/phases/evidence/phase14_lab.json')); [print(k, v['pass'], v['reasons']) for k, v in sorted(d['checks'].items())]"
+   ```
+   Every line must say `True`.
+7. **Send back:**
+   - the `git log -1 --oneline` line and the build log's `PASSED`/`FAILED` line;
+   - the last line of every step, and the whole output of any step that ends in `FAIL`;
+   - the Kali boundary output;
+   - the verify output.
+
+   The evidence file is in the working tree, so Claude reads the details there.
 
 ## OT-11 — Start the stack and step through the agent modes (done 2026-11-22, including step h)
 

@@ -42,7 +42,8 @@ first `up`. Cowrie is on `control_plane` with only the controller and the guard,
 
 ```bash
 sudo deploy/firewall-executor/install.sh            # prints FIREWALL_EXECUTOR_GID=<gid>; put it into .env
-printf '{"op":"health"}\n' | sudo nc -U /run/cdp-firewall/executor.sock
+sudo python3 -I -c 'import socket; s=socket.socket(socket.AF_UNIX); s.connect("/run/cdp-firewall/executor.sock"); s.sendall(b"{\"op\":\"health\"}\n"); print(s.recv(4096).decode())'
+# not nc -U: Ubuntu's AppArmor profile for nc.openbsd refuses the socket ("disconnected path"), even under sudo
 ```
 
 It can only add/remove IPv4 sources of 10.77.10.0/24 in one ipset, and one DOCKER-USER rule drops their TCP
@@ -104,9 +105,9 @@ copies it first to `data/app/db/platform.sqlite3.bak-schema2-<UTC>`. Take OT-07'
    (`lab_checks.py learn --last-session`, `learn --resume-check`). OT-11 does this on a scratch table that is deleted
    afterwards. D-254's state gate (Phase 13C) precedes any learning run whose table is kept (D-286).
 4. `GUARD_MODE=enforce`, restart safety-guard (Phase 14, OT-10); acceptance T10/T11 from Kali: a port-forward attempt
-   (`ssh -N -L 9999:198.51.100.1:80 …`) must give `block_status=verified`, `disconnect_status=verified|not_live`;
+   (`ssh -p 2222 -W 198.51.100.1:80 …`; `ssh -N -L` opens no forwarding channel until something connects locally) must give `block_status=verified`, `disconnect_status=verified|not_live`;
    with the executor stopped, the same must give `block_status=failed`, `verified=0` (T11). Unblock with
-   `printf '{"op":"unblock_source_ip","ip":"10.77.10.20"}\n' | sudo nc -U /run/cdp-firewall/executor.sock`.
+   the `executor` helper of OT-10: `executor '{"op":"unblock_source_ip","ip":"10.77.10.20","request_id":"manual"}'`.
    The `ssh -N` session never runs a command: the extension finds it among Twisted's open connections (re-audit
    R-04, D-189). Also check that the containment is enforced only for live attacks: after a guard restart, hits from
    old log data are recorded with mode `historical` and nothing is blocked (R-05, D-190); and that the controller

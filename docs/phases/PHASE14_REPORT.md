@@ -124,3 +124,48 @@ The step-by-step commands are in `audit/CDP_PHASES_12_13A_14_15_COMPLETION_GUIDE
 - the live criteria AC14-2 to AC14-6 and AC14-9 have no evidence, because nothing has been installed or run on the
   VM;
 - the two R-04 extension trial cases have never been executed.
+
+---
+
+## 9. Update 2026-11-22: fixes and the first lab runs (D-290 to D-293)
+
+This section supersedes §7 and §8. The earlier sections stay as the 2026-11-20 assessment.
+
+**Owner steps done** (2026-11-22): OT-03 (tokens), OT-04 (the egress drop: verify PASS, the rule has dropped 5 packets), OT-05 (the executor: health ok, `FIREWALL_EXECUTOR_GID=972`), and the images built from `b875c10` (the extension's trial suites, **53/53**, passed in the build at 12:12 UTC, so the R-04 trial cases have now run).
+
+### 9.1 Defects fixed in code [IMPL]
+
+| ID | Fix | Decision | Tests |
+|---|---|---|---|
+| R-13 | T-CF counts only authenticated connections; brute force never triggers | D-290 (owner: OT-15 (a)) | `test_connection_flood_triggers_only_above_the_threshold`, `test_brute_force_never_triggers_the_connection_flood` |
+| R-11 | The executor persists blocks and restores them at start; `health` reports `persisted` and `missing`; `reboot_check.sh` fails on a missing block | D-291 | `tests/unit/test_phase14_fixes.py` (7) |
+| R-09 | The live loop finalizes a closed session only 15 s after its close and once the guard has no pending status (finalized regardless after 300 s); `ai_core/reports/` untouched | D-292 (owner: "Delay finalization") | `tests/unit/test_phase14_fixes.py` (2) |
+
+Also fixed:
+- **The guard's start-up crash:** its state directory was root-owned (D-289; OT-11 step a and RUNBOOK §4).
+- **The executor commands in the guides:** `nc -U` is refused by AppArmor (D-293).
+- **The OT-10 trigger:** `ssh -W` replaces `ssh -N -L` (D-293).
+- **The helper OT-10 promised:** `scripts/phase14/lab_checks.py` now exists (D-293).
+
+### 9.2 Lab results so far [LAB]
+
+| Check | Result | Evidence |
+|---|---|---|
+| L14-1 executor refusals | **PASS** (run 2) | `protected_address` ×2, `outside_attacker_networks`, `invalid_ip` |
+| L14-2 detect mode | **PASS** (run 2) | Guard record 1, 14:43:28 UTC: T-PF, detect, block and disconnect `skipped`; Cowrie logged the forward request; nothing blocked |
+| L14-3 enforce mode (T10) | **PASS** (run 2) | Guard record 3, 14:49:46 UTC: enforce, block `verified`, disconnect `verified`, `verified` 1; 10.77.10.20 in `cdp_blocked`; the executor's DROP rule counted 20 packets; the reconnect from Kali timed out |
+| L14-4 failure reported (T11) | not yet valid | Run 2 could not trigger it: Kali stayed blocked |
+| L14-5 historical catch-up | not yet valid | Run 2: no new record after the restart, but Kali was still blocked |
+| L14-6 unblock | not yet valid | Run 2: Kali was never unblocked |
+| L14-7 reboot with an active block | not yet valid | Run 1: `T13: PASS` with no block. Run 2: the reboot was inhibited. R-11 was not implemented at the time |
+| L14-8 boundary | covered by Phase 15's L15-7 for the same ports (only 2222 open, 13:04 UTC); run 2's scan ran while Kali was blocked | `phase15v2_lab.json` |
+
+### 9.3 Still open
+
+- **OT-10 run 3** with the helper, after the fixes are committed, the executor re-installed and the images rebuilt. Expected order: `setup`, `l14-1` … `l14-7-before`, the reboot, `l14-7-after`, `l14-8`, `finish`.
+- **A-02** (an unidentified container on `control_plane` and an undeclared `172.19.0.0/16` bridge): the owner's inventory OT-06. The bridge `br-ee309d8d5b3c` (172.19.0.1/16) still exists on the VM as of 2026-11-22.
+- *(done)* The D-150 regression of this change set (`scripts/regression_v2.py`): `.venv` 2289 passed, 55 skipped; `.venv-ml` 2407 passed, 1 skipped; 0 failures, 0 blocked opens; the D-227 control passes.
+
+### 9.4 Verdict
+
+**BLOCKED.** The three code defects are fixed and tested, and L14-1 to L14-3 passed in the lab. AC14-4 (T11), AC14-6, AC14-7 and AC14-9 need OT-10 run 3, and A-02 needs OT-06; both are owner steps. After run 3, Claude writes `docs/phases/evidence/phase14_lab.json`'s analysis into this report and gives the final verdict.

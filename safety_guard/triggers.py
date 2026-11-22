@@ -2,8 +2,9 @@
 
 * ``T-PF`` port forwarding: any ``cowrie.direct-tcpip.*`` event in the session (an attempt to use the honeypot as a
   relay or tunnel);
-* ``T-CF`` connection flood: at least ``count`` ``cowrie.session.connect`` events from the session's source IP within
-  ``window_s`` seconds ending at the session's latest event;
+* ``T-CF`` connection flood: at least ``count`` authenticated connections (``cowrie.login.success``) from the session's
+  source IP within ``window_s`` seconds ending at the session's latest event. Brute force (failed logins, connections
+  that never authenticate) never counts (R-13, D-290, owner's choice OT-15 (a));
 * ``T-CMD`` command flood: at least ``per_minute`` commands from the session inside any 60-second window;
 * ``T-BL`` operator blocklist: the source IP is inside a configured blocklist network.
 
@@ -18,6 +19,7 @@ from typing import Iterable, List, Tuple
 from .config import GuardConfig
 
 PORT_FORWARD_PREFIX = "cowrie.direct-tcpip."
+FLOOD_EVENT = "cowrie.login.success"      # D-290: only connections that authenticate count towards T-CF
 MAX_EVIDENCE = 20
 
 
@@ -65,12 +67,12 @@ def _first_hit(conn, sid: str, ip: str, cfg: GuardConfig):
     last = conn.execute(f"SELECT MAX(timestamp_us) FROM events WHERE {applied}", (sid,)).fetchone()[0]
     if last is not None:
         lo = last - cfg.connection_flood_window_s * 1_000_000
-        rows = conn.execute("SELECT event_uid FROM events WHERE source_ip=? AND source_event_type='cowrie.session.connect'"
-                            " AND orphan_reason IS NULL AND timestamp_us BETWEEN ? AND ? ORDER BY timestamp_us",
-                            (ip, lo, last)).fetchall()
+        rows = conn.execute("SELECT event_uid FROM events WHERE source_ip=? AND source_event_type=? "
+                            "AND orphan_reason IS NULL AND timestamp_us BETWEEN ? AND ? ORDER BY timestamp_us",
+                            (ip, FLOOD_EVENT, lo, last)).fetchall()
         if len(rows) >= cfg.connection_flood_count:
             return Trigger(sid, ip, "T-CF", tuple(r[0] for r in rows[-MAX_EVIDENCE:]),
-                           f"{len(rows)} connections in {cfg.connection_flood_window_s} s")
+                           f"{len(rows)} authenticated connections in {cfg.connection_flood_window_s} s")
     times = [r[0] for r in conn.execute("SELECT timestamp_us FROM commands WHERE session_id=? ORDER BY timestamp_us",
                                         (sid,))]
     n = cfg.command_flood_per_minute

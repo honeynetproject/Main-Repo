@@ -16,7 +16,10 @@ After each committed ingestion batch, for every touched session (``process``):
    ``action_results``, the tracker (executed action, confirmed profile) and the latency fields.
 
 A Cowrie close, an inferred timeout (``sweep_closed``) and a containment end the episode with a terminal transition.
-A closed session is classified once at close and finalized (``session_finalization``) for the report service.
+A closed session is classified once at close and finalized (``session_finalization``) for the report service, but only
+once the Safety Guard is done with it (R-09, D-292): ``FINALIZE_GRACE_S`` after its close and with no ``pending`` guard
+block or disconnect; after ``FINALIZE_MAX_WAIT_S`` it is finalized regardless, so a crashed guard cannot hold a report
+forever (the report then shows the pending status as it is).
 act-learn saves the table after every batch that changed it, and checkpoints at start, every ``checkpoint_every``
 updates and at shutdown (``agent_checkpoints``). Every failure is contained per session and logged without command
 text; nothing here can stop ingestion.
@@ -53,6 +56,8 @@ IDEMPOTENCY_PREFIX = "cdp-live-"
 PIPELINE_VERSION = "cdp-live-pipeline-v2"
 REQUEST_SCHEMA_VERSION = "2.0"           # action-request carrying a cdp-adaptive-state-v1 state ID (D-283)
 QUEUE_SIZE = 64
+FINALIZE_GRACE_S = 15.0        # R-09: the guard's verify timeout (5 s, guard_triggers.json) plus its poll and a margin
+FINALIZE_MAX_WAIT_S = 300.0
 HEALTH_REFRESH_S = 5.0
 FINAL = ("applied", "rejected", "failed", "expired")
 EV_PROFILE_APPLIED, EV_COMMAND = "cdp.deception.profile_applied", "cowrie.command.input"
@@ -213,13 +218,14 @@ class LivePipeline:
     def process(self, session_ids: Iterable[str]) -> None:
         committed = self._clock()
         self.drain()
+        session_ids = list(session_ids)
         for sid in session_ids:
             try:
                 self._process_one(sid, committed)
             except Exception as exc:  # noqa: BLE001 - one session's failure never affects another or ingestion
                 self._count("session_errors")
                 log.error("live_pipeline_error session=%s category=%s", sid, type(exc).__name__)
-        self.sweep_closed()
+        self.sweep_closed(skip=frozenset(session_ids))
         self._persist()
         self._snapshot()
 
@@ -242,7 +248,10 @@ class LivePipeline:
         if session["status"] == "closed":
             reason = "inferred_timeout" if session.get("closure_reason") == "inferred_timeout" else "session_closed"
             self._record(sid, None, self.tracker.end(sid, events, reason), committed)
-            self._finalize(sid)
+            if self._guard_done(session):
+                self._finalize(sid)
+            else:
+                self._count("finalization_held")
             return
         step = self.tracker.step(sid, events, health=self.health(), classification=self._classification(sid),
                                  contained=self._is_contained(sid))
@@ -388,6 +397,25 @@ class LivePipeline:
                 waiting.discard(did)
 
     # ---- closed sessions and eviction (R-08) ----------------------------------------------------------
+    def _guard_done(self, session: Mapping) -> bool:
+        """R-09 (D-292): may the report service freeze this closed session's outcome now?"""
+        try:
+            closed = datetime.fromisoformat(session.get("closed_at_utc") or "")
+            age = (datetime.fromisoformat(self._clock()) - closed).total_seconds()
+        except (TypeError, ValueError):
+            return True                                     # no close time to wait from
+        if age >= FINALIZE_MAX_WAIT_S:
+            return True
+        if age < FINALIZE_GRACE_S:
+            return False
+        rec = None
+        if self._containment_lookup is not None:
+            try:
+                rec = self._containment_lookup(session["session_id"])
+            except Exception:  # noqa: BLE001 - an unreadable record: wait (up to the cap)
+                return False
+        return not (rec and "pending" in (rec.get("block_status"), rec.get("disconnect_status")))
+
     def _finalize(self, sid: str) -> None:
         with transaction(self.conn):
             self.conn.execute("INSERT OR IGNORE INTO session_finalization(session_id, finalized_at) VALUES(?,?)",
@@ -401,11 +429,13 @@ class LivePipeline:
         for step_id in [k for k in self._uuid_of if k.startswith(prefix)]:
             del self._uuid_of[step_id]
 
-    def sweep_closed(self, limit: int = 100) -> int:
-        """End, classify-at-close and finalize closed sessions that no batch touched (inferred timeout, restarts)."""
-        rows = self.conn.execute(
+    def sweep_closed(self, limit: int = 100, skip=frozenset()) -> int:
+        """End, classify-at-close and finalize closed sessions this batch did not touch (inferred timeout, restarts,
+        sessions held for the guard, R-09)."""
+        rows = [r for r in self.conn.execute(
             "SELECT session_id FROM sessions WHERE status='closed' AND session_id NOT IN "
             "(SELECT session_id FROM session_finalization) ORDER BY session_id LIMIT ?", (limit,)).fetchall()
+            if r["session_id"] not in skip]
         for r in rows:
             try:
                 self._process_one(r["session_id"], self._clock())

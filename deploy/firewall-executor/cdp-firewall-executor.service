@@ -7,10 +7,13 @@ Requires=docker.service
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 -I /usr/local/lib/cdp/cdp_firewall_executor.py --socket /run/cdp-firewall/executor.sock --group cdp-firewall --audit /var/log/cdp-firewall/executor.jsonl
+ExecStart=/usr/bin/python3 -I /usr/local/lib/cdp/cdp_firewall_executor.py --socket /run/cdp-firewall/executor.sock --group cdp-firewall --audit /var/log/cdp-firewall/executor.jsonl --state /var/lib/cdp-firewall/blocked.json
 RuntimeDirectory=cdp-firewall
 RuntimeDirectoryMode=0755
 LogsDirectory=cdp-firewall
+# R-11 (D-291): the persisted block list, re-applied at every start
+StateDirectory=cdp-firewall
+StateDirectoryMode=0700
 Restart=on-failure
 NoNewPrivileges=yes
 CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW CAP_CHOWN

@@ -14,6 +14,12 @@ Cowrie's published SSH service (``-d 172.28.0.10 -p tcp --dport 2222``) from add
 the host is touched: the VM's own interfaces, routes and its connection to the host are outside its reach.
 Validation: IPv4 only, inside ``--attacker-net`` (default 10.77.10.0/24), never inside a ``--protected`` network,
 at most ``--max-blocked`` addresses. Every request and result is appended (fsync) to the audit log.
+
+Persistence (R-11, D-291): every verified block and unblock updates ``--state`` (default
+``/var/lib/cdp-firewall/blocked.json``, written atomically). At start the executor re-applies each persisted block and
+audits the result (``restore``). ``health`` reports ``persisted`` (blocks the executor should hold) and ``missing``
+(persisted blocks that are not in the set now): a block that could not be restored is explicitly marked missing, and
+``deploy/reboot_check.sh`` fails on it. An unreadable state file is moved aside to ``<state>.unreadable`` and audited.
 """
 from __future__ import annotations
 
@@ -114,13 +120,55 @@ class FakeBackend:
 
 class Executor:
     def __init__(self, backend, *, attacker_nets: Sequence[str] = ("10.77.10.0/24",),
-                 protected: Sequence[str] = DEFAULT_PROTECTED, max_blocked: int = 1024, audit_path=None):
+                 protected: Sequence[str] = DEFAULT_PROTECTED, max_blocked: int = 1024, audit_path=None,
+                 state_path=None):
         self.backend = backend
+        self.state_path = state_path
         self.attacker = tuple(ipaddress.ip_network(n) for n in attacker_nets)
         self.protected = tuple(ipaddress.ip_network(n) for n in protected)
         self.max_blocked = int(max_blocked)
         self.audit_path = audit_path
         self._lock = threading.Lock()
+        self.persisted = self._load_state()          # last: an unreadable file is audited
+
+    def _load_state(self) -> set:
+        if not self.state_path or not os.path.exists(self.state_path):
+            return set()
+        try:
+            with open(self.state_path, encoding="utf-8") as f:
+                doc = json.load(f)
+            return {str(ipaddress.IPv4Address(ip)) for ip in doc["blocked"]}
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            os.replace(self.state_path, str(self.state_path) + ".unreadable")
+            self._audit({"request": {"op": "load_state"}, "reply": {"ok": False, "code": "state_unreadable",
+                                                                    "detail": type(e).__name__}})
+            return set()
+
+    def _save_state(self) -> None:
+        if not self.state_path:
+            return
+        tmp = str(self.state_path) + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"blocked": sorted(self.persisted)}, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, self.state_path)
+
+    def restore(self) -> dict:
+        """Re-apply every persisted block (start-up after a reboot or restart); each result is audited."""
+        restored, missing = [], []
+        with self._lock:
+            for ip in sorted(self.persisted):
+                try:
+                    self.validate_ip(ip)
+                    self.backend.add(ip)
+                    ok = self.backend.contains(ip) and self.backend.rule_present()
+                except Exception:  # noqa: BLE001 - a block that cannot be restored is reported missing
+                    ok = False
+                (restored if ok else missing).append(ip)
+        reply = {"ok": not missing, "restored": restored, "missing": missing}
+        self._audit({"request": {"op": "restore"}, "reply": reply})
+        return reply
 
     def validate_ip(self, value) -> str:
         try:
@@ -151,8 +199,9 @@ class Executor:
         with self._lock:
             try:
                 if op == "health":
-                    reply = {"ok": True, "rule_present": self.backend.rule_present(),
-                             "blocked": len(self.backend.members())}
+                    members = set(self.backend.members())
+                    reply = {"ok": True, "rule_present": self.backend.rule_present(), "blocked": len(members),
+                             "persisted": len(self.persisted), "missing": sorted(self.persisted - members)}
                 elif op == "list_blocked":
                     reply = {"ok": True, "blocked": self.backend.members()}
                 elif op in ("block_source_ip", "unblock_source_ip"):
@@ -163,11 +212,17 @@ class Executor:
                             raise Refused("block_limit_reached")
                         self.backend.add(ip)
                         verified = self.backend.contains(ip) and self.backend.rule_present()
+                        if verified:
+                            self.persisted.add(ip)
+                            self._save_state()
                         reply = {"ok": verified, "verified": verified, "ip": ip, "already_blocked": already,
                                  "code": "blocked" if verified else "block_not_verified"}
                     else:
                         self.backend.remove(ip)
                         verified = not self.backend.contains(ip)
+                        if verified:
+                            self.persisted.discard(ip)
+                            self._save_state()
                         reply = {"ok": verified, "verified": verified, "ip": ip,
                                  "code": "unblocked" if verified else "unblock_not_verified"}
                 else:
@@ -209,13 +264,16 @@ def main(argv=None) -> int:
     ap.add_argument("--cowrie-ip", default="172.28.0.10")
     ap.add_argument("--max-blocked", type=int, default=1024)
     ap.add_argument("--audit", default="/var/log/cdp-firewall/executor.jsonl")
+    ap.add_argument("--state", default="/var/lib/cdp-firewall/blocked.json")
     ap.add_argument("--dry-run", action="store_true", help="in-memory backend; touches no firewall")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     backend = FakeBackend() if args.dry_run else IpsetBackend(args.cowrie_ip)
     backend.setup()
     ex = Executor(backend, attacker_nets=args.attacker_net or ["10.77.10.0/24"],
-                  protected=args.protected or DEFAULT_PROTECTED, max_blocked=args.max_blocked, audit_path=args.audit)
+                  protected=args.protected or DEFAULT_PROTECTED, max_blocked=args.max_blocked, audit_path=args.audit,
+                  state_path=None if args.dry_run else args.state)
+    log.info("restore %s", ex.restore())
     srv = make_server(ex, args.socket, group=None if args.dry_run else args.group)
     log.info("listening on %s (dry_run=%s)", args.socket, args.dry_run)
     srv.serve_forever()

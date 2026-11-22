@@ -68,10 +68,21 @@ def test_port_forward_attempt_triggers(conn):
 
 
 def test_connection_flood_triggers_only_above_the_threshold(conn):
-    ingest_dicts(conn, [ev(f"c{i}", "cowrie.session.connect", i) for i in range(29)])
+    """D-290 (R-13, OT-15 (a)): only authenticated connections count."""
+    ingest_dicts(conn, [ev(f"c{i}", "cowrie.login.success", i, username="root") for i in range(29)])
     assert evaluate(conn, ["c28"], CFG) == []
-    ingest_dicts(conn, [ev("c29", "cowrie.session.connect", 29)], start=10**6)
+    ingest_dicts(conn, [ev("c29", "cowrie.login.success", 29, username="root")], start=10**6)
     assert [h.trigger_id for h in evaluate(conn, ["c29"], CFG)] == ["T-CF"]
+
+
+def test_brute_force_never_triggers_the_connection_flood(conn):
+    """R-13 (D-290): 100 connections with failed logins in 60 s is brute force, which D-185 does not contain."""
+    evs = []
+    for i in range(100):
+        evs += [ev(f"b{i}", "cowrie.session.connect", i * 6 // 10),
+                ev(f"b{i}", "cowrie.login.failed", i * 6 // 10, username="root", password="REDACTED")]
+    ingest_dicts(conn, evs)
+    assert evaluate(conn, [f"b{i}" for i in range(100)], CFG) == []
 
 
 def test_command_flood_triggers(conn):
