@@ -157,7 +157,8 @@ def test_enforce_needs_its_effectors(conn, tmp_path):
 def test_guard_is_independent_of_classifier_rl_and_controller():
     code = ("import sys, safety_guard.service, safety_guard.engine; "
             "print(sorted(m for m in sys.modules if m.startswith(('ai_core.classifier', 'ai_core.rl', "
-            "'ai_core.observations', 'ai_core.orchestrator', 'controller', 'torch', 'transformers'))))")
+            "'ai_core.observations', 'ai_core.orchestrator', 'ai_core.adaptive', 'controller', 'torch', "
+            "'transformers'))))")   # ai_core.adaptive: D-225, D-251
     out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "[]"
 

@@ -1,6 +1,6 @@
 # Adaptive RL agent contract: observation, decision points, reward, learner and live loop
 
-**Status:** approved starting design (owner, 2026-11-21; D-215, D-216, D-221 to D-226). **Not implemented yet** [design]. It is implemented by Phase 11 v2 (observation, agent, persistence), Phase 12 v2 (reward) and Phase 15 v2 (live loop, modes, API). Values marked *provisional* are starting parameters (OI-R1, OI-R2, OI-R9); they are frozen at the gates named in the phase specs. The v1 contracts (`RL_OBSERVATION_QLEARNING.md`, `REWARD_FUNCTION.md`, `RL_TRAINING.md`) are history.
+**Status:** approved starting design (owner, 2026-11-21; D-215, D-216, D-221 to D-226). **§1–§4 and §6 are implemented in `ai_core/adaptive/` by Phase 11 v2 [IMPL]** (2026-11-22; exact cut-offs and semantics in D-252 and D-253; the state gate is pending, D-254). The reward (§5) and the live loop (§7–§8) are not implemented yet [design]. It is implemented by Phase 11 v2 (observation, agent, persistence), Phase 12 v2 (reward) and Phase 15 v2 (live loop, modes, API). Values marked *provisional* are starting parameters (OI-R1, OI-R2, OI-R9); they are frozen at the gates named in the phase specs. The v1 contracts (`RL_OBSERVATION_QLEARNING.md`, `REWARD_FUNCTION.md`, `RL_TRAINING.md`) are history.
 
 **Evidence labels** (D-226): **[IMPL]** implemented and unit-tested; **[SIM]** measured in the simulator under the declared persona population; **[LAB]** measured against the real Cowrie in the isolated lab. Nothing is claimed about real-world attackers.
 

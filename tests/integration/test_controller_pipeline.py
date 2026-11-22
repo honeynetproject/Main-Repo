@@ -47,7 +47,8 @@ PROTECTED = {
     "tests/unit/test_phase11_schemas.py": "abacf442e5137e3e13f0e776413440155dce33f466d39d21ede3a87663a4e0d7",
     # D-151 (2026-11-17): revised pin after the guard exemption for ai_core/rl_training/ (was 9764f11f...).
     # D-173 (2026-11-19): revised again after the guard exemption for ai_core/orchestrator/ (was 2f1d195e...).
-    "tests/integration/test_phase11_pipeline.py": "f7d01b98652d2586feac407f4c7f3c1c27817a4ebf46055ed7ecce1ac8466309",
+    # D-251 (2026-11-22): revised again after the guard exemption for ai_core/adaptive/ (was f7d01b98...).
+    "tests/integration/test_phase11_pipeline.py": "2adfcc2ca4e59fd2ff2afe2b40f179a611cb6ab7c60b11bca5fa95b2cd903d07",
 }
 
 
