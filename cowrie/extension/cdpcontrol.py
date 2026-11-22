@@ -79,6 +79,7 @@ def pin_targets() -> dict:
             "HoneyPotCommand.exit": ("command", "HoneyPotCommand", "exit"),
             "HoneyPotCommand.exec_command": ("command", "HoneyPotCommand", "exec_command"),
             "HoneyPotCommand.callLater": ("command", "HoneyPotCommand", "callLater"),
+            "HoneyPotCommand.lineReceived": ("command", "HoneyPotCommand", "lineReceived"),
             "PipeProtocol._prepare_output_file": ("pipe", "PipeProtocol", "_prepare_output_file"),
             "PipeProtocol._setup_redirections": ("pipe", "PipeProtocol", "_setup_redirections"),
             "HoneyPotShell.command_not_found_message": ("honeypot", "HoneyPotShell", "command_not_found_message"),

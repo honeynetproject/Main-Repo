@@ -120,18 +120,64 @@ def test_a_profile_fails_on_a_wrong_identity_a_transfer_or_a_missing_change():
     assert not lab.evaluate_profile(p, SID, good_before, good_after, {"status": 422}, events).ok
 
 
-def test_profile_c_needs_bounded_delays_and_slower_answers():
+def delay(p, ms):
+    return ev("cdp.deception.delay_applied", profile=p, delay_ms=ms, budget_left_ms=1, budget_exhausted=False)
+
+
+def typed(text):
+    return ev("cowrie.command.input", input=text)
+
+
+def profile_c_events(markers_run=True):
+    """A PROFILE_C session after the apply: each probe, the marker typed after it, then the three timed echoes."""
+    p = "PROFILE_C"
+    out = [typed("echo __CDP_0123456789__"), applied_event(p)]           # a marker before the apply never counts
+    for i, cmd in enumerate(lab.PROBES[p]):
+        out += [typed(cmd), delay(p, 700 + 100 * i)]
+        if markers_run:
+            out += [typed(f"echo __CDP_{i:010x}__"), delay(p, 600)]
+    for i in range(lab.TIMED_PROBES):
+        out += [typed(f"echo cdp-u{i}"), delay(p, 900)]
+    return out
+
+
+def test_profile_c_needs_bounded_delays_slower_answers_and_kept_type_ahead():
     p = "PROFILE_C"
     out = {c: c.split()[-1] for c in lab.PROBES[p]}
-    delays = [ev("cdp.deception.delay_applied", profile=p, delay_ms=d, budget_left_ms=1, budget_exhausted=False)
-              for d in (700, 1500, 900)]
-    events = [applied_event(p)] + delays
+    events = profile_c_events()
     timings = {"before": [0.02, 0.03, 0.02], "after": [0.8, 1.6, 0.9]}
-    assert lab.evaluate_profile(p, SID, out, out, applied(p), events, timings).ok
-    too_long = events + [ev("cdp.deception.delay_applied", profile=p, delay_ms=2500, budget_left_ms=1,
-                            budget_exhausted=False)]
-    assert not lab.evaluate_profile(p, SID, out, out, applied(p), too_long, timings).ok
+    chk = lab.evaluate_profile(p, SID, out, out, applied(p), events, timings)
+    assert chk.ok, chk.summary()
+    assert len(chk.items) == 9
+    assert not lab.evaluate_profile(p, SID, out, out, applied(p), events + [delay(p, 2500)], timings).ok
     assert not lab.evaluate_profile(p, SID, out, out, applied(p), events, {"before": [0.9], "after": [0.6]}).ok
+    # OT-09 run 1: the markers typed during the delays were echoed but never ran, so 6 delays and no marker inputs
+    lost = lab.evaluate_profile(p, SID, out, dict.fromkeys(out, ""), applied(p), profile_c_events(False), timings)
+    failed = {i["id"] for i in lost.items if not i["pass"]}
+    assert failed == {"PROFILE_C.count", "PROFILE_C.typeahead", "PROFILE_C.output"}
+
+
+STOCK_RUN = (b"\x1b[4hroot@svr04:~# echo cdp-c1\r\n\x1b[4lcdp-c1\r\n\x1b[4hroot@svr04:~# echo __CDP_0123456789__\r\n"
+             b"\x1b[4l__CDP_0123456789__\r\n\x1b[4hroot@svr04:~# ")
+# PROFILE_C with the D-242 fix: the typed-ahead marker is echoed at once, runs after the delayed echo, no prompt between
+TYPEAHEAD_RUN = (b"\x1b[4hroot@svr04:~# echo cdp-c1\r\necho __CDP_0123456789__\r\n\x1b[4lcdp-c1\r\n"
+                 b"\x1b[4l__CDP_0123456789__\r\n\x1b[4hroot@svr04:~# ")
+# OT-09 run 1 (8d704c66): the marker was echoed but never ran; the old parser returned '' for every probe
+RUN1_LOST = b"\x1b[4hroot@svr04:~# echo cdp-c1\r\necho __CDP_0123456789__\r\n\x1b[4lcdp-c1\r\n\x1b[4hroot@svr04:~# "
+
+
+def test_run_output_parsing_handles_type_ahead_and_refuses_a_lost_marker():
+    marker = "__CDP_0123456789__"
+    done = lab.run_done_pattern(marker)
+    for stream in (STOCK_RUN, TYPEAHEAD_RUN):
+        assert done.search(stream)
+        assert lab.parse_run_output(stream, "echo cdp-c1", marker) == "cdp-c1"
+    assert not done.search(RUN1_LOST)                       # run() now times out instead of returning ''
+    with pytest.raises(ValueError):
+        lab.parse_run_output(RUN1_LOST, "echo cdp-c1", marker)
+    multi = STOCK_RUN.replace(b"cdp-c1\r\n\x1b[4h", b"line one\r\nline two\r\n\x1b[4h", 1)
+    assert lab.parse_run_output(multi, "echo cdp-c1", marker) == "line one\nline two"
+    assert lab.RUN_MARKER.fullmatch("echo " + marker) and not lab.RUN_MARKER.fullmatch("echo CDP-ID-0123456789ab")
 
 
 def test_isolation_evaluator():

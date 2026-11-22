@@ -28,7 +28,7 @@ At start the plugin hashes every pinned Cowrie internal from the running classes
 | `HoneyPotBaseProtocol.getCommand` (`65b935ba…`) and the 15-name egress deny set | the hook (all modules) |
 | `HoneyPotFilesystem.mkfile`, `mkdir`, `getfile`, `file_contents`, `_ensure_private_fs` | M-NET-SIMULATE, M-DECOY, M-BREADCRUMB |
 | `EventLog.dispatch` | every module (telemetry) |
-| `HoneyPotCommand.start`, `exit`, `callLater` | M-DELAY |
+| `HoneyPotCommand.start`, `exit`, `callLater`, `lineReceived` | M-DELAY (`lineReceived` since D-242: a line typed during a delay is queued on the shell through it, as stock Cowrie queues input to a running command) |
 | `HoneyPotCommand.exec_command`, `HoneyPotShell.command_not_found_message` | M-PKG-SIMULATE, M-FRICTION, M-TEMPLATES-CTX, M-BREADCRUMB (fallback to stock) |
 | `PipeProtocol._prepare_output_file`, `_setup_redirections`, `Command_tee.start` | M-FRICTION |
 | `Command_ssh`, `Command_scp` | M-BREADCRUMB (lure observers) |
@@ -80,13 +80,13 @@ content_path = cdp/content
 lab_verified_modules =
 ```
 
-The token is `COWRIE_OUTPUT_CDPCONTROL_TOKEN` (from `CDP_CONTROL_TOKEN` in `.env`); the guard token `COWRIE_OUTPUT_CDPCONTROL_GUARD_TOKEN`. Without a valid token the plugin does not start. Session timeouts (D-135) stay in the mounted `data/cowrie/etc/cowrie.cfg` (`idle_timeout = 180`, `interactive_timeout = 1200`); Profile C's delays (≤ 3 s per command, 90 s per session) stay far below both.
+The token is `COWRIE_OUTPUT_CDPCONTROL_TOKEN` (from `CDP_CONTROL_TOKEN` in `.env`); the guard token `COWRIE_OUTPUT_CDPCONTROL_GUARD_TOKEN`. Without a valid token the plugin does not start. Session timeouts (D-135) stay in the mounted `data/cowrie/etc/cowrie.cfg` (`idle_timeout = 180`, `interactive_timeout = 1200`); Profile C's delays (≤ 3 s per command, 90 s per session) stay far below both. Input during a delay (D-242): a line typed while a command waits is never lost. If the command does not read typed input, the line is queued on the shell at once (logged, then run after the command, in order, with no prompt in between). If it reads input, the line is held for it, and lines it leaves unread go to the next reader. EOF waits for the command, and CTRL-C cancels the command.
 
 ## 7. Verification
 
 | Where | What | Label |
 |---|---|---|
 | Repository, both venvs | `test_phase13v2_deception_core.py` (every module, bounds, seeded determinism, decisions, consistency, telemetry), `test_phase13v2_content.py` (hashes, addresses, names, markers, inert placeholders, damaged sets), `test_phase13v2_scans.py` (no network import or call in production modules), `test_cowrie_extension_core.py`, `test_cowrie_extension_hook.py`, `test_remediation_extension.py`, `test_cowrie_http_adapter.py` | [IMPL] |
-| Image build (and a local Cowrie 3.1.5 copy) | `cdpcontrol_hook_trial` (18 pins, deny set, fail-closed wrapper, every egress path variant in every profile, the real plugin's `/health`), `cdpcontrol_trial` (H1–H8, API, guard routes), `cdpdeception_trial` (every module in a real Cowrie shell, telemetry identity, isolation, monotone world, delay bounds and budget, no network call from any profile with a positive control) | [IMPL] (real Cowrie classes) |
+| Image build (and a local Cowrie 3.1.5 copy) | `cdpcontrol_hook_trial` (19 pins, deny set, fail-closed wrapper, every egress path variant in every profile, the real plugin's `/health`), `cdpcontrol_trial` (H1–H8, API, guard routes), `cdpdeception_trial` (every module in a real Cowrie shell, telemetry identity, isolation, monotone world, delay bounds and budget, type-ahead kept during a delay (D-242), no network call from any profile with a positive control) | [IMPL] (real Cowrie classes) |
 | Rehearsal | `scripts/phase13v2/lab_rehearsal.py`: the lab probes in-process against the real classes, scored by the lab tool (`docs/phases/evidence/phase13v2_rehearsal.json`) | [IMPL] |
 | Lab (owner, OT-08, OT-09) | `scripts/phase13v2/deception_lab_test.py vm-actions`, `isolation`, `kali`, `import-kali`, `egress`; evidence `docs/phases/evidence/phase13v2_lab.json` | [LAB], pending |

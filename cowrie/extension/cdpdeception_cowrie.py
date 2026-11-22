@@ -561,8 +561,15 @@ def _observer_start(stock_start, decision: dc.Decision):
 
 
 def make_delayed(cls, binder: "Binder", sid: Optional[str]):
-    """M-DELAY: a subclass of ``cls`` whose start runs after a bounded, jittered delay (D-234). Typed lines, EOF and
-    CTRL-C arriving during the delay are held or handled, so the command behaves as on a slow host."""
+    """M-DELAY: a subclass of ``cls`` whose start runs after a bounded, jittered delay (D-234). Input arriving during
+    the delay is handled as stock Cowrie handles input to a running command, so the command behaves as on a slow host
+    and no typed line is lost (D-242, OT-09 run 1):
+
+    - a command that does not read typed input (``cls.lineReceived`` is ``HoneyPotCommand.lineReceived``) passes each
+      line straight to that method, which queues it on the shell: logged at once, run after the command exits;
+    - a command that reads typed input gets the held lines after it starts; lines it leaves unread because it has
+      already exited go to the next reader on the cmdstack, as ``HoneyPotBaseProtocol.lineReceived`` routes them;
+    - EOF is held for the command; CTRL-C during the delay cancels it (the command never runs)."""
 
     def start(self) -> None:
         self._cdp_started, self._cdp_eof, self._cdp_lines = False, False, []
@@ -582,17 +589,22 @@ def make_delayed(cls, binder: "Binder", sid: Optional[str]):
             return
         self._cdp_started = True
         cls.start(self)
-        for line in self._cdp_lines:
-            if self.exited or not self.protocol or not self.protocol.cmdstack or self.protocol.cmdstack[-1] is not self:
-                break
-            cls.lineReceived(self, line)
+        held, self._cdp_lines = self._cdp_lines, []
+        for line in held:
+            proto = self.protocol
+            if not proto or not proto.cmdstack:
+                break                                            # the session is gone
+            proto.cmdstack[-1].lineReceived(line)                # this command if still reading, else the next reader
         if self._cdp_eof and not self.exited and self.protocol and self.protocol.cmdstack \
                 and self.protocol.cmdstack[-1] is self:
             cls.eofReceived(self)
 
     def lineReceived(self, line: str) -> None:
         if not getattr(self, "_cdp_started", True):
-            self._cdp_lines.append(line)
+            if cls.lineReceived is HoneyPotCommand.lineReceived:
+                HoneyPotCommand.lineReceived(self, line)         # not a reader: queue on the shell now, as stock
+            else:
+                self._cdp_lines.append(line)
             return
         cls.lineReceived(self, line)
 

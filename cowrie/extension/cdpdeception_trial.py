@@ -326,6 +326,52 @@ class DelayModuleTests(DeceptionTrialBase):
         self.assertIn("^C", s.out())
         self.assertNotIn("uid=0", s.out())
 
+    def test_lines_typed_ahead_of_a_command_that_exits_at_once_are_kept_as_stock(self):
+        # OT-09 run 1 (D-242): lines typed during the delay of a command that finishes inside start() (echo) were
+        # dropped. Stock Cowrie queues a line typed while a command runs on the shell: logged at once, run after
+        # the command, in order, with no prompt in between.
+        s = self.session("profc0000005", "PROFILE_C")
+        s.run("echo cdp-first")
+        s.proto.lineReceived(b"echo cdp-second")             # typed ahead, as a paste or a fast typist would
+        s.proto.lineReceived(b"echo cdp-third")
+        inputs = [e["input"] for e in s.sink.events if e.get("eventid") == "cowrie.command.input"]
+        self.assertEqual(inputs[-3:], ["echo cdp-first", "echo cdp-second", "echo cdp-third"])   # logged on arrival
+        self.assertNotIn("cdp-first", s.out())
+        for _ in range(3):                                   # each queued command waits its own delay
+            self.clock.advance(dc.DELAY_CAP_MS / 1000.0)
+        out = s.out()
+        self.assertTrue(0 <= out.index("cdp-first") < out.index("cdp-second") < out.index("cdp-third"), out)
+        prompt = out[out.rindex("\n") + 1:]
+        self.assertTrue(prompt.strip(), out)                 # the session ends at a prompt
+        self.assertNotIn(prompt, out[out.index("cdp-first"):out.index("cdp-third")])
+        self.assertEqual(len(s.cdp(dc.EV_DELAY_APPLIED)), 3)
+        self.assert_identity(s)
+
+    def test_lines_left_unread_by_a_reader_go_to_the_next_reader(self):
+        s = self.session("profc0000006", "PROFILE_C")
+        s.run("cat /etc/hosts")                              # cat reads typed input, but with a file it exits at once
+        s.proto.lineReceived(b"echo cdp-after-cat")
+        for _ in range(2):
+            self.clock.advance(dc.DELAY_CAP_MS / 1000.0)
+        out = s.out()
+        self.assertIn("localhost", out)
+        self.assertIn("cdp-after-cat", out)
+        self.assertLess(out.index("localhost"), out.index("cdp-after-cat"))
+        inputs = [e["input"] for e in s.sink.events if e.get("eventid") == "cowrie.command.input"]
+        self.assertEqual(inputs[-1], "echo cdp-after-cat")   # run by the shell, not swallowed
+
+    def test_a_reader_still_running_gets_the_lines_typed_during_its_delay(self):
+        s = self.session("profc0000007", "PROFILE_C")
+        s.run("cat")                                         # cat without a file reads typed lines
+        s.proto.lineReceived(b"cdp-stdin-line")
+        self.clock.advance(dc.DELAY_CAP_MS / 1000.0)
+        out = s.out()
+        self.assertIn("cdp-stdin-line", out)                 # cat wrote it back
+        self.assertNotIn("command not found", out)           # the shell did not run it
+        inputs = [e for e in s.sink.events if e.get("eventid") == "cowrie.session.input"]
+        self.assertEqual([e["input"] for e in inputs], ["cdp-stdin-line"])
+        s.proto.handle_CTRL_C()
+
     def test_the_budget_runs_out_and_stops_delaying(self):
         s = self.session("profc0000003", "PROFILE_C")
         self.registry.state_of(s.sid).delay_spent_ms = dc.DELAY_BUDGET_MS - 100

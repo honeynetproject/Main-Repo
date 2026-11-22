@@ -111,8 +111,13 @@
         "pass": true
       },
       {
-        "check": "one delay per command after the apply (each probe line runs two commands)",
+        "check": "one delay per command after the apply: each probe, the marker line typed after it, and the 3 timed echoes (9)",
         "id": "PROFILE_C.count",
+        "pass": true
+      },
+      {
+        "check": "every line typed during a delay is kept and run as a command, as stock Cowrie queues it (OT-09 run 1, D-242)",
+        "id": "PROFILE_C.typeahead",
         "pass": true
       },
       {
@@ -345,7 +350,7 @@
     "templates_g": "b45deb3d32c3d5c76468843d1160d5b5fc923264293b4c120ccd661df0b24f25"
   },
   "cowrie_version": "3.1.5",
-  "generated_at": "2026-11-21T22:48:35Z",
+  "generated_at": "2026-11-21T23:50:54Z",
   "schema": "cdp-phase13v2-rehearsal-v1",
   "summary": {
     "binder_errors": 0,
@@ -366,8 +371,8 @@
       },
       "PROFILE_C": {
         "pass": true,
-        "passed": 8,
-        "total": 8
+        "passed": 9,
+        "total": 9
       },
       "PROFILE_D": {
         "pass": true,

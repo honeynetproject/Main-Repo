@@ -30,8 +30,8 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-05 | Install the firewall executor | NOW |
 | OT-06 | Inventory the running containers and Docker networks | NOW |
 | OT-07 | Back up the platform database | NOW (again before OT-11) |
-| OT-08 | Rebuild the Cowrie image with extension v3 and restart Cowrie | LATER (after Phase 13 v2 code) |
-| OT-09 | Lab verification of every deception action (VM and Kali) | LATER (after OT-08) |
+| OT-08 | Rebuild the Cowrie image with extension v3 and restart Cowrie | DUE again (the D-242 fix); done for `8d704c66` on 2026-11-22 |
+| OT-09 | Lab verification of every deception action (VM and Kali) | Run 2 DUE after OT-08; run 1 (2026-11-22) found the D-242 defect |
 | OT-10 | Phase 14 live verification (L14-1 to L14-8) | LATER (after OT-08; OT-03 to OT-05 done) |
 | OT-11 | Start the application stack and step through shadow → act-frozen → act-learn (L15) | LATER (after Phase 15 v2) |
 | OT-12 | Decide where persona campaigns run, then run or authorize them | Decision NOW; runs LATER (Phase 13C) |
@@ -193,16 +193,22 @@ Claude finishes every independent step first and continues with whatever depends
 6. **Verify:** compare the two hashes.
 7. **Send back:** the `ls -l` and `sha256sum` output.
 
-## OT-08 — Rebuild the Cowrie image with extension v3 and restart Cowrie (LATER)
+## OT-08 — Rebuild the Cowrie image with extension v3 and restart Cowrie (DUE again)
 
-1. **Why:** the deception actions live in the Cowrie extension; the running Cowrie has extension v2 (the 2026-11-21 build of `3d2ec71`, which predates Phase 13 v2). The build also runs the extension's three trial suites against the real Cowrie classes (50 tests, including "no profile ever opens a connection"). **Behaviour change you should expect:** with v3, every session answers `wget`, `curl`, `nc`, `tftp` and `ftpget` as if the honeypot had no network (D-218), also when no profile was applied.
+1. **Why:** the deception actions live in the Cowrie extension.
+   - **What is running now:** the extension v3 build of `8d704c66` (OT-08, 2026-11-22). Under Profile C it drops lines typed while a command waits for its delay, which OT-09 run 1 found (D-242).
+   - **What this build adds:** the fix.
+   - **Trial suites:** the build runs the extension's three trial suites against the real Cowrie classes: 53 tests, including "no profile ever opens a connection" and the D-242 type-ahead tests.
+   - **Build history:** `successes=29` was extension v2 (`3d2ec71`), `successes=50` the `8d704c66` build, and `successes=53` is this one.
+   - **Behaviour change** (already true since the `8d704c66` build): every session answers `wget`, `curl`, `nc`, `tftp` and `ftpget` as if the honeypot had no network (D-218), also when no profile was applied.
 2. **What:** build from a clean, committed tree, restart Cowrie, and check the extension's health.
 3. **Where:** Ubuntu VM, repository root. It needs `sudo`. Claude will say when the Phase 13 v2 code is committed. Prerequisite: `CDP_CONTROL_TOKEN` in `.env` (OT-03).
 4. **Commands:**
-   - First make sure the checkout you build from **is** the Phase 13 v2 commit (a build of an older commit silently produces extension v2):
+   - First bring the checkout to the commit Claude names in chat, and make sure that is what you build. A build of an older commit silently produces an older extension:
      ```bash
+     git merge --ff-only phase13-v2-deception-layer
      git status --short --untracked-files=no     # must print nothing (untracked files, e.g. the audit/ records, may stay)
-     git log -1 --oneline                        # must show the Phase 13 v2 commit Claude named in chat
+     git log -1 --oneline                        # must show the commit Claude named in chat
      grep -c cdpdeception cowrie/Dockerfile      # must print 6; 0 means this checkout still has extension v2: stop
      ```
    - Then build, start and check:
@@ -213,9 +219,9 @@ Claude finishes every independent step first and continues with whatever depends
    sudo docker compose exec cowrie /cowrie/cowrie-env/bin/python3 -c "import urllib.request,os,json; h=json.load(urllib.request.urlopen(urllib.request.Request('http://172.28.0.10:2224/internal/v1/health', headers={'Authorization':'Bearer '+os.environ['COWRIE_OUTPUT_CDPCONTROL_TOKEN']}))); print({k:h.get(k) for k in ('extension_version','extension_commit','hook_ok','deny_set_ok','applicable_profiles','supported_profiles','egress_fallback')}); print('pins ok:', all(p['ok'] for p in h['pins'].values()), '| content ok:', all(c['ok'] for c in h['content'].values()))"
    ```
 5. **Expected:**
-   - the build log ends with `build log kept in reports/build/build-….log`, and the trial section ends with `PASSED (successes=50)` (`successes=29` means extension v2 was built: stop and send it);
+   - the build log ends with `build log kept in reports/build/build-….log`, and the trial section ends with `PASSED (successes=53)`. If it shows `successes=50` or `successes=29`, an older commit was built: stop and send it;
    - `docker compose ps` shows `cowrie` as `running (healthy)`;
-   - the first health line shows `extension_version: cdp-cowrie-ext-v3`, a 12-character `extension_commit`, `hook_ok: True`, `deny_set_ok: True`, all eight profiles in `applicable_profiles`, **`supported_profiles: []`** and `egress_fallback: None`. An empty `supported_profiles` is correct: nothing is lab-verified yet, so the controller binds no profile until OT-09 passes and a dated decision lists the verified modules (D-233);
+   - the first health line shows `extension_version: cdp-cowrie-ext-v3`, an `extension_commit` equal to the first 12 characters of the commit Claude named, `hook_ok: True`, `deny_set_ok: True`, all eight profiles in `applicable_profiles`, **`supported_profiles: []`** and `egress_fallback: None`. An empty `supported_profiles` is correct: nothing is lab-verified yet, so the controller binds no profile until OT-09 passes and a dated decision lists the verified modules (D-233);
    - the second line shows `pins ok: True | content ok: True`.
    - On this VM `sudo` prints `preserving the entire environment is not supported, '-E' is ignored`. That is harmless: `build.sh` takes the commit from git itself, and compose reads `.env`.
 6. **Verify:**
@@ -225,9 +231,11 @@ Claude finishes every independent step first and continues with whatever depends
    It must show no FAILED line.
 7. **Send back:** the `git log -1 --oneline` line, that grep output, the `ps` line and the **two lines printed by the last command of step 4** (a dict and a `pins ok:` line). The container log (`docker compose logs`) is not the health line.
 
-## OT-09 — Lab verification of every deception action (LATER, after OT-08)
+## OT-09 — Lab verification of every deception action (run 2 DUE after OT-08)
 
 1. **Why:** the agent may use an action only after its effect has been verified on the real honeypot (D-217, D-233, T09-v2). This run produces that evidence. Afterwards Claude records the verified modules in a dated decision, which needs one more rebuild (OT-08 again) before the controller binds them.
+   - **Run 1** (2026-11-22, the `8d704c66` build) passed 79 of 80 checks. The one FAIL was real: under Profile C, lines typed while a command waits were dropped. D-242 fixed this, and D-243 made the tool and its checks catch it. Run 1's evidence stays in the repository (`docs/phases/evidence/phase13v2_lab_run1.json`).
+   - **Run 2** repeats every step on the rebuilt Cowrie, so all the evidence comes from one build.
 2. **What:**
    - From the VM, apply every profile to a live SSH session and check the before/after transcripts and Cowrie's JSONL.
    - Check that two concurrent sessions stay isolated.
@@ -239,11 +247,16 @@ Claude finishes every independent step first and continues with whatever depends
    - **Machines:** the Ubuntu VM (repository root) and the Kali VM (10.77.10.20).
    - **Script:** `scripts/phase13v2/deception_lab_test.py`. It is standard library only, and the same file runs on Kali.
    - **Prerequisites:** OT-08 done (extension v3 running); `CDP_CONTROL_TOKEN` and `CDP_CONTROL_URL` in `.env` (OT-03); the Cowrie egress drop installed (OT-04).
-   - **Credentials:** the VM steps read the test credential from `data/cowrie/etc/userdb.txt` and never print it or the token. On Kali you type a test credential from that file yourself.
+   - **Credentials:** the VM steps read the test credential from `data/cowrie/etc/userdb.txt` and never print it or the token. On Kali you type a test credential from that file yourself. Each line there has the form `user:x:password`. At the user prompt type only the user name (the text before the first `:`), and at the password prompt only the password (the text after the second `:`). A user `*` means any name, a password `*` means any password, and a password starting with `!` is a deny rule, so don't use that line.
    - **SSH server:** the VM runs none (nothing listens on port 22), so copying the script to Kali needs Kali's SSH server for the length of the task. Any other way you copied `cowrie_lab_test.py` to Kali in Phase 13 works too.
    - **Duration:** about 10 minutes.
 4. **Commands.** On the VM, from `~/projects/Main-Repo`:
-   - Bring the checkout to the commit Claude names, and check that the egress drop is in place:
+   - Keep run 1's outputs aside, so run 2 starts from a fresh evidence file (they are git-ignored or untracked; nothing is deleted):
+     ```bash
+     mv reports/phase13v2 reports/phase13v2-run1
+     mv docs/phases/evidence/phase13v2_lab.json reports/phase13v2-run1/
+     ```
+   - Check that the checkout is the commit Claude names (OT-08 already merged it), and that the egress drop is in place:
      ```bash
      git merge --ff-only phase13-v2-deception-layer
      git status --short --untracked-files=no
@@ -290,18 +303,19 @@ Claude finishes every independent step first and continues with whatever depends
      - `git status` prints nothing;
      - `git log` shows the commit Claude named.
    - **`cdp-cowrie-egress.sh status`:** one line `-A DOCKER-USER -s 172.28.0.10/32 ! -d 172.28.0.0/24 … --comment cdp-cowrie-egress -j DROP`. If it prints `cdp-cowrie-egress: NOT in place`, stop and do OT-04 first. The egress check cannot pass without that rule, and the tool never counts any other rule in its place.
-   - **Smoke run:** `SAFE_BASELINE: PASS 7 / 7`, then `PASS 7 / 7 -> docs/phases/evidence/phase13v2_lab.json`. A traceback or `FAIL` here means stop and send it. The full run replaces the smoke entry.
+   - **`mv`:** both commands print nothing. If the second says the file does not exist, that is fine: run 1's evidence is already in the repository.
+   - **Smoke run:** `SAFE_BASELINE: PASS 7 / 7`, then `PASS 7 / 7 -> docs/phases/evidence/phase13v2_lab.json`. A traceback or `FAIL` here means stop and send it. The full run replaces the smoke entry. A `<profile>.driver` FAIL means that profile's scripted session stalled; the other profiles still run.
    - **`vm-actions`:** one line per profile, then the summary:
      ```
      SAFE_BASELINE: PASS 7 / 7
      PROFILE_A: PASS 6 / 6
      PROFILE_B: PASS 10 / 10
-     PROFILE_C: PASS 8 / 8
+     PROFILE_C: PASS 9 / 9
      PROFILE_D: PASS 7 / 7
      PROFILE_E: PASS 9 / 9
      PROFILE_F: PASS 8 / 8
      PROFILE_G: PASS 9 / 9
-     PASS 64 / 64 -> docs/phases/evidence/phase13v2_lab.json
+     PASS 65 / 65 -> docs/phases/evidence/phase13v2_lab.json
      ```
    - **`isolation`:** `isolation: PASS 4 / 4`, then `PASS 4 / 4 -> …`.
    - **`kali`:** nine `[PASS]` lines, then `PASS 9 / 9 -> …/phase13v2_kali.json`:

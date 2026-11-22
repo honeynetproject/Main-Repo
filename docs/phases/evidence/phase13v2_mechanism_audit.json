@@ -250,7 +250,7 @@
   "simulated_dns_network": "203.0.113.0/24",
   "url_max": 512
  },
- "generated_at": "2026-11-21T11:02:12Z",
+ "generated_at": "2026-11-21T23:50:55Z",
  "label": "[IMPL] read against the cowrie==3.1.5 source; runtime re-check happens in the plugin and the trial suites",
  "live": {
   "command_names": 228,
@@ -353,7 +353,8 @@
    "EventLog.dispatch",
    "HoneyPotCommand.start",
    "HoneyPotCommand.exit",
-   "HoneyPotCommand.callLater"
+   "HoneyPotCommand.callLater",
+   "HoneyPotCommand.lineReceived"
   ],
   "M-EXEC-SIMULATE": [
    "HoneyPotBaseProtocol.getCommand",
@@ -487,6 +488,13 @@
    "function": "exit",
    "matches_code": true,
    "sha256": "a2efbaa29a6d631b7d7f543775897532449e33ed3de7d34cd64546236a99aadb"
+  },
+  "HoneyPotCommand.lineReceived": {
+   "class": "HoneyPotCommand",
+   "file": "shell/command.py",
+   "function": "lineReceived",
+   "matches_code": true,
+   "sha256": "3fc199a9d179d76e8c3260ae73e85ec4ff9982b80a1213eac3e937d81c54d835"
   },
   "HoneyPotCommand.start": {
    "class": "HoneyPotCommand",

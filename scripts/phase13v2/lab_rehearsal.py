@@ -1,7 +1,10 @@
 """Phase 13 v2: rehearse the T09-v2 lab probes in-process against a local Cowrie 3.1.5 (D-233). [IMPL], not [LAB].
 
 Runs every probe of ``deception_lab_test.py`` through Cowrie's own interactive shell with the v3 hooks installed, then
-scores the transcripts and events with the lab tool's own evaluators. It shows that the lab tool's expectations
+scores the transcripts and events with the lab tool's own evaluators. Each probe is driven as ``SshSession.run``
+drives it live: the command, then a marker line typed at once (under Profile C, while the command waits for its
+delay), plus Profile C's timed echoes. The first version sent one line at a time and so never typed ahead, which is
+why it passed while the lab found typed-ahead lines lost under Profile C (OT-09 run 1, D-242). It shows that the lab tool's expectations
 match what extension v3 produces on the real Cowrie classes before the owner runs the lab. No SSH, no network, no
 Docker: the shell runs in-process, every network call is trapped (and must not happen), and Profile C's delays run
 on a deterministic clock (its wall-clock timings are therefore synthetic and are not evidence).
@@ -17,7 +20,9 @@ import json
 import os
 import socket
 import sys
+import re
 import tempfile
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,6 +46,7 @@ from twisted.internet import task  # noqa: E402
 import cdpdeception_cowrie as binding  # noqa: E402
 
 TRAPPED = []
+LOST = "<typed-ahead marker line never ran>"
 
 
 def trap_network() -> None:
@@ -75,14 +81,34 @@ class Session:
         self.log.dispatch("cowrie.session.connect", "New connection")
         self.proto.makeConnection(self.tr)
 
-    def run(self, line, clock=None) -> str:
-        mark = len(self.tr.value())
-        self.proto.lineReceived(line.encode())
+    def drain(self, clock) -> None:
         for _ in range(600):                         # until every delayed call (delays, stock apt's pauses) has run
             if clock is None or not clock.getDelayedCalls():
                 break
             clock.advance(1)
+
+    def single(self, line, clock=None) -> str:
+        """One line on its own (Profile C's timed echoes): its whole output, prompt included."""
+        mark = len(self.tr.value())
+        self.proto.lineReceived(line.encode())
+        self.drain(clock)
         return self.tr.value()[mark:].decode("utf-8", "replace")
+
+    def run(self, line, clock=None) -> str:
+        """One probe as the live tool runs it: the command, then ``echo <marker>`` typed at once. Returns the output
+        before the marker's output (the fake transport echoes no keystrokes, so there is no echo to drop), or
+        LOST when the marker line never ran."""
+        marker = f"__CDP_{uuid.uuid4().hex[:10]}__"
+        mark = len(self.tr.value())
+        self.proto.lineReceived(line.encode())
+        self.proto.lineReceived(f"echo {marker}".encode())
+        self.drain(clock)
+        text = re.sub(r"\x1b\[[0-9;?]*[hl]", "", self.tr.value()[mark:].decode("utf-8", "replace"))
+        lines = text.replace("\r\n", "\n").replace("\r", "").split("\n")
+        end = next((i for i, ln in enumerate(lines) if ln.rstrip().endswith(marker)), None)
+        if end is None:
+            return LOST
+        return "\n".join(lines[:end]).strip("\n")
 
     def lines(self, *lines) -> str:
         mark = len(self.tr.value())
@@ -114,11 +140,17 @@ def main(argv=None) -> int:
     for i, profile in enumerate(lab.PROFILES):
         s = Session(f"rehearse{i:04d}", registry)
         before = {cmd: s.run(cmd, clock) for cmd in lab.PROBES[profile]}
+        if profile == "PROFILE_C":
+            for k in range(lab.TIMED_PROBES):
+                s.single(f"echo cdp-t{k}", clock)
         did = "12345678-1234-4123-8123-%012d" % i
         res = registry.apply(s.sid, profile, did)
         binder.on_applied(s.sid, res, {"action_id": lab.ACTION_FOR[profile], "decision_id": did})
         applied = {"status": 200 if res.ok else 422, "decision_id": did, "active_profile": registry.profile_of(s.sid)}
         after = {cmd: s.run(cmd, clock) for cmd in lab.PROBES[profile]}
+        if profile == "PROFILE_C":
+            for k in range(lab.TIMED_PROBES):
+                s.single(f"echo cdp-u{k}", clock)
         timings = {"before": [0.01, 0.01, 0.01], "after": [0.9, 1.2, 0.7]} if profile == "PROFILE_C" else {}
         if profile == "PROFILE_E":
             after["__ssh_lure__"] = s.lines("ssh admin@db-prod-01", "x", "x", "x")

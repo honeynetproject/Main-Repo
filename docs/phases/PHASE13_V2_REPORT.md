@@ -1,8 +1,8 @@
 # Phase 13 v2 Report — Deception capability layer (extension v3, controller v2)
 
-**Date:** 2026-11-21 · **Branch:** `phase13-v2-deception-layer` (worktree `.claude/worktrees/phase13-v2-deception-layer`, from `3d2ec71`) · **Specification:** `docs/phases/PHASE13_V2_SPECIFICATION.md` · **Decisions:** D-233 to D-241 · **Authorization:** D-212 (Phases 5–15, no per-change approval) · **Commit:** `8d704c66` (2026-11-22). The section 9 fix is not committed yet.
+**Date:** 2026-11-21 · **Branch:** `phase13-v2-deception-layer` (worktree `.claude/worktrees/phase13-v2-deception-layer`, from `3d2ec71`) · **Specification:** `docs/phases/PHASE13_V2_SPECIFICATION.md` · **Decisions:** D-233 to D-243 · **Authorization:** D-212 (Phases 5–15, no per-change approval) · **Commits:** `8d704c66` and `8711b5e` (2026-11-22). The section 11 fix (D-242, D-243) is not committed yet.
 
-Labels (D-226): **[IMPL]** implemented and tested (repository suites, or trial suites against the real Cowrie 3.1.5 classes); **[LAB]** verified against the deployed Cowrie in the lab. **The only [LAB] result so far is the health of the deployed extension (OT-08, section 9). No deception effect has been verified in the lab yet.**
+Labels (D-226): **[IMPL]** implemented and tested (repository suites, or trial suites against the real Cowrie 3.1.5 classes); **[LAB]** verified against the deployed Cowrie in the lab. **[LAB] results so far come from the `8d704c66` build only: the deployed extension's health (OT-08, section 9) and OT-09 run 1, which passed 79 of 80 checks and found a real Profile C defect (section 11). That build is superseded by the D-242 fix, so no profile is lab-verified yet.**
 
 ## 1. Summary
 
@@ -11,14 +11,18 @@ Labels (D-226): **[IMPL]** implemented and tested (repository suites, or trial s
 - [IMPL] Controller v2 enforces the permitted-action policy, the switch limit and the delay budget. It binds only profiles whose modules are lab-verified.
 - [IMPL] The lab tool and its rehearsal against the real Cowrie classes are ready for OT-09.
 
-**Verdict: BLOCKED.** OT-08 (rebuild Cowrie with v3) is complete [LAB, section 9]. OT-09 (lab verification of every action) has not run yet. AC13v2-5 needs it, and the instructions set BLOCKED until the lab checks pass.
+**Verdict: BLOCKED.**
+- OT-08 completed for `8d704c66` [LAB, section 9].
+- OT-09 run 1 [LAB, section 11]: everything passed except Profile C. Under Profile C, lines typed while a command waited for its delay were dropped.
+- The defect is fixed and tested [IMPL, D-242], and the lab tool now catches it (D-243).
+- Still needed: a rebuild (OT-08) and OT-09 run 2. AC13v2-5 needs them, and the instructions set BLOCKED until the lab checks pass.
 
 ## 2. Stage 0 — mechanism audit and parameter freeze [IMPL]
 
 Evidence: `docs/phases/evidence/phase13v2_mechanism_audit.json` (tool `scripts/phase13v2/mechanism_audit.py`).
 
 - **Cowrie source.** The local copy from 2026-11-19 still existed; I copied it to `~/.cache/cdp-cowrie-315` (no new download, OT-02 not needed). Wheel SHA-256 `e4c1c3ad…`. All 470 RECORD hashes match the installed files, and no file is outside the RECORD.
-- **Pins (18, all matching).**
+- **Pins (18 at stage 0, all matching; a 19th, `HoneyPotCommand.lineReceived`, was added by D-242, section 11).**
   - `getCommand`: `65b935ba…`, equal to the v2 pin.
   - `HoneyPotFilesystem`: `mkfile`, `mkdir`, `getfile`, `file_contents` (the `generated_files` path), `_ensure_private_fs`.
   - `EventLog.dispatch`.
@@ -76,7 +80,7 @@ Evidence: `docs/phases/evidence/phase13v2_mechanism_audit.json` (tool `scripts/p
 ### 3.3 Tooling (`scripts/phase13v2/`) [IMPL]
 
 - `deception_lab_test.py`: a single standard-library file with subcommands `vm-actions`, `isolation`, `egress <before> <after>`, `kali --out <file>` and `import-kali <file>`, exactly as in OT-09. Raw output goes to `reports/phase13v2/` (git-ignored); pass/fail goes to `docs/phases/evidence/phase13v2_lab.json`. Every probe targets documentation addresses.
-- `lab_rehearsal.py`: runs every lab probe in-process through the real Cowrie 3.1.5 shell and scores it with the lab tool's own evaluators. **64 of 64 checks pass, with 0 network calls** (`docs/phases/evidence/phase13v2_rehearsal.json`). This shows that the lab tool's expectations match what v3 does on the real classes. It is not lab evidence.
+- `lab_rehearsal.py`: runs every lab probe in-process through the real Cowrie 3.1.5 shell and scores it with the lab tool's own evaluators. **64 of 64 checks passed, with 0 network calls** (`docs/phases/evidence/phase13v2_rehearsal.json`). Since D-243 it types ahead like the live tool and has 65 checks; section 11 explains why the first version missed the Profile C defect. This shows that the lab tool's expectations match what v3 does on the real classes. It is not lab evidence.
 - `content_manifest.py`: generates the binary and key-shaped content deterministically, and builds and checks the manifest.
 - `mechanism_audit.py`: the stage-0 evidence.
 
@@ -84,14 +88,14 @@ Evidence: `docs/phases/evidence/phase13v2_mechanism_audit.json` (tool `scripts/p
 
 | Suite | Environment | Result |
 |---|---|---|
-| Trial: `cdpcontrol_hook_trial`, `cdpcontrol_trial`, `cdpdeception_trial` | local cowrie==3.1.5 copy (Twisted 26.10.0, Python 3.14), modules copied to `cowrie/output`, run from a scratch cwd | **PASSED (successes=50)** |
+| Trial: `cdpcontrol_hook_trial`, `cdpcontrol_trial`, `cdpdeception_trial` | local cowrie==3.1.5 copy (Twisted 26.10.0, Python 3.14), modules copied to `cowrie/output`, run from a scratch cwd | **PASSED (successes=53)** (2026-11-22, with the D-242 fix; the negative control with the `8d704c6` delay wrapper fails both new type-ahead tests) |
 | Trial, inside the image build (OT-08, owner-run, `reports/build/build-20261121T230648Z.log`) | image Python 3.13 and Twisted, Cowrie 3.1.5 at the pinned digest, `CDP_REQUIRE_COWRIE=1`, commit `8d704c666d26` | **PASSED (successes=50)** [LAB] |
-| Lab rehearsal | same Cowrie copy, in-process | **PASS, 64/64 checks, 0 network calls trapped** |
-| D-150 suite, `.venv` | `PYTHONPATH=scripts/phase13a`, `-p data_boundary_plugin -p no:cacheprovider`, the 14 exclusions | **1955 passed, 57 skipped, 2 deselected, 0 failed; blocked opens = 0** (rerun 2026-11-22 after the section 9 fix) (skips: torch/numpy/jsonschema absent by design, 2 tests need the owner-only Phase 13 lab report, streamlit only in the dashboard image) |
-| D-150 suite, `.venv-ml` | same form, `TMPDIR` and `--basetemp` under `~/.cache/cdp-p13v2-full-ml` (removed afterwards) | **2073 passed, 3 skipped, 2 deselected, 0 failed; blocked opens = 0** (rerun 2026-11-22 after the section 9 fix) (skips: 2 need the owner-only Phase 13 lab report, streamlit only in the dashboard image) |
+| Lab rehearsal (types ahead like the live tool since D-243) | same Cowrie copy, in-process | **PASS, 65/65 checks, 0 network calls trapped** (the negative control with the `8d704c6` delay wrapper fails PROFILE_C 6/9, on the same three checks a lab run would fail) |
+| D-150 suite, `.venv` | `PYTHONPATH=scripts/phase13a`, `-p data_boundary_plugin -p no:cacheprovider`, the 14 exclusions | **1956 passed, 57 skipped, 2 deselected, 0 failed; blocked opens = 0** (rerun 2026-11-22 on the final tree with the section 11 fix) (skips: torch/numpy/jsonschema absent by design, 2 tests need the owner-only Phase 13 lab report, streamlit only in the dashboard image) |
+| D-150 suite, `.venv-ml` | same form, `TMPDIR` and `--basetemp` under `~/.cache/cdp-p13v2-full-ml` (removed afterwards) | **2074 passed, 3 skipped, 2 deselected, 0 failed; blocked opens = 0** (rerun 2026-11-22 on the final tree with the section 11 fix) (skips: 2 need the owner-only Phase 13 lab report, streamlit only in the dashboard image) |
 | `compileall` (ai_core controller safety_guard scripts tests cowrie/extension) | `.venv` | OK |
 | Content check (`content_manifest.py check`) | python3 | OK, 5 sets |
-| Pin check (`mechanism_audit.py --check`) | Cowrie copy | 18/18 |
+| Pin check (`mechanism_audit.py --check`) | Cowrie copy | 19/19 (evidence regenerated with the D-242 pin) |
 | D-227 re-scoped control | `git diff` of `ai_core/classifier/`, `ai_core/sessions/fullsession.py`, `scripts/phase8/`, `scripts/phase10/`, `scripts/prefix_gt/`, `tests/fixtures/model/`, `tests/conftest.py` against `35ed780` and `3d2ec71`, plus the model SHA-256 | empty diffs; `RESCUED_checkpoint.pth` = `d2087f59…` (pin) |
 
 - **Trial environment.** The image build re-runs the trial suites under the image's own Python 3.13 and Twisted (OT-08) with `CDP_REQUIRE_COWRIE=1`, so a missing Cowrie or harness fails the build instead of skipping.
@@ -119,11 +123,11 @@ Evidence: `docs/phases/evidence/phase13v2_mechanism_audit.json` (tool `scripts/p
 
 | AC | Status | Evidence |
 |---|---|---|
-| AC13v2-1 stage-0 evidence; every internal pinned; OI-R3 frozen | **Met** [IMPL] | mechanism audit JSON; `PINS` 18/18; D-234 to D-238, D-240 |
-| AC13v2-2 all eight profiles; repository and trial tests pass; no socket from any profile | **Met** [IMPL] | trial 50/50 (`NoSocketTests` plus a positive control that shows the trap catches stock egress); repository suites (section 4) |
-| AC13v2-3 telemetry with authoritative identity, in trial tests **and in the lab JSONL** | **Partly met:** trial [IMPL]; lab JSONL pending | `assert_identity` in every module test; the lab tool checks the JSONL |
+| AC13v2-1 stage-0 evidence; every internal pinned; OI-R3 frozen | **Met** [IMPL] | mechanism audit JSON; `PINS` 19/19 (18 at stage 0, plus D-242); D-234 to D-238, D-240 |
+| AC13v2-2 all eight profiles; repository and trial tests pass; no socket from any profile | **Met** [IMPL] | trial 53/53 (`NoSocketTests` plus a positive control that shows the trap catches stock egress); repository suites (section 4) |
+| AC13v2-3 telemetry with authoritative identity, in trial tests **and in the lab JSONL** | **Met on the `8d704c66` build** [IMPL; LAB run 1: every profile's `identity` check and `ISO.events` passed]; to be repeated in run 2 on the fixed build | `assert_identity` in every module test; the lab tool checks the JSONL |
 | AC13v2-4 controller enforces the policy, switch limit and delay budget; contained/closed refused; applied only after read-back | **Met** [IMPL] | `test_phase13v2_controller.py`, adapter tests, existing controller tests |
-| AC13v2-5 lab T09-v2 per profile, plus isolation and egress | **Not met: pending OT-09** (OT-08 is complete, section 9) | `phase13v2_lab.json` does not exist yet |
+| AC13v2-5 lab T09-v2 per profile, plus isolation and egress | **Not met.** Run 1 had one FAIL, `PROFILE_C.output`: a real defect, D-242. Run 2 is pending, after the rebuild | `docs/phases/evidence/phase13v2_lab_run1.json` (section 11) |
 | AC13v2-6 both D-150 suites 0 failures and 0 blocked opens; the D-227 control passes | **Met** [IMPL] (D-227 applied by hand: its entry point does not exist yet) | section 4 |
 | AC13v2-7 this report labels results and ends in a verdict | **Met** | this document |
 
@@ -195,8 +199,47 @@ Evidence: `docs/phases/evidence/phase13v2_mechanism_audit.json` (tool `scripts/p
 
 ## 10. Next steps (owner)
 
-1. OT-01: approve the commit of the section 9 fix, then fast-forward the main checkout to it. Cowrie does not need a rebuild.
-2. OT-09: lab verification from the VM and Kali.
-3. Claude analyses the results, writes the lab evidence, records the lab-verified modules in a dated decision, and updates this report and its verdict. That decision changes `cowrie/config/cowrie.cfg`, so one more OT-08 rebuild follows before the controller binds any profile.
+Superseded by section 12.
+
+## 11. OT-09 run 1 (2026-11-22): results, the Profile C defect and its fix
+
+**Run 1 [LAB]** took place on 2026-11-21 between 23:26 and 23:32 UTC, on the `8d704c666d26` build. It used the lab tool of `8d704c6`, because it started before `8711b5e` existed: the merge said `Already up to date.` and `git log` showed `8d704c6`. The results, kept verbatim in `docs/phases/evidence/phase13v2_lab_run1.json`:
+
+| Section | Result |
+|---|---|
+| vm-actions | 63/64. SAFE_BASELINE, A, B, D, E, F and G passed. PROFILE_C was 7/8 with one FAIL, `PROFILE_C.output`. Its bounds, count and observed-timing checks passed: delays of 0.75–1.87 s, answers in 1.16–1.92 s after the apply against 0.02–0.04 s before |
+| isolation | 4/4 |
+| kali | 10/10. The SSH port is open from Kali; the control port is refused on the VM address and unreachable (`error:101`) directly; all six egress tools answer offline; the Kali session is in the JSONL with offline `net_blocked` events and no transfer |
+| egress | 2/2, with 0 outbound packets. Both captures held the D-177 rule (5 packets / 300 bytes from before the run, most likely OT-04's own `verify` probe) and the firewall executor's inbound rule (0 packets) |
+
+- **Egress, re-checked.** Run 1's parser was the old one, which also counted the executor's rule. Changes in counters can only be zero or positive, and the total change was 0, so the D-177 rule's own change was 0 as well. Re-evaluating the same two captures with the corrected parser of `8711b5e` gives PASS, with 0 packets counted on the D-177 rule alone.
+- **The Profile C defect [LAB evidence, IMPL fix] (D-242).** In session `8d9c3607c786`, the lab tool typed a marker line straight after each probe, as a fast typist or a paste would. Cowrie echoed the marker lines at once, but after the apply **none of them was logged as `cowrie.command.input`, and none ran**: the JSONL shows 6 commands and 6 delays where 9 were expected.
+  - **Cause:** `make_delayed` held lines typed during a delay and replayed them only while the command was still running. A command that finishes inside `start()`, like `echo` and most others, dropped them.
+  - **Impact:** pasted multi-line input would lose every line after the first, an obvious tell for a human attacker.
+  - **Contract:** DECEPTION_ACTIONS §M-DELAY already said "input queues as usual", so the implementation violated the contract.
+  - **Fix:** a command that doesn't read typed input passes each line to `HoneyPotCommand.lineReceived`, which queues it on the shell as stock Cowrie does. A command that reads typed input gets the held lines, and any it leaves unread go to the next reader.
+  - **New pin:** `HoneyPotCommand.lineReceived` (19th pin, `3fc199a9…`), required by M-DELAY.
+  - **Tests:** three new trial tests. The two type-ahead tests fail on the old wrapper and pass on the fix, and the whole trial suite is 53/53.
+- **Why the old checks missed it (D-243).**
+  - **Lab driver:** it stopped at the echo of the typed marker, so a lost line looked like empty output, which is the FAIL we saw.
+  - **Rehearsal:** it sent one line at a time and never typed ahead, so it passed (64/64).
+  - **Trial test:** the existing type-ahead test used `sleep 0`, which stays on the command stack until its timer fires.
+- **What changed in the tool (D-243):**
+  - `SshSession.run` ends only at the marker's own output line, so a lost line times out instead of returning empty output.
+  - `parse_run_output` drops the marker echo wherever it lands.
+  - `PROFILE_C.count` now needs 9 delays.
+  - The new `PROFILE_C.typeahead` check needs every typed-ahead marker to run after the apply, which brings vm-actions to 65 checks.
+  - A stalled profile records a `<profile>.driver` FAIL instead of aborting the run.
+  - Isolation now records `extension_commit`.
+  - The rehearsal types ahead like the live tool. On the old wrapper it fails PROFILE_C 6/9, on exactly the three checks a lab run would fail; on the fix it passes 65/65.
+- **Kali credential entry.** At the user prompt, two lines of `userdb.txt` were pasted instead of a user name, and the second line was taken as the password. The login still succeeded, because the file accepts any user name, and neither line is a secret: one is a deny rule, the other a wildcard. The script stores no credential, and the OT-09 guide now says to type only the user name and the password.
+- **Not affected by the defect:** the other seven profiles, isolation, the Kali path and egress passed on the `8d704c66` build. Run 2 repeats them anyway, so the lab-verified decision cites a single build.
+
+## 12. Next steps (owner)
+
+1. OT-01: approve the commit of the section 11 fix.
+2. OT-08 again: fast-forward and rebuild Cowrie. Expected: `successes=53`, `extension_commit` = the new commit, `supported_profiles: []`.
+3. OT-09 run 2: set run 1's outputs aside, then run every step. Expected: vm-actions 65/65 (PROFILE_C 9/9), isolation 4/4, kali 9/9, import-kali 10/10, egress 2/2.
+4. Claude analyses run 2, records the lab-verified modules in a dated decision (`cowrie/config/cowrie.cfg`), and updates this report and its verdict. One more OT-08 rebuild then follows before the controller binds any profile.
 
 **Verdict: BLOCKED**
