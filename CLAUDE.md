@@ -59,7 +59,7 @@ RL is a functional live component. It is **not** an offline framework for compar
 | 13A | Historical | Offline RL training, NOT READY (D-209) |
 | 13B | Closed | NOT READY at gate GH (D-214) |
 | 13C | New | Attacker persona lab, calibrated simulator (reuses the extension's behaviour code), fidelity gate, simulator pre-training, live learning runs in the lab |
-| 14 | R-09, R-11, R-13 fixed in code (D-290–D-293); L14-1–L14-8 pass [LAB] (OT-10 run 3 plus the L14-7 redo, D-294); the controller's `session_contained` refusal accepted on tests (D-295); BLOCKED on OT-06 (A-02) only | Independent Safety Guard and firewall executor; prerequisite for live act-learn runs. Lab steps run through `scripts/phase14/lab_checks.py`; never use `nc -U` on the executor socket (AppArmor) |
+| 14 | READY [IMPL] [LAB] (D-296): R-09, R-11, R-13 fixed (D-290–D-292); L14-1–L14-8 pass (OT-10 run 3 plus the L14-7 redo, D-294); the controller's `session_contained` refusal accepted on tests (D-295); A-02 resolved (OT-06) | Independent Safety Guard and firewall executor; prerequisite for live act-learn runs. Lab steps run through `scripts/phase14/lab_checks.py`; never use `nc -U` on the executor socket (AppArmor) |
 | 15 v2 | READY [IMPL] [LAB] (OT-11, D-289); mechanics only, no learning claim | Live adaptive loop in the orchestrator (modes off/shadow/act-frozen/act-learn; RB-2 path removed), bounded worker queue, schema 3, agent read endpoints, request IDs, eviction, OpenAPI parity, action-request 2.0 (D-275–D-288; branch `phase15-v2-live-loop`) |
 | 16–20 | Specs only | Dashboard, reports, vertical slice, pre-registered comparative evaluation, handover. Not authorized for implementation |
 

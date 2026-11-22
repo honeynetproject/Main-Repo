@@ -342,3 +342,76 @@ Read with read-only `sqlite3` connections from the guard database, the platform 
 - *(decided)* **The controller's `session_contained` refusal:** the owner accepted the test coverage on 2026-11-22 ("Yes, accept tests", D-295). The specification's L14-3 row carries the amendment.
 
 **Verdict: BLOCKED.** Every lab check L14-1 to L14-8 passed [LAB], R-09, R-11 and R-13 are fixed [IMPL], and the L14-3 controller item is settled by D-295. Phase 14 waits only on OT-06 (A-02), an owner step.
+
+---
+
+## 12. Update 2026-11-22 (night): OT-06 closes A-02; final assessment (D-296)
+
+This section supersedes §11.3 and §11.4.
+
+**Sources, read-only:**
+- the owner's OT-06 output (`docker ps -a`, `docker network ls`, `docker network inspect`);
+- `compose.yaml`;
+- `reports/build/` (the build logs);
+- the generated reports in `reports/generated/` with their hashes in `reports`;
+- the guard, platform and controller databases.
+
+### 12.1 OT-06: containers and networks [LAB]
+
+| Network (subnet) | Members (address) | Declared in `compose.yaml` |
+|---|---|---|
+| `control_plane` (172.28.0.0/24) | `cowrie` .10, `controller` .2, `safety-guard` .3 | Yes: subnet pinned; members `cowrie`, `controller`, `safety-guard` |
+| `app_plane` (172.29.0.0/24, internal) | `ai-core` .10, `controller` .20, `safety-guard` .30 | Yes: subnet pinned; members `ai-core`, `controller`, `safety-guard` |
+| `management_plane` (172.19.0.0/16, bridge `br-ee309d8d5b3c`) | `ai-core` .3, `dashboard` .2 | Yes, but **without a subnet**: Docker assigned 172.19.0.0/16 from its default pool. Members `ai-core`, `dashboard` |
+| default `bridge` (172.17.0.0/16) | none | Docker default |
+
+- `docker ps -a` lists exactly the five compose services, all up, with no stopped or foreign container.
+- The `safety-guard` container runs the controller image, as `compose.yaml` specifies (`${CONTROLLER_IMAGE:-autonomous-deception/controller:dev}`).
+
+**A-02 is resolved:**
+- The "undeclared bridge" is the declared `management_plane` network, whose subnet Docker chose.
+- `control_plane` now holds only its three declared members. The non-Cowrie container the 2026-11-20 audit saw there is not present; it was most likely a container from the Phase 13 controller lab, but that cannot be confirmed now.
+
+**Observations outside the Phase 14 criteria (no action proposed here):**
+- `management_plane` has no pinned subnet, and neither it nor `control_plane` is `internal`. So ai-core, the dashboard, the controller and the guard have a route out through the VM's NAT; only Cowrie's egress is dropped (D-177). No Phase 14 criterion covers egress from non-deception containers. Restricting it would be a separate compose decision, and an `internal` network cannot publish the dashboard's port.
+- The dashboard container shows its image as the bare ID `45b51d08b8af`: the tag `autonomous-deception/dashboard:dev` no longer points to the image it runs. The dashboard is Phase 16 (specs only); the next `docker compose --profile application up -d` would recreate it.
+
+### 12.2 Acceptance criteria (specification §10; READY requires all)
+
+| AC | Status | Evidence |
+|---|---|---|
+| AC14-1 triggers only from configuration; brute force per a dated decision | **Met** | D-290 (owner, OT-15 (a)); `test_configuration_is_explicit_and_validated`, `test_brute_force_never_triggers_the_connection_flood` |
+| AC14-2 guard independent (test); contains while ai-core runs on the rule fallback (lab) | **Met** | Test: `test_guard_is_independent_of_classifier_rl_and_controller`. Lab: the only image build before run 3 and the redo (`reports/build/build-20261122T153323Z.log`, commit `c9ead18`) used `ai_core/Dockerfile`, the standard-library image without torch, where the router can only use its rule fallback. During that time the guard contained three sessions (records 5, 7 and 8) |
+| AC14-3 executor fixed operations and refusals | **Met** | Tests plus L14-1 |
+| AC14-4 T10 live | **Met** | L14-3 (record 5: set membership, 62 dropped packets, failed reconnect), repeated at `l14-7-before` (record 8). The controller's refusal is accepted on tests (D-295) |
+| AC14-5 T11 live | **Met** | L14-4 (record 6: block `failed`, `verified` 0). Its report also says `failed` / `verified` 0, so nothing reports success |
+| AC14-6 catch-up and unblock | **Met** | L14-5, L14-6; unblocks audited |
+| AC14-7 blocks survive a reboot | **Met** | L14-7 (`T13: PASS`, block restored, nothing missing); the executor also restored the block at three earlier boots |
+| AC14-8 report shows the final containment outcome | **Met** | **[LAB]** The reports for all four verified containments (`f02dafe874f9`, `37f1614de495`, `6a6e86d736a6`, `20584e330d68`) carry `x_cdp_containment` with block and disconnect `verified`, `verified` 1; each STIX file matches its `reports.stix_sha256`. **[IMPL]** The three run-3 and redo sessions were finalized 82 s, 171 s and 86 s after containment: the D-292 delay |
+| AC14-9 unreachable from Kali | **Met** | L14-8 (only 2222 open) |
+| AC14-10 no privileged container, Docker socket or NET_ADMIN | **Met** (configuration) | `compose.yaml` has no `privileged`, `docker.sock`, `NET_ADMIN`, `cap_add` or host network or PID mode; services drop all capabilities |
+| AC14-11 D-150 suites 0 failures, tool `ok`; extension trials pass in the image build | **Met** | §12.3; the trials passed 53/53 in the `c9ead18` build. `cowrie/` is unchanged since that build's `b875c10` base |
+| AC14-12 evidence and report READY | **Met** | `phase14_lab.json`: a pass/fail per check plus non-secret facts (lab addresses, session IDs, statuses; no token or password); this report ends READY |
+
+The spec's recorded conflicts (§12) are settled:
+- #2: the 2026-11-21 revision note — D-212 authorizes the work;
+- #5: A-02, resolved above.
+
+### 12.3 Tests actually run (2026-11-22, the final tree of this commit)
+
+**D-150 regression:** `scripts/regression_v2.py --venv-root ~/projects/Main-Repo`, run in this worktree with the same read-only per-file links as §10.5 (the prohibited paths stayed unreachable).
+
+| Suite | Passed | Skipped | Failed | Blocked opens |
+|---|---|---|---|---|
+| `.venv` | 2307 | 55 | 0 | 0 |
+| `.venv-ml` | 2425 | 1 (Streamlit, D-181) | 0 | 0 |
+
+The tool reports `ok`, and the D-227 control passes.
+
+The D-296 row in `DECISIONS.md` was added after this run. The permitted tests that parse `DECISIONS.md` and `OWNER_TASKS.md` were run again afterwards (D-150 form, both venvs, 0 blocked opens).
+
+**Not run:** nothing new on the VM with sudo, Docker or Kali; the lab evidence is OT-10 and OT-06 as cited.
+
+### 12.4 Decision
+
+**READY.**

@@ -52,7 +52,7 @@ Open defects that touch this phase: **R-09** (a report can freeze an incomplete 
 3. The VM-to-host link (`ens33`, NAT, default route) is never changed (owner rule).
 4. The Phase 10 TEST-data rule (D-150) applies to every test run: tests run only in the D-150 form.
 5. Identify every running container before the first `docker compose up` (audit observation A-02: a container that is
-   not Cowrie is attached to `control_plane` and to an undeclared `172.19.0.0/16` bridge).
+   not Cowrie is attached to `control_plane` and to an undeclared `172.19.0.0/16` bridge). **Resolved 2026-11-22 (OT-06, D-296):** every container is a declared compose service; the bridge is the declared `management_plane` network with a Docker-assigned subnet.
 
 ## 4. Scope
 

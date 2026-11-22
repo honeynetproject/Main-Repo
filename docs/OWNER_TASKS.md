@@ -28,7 +28,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-03 | Complete `.env` (missing tokens and modes) | NOW |
 | OT-04 | Install the Cowrie egress drop | Done 2026-11-22 (verify PASS) |
 | OT-05 | Install the firewall executor | Done 2026-11-22 (health ok, GID 972 in `.env`) |
-| OT-06 | Inventory the running containers and Docker networks | NOW |
+| OT-06 | Inventory the running containers and Docker networks | Done 2026-11-22: every container is a declared compose service; the 172.19.0.0/16 bridge is `management_plane` (A-02 resolved) |
 | OT-07 | Back up the platform database | DUE before OT-11 (the new ai-core migrates the schema to v3, D-278) |
 | OT-08 | Rebuild the Cowrie image with extension v3 and restart Cowrie | Done: the D-244 activation build ran with OT-11 (`b875c10`, trial 53/53), and OT-11's health check shows all eight profiles bound (2026-11-22) |
 | OT-09 | Lab verification of every deception action (VM and Kali) | Done: run 2 passed on 2026-11-22 (D-244); run 1 found the D-242 defect |
@@ -165,7 +165,7 @@ Claude finishes every independent step first and continues with whatever depends
    Expected: `active`; a set named `cdp_blocked` with no members; `1`.
 7. **Send back:** the installer output, the health line and the verification output.
 
-## OT-06 — Inventory containers and networks
+## OT-06 — Inventory containers and networks (done 2026-11-22: A-02 resolved, Phase 14 report §12)
 
 1. **Why:** the 2026-11-20 audit found a non-Cowrie container attached to `control_plane` and an undeclared `172.19.0.0/16` bridge (A-02). It must be identified before any compose change.
 2. **What:** list them. This is read-only.
