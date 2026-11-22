@@ -1,6 +1,6 @@
 # Adaptive RL agent contract: observation, decision points, reward, learner and live loop
 
-**Status:** approved starting design (owner, 2026-11-21; D-215, D-216, D-221 to D-226). **§1–§4 and §6 are implemented in `ai_core/adaptive/` by Phase 11 v2 [IMPL]** (2026-11-22; exact cut-offs and semantics in D-252, D-253 and D-255; the state gate is pending, D-254). The reward (§5) and the live loop (§7–§8) are not implemented yet [design]. It is implemented by Phase 11 v2 (observation, agent, persistence), Phase 12 v2 (reward) and Phase 15 v2 (live loop, modes, API). Values marked *provisional* are starting parameters (OI-R1, OI-R2, OI-R9); they are frozen at the gates named in the phase specs. The v1 contracts (`RL_OBSERVATION_QLEARNING.md`, `REWARD_FUNCTION.md`, `RL_TRAINING.md`) are history.
+**Status:** approved starting design (owner, 2026-11-21; D-215, D-216, D-221 to D-226). **§1–§4 and §6 are implemented in `ai_core/adaptive/` by Phase 11 v2 [IMPL]** (2026-11-22; exact cut-offs and semantics in D-252, D-253 and D-255; the state gate is pending, D-254). **§5 is implemented in `ai_core/adaptive/reward.py` by Phase 12 v2 [IMPL]** (2026-11-22; operational definitions in D-265 to D-268; the values stay provisional, calibration pending in Phase 13C). The live loop (§7–§8) is not implemented yet [design]. It is implemented by Phase 11 v2 (observation, agent, persistence), Phase 12 v2 (reward) and Phase 15 v2 (live loop, modes, API). Values marked *provisional* are starting parameters (OI-R1, OI-R2, OI-R9); they are frozen at the gates named in the phase specs. The v1 contracts (`RL_OBSERVATION_QLEARNING.md`, `REWARD_FUNCTION.md`, `RL_TRAINING.md`) are history.
 
 **Evidence labels** (D-226): **[IMPL]** implemented and unit-tested; **[SIM]** measured in the simulator under the declared persona population; **[LAB]** measured against the real Cowrie in the isolated lab. Nothing is claimed about real-world attackers.
 
@@ -55,13 +55,13 @@ The window runs from the decision's ingestion commit to the next decision point 
 |---|---|---|---|
 | `novelty` | Command types (`cdp-cmdtype-v1`) new to the session | +1.0 each | 3 per window, 15 per session |
 | `engagement` | Distinct new (event type, target) among `decoy_access`, `lure_followed`, `download_simulated`, `exec_simulated` | +2.0 each | 2 per window, 8 per session |
-| `ioc` | New indicators: URLs and hosts from network commands (any mode), hashes of uploaded files (`cowrie.session.file_upload`); lure contacts count under `engagement` only | +1.0 each | 2 per window, 8 per session |
-| `dwell` | min(Δdwell / 120 s, 1), Δdwell = increase in event-time duration within the window | +0.5 | Session total limited by Cowrie's 1200 s cap (D-135), so at most 5 |
+| `ioc` | New indicators: URLs and hosts from network commands (any mode), hashes of uploaded files (`cowrie.session.file_upload`); lure contacts count under `engagement` only. Read from the command text, so the mode that answered never matters; a wget/curl URL gives a URL and a host; the deception address space (D-237) is never an IoC (D-265) | +1.0 each | 2 per window, 8 per session |
+| `dwell` | min(Δdwell / 120 s, 1), Δdwell = increase in event-time duration within the window | +0.5 | 1,200 s of credited dwell per session (Cowrie's limit, D-135, made an explicit cap by D-266), so at most 5 |
 | `switch_cost` | The decision applied a profile change | −0.25 | — |
 | `action_failure` | The request was rejected, failed or expired | −1.0 | — |
 | `inconsistency` | `cdp.deception.inconsistency` events | −1.0 each | 2 per window |
 
-Per-window bounds by construction: −3.25 ≤ r ≤ +9.5.
+Per-window bounds by construction: −3.25 ≤ r ≤ +9.5. A profile change and a failed request exclude each other, so the tight lower bound is −3.0; per session the positive terms sum to at most 44 (D-266). Rows before the opening decision are marked seen but earn nothing: the tracker passes them as the reward state's history (D-267).
 
 **Deliberately excluded:**
 - any table of "right" profiles per phase (the cause of the 13A/13B tie);

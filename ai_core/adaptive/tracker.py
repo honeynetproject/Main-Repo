@@ -16,7 +16,8 @@ learning). Only act-learn keeps pending transitions and updates the table.
 
 The reward (Phase 12 v2, ``ai_core/adaptive/reward.py``) is injected as a module-like object with
 ``compute_window_reward``, ``WindowOutcome`` and ``SessionRewardState``; in act-learn that module is imported by
-default. Shadow and act-frozen never compute a reward.
+default. At the opening decision the reward state is created with the session's rows so far as its history (D-267).
+Shadow and act-frozen never compute a reward.
 """
 from __future__ import annotations
 
@@ -112,6 +113,8 @@ class TransitionTracker:
         if kind is None:
             sess.last_key = end_key
             return Step()
+        if kind == "opening" and self.learning:   # D-267: the reward state knows the rows before the first window
+            sess.reward_state = self.reward.SessionRewardState.new(sess.start_us, history=events)
         values, derivation, memory = derive(events, confirmed_profile=sess.profile, classification=classification,
                                             memory=sess.memory, opening=kind == "opening")
         state_id = encode(values)
