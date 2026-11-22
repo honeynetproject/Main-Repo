@@ -321,6 +321,7 @@ Read with read-only `sqlite3` connections from the guard database, the platform 
 | Item (specification, L14-3 and note 2) | Finding |
 |---|---|
 | No `adaptive_decisions` row for a contained session after its containment record | **Holds** for all four verified enforce containments (`f02dafe874f9`, `37f1614de495`, `6a6e86d736a6`, `20584e330d68`). Two have no decision at all. `37f1614de495` and `20584e330d68` each have only their `opening` decision, made 0.3 s *before* the containment (15:38:10.848 vs 15:38:11.145; 18:48:47.353 vs 18:48:47.659), in shadow mode, `submitted` 0. Neither has a transition row |
+| Other containers healthy (also listed under L14-3) | Not checked at L14-3 time by the helper. Covered by what followed: Cowrie and the guard kept working through L14-4 to L14-6 (new records, a reconnect reaching the password prompt). In the redo, all ten `reboot_check.sh` checks passed after the reboot, including the ai-core, controller and guard APIs |
 | The controller answers `rejected / session_contained` for that session | **Not observable in this lab state.** In shadow mode nothing is submitted. The controller store has no request for any contained session; its last result is from OT-11 at 13:37. Even in an act mode the agent makes no decision after containment, so the controller would never be asked. This refusal (R-06, D-187) is defence in depth and is covered only by tests [IMPL]: the three R-06 cases in `tests/unit/test_reaudit_fixes.py` |
 
 ### 11.3 Acceptance criteria now
@@ -328,7 +329,7 @@ Read with read-only `sqlite3` connections from the guard database, the platform 
 | AC | Status |
 |---|---|
 | AC14-3 executor refusals | Met: tests plus L14-1 |
-| AC14-4 T10 | Met live: L14-3 (record 5) and again at `l14-7-before` (record 8). The controller's `session_contained` refusal is [IMPL] only (§11.2) |
+| AC14-4 T10 | Met live: L14-3 (record 5) and again at `l14-7-before` (record 8). The controller's `session_contained` refusal is accepted on test evidence (D-295, §11.2) |
 | AC14-5 T11 | Met live: L14-4 |
 | AC14-6 catch-up and unblock | Met live: L14-5 and L14-6 |
 | AC14-7 blocks survive a reboot | **Met live:** L14-7 (`T13: PASS`, block restored, nothing missing). The block was also restored at three earlier boots (15:47, 15:59, 18:50) |
@@ -338,6 +339,6 @@ Read with read-only `sqlite3` connections from the guard database, the platform 
 ### 11.4 Still open, and verdict
 
 - **A-02 (OT-06):** the undeclared bridge `br-ee309d8d5b3c` (172.19.0.1/16) came back up after the 18:49 reboot, so Docker recreates it from a defined network. The owner's inventory (OT-06) still has to identify it and the unidentified container on `control_plane`.
-- **The controller's `session_contained` refusal:** the specification lists it under L14-3, but this lab cannot exercise it live (§11.2). Claude proposes accepting the test coverage for this one item, recorded by a dated decision. Until the owner answers, it stays an open question.
+- *(decided)* **The controller's `session_contained` refusal:** the owner accepted the test coverage on 2026-11-22 ("Yes, accept tests", D-295). The specification's L14-3 row carries the amendment.
 
-**Verdict: BLOCKED.** Every lab check L14-1 to L14-8 passed [LAB], and R-09, R-11 and R-13 are fixed [IMPL]. Phase 14 waits only on owner steps: OT-06 for A-02, and the owner's answer on the controller-refusal item.
+**Verdict: BLOCKED.** Every lab check L14-1 to L14-8 passed [LAB], R-09, R-11 and R-13 are fixed [IMPL], and the L14-3 controller item is settled by D-295. Phase 14 waits only on OT-06 (A-02), an owner step.

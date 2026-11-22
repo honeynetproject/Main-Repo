@@ -119,12 +119,14 @@ Every trial must pass, including the two R-04 cases that have never run.
 |---|---|---|
 | L14-1 | Executor health and negative cases over the socket: block `10.77.20.20`, block `192.168.23.1`, block `8.8.8.8`, block a malformed IP | `health` ok; every bad request refused and audited |
 | L14-2 | Detect mode: port-forward attempt from Kali | Containment recorded with `skipped` statuses; nothing blocked |
-| L14-3 | T10, enforce mode: port-forward attempt from Kali | `block_status=verified`; `disconnect_status=verified` or `not_live`; Kali IP in `cdp_blocked`; DOCKER-USER counter increases; new SSH from Kali to `10.77.10.10:2222` fails; other containers healthy; controller answers `rejected / session_contained` for that session |
+| L14-3 | T10, enforce mode: port-forward attempt from Kali | `block_status=verified`; `disconnect_status=verified` or `not_live`; Kali IP in `cdp_blocked`; DOCKER-USER counter increases; new SSH from Kali to `10.77.10.10:2222` fails; other containers healthy; controller answers `rejected / session_contained` for that session (D-295: shown by tests, not live) |
 | L14-4 | T11: executor stopped, same attempt | `block_status=failed`, `verified=0`; nothing reports success |
 | L14-5 | R-05: restart the guard over old log data | Old hits recorded as `historical`; nothing blocked |
 | L14-6 | Unblock | IP removed from the set; Kali can connect again; audited |
 | L14-7 | T13 firewall part: reboot with an active block | Block restored or explicitly marked missing; `reboot_check.sh` PASS |
 | L14-8 | T15 executor part: from Kali | No TCP service of the executor or guard is reachable |
+
+> **Amendment 2026-11-22 (D-295, owner).** The L14-3 item "controller answers `rejected / session_contained`" is accepted on test evidence: the three R-06 cases in `tests/unit/test_reaudit_fixes.py`. It cannot be exercised live, because the agent makes no decision for a contained session (note 2 above, verified read-only in OT-10), so the controller is never asked. In `shadow` mode nothing is submitted at all.
 
 ## 7. Regression and compatibility
 
