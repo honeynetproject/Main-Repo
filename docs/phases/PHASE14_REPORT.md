@@ -290,3 +290,54 @@ The paths prohibited by the D-150 data-boundary plugin (`models/models/eval`, `m
 - **A-02** (OT-06) is unchanged from §9.3.
 
 **Verdict: BLOCKED** until the L14-7 redo (an owner step) passes. Every other L14 check passed in run 3. After the redo, Claude records it here. READY then also needs the two L14-3 items (a read-only check by Claude) and A-02 (OT-06).
+
+---
+
+## 11. Update 2026-11-22 (evening): the L14-7 redo passed
+
+This section supersedes the AC14-7 and AC14-12 rows of §10.4 and the verdict in §10.6. The owner ran OT-10 steps b and c with the D-294 helper at `938ac1a`. Results are in `docs/phases/evidence/phase14_lab.json` (three new runs, copied unchanged from the main checkout) and the executor's audit log.
+
+### 11.1 Redo results [LAB]
+
+| Step | Result | Evidence (times UTC) |
+|---|---|---|
+| OT-10 step b | done | Fast-forward `c9ead18..938ac1a`; run 3's evidence `identical` to the committed copy |
+| `l14-7-before` | **PASS** 18:48:53 | Guard record 8 (18:48:47): T-PF, enforce, block and disconnect `verified`, `verified` 1, session `20584e330d68`; Kali blocked; `persisted` 1; boot ID `9673e2bd` |
+| Reboot | done | New boot `8fd98349` from 18:49:57; the executor audited `restore` → `restored ['10.77.10.20'], missing []` at 18:50:13 |
+| **L14-7** (`l14-7-after`) | **PASS** 18:53:37 | `rebooted` true; `reboot_check.sh` printed all ten checks `PASS` live, including `firewall blocks restored (R-11)`, then `blocks: persisted=1 in_set=1 missing=none guard_verified=['10.77.10.20']` and `T13: PASS`, exit 0; Kali in the set; `health` `missing` [] |
+| `finish` | **PASS** 18:54:12 | Kali unblocked (audited 18:53:51); `GUARD_MODE=detect`; nothing blocked or persisted |
+
+**The D-294 fixes held against the real sudo-rs and Docker:**
+- the steps' own `sudo -v` asked nothing after the owner's `sudo -v`;
+- the progress lines appeared, and the reboot check streamed line by line and finished;
+- the executor saw all three `reboot_check.sh` health calls, then the helper's own `list_blocked` and `health` (18:53:35 to 18:53:37).
+
+With run 3, every check is now recorded `True`: `setup`, L14-1 to L14-6, `l14-7-before`, L14-7, L14-8 and `finish`. The latest `finish` comes after L14-7.
+
+### 11.2 The two L14-3 items from §10.4 [LAB, read-only]
+
+Read with read-only `sqlite3` connections from the guard database, the platform database and the controller store. `.env` has `ORCHESTRATOR_MODE=shadow`.
+
+| Item (specification, L14-3 and note 2) | Finding |
+|---|---|
+| No `adaptive_decisions` row for a contained session after its containment record | **Holds** for all four verified enforce containments (`f02dafe874f9`, `37f1614de495`, `6a6e86d736a6`, `20584e330d68`). Two have no decision at all. `37f1614de495` and `20584e330d68` each have only their `opening` decision, made 0.3 s *before* the containment (15:38:10.848 vs 15:38:11.145; 18:48:47.353 vs 18:48:47.659), in shadow mode, `submitted` 0. Neither has a transition row |
+| The controller answers `rejected / session_contained` for that session | **Not observable in this lab state.** In shadow mode nothing is submitted. The controller store has no request for any contained session; its last result is from OT-11 at 13:37. Even in an act mode the agent makes no decision after containment, so the controller would never be asked. This refusal (R-06, D-187) is defence in depth and is covered only by tests [IMPL]: the three R-06 cases in `tests/unit/test_reaudit_fixes.py` |
+
+### 11.3 Acceptance criteria now
+
+| AC | Status |
+|---|---|
+| AC14-3 executor refusals | Met: tests plus L14-1 |
+| AC14-4 T10 | Met live: L14-3 (record 5) and again at `l14-7-before` (record 8). The controller's `session_contained` refusal is [IMPL] only (§11.2) |
+| AC14-5 T11 | Met live: L14-4 |
+| AC14-6 catch-up and unblock | Met live: L14-5 and L14-6 |
+| AC14-7 blocks survive a reboot | **Met live:** L14-7 (`T13: PASS`, block restored, nothing missing). The block was also restored at three earlier boots (15:47, 15:59, 18:50) |
+| AC14-9 unreachable from Kali | Met live: L14-8 |
+| AC14-12 evidence and report | The evidence is complete for L14-1 to L14-8. The report's verdict is below |
+
+### 11.4 Still open, and verdict
+
+- **A-02 (OT-06):** the undeclared bridge `br-ee309d8d5b3c` (172.19.0.1/16) came back up after the 18:49 reboot, so Docker recreates it from a defined network. The owner's inventory (OT-06) still has to identify it and the unidentified container on `control_plane`.
+- **The controller's `session_contained` refusal:** the specification lists it under L14-3, but this lab cannot exercise it live (§11.2). Claude proposes accepting the test coverage for this one item, recorded by a dated decision. Until the owner answers, it stays an open question.
+
+**Verdict: BLOCKED.** Every lab check L14-1 to L14-8 passed [LAB], and R-09, R-11 and R-13 are fixed [IMPL]. Phase 14 waits only on owner steps: OT-06 for A-02, and the owner's answer on the controller-refusal item.

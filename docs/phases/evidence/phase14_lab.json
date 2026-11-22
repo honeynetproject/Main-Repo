@@ -36,8 +36,14 @@
       "reasons": [],
       "step": "l14-6"
     },
+    "L14-7": {
+      "at": "2026-11-22T18:53:37.170235+00:00",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-7-after"
+    },
     "L14-7-before": {
-      "at": "2026-11-22T15:45:23.726880+00:00",
+      "at": "2026-11-22T18:48:53.959633+00:00",
       "pass": true,
       "reasons": [],
       "step": "l14-7-before"
@@ -49,7 +55,7 @@
       "step": "l14-8"
     },
     "finish": {
-      "at": "2026-11-22T17:54:29.726155+00:00",
+      "at": "2026-11-22T18:54:12.577232+00:00",
       "pass": true,
       "reasons": [],
       "step": "finish"
@@ -291,6 +297,98 @@
     {
       "at": "2026-11-22T17:54:29.726155+00:00",
       "commit": "c9ead18d758b",
+      "facts": {
+        "guard_mode": "detect",
+        "health": {
+          "blocked": 0,
+          "missing": [],
+          "ok": true,
+          "persisted": 0,
+          "rule_present": true
+        },
+        "unblock": {
+          "code": "unblocked",
+          "ip": "10.77.10.20",
+          "ok": true,
+          "verified": true
+        }
+      },
+      "id": "finish",
+      "pass": true,
+      "reasons": [],
+      "step": "finish"
+    },
+    {
+      "at": "2026-11-22T18:48:53.959633+00:00",
+      "commit": "938ac1a37080",
+      "facts": {
+        "blocked": [
+          "10.77.10.20"
+        ],
+        "boot_id": "9673e2bd-bfc0-4006-8612-6f16e183e930",
+        "health": {
+          "blocked": 1,
+          "missing": [],
+          "ok": true,
+          "persisted": 1,
+          "rule_present": true
+        },
+        "record": {
+          "block_status": "verified",
+          "created_at": "2026-11-22T18:48:47.658596Z",
+          "disconnect_status": "verified",
+          "mode": "enforce",
+          "seq": 8,
+          "session_id": "20584e330d68",
+          "source_ip": "10.77.10.20",
+          "trigger_id": "T-PF",
+          "verified": 1
+        }
+      },
+      "id": "L14-7-before",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-7-before"
+    },
+    {
+      "at": "2026-11-22T18:53:37.170235+00:00",
+      "commit": "938ac1a37080",
+      "facts": {
+        "blocked": [
+          "10.77.10.20"
+        ],
+        "health": {
+          "blocked": 1,
+          "missing": [],
+          "ok": true,
+          "persisted": 1,
+          "rule_present": true
+        },
+        "reboot_check": [
+          "PASS  docker running",
+          "PASS  cowrie container up",
+          "PASS  cowrie egress guard in place (F-14)",
+          "PASS  firewall executor healthy (Phase 14)",
+          "PASS  firewall blocks restored (R-11)",
+          "PASS  ai-core API healthy",
+          "PASS  controller healthy",
+          "PASS  safety guard healthy",
+          "PASS  session database readable, cursor kept",
+          "PASS  controller store survived",
+          "blocks: persisted=1 in_set=1 missing=none guard_verified=['10.77.10.20']",
+          "T13: PASS"
+        ],
+        "reboot_check_exit": 0,
+        "rebooted": true
+      },
+      "id": "L14-7",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-7-after"
+    },
+    {
+      "at": "2026-11-22T18:54:12.577232+00:00",
+      "commit": "938ac1a37080",
       "facts": {
         "guard_mode": "detect",
         "health": {

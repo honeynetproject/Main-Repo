@@ -32,7 +32,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-07 | Back up the platform database | DUE before OT-11 (the new ai-core migrates the schema to v3, D-278) |
 | OT-08 | Rebuild the Cowrie image with extension v3 and restart Cowrie | Done: the D-244 activation build ran with OT-11 (`b875c10`, trial 53/53), and OT-11's health check shows all eight profiles bound (2026-11-22) |
 | OT-09 | Lab verification of every deception action (VM and Kali) | Done: run 2 passed on 2026-11-22 (D-244); run 1 found the D-242 defect |
-| OT-10 | Phase 14 live verification (L14-1 to L14-8) | Run 3 (2026-11-22): all pass except L14-7, which recorded nothing (the helper hung after the reboot, D-294); **L14-7 redo DUE** with the fixed helper |
+| OT-10 | Phase 14 live verification (L14-1 to L14-8) | Done 2026-11-22: run 3 passed all but L14-7 (helper hang, fixed by D-294); the L14-7 redo passed (`T13: PASS`, block restored) |
 | OT-11 | Start the application stack and step through shadow → act-frozen → act-learn (L15) | Done 2026-11-22: L15-1 to L15-8 pass, burst included (step h) |
 | OT-12 | Decide where persona campaigns run, then run or authorize them | Decision NOW; runs LATER (Phase 13C) |
 | OT-13 | Optional human attacker sessions from Kali | LATER (Phase 13C) |
@@ -349,7 +349,7 @@ Claude finishes every independent step first and continues with whatever depends
 
    Claude reads `docs/phases/evidence/phase13v2_lab.json` directly. Don't commit it: Claude will.
 
-## OT-10 — Phase 14 live verification, L14-1 to L14-8 (run 3 on 2026-11-22: all but L14-7 passed; the L14-7 redo is DUE)
+## OT-10 — Phase 14 live verification, L14-1 to L14-8 (done 2026-11-22: run 3, then the L14-7 redo passed at 18:53 UTC)
 
 1. **Why:** containment must be proven live and independent of the agent before Kali-originated learning runs (D-225; Phase 14 AC14-3 to AC14-9; Phase 13C T2 needs it).
    - **Run 1:** `nc -U` was refused by AppArmor, and `ssh -N -L` never sent a forwarding request.
@@ -373,7 +373,7 @@ Claude finishes every independent step first and continues with whatever depends
    - **Run `sudo -v` before every step** and type your sudo password there. A step never needs it again; if a prompt ever appears inside a step's output, stop and send the output.
 4. **Commands:**
    - **a. Close the hanging tab** where `l14-7-after` hung since 20:51 local time (17:51 UTC). **Done** at about 18:25 UTC: its processes are gone and nothing was recorded.
-   - **b. Bring the checkout to the fix.** The merge cannot overwrite run 3's evidence file, so move the file aside first, then compare it with the committed copy:
+   - **b. Bring the checkout to the fix** (done 2026-11-22, before the redo). The merge cannot overwrite run 3's evidence file, so move the file aside first, then compare it with the committed copy:
      ```bash
      cd ~/projects/Main-Repo
      git status --short --untracked-files=no
@@ -382,7 +382,7 @@ Claude finishes every independent step first and continues with whatever depends
      cmp ~/phase14_lab.run3.json docs/phases/evidence/phase14_lab.json && echo identical
      git log -1 --oneline
      ```
-   - **c. The L14-7 redo, in this order.** Block Kali (the helper switches the guard to `enforce` and asks you for the Kali trigger):
+   - **c. The L14-7 redo, in this order** (done: `l14-7-before` 18:48, reboot 18:49, L14-7 PASS 18:53, `finish` PASS 18:54 UTC). Block Kali (the helper switches the guard to `enforce` and asks you for the Kali trigger):
      ```bash
      sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-7-before
      ```
