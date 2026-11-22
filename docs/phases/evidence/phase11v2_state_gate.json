@@ -1,0 +1,138 @@
+{
+  "counts": {
+    "command_decisions": 39,
+    "decisions": 52,
+    "opening_decisions": 13,
+    "sessions_with_decisions": 13
+  },
+  "evidence_label": "[IMPL] fixture replay; not [SIM], not [LAB], not live coverage",
+  "gate": "Phase 11 v2 state gate (spec \u00a73.3, AC11v2-5, OI-R1)",
+  "not_measurable_without_the_simulator": [
+    "profile_family (needs controller-confirmed profiles)",
+    "engaged (needs extension v3 cdp.deception.* events)",
+    "visit distribution under a learning policy",
+    "coverage forecast for live budgets"
+  ],
+  "reachability": {
+    "behaviour_combinations_nominal": 54,
+    "behaviour_combinations_visited": 5,
+    "behaviour_never_visited": [
+      "PAYLOAD|AUTOMATED_LIKE|NONE|RISKY",
+      "PAYLOAD|AUTOMATED_LIKE|NONE|SAFE",
+      "PAYLOAD|AUTOMATED_LIKE|PROGRESSED|RISKY",
+      "PAYLOAD|AUTOMATED_LIKE|PROGRESSED|SAFE",
+      "PAYLOAD|AUTOMATED_LIKE|REPEATED_OR_RETRIED|RISKY",
+      "PAYLOAD|AUTOMATED_LIKE|REPEATED_OR_RETRIED|SAFE",
+      "PAYLOAD|INTERACTIVE_LIKE|NONE|RISKY",
+      "PAYLOAD|INTERACTIVE_LIKE|NONE|SAFE",
+      "PAYLOAD|INTERACTIVE_LIKE|PROGRESSED|RISKY",
+      "PAYLOAD|INTERACTIVE_LIKE|PROGRESSED|SAFE",
+      "PAYLOAD|INTERACTIVE_LIKE|REPEATED_OR_RETRIED|RISKY",
+      "PAYLOAD|INTERACTIVE_LIKE|REPEATED_OR_RETRIED|SAFE",
+      "PAYLOAD|UNKNOWN|NONE|RISKY",
+      "PAYLOAD|UNKNOWN|NONE|SAFE",
+      "PAYLOAD|UNKNOWN|PROGRESSED|RISKY",
+      "PAYLOAD|UNKNOWN|PROGRESSED|SAFE",
+      "PAYLOAD|UNKNOWN|REPEATED_OR_RETRIED|RISKY",
+      "PAYLOAD|UNKNOWN|REPEATED_OR_RETRIED|SAFE",
+      "POST|AUTOMATED_LIKE|NONE|RISKY",
+      "POST|AUTOMATED_LIKE|NONE|SAFE",
+      "POST|AUTOMATED_LIKE|PROGRESSED|RISKY",
+      "POST|AUTOMATED_LIKE|PROGRESSED|SAFE",
+      "POST|AUTOMATED_LIKE|REPEATED_OR_RETRIED|RISKY",
+      "POST|AUTOMATED_LIKE|REPEATED_OR_RETRIED|SAFE",
+      "POST|INTERACTIVE_LIKE|NONE|RISKY",
+      "POST|INTERACTIVE_LIKE|NONE|SAFE",
+      "POST|INTERACTIVE_LIKE|PROGRESSED|RISKY",
+      "POST|INTERACTIVE_LIKE|PROGRESSED|SAFE",
+      "POST|INTERACTIVE_LIKE|REPEATED_OR_RETRIED|RISKY",
+      "POST|INTERACTIVE_LIKE|REPEATED_OR_RETRIED|SAFE",
+      "POST|UNKNOWN|NONE|RISKY",
+      "POST|UNKNOWN|NONE|SAFE",
+      "POST|UNKNOWN|PROGRESSED|RISKY",
+      "POST|UNKNOWN|PROGRESSED|SAFE",
+      "POST|UNKNOWN|REPEATED_OR_RETRIED|RISKY",
+      "POST|UNKNOWN|REPEATED_OR_RETRIED|SAFE",
+      "RECON|AUTOMATED_LIKE|NONE|RISKY",
+      "RECON|AUTOMATED_LIKE|NONE|SAFE",
+      "RECON|AUTOMATED_LIKE|PROGRESSED|RISKY",
+      "RECON|AUTOMATED_LIKE|PROGRESSED|SAFE",
+      "RECON|AUTOMATED_LIKE|REPEATED_OR_RETRIED|RISKY",
+      "RECON|AUTOMATED_LIKE|REPEATED_OR_RETRIED|SAFE",
+      "RECON|INTERACTIVE_LIKE|NONE|RISKY",
+      "RECON|INTERACTIVE_LIKE|NONE|SAFE",
+      "RECON|INTERACTIVE_LIKE|PROGRESSED|RISKY",
+      "RECON|INTERACTIVE_LIKE|REPEATED_OR_RETRIED|RISKY",
+      "RECON|UNKNOWN|NONE|RISKY",
+      "RECON|UNKNOWN|PROGRESSED|RISKY",
+      "RECON|UNKNOWN|REPEATED_OR_RETRIED|RISKY"
+    ],
+    "behaviour_visits": {
+      "RECON|INTERACTIVE_LIKE|PROGRESSED|SAFE": 21,
+      "RECON|INTERACTIVE_LIKE|REPEATED_OR_RETRIED|SAFE": 3,
+      "RECON|UNKNOWN|NONE|SAFE": 14,
+      "RECON|UNKNOWN|PROGRESSED|SAFE": 13,
+      "RECON|UNKNOWN|REPEATED_OR_RETRIED|SAFE": 1
+    },
+    "distinct_states_visited": 5,
+    "feature_value_visits": {
+      "engaged": {
+        "NO": 52,
+        "YES": 0
+      },
+      "last_reaction": {
+        "NONE": 14,
+        "PROGRESSED": 34,
+        "REPEATED_OR_RETRIED": 4
+      },
+      "profile_family": {
+        "BASELINE": 52,
+        "ENGAGE": 0,
+        "FRICTION": 0,
+        "LURE": 0,
+        "SAFE": 0
+      },
+      "risk": {
+        "RISKY": 0,
+        "SAFE": 52
+      },
+      "stage": {
+        "PAYLOAD": 0,
+        "POST": 0,
+        "RECON": 52
+      },
+      "tempo": {
+        "AUTOMATED_LIKE": 0,
+        "INTERACTIVE_LIKE": 24,
+        "UNKNOWN": 28
+      }
+    },
+    "nominal_states": 540,
+    "visits_per_state": {
+      "0": 14,
+      "140": 21,
+      "160": 3,
+      "20": 13,
+      "40": 1
+    }
+  },
+  "source": {
+    "batching": "one committed batch per line",
+    "code_sha256": {
+      "ai_core/adaptive/decision_points.py": "1a1de4376719c6da50911bec176db99bb505520b70b86013a513683e7aeed41a",
+      "ai_core/adaptive/features.py": "e269eb1a2f63ae4a098b33dc8dca2589802a568edd7719924ab19d98a9efbf08",
+      "ai_core/adaptive/state.py": "4a1a05a26e19430bf6f3cabfdce2f4f2ede125218cddfb74b365f98eebdc4c3d",
+      "ai_core/adaptive/tracker.py": "70e25ca853063e669aef97ee9b18bfcaf16d41805ede351c9b170e5a93dbdf20"
+    },
+    "fixture": "tests/fixtures/cowrie/phase5_6_sanitized.jsonl",
+    "fixture_sha256": "854d76e2051c1c39b0acad36fba21a0c5250753933b785faadb19a340e2ddb5c",
+    "mode": "shadow (nothing submitted; every action permitted)"
+  },
+  "stage_rules": {
+    "sessions_per_rule_at_their_last_decision": {},
+    "sessions_post_only_via_destructive_indicator": 0
+  },
+  "state_version": "cdp-adaptive-state-v1",
+  "verdict": "PENDING",
+  "verdict_reason": "The simulator-based gate (Phase 13C) has not run. The fixture shows reachability of the behaviour features only, on 13 short lab sessions. cdp-adaptive-state-v1 stays provisional (D-254): no feature, cut-off or merge is frozen from this evidence."
+}

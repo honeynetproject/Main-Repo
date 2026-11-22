@@ -147,7 +147,7 @@ def test_phase11_packages_never_load_torch_or_the_classifier():
 def test_phase11_is_not_wired_into_live_ingestion():
     for p in (ROOT / "ai_core").rglob("*.py"):
         rel = p.relative_to(ROOT / "ai_core").parts
-        if rel[0] in ("observations", "rl", "rl_training", "orchestrator"):   # rl_training: D-151; orchestrator: D-173
+        if rel[0] in ("observations", "rl", "rl_training", "orchestrator", "adaptive"):   # rl_training: D-151; orchestrator: D-173; adaptive: D-251 (read-only v1 helper imports)
             continue
         text = p.read_text()
         assert "ai_core.rl" not in text and "ai_core.observations" not in text, p

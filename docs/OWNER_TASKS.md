@@ -40,6 +40,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-15 | Decide how brute force is treated by the connection-flood trigger (R-13) | NOW |
 | OT-16 | Decide whether personas may use TRAIN-split command sequences | NOW |
 | OT-17 | Open the updated playbook in Word and check its layout | NOW |
+| OT-18 | Review, commit, merge and push Phase 11 v2 (adaptive agent) | NOW |
 
 ---
 
@@ -467,3 +468,36 @@ Claude finishes every independent step first and continues with whatever depends
 5. **Expected:** Word opens it without a repair prompt; tables have the dark header row; code blocks are grey; the numbered steps are aligned.
 6. **Verify:** no "unreadable content" message appears.
 7. **Send back:** "OT-17 OK", or a screenshot or description of anything broken.
+
+## OT-18 — Review, commit, merge and push Phase 11 v2 (NOW)
+
+1. **Why:** Phase 11 v2 (`ai_core/adaptive/`, D-250 to D-254) is written and tested but not committed. Only you approve commits, and only you can push. Its branch starts at `3d2ec71`, before the Phase 13 v2 commits, so it has to be merged into `rl-adaptive-reconstruction` before Phase 15 v2 can use both.
+2. **What:** review the change list and the two items flagged for you (D-252's reading of the "destructive set"; the D-254 PENDING state gate), tell Claude to commit, tell Claude to merge, then push.
+3. **Where:** Ubuntu VM terminal. The work is in the worktree `~/projects/Main-Repo/.claude/worktrees/phase11-v2-adaptive-agent`.
+4. **Commands:**
+   - Review:
+     ```bash
+     cd ~/projects/Main-Repo/.claude/worktrees/phase11-v2-adaptive-agent
+     git status --short
+     git diff --stat
+     ```
+     The report is `docs/phases/PHASE11_V2_REPORT.md`.
+   - Tell Claude in chat: **"Commit Phase 11 v2"**. Claude commits on branch `phase11-v2-adaptive-agent`.
+   - Tell Claude in chat: **"Merge Phase 11 v2"**. Claude merges the branch into `rl-adaptive-reconstruction` in the main checkout. The one conflict expected is the end of `docs/DECISIONS.md`, where both branches added rows; Claude keeps both blocks. Claude then runs the regression on the merged tree, where the registry-equality test against `controller/actions_v2.py` stops being skipped:
+     ```bash
+     cd ~/projects/Main-Repo
+     python3 scripts/regression_v2.py
+     ```
+   - Push (username `honeynetproject`, password a fine-grained token, as in OT-01):
+     ```bash
+     git push -u origin phase11-v2-adaptive-agent
+     git push origin rl-adaptive-reconstruction
+     ```
+5. **Expected:** the regression prints a JSON summary ending in `"ok": true` and exits 0. Each push ends with a line naming the branch.
+6. **Verify:**
+   ```bash
+   git rev-parse rl-adaptive-reconstruction
+   git ls-remote origin refs/heads/rl-adaptive-reconstruction
+   ```
+   Both lines show the same hash.
+7. **Send back:** the two hashes, plus your answer on D-252's destructive-set reading ("keep" or the indicators you want instead), or the error text.
