@@ -169,3 +169,124 @@ Also fixed:
 ### 9.4 Verdict
 
 **BLOCKED.** The three code defects are fixed and tested, and L14-1 to L14-3 passed in the lab. AC14-4 (T11), AC14-6, AC14-7 and AC14-9 need OT-10 run 3, and A-02 needs OT-06; both are owner steps. After run 3, Claude writes `docs/phases/evidence/phase14_lab.json`'s analysis into this report and gives the final verdict.
+
+---
+
+## 10. Update 2026-11-22: OT-10 run 3 and the after-reboot hang (D-294)
+
+This section supersedes §9.2 to §9.4. Sources:
+- `docs/phases/evidence/phase14_lab.json`, written by the helper at `c9ead18` and copied unchanged from the main checkout into this commit;
+- the executor's audit log `/var/log/cdp-firewall/executor.jsonl` (world-readable);
+- `journalctl --list-boots`;
+- a read-only look at the processes still running from run 3 (no sudo, nothing signalled).
+
+### 10.1 Run 3 results [LAB]
+
+| Check | Result | Evidence (times UTC) |
+|---|---|---|
+| `setup` | **PASS** 15:34:41 | Kali unblocked (still blocked from earlier); `GUARD_MODE=detect`; five services running; executor healthy, nothing blocked or persisted |
+| L14-1 executor refusals | **PASS** 15:34:58 | `protected_address` ×2, `outside_attacker_networks`, `invalid_ip`; all four refusals are in the audit log |
+| L14-2 detect mode | **PASS** 15:36:47 | Guard record 4 (15:36:18): T-PF, detect, block and disconnect `skipped`; Cowrie logged one forward request; nothing blocked |
+| L14-3 enforce mode (T10) | **PASS** 15:38:40 | Record 5 (15:38:11): enforce, block and disconnect `verified`, `verified` 1; Kali in `cdp_blocked`; the DROP rule counted 62 packets; the reconnect from Kali timed out |
+| L14-4 failure reported (T11) | **PASS** 15:39:59 | Kali unblocked first; executor stopped; record 6 (15:39:38): block `failed`, `verified` 0; the executor came back healthy |
+| L14-5 historical catch-up | **PASS** 15:40:45 | No new record after the guard's restart; nothing blocked |
+| L14-6 unblock | **PASS** 15:42:39 | Nothing blocked; the reconnect from Kali reached the password prompt; the unblock is audited |
+| `l14-7-before` | **PASS** 15:45:23 | Record 7 (15:45:06): enforce, `verified`; Kali blocked and persisted (`persisted` 1); boot ID `83696a51` |
+| L14-7 reboot with an active block | **not recorded** | The helper hung in `reboot_check.sh` twice (17:50:58 and 17:51:51) and never wrote a result (§10.2) |
+| L14-8 boundary (T15) | **PASS** 17:53:53 | Kali unblocked; the owner answered that only 2222 was open |
+| `finish` | **PASS** 17:54:29 | `GUARD_MODE=detect`; nothing blocked |
+
+**R-11 at the executor level [LAB], which is not the L14-7 check:**
+- The VM booted twice after `l14-7-before`: boot `60ef7554` (15:47:43 to 15:56:32) and boot `9673e2bd` (from 15:59:22).
+- At each start the executor audited `restore` → `restored ['10.77.10.20'], missing []` (15:47:59 and 15:59:35).
+- At 17:50:58 and 17:51:51 it still reported `blocked` 1, `persisted` 1, `missing` [].
+
+So the block survived both reboots. But L14-7 also requires `reboot_check.sh` to end `T13: PASS`. Its API, database and store checks never ran, so L14-7 stays open.
+
+### 10.2 Why `l14-7-after` hung [LAB]
+
+**What the audit log shows.** A complete `reboot_check.sh` asks the executor for `health` three times: the "firewall executor healthy" check, the R-11 check (`firewall_blocks_check.py`) and the closing summary. The log shows two pairs of calls 40 ms apart, at 17:50:58 and 17:51:51, and no third call. So each run stopped after its fifth check, in the next one: `ai-core API healthy`, the first `docker compose exec -T`.
+
+**What the processes show.** The second run was still alive at 18:10 UTC:
+- helper `27082` → sudo-rs `27086` → sudo-rs monitor `27098`, which leads a new session on a new pty (`pts/0`) → `sh reboot_check.sh` `27099` → `docker compose … exec -T ai-core …` `27144` and its plugin `27163`;
+- both Docker processes are in state `T` (stopped by a job-control signal), with SIGCHLD and SIGWINCH pending. They were stopped together;
+- `sh` is sleeping in `wait`;
+- the owner's terminal (`pts/2`) is in raw mode (`-isig -icanon -echo`).
+
+The owner closed that tab at about 18:25 UTC. All six processes ended, the evidence file stayed byte-identical (nothing was recorded) and the audit log gained no entry.
+
+**Mechanism:**
+1. The helper captured stdout and stderr but left stdin on the owner's terminal.
+2. Ubuntu's sudo here is sudo-rs 0.2.13. Because its output was a pipe, it ran the script in its own pty, in the background.
+3. `docker compose exec -T` turns off only the TTY; it still attaches stdin. It was the first command in the script to read stdin. A background process reading its terminal makes the kernel stop its whole process group (SIGTTIN).
+4. sudo-rs then gave the command the foreground and put the owner's terminal into raw mode, but resumed only `sh`. The Docker processes stayed stopped, and `sh` waits for them forever. With the output captured, nothing appeared.
+5. With the owner's terminal raw, keystrokes went into the pty, whose echo is shown on the owner's terminal. That is why the typed password was visible.
+
+**Ruled out:**
+- the sqlite read: it comes after the three exec checks, so it was never reached, and Python's 5 s busy timeout bounds it anyway;
+- a slow Docker daemon: the processes are stopped, not waiting.
+
+**Reproduced in a test:** `test_reboot_check_is_not_stopped_when_run_in_the_background_of_a_terminal` runs the script in its own process group behind a real pty, with fake `docker`, `systemctl` and `python3`.
+- The `c9ead18` script prints the same five `PASS` lines and is then `STOPPED SIGTTIN`.
+- The fixed script exits 0 with `T13: PASS`.
+
+### 10.3 Changes (D-294) [IMPL]
+
+| File | Change |
+|---|---|
+| `scripts/phase14/lab_checks.py` | **sudo:** every step starts with an uncaptured `sudo -v` and a captured `sudo -n true` probe; if either fails, nothing runs and nothing is recorded. Captured calls use `sudo -n` and `/dev/null` as stdin. After each question to the owner, `sudo -v` runs again in the open. **Progress:** long calls print a `...` line first. **Live output:** `reboot_check.sh` is shown line by line and kept in the evidence (`reboot_check`, `reboot_check_exit`), with a 300 s cap. **Pass condition:** L14-7 needs the exact line `T13: PASS`. **Gate:** `l14-8` and `finish` refuse while the latest `l14-7-before` has no later passing `l14-7-after`; `--abandon-l14-7` overrides, and the evidence records it |
+| `deploy/reboot_check.sh` | Every check runs under `timeout -k 5 20` (`REBOOT_CHECK_TIMEOUT`) with stdin from `/dev/null`, and reports `FAIL <check> (no answer within 20 s)` instead of hanging. The executor socket gets a 5 s timeout and the sqlite read an explicit 5 s timeout. The summary line is bounded too. The checks themselves are unchanged |
+| `docs/OWNER_TASKS.md` | OT-10: `sudo -v` before every step; L14-7 must pass before `l14-8`; the redo (step c) and the fast-forward of the main checkout (step b) |
+| `tests/unit/test_phase14_lab_checks.py` | 11 → 29 cases: sudo order and failures; `-n` on every captured sudo call; progress lines; stdin of the default runner; live streaming, proved by a child that waits for its first line to be seen; the stream's cap; the exact T13 line; the gate (refusal, then pass after L14-7, abandon recorded, latest `l14-7-before` only); `reboot_check.sh` with an open stdin, behind a pty, and with a stuck `safety-guard`, `ai-core` or sqlite check |
+
+### 10.4 Acceptance criteria after run 3
+
+| AC | Status |
+|---|---|
+| AC14-3 executor refusals | Met: tests plus L14-1 |
+| AC14-4 T10 | Met live: L14-3 (see the scope note below) |
+| AC14-5 T11 | Met live: L14-4 |
+| AC14-6 catch-up and unblock | Met live: L14-5 and L14-6 |
+| AC14-7 blocks survive a reboot | **Open.** The executor restored the block at both boots, but L14-7 (`reboot_check.sh` PASS) has not run |
+| AC14-9 unreachable from Kali | Met live: L14-8 |
+| AC14-12 evidence and READY | Open: the evidence exists; L14-7 is missing |
+
+**Scope note on L14-3.** The helper checks the guard record, the set, the DROP counter and the failed reconnect. It does not check two other items the specification lists for L14-3: the controller answering `rejected / session_contained` for the contained session (`37f1614de495`), and no `adaptive_decisions` row after the containment record. Claude can check both read-only from the controller store and the platform database before the final verdict.
+
+### 10.5 Tests actually run (2026-11-22, this change set)
+
+**D-150 regression:** `scripts/regression_v2.py --venv-root ~/projects/Main-Repo`, run in this commit's worktree.
+
+| Suite | Passed | Skipped | Failed | Blocked opens |
+|---|---|---|---|---|
+| `.venv` | 2307 | 55 | 0 | 0 |
+| `.venv-ml` | 2425 | 1 (Streamlit, D-181) | 0 | 0 |
+
+- **D-227 control:** passes (tracked inputs identical to `3d2ec71`; no unexpected untracked input; model SHA-256 ok).
+- **Against `c9ead18`** (2289/55 and 2407/1): each venv gains exactly the 18 new helper cases.
+
+**Worktree caveat.** A worktree has none of the git-ignored owner data. Before the counted run, Claude linked into it, read-only:
+- `models/models/RESCUED_checkpoint.pth`;
+- `models/models/distilbert-base-uncased/`;
+- `reports/phase13/cowrie_lab_sessions.json`;
+- `data/cowrie/var/log/cowrie/`.
+
+The paths prohibited by the D-150 data-boundary plugin (`models/models/eval`, `models/models/model_evaluation.pkl`, `models/data`, `models/prefix_out`) were not linked, so they stayed unreachable. A directory link would have resolved outside the worktree and slipped past the plugin's path check.
+
+**Two earlier runs are not counted:**
+- the first, without the links: the model hash check failed and 28 real-artifact tests skipped;
+- the second, with the lab report but not the Cowrie log: `test_v5_lab_replay_predicts_every_failed_event` failed on 0 input events.
+
+**Also run:**
+- the Phase 14 modules (`test_phase14_lab_checks.py`, `test_phase14_fixes.py`, `test_remediation_deploy.py`): 40 passed in each venv;
+- the two `reboot_check.sh` tests against the `c9ead18` script, as mutation checks: the open-stdin test hung until killed at 60 s, and the pty test ended `STOPPED SIGTTIN`.
+
+**Not run:** nothing on the VM with sudo or Docker. The fixed helper and `reboot_check.sh` meet the real sudo-rs and Docker only in the owner's L14-7 redo.
+
+### 10.6 Still open, and verdict
+
+- **The L14-7 redo** (OT-10 steps b and c): fast-forward the main checkout to this commit, then run `l14-7-before` (Kali trigger), `sudo systemctl reboot -i`, `sudo -v`, `l14-7-after` and `finish`. L14-8 is not repeated.
+- **The two L14-3 items** in the scope note above: a read-only check by Claude.
+- **A-02** (OT-06) is unchanged from §9.3.
+
+**Verdict: BLOCKED** until the L14-7 redo (an owner step) passes. Every other L14 check passed in run 3. After the redo, Claude records it here. READY then also needs the two L14-3 items (a read-only check by Claude) and A-02 (OT-06).

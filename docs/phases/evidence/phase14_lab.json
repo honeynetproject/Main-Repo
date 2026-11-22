@@ -1,0 +1,316 @@
+{
+  "checks": {
+    "L14-1": {
+      "at": "2026-11-22T15:34:58.099010+00:00",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-1"
+    },
+    "L14-2": {
+      "at": "2026-11-22T15:36:47.430550+00:00",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-2"
+    },
+    "L14-3": {
+      "at": "2026-11-22T15:38:40.243125+00:00",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-3"
+    },
+    "L14-4": {
+      "at": "2026-11-22T15:39:59.263293+00:00",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-4"
+    },
+    "L14-5": {
+      "at": "2026-11-22T15:40:45.558925+00:00",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-5"
+    },
+    "L14-6": {
+      "at": "2026-11-22T15:42:39.596952+00:00",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-6"
+    },
+    "L14-7-before": {
+      "at": "2026-11-22T15:45:23.726880+00:00",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-7-before"
+    },
+    "L14-8": {
+      "at": "2026-11-22T17:53:53.406090+00:00",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-8"
+    },
+    "finish": {
+      "at": "2026-11-22T17:54:29.726155+00:00",
+      "pass": true,
+      "reasons": [],
+      "step": "finish"
+    },
+    "setup": {
+      "at": "2026-11-22T15:34:41.816307+00:00",
+      "pass": true,
+      "reasons": [],
+      "step": "setup"
+    }
+  },
+  "format": "cdp-phase14-lab-v1",
+  "runs": [
+    {
+      "at": "2026-11-22T15:34:41.816307+00:00",
+      "commit": "c9ead18d758b",
+      "facts": {
+        "guard_mode": "detect",
+        "health": {
+          "blocked": 0,
+          "missing": [],
+          "ok": true,
+          "persisted": 0,
+          "rule_present": true
+        },
+        "services": {
+          "ai-core": "running",
+          "controller": "running",
+          "cowrie": "running",
+          "dashboard": "running",
+          "safety-guard": "running"
+        },
+        "unblock": {
+          "code": "unblocked",
+          "ip": "10.77.10.20",
+          "ok": true,
+          "verified": true
+        }
+      },
+      "id": "setup",
+      "pass": true,
+      "reasons": [],
+      "step": "setup"
+    },
+    {
+      "at": "2026-11-22T15:34:58.099010+00:00",
+      "commit": "c9ead18d758b",
+      "facts": {
+        "10.77.20.20": {
+          "code": "protected_address",
+          "ok": false
+        },
+        "192.168.23.1": {
+          "code": "protected_address",
+          "ok": false
+        },
+        "8.8.8.8": {
+          "code": "outside_attacker_networks",
+          "ok": false
+        },
+        "not-an-ip": {
+          "code": "invalid_ip",
+          "ok": false
+        }
+      },
+      "id": "L14-1",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-1"
+    },
+    {
+      "at": "2026-11-22T15:36:47.430550+00:00",
+      "commit": "c9ead18d758b",
+      "facts": {
+        "blocked": [],
+        "forward_events_added": 1,
+        "record": {
+          "block_status": "skipped",
+          "created_at": "2026-11-22T15:36:18.497102Z",
+          "disconnect_status": "skipped",
+          "mode": "detect",
+          "seq": 4,
+          "session_id": "d3f824f5ba45",
+          "source_ip": "10.77.10.20",
+          "trigger_id": "T-PF",
+          "verified": 0
+        }
+      },
+      "id": "L14-2",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-2"
+    },
+    {
+      "at": "2026-11-22T15:38:40.243125+00:00",
+      "commit": "c9ead18d758b",
+      "facts": {
+        "blocked": [
+          "10.77.10.20"
+        ],
+        "drop_counter": 62,
+        "kali_timed_out": true,
+        "record": {
+          "block_status": "verified",
+          "created_at": "2026-11-22T15:38:11.144983Z",
+          "disconnect_status": "verified",
+          "mode": "enforce",
+          "seq": 5,
+          "session_id": "37f1614de495",
+          "source_ip": "10.77.10.20",
+          "trigger_id": "T-PF",
+          "verified": 1
+        }
+      },
+      "id": "L14-3",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-3"
+    },
+    {
+      "at": "2026-11-22T15:39:59.263293+00:00",
+      "commit": "c9ead18d758b",
+      "facts": {
+        "health_after": {
+          "blocked": 0,
+          "missing": [],
+          "ok": true,
+          "persisted": 0,
+          "rule_present": true
+        },
+        "record": {
+          "block_status": "failed",
+          "created_at": "2026-11-22T15:39:38.270989Z",
+          "disconnect_status": "verified",
+          "mode": "enforce",
+          "seq": 6,
+          "session_id": "6ccd385e532d",
+          "source_ip": "10.77.10.20",
+          "trigger_id": "T-PF",
+          "verified": 0
+        },
+        "unblock": {
+          "code": "unblocked",
+          "ip": "10.77.10.20",
+          "ok": true,
+          "verified": true
+        }
+      },
+      "id": "L14-4",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-4"
+    },
+    {
+      "at": "2026-11-22T15:40:45.558925+00:00",
+      "commit": "c9ead18d758b",
+      "facts": {
+        "blocked": [],
+        "new_records": [],
+        "unblock": {
+          "code": "unblocked",
+          "ip": "10.77.10.20",
+          "ok": true,
+          "verified": true
+        }
+      },
+      "id": "L14-5",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-5"
+    },
+    {
+      "at": "2026-11-22T15:42:39.596952+00:00",
+      "commit": "c9ead18d758b",
+      "facts": {
+        "blocked": [],
+        "kali_reached_prompt": true,
+        "unblock": {
+          "code": "unblocked",
+          "ip": "10.77.10.20",
+          "ok": true,
+          "verified": true
+        }
+      },
+      "id": "L14-6",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-6"
+    },
+    {
+      "at": "2026-11-22T15:45:23.726880+00:00",
+      "commit": "c9ead18d758b",
+      "facts": {
+        "blocked": [
+          "10.77.10.20"
+        ],
+        "boot_id": "83696a51-8be5-4919-a0ae-8139e07b903c",
+        "health": {
+          "blocked": 1,
+          "missing": [],
+          "ok": true,
+          "persisted": 1,
+          "rule_present": true
+        },
+        "record": {
+          "block_status": "verified",
+          "created_at": "2026-11-22T15:45:06.250341Z",
+          "disconnect_status": "verified",
+          "mode": "enforce",
+          "seq": 7,
+          "session_id": "6a6e86d736a6",
+          "source_ip": "10.77.10.20",
+          "trigger_id": "T-PF",
+          "verified": 1
+        }
+      },
+      "id": "L14-7-before",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-7-before"
+    },
+    {
+      "at": "2026-11-22T17:53:53.406090+00:00",
+      "commit": "c9ead18d758b",
+      "facts": {
+        "only_2222_open": true,
+        "unblock": {
+          "code": "unblocked",
+          "ip": "10.77.10.20",
+          "ok": true,
+          "verified": true
+        }
+      },
+      "id": "L14-8",
+      "pass": true,
+      "reasons": [],
+      "step": "l14-8"
+    },
+    {
+      "at": "2026-11-22T17:54:29.726155+00:00",
+      "commit": "c9ead18d758b",
+      "facts": {
+        "guard_mode": "detect",
+        "health": {
+          "blocked": 0,
+          "missing": [],
+          "ok": true,
+          "persisted": 0,
+          "rule_present": true
+        },
+        "unblock": {
+          "code": "unblocked",
+          "ip": "10.77.10.20",
+          "ok": true,
+          "verified": true
+        }
+      },
+      "id": "finish",
+      "pass": true,
+      "reasons": [],
+      "step": "finish"
+    }
+  ]
+}

@@ -32,7 +32,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-07 | Back up the platform database | DUE before OT-11 (the new ai-core migrates the schema to v3, D-278) |
 | OT-08 | Rebuild the Cowrie image with extension v3 and restart Cowrie | Done: the D-244 activation build ran with OT-11 (`b875c10`, trial 53/53), and OT-11's health check shows all eight profiles bound (2026-11-22) |
 | OT-09 | Lab verification of every deception action (VM and Kali) | Done: run 2 passed on 2026-11-22 (D-244); run 1 found the D-242 defect |
-| OT-10 | Phase 14 live verification (L14-1 to L14-8) | Runs 1–2 (2026-11-22): L14-1 to L14-3 pass; **run 3 DUE** after the Phase 14 fixes commit, with `scripts/phase14/lab_checks.py` |
+| OT-10 | Phase 14 live verification (L14-1 to L14-8) | Run 3 (2026-11-22): all pass except L14-7, which recorded nothing (the helper hung after the reboot, D-294); **L14-7 redo DUE** with the fixed helper |
 | OT-11 | Start the application stack and step through shadow → act-frozen → act-learn (L15) | Done 2026-11-22: L15-1 to L15-8 pass, burst included (step h) |
 | OT-12 | Decide where persona campaigns run, then run or authorize them | Decision NOW; runs LATER (Phase 13C) |
 | OT-13 | Optional human attacker sessions from Kali | LATER (Phase 13C) |
@@ -349,45 +349,71 @@ Claude finishes every independent step first and continues with whatever depends
 
    Claude reads `docs/phases/evidence/phase13v2_lab.json` directly. Don't commit it: Claude will.
 
-## OT-10 — Phase 14 live verification, L14-1 to L14-8 (runs 1 and 2 on 2026-11-22; run 3 DUE)
+## OT-10 — Phase 14 live verification, L14-1 to L14-8 (run 3 on 2026-11-22: all but L14-7 passed; the L14-7 redo is DUE)
 
 1. **Why:** containment must be proven live and independent of the agent before Kali-originated learning runs (D-225; Phase 14 AC14-3 to AC14-9; Phase 13C T2 needs it).
    - **Run 1:** `nc -U` was refused by AppArmor, and `ssh -N -L` never sent a forwarding request.
-   - **Run 2:** L14-1 passed. L14-2 passed: a T-PF record in detect mode with `skipped` statuses. L14-3 passed: an enforce record with block and disconnect `verified`, Kali in the set, 20 packets dropped. The rest failed on the guide itself: the helper functions were lost in a new terminal, so Kali was never unblocked and L14-4 to L14-8 ran against a blocked Kali, and the desktop session stopped `sudo reboot`.
-   - **Since then:** the Phase 14 code was fixed. R-11, blocks persist and are restored at start (D-291); R-13, only logins count towards the flood trigger (D-290); R-09, reports wait for the guard (D-292). A helper now runs each step (D-293).
-2. **What:** install the fixed executor, rebuild the images, then run the helper one step at a time. It unblocks Kali where needed, switches the guard's mode, tells you when to act on Kali, and records each result.
-3. **Where:** Ubuntu VM (repository root) and Kali. Use the honeypot test user from `data/cowrie/etc/userdb.txt`; type it yourself and never paste it into the chat. The helper asks for your sudo password when it needs it.
+   - **Run 2:** L14-1 to L14-3 passed. The rest failed on the guide itself: the pasted helper functions were lost in a new terminal, so Kali was never unblocked, and the desktop session stopped `sudo reboot`. The code was then fixed (R-13, R-11, R-09: D-290 to D-292) and the helper written (D-293).
+   - **Run 3** (helper at `c9ead18`): `setup`, L14-1 to L14-6, `l14-7-before`, L14-8 and `finish` passed. `l14-7-after` recorded nothing: the helper hung in `reboot_check.sh` twice (D-294).
+     - **Why it hung:** the helper captured the script's output but left its input on your terminal. sudo then ran the script in the background of a terminal of its own. The first check that reads its input, `docker compose exec -T`, was stopped by the system (SIGTTIN), and sudo never resumed it.
+     - **Why your password showed:** sudo had switched your terminal to pass-through, so what you typed went to the stopped script and was echoed.
+     - The executor did restore Kali's block at both boots (15:47 and 15:59 UTC), but the L14-7 check itself never ran.
+   - **Fixed since (D-294):**
+     - each step starts with `sudo -v`, and no captured command can read your terminal;
+     - `reboot_check.sh` prints each check live and gives up on a check after 20 s;
+     - `l14-8` and `finish` refuse to run while L14-7 is pending, because both unblock Kali.
+2. **What:**
+   - Bring the checkout to the fixed commit. The tab still hanging from run 3 is already closed.
+   - Redo L14-7 only: block Kali, reboot, check, then `finish`.
+   - L14-8 already passed and is not repeated.
+   - Nothing is rebuilt or re-installed: the executor and the images are unchanged.
+3. **Where:**
+   - Ubuntu VM, in the repository root `~/projects/Main-Repo`, and Kali.
+   - Use the honeypot test user from `data/cowrie/etc/userdb.txt`. Type it yourself and never paste it into the chat.
+   - **Run `sudo -v` before every step** and type your sudo password there. A step never needs it again; if a prompt ever appears inside a step's output, stop and send the output.
 4. **Commands:**
-   - **a. Bring the VM to the commit Claude names, install the executor, rebuild and start:**
+   - **a. Close the hanging tab** where `l14-7-after` hung since 20:51 local time (17:51 UTC). **Done** at about 18:25 UTC: its processes are gone and nothing was recorded.
+   - **b. Bring the checkout to the fix.** The merge cannot overwrite run 3's evidence file, so move the file aside first, then compare it with the committed copy:
      ```bash
-     git log -1 --oneline
+     cd ~/projects/Main-Repo
      git status --short --untracked-files=no
-     sudo deploy/firewall-executor/install.sh
-     sudo -E deploy/build.sh
-     sudo docker compose --profile application up -d
+     mv docs/phases/evidence/phase14_lab.json ~/phase14_lab.run3.json
+     git merge --ff-only phase14-ot10-reboot-fix
+     cmp ~/phase14_lab.run3.json docs/phases/evidence/phase14_lab.json && echo identical
+     git log -1 --oneline
      ```
-     `git log` must show the commit Claude named, and `git status` must print nothing. The installer restarts the executor with block persistence (R-11).
-   - **b. The steps, in this order.** Each one ends with `PASS` or `FAIL: <reasons>`. When a step asks you to act on Kali, do it and answer its question.
+   - **c. The L14-7 redo, in this order.** Block Kali (the helper switches the guard to `enforce` and asks you for the Kali trigger):
      ```bash
-     .venv/bin/python scripts/phase14/lab_checks.py setup
-     .venv/bin/python scripts/phase14/lab_checks.py l14-1
-     .venv/bin/python scripts/phase14/lab_checks.py l14-2
-     .venv/bin/python scripts/phase14/lab_checks.py l14-3
-     .venv/bin/python scripts/phase14/lab_checks.py l14-4
-     .venv/bin/python scripts/phase14/lab_checks.py l14-5
-     .venv/bin/python scripts/phase14/lab_checks.py l14-6
-     .venv/bin/python scripts/phase14/lab_checks.py l14-7-before
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-7-before
      ```
-     `l14-7-before` ends by telling you to reboot. Save your work first; this command also ends the desktop session that blocked the reboot in run 2:
+     When it ends with `PASS`, save your work and reboot. This also ends the desktop session:
      ```bash
      sudo systemctl reboot -i
      ```
-     After the reboot, open a terminal and continue:
+     After the reboot, open a terminal and check. The `reboot_check.sh` lines appear one by one:
      ```bash
      cd ~/projects/Main-Repo
-     .venv/bin/python scripts/phase14/lab_checks.py l14-7-after
-     .venv/bin/python scripts/phase14/lab_checks.py l14-8
-     .venv/bin/python scripts/phase14/lab_checks.py finish
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-7-after
+     ```
+     Only if `l14-7-after` ends with `PASS`, put the lab back:
+     ```bash
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py finish
+     ```
+     If `l14-7-after` ends with `FAIL`, stop and send its whole output; `finish` would refuse anyway. Only if Claude asks for it: `finish --abandon-l14-7` puts the lab back without L14-7 and records that.
+   - **For reference only (not part of this redo): a full run, in this order.** Run `sudo -v` before each step, and **L14-7 must pass before `l14-8`**:
+     ```bash
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py setup
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-1
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-2
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-3
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-4
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-5
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-6
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-7-before
+     sudo systemctl reboot -i
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-7-after
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-8
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py finish
      ```
    - **The Kali commands the helper asks for:**
      - the trigger, a port-forward attempt to a documentation address (Cowrie only logs it). Log in, wait 15 s, then press Ctrl+C if it is still open:
@@ -402,27 +428,40 @@ Claude finishes every independent step first and continues with whatever depends
        ```bash
        for p in 2222 2224 8000 9000 9100 8501; do nc -z -w3 10.77.10.10 $p && echo "$p OPEN" || echo "$p closed"; done
        ```
-5. **Expected:** every step ends with `PASS`.
-   - `setup`: Kali unblocked if it still was, `GUARD_MODE=detect`, all five services running, executor healthy and empty.
-   - `l14-1`: the codes `protected_address`, `protected_address`, `outside_attacker_networks` and `invalid_ip`.
-   - `l14-2`: Cowrie logged the forward request; a T-PF record in `detect` mode with `skipped` statuses; nothing blocked.
-   - `l14-3`: a verified `enforce` record; Kali in the set; the executor's DROP counter above 0; your reconnect timed out.
-   - `l14-4`: with the executor stopped, the record says `block_status` `failed` and `verified` 0; the executor comes back.
-   - `l14-5`: no new non-historical record after the guard's restart; nothing blocked.
-   - `l14-6`: nothing blocked, and your reconnect reached the password prompt.
-   - `l14-7-before`: Kali blocked and persisted.
-   - `l14-7-after`: the boot ID changed (a real reboot); `reboot_check.sh` ends `T13: PASS`, including `firewall blocks restored (R-11)`; Kali is in the set again.
-   - `l14-8`: only 2222 open.
-   - `finish`: `GUARD_MODE=detect`, nothing blocked.
+5. **Expected:**
+   - **b:** `git status` prints nothing (untracked files such as `audit/` are not listed); the merge says `Fast-forward`; `cmp` prints `identical`; `git log` shows the commit Claude named.
+   - **`l14-7-before`:**
+     - `sudo -v` asks nothing, or asks once in the open;
+     - lines starting `...` show progress;
+     - the facts show `"blocked": ["10.77.10.20"]` and `"persisted": 1`;
+     - it ends with `PASS` and the reboot instruction.
+   - **`l14-7-after`:**
+     - live lines, each `PASS  <check>`, including `PASS  firewall blocks restored (R-11)`;
+     - then a `blocks: persisted=['10.77.10.20'] in_set=['10.77.10.20'] missing=none …` line and `T13: PASS`;
+     - then `L14-7 recorded in docs/phases/evidence/phase14_lab.json` and `PASS`;
+     - a check that gets no answer prints `FAIL  <check> (no answer within 20 s)` instead of hanging.
+   - **`finish`:** `GUARD_MODE=detect`, nothing blocked, `PASS`.
+   - **The full run, by step:**
+     - `setup`: Kali unblocked if it still was, `GUARD_MODE=detect`, all five services running, executor healthy and empty.
+     - `l14-1`: the codes `protected_address`, `protected_address`, `outside_attacker_networks` and `invalid_ip`.
+     - `l14-2`: Cowrie logged the forward request; a T-PF record in `detect` mode with `skipped` statuses; nothing blocked.
+     - `l14-3`: a verified `enforce` record; Kali in the set; the executor's DROP counter above 0; your reconnect timed out.
+     - `l14-4`: with the executor stopped, the record says `block_status` `failed` and `verified` 0; the executor comes back.
+     - `l14-5`: no new non-historical record after the guard's restart; nothing blocked.
+     - `l14-6`: nothing blocked, and your reconnect reached the password prompt.
+     - `l14-7-before` and `l14-7-after`: as above; the boot ID must change between them (a real reboot).
+     - `l14-8`: only 2222 open.
+     - `finish`: as above.
 6. **Verify:**
    ```bash
    python3 -c "import json; d=json.load(open('docs/phases/evidence/phase14_lab.json')); [print(k, v['pass'], v['reasons']) for k, v in sorted(d['checks'].items())]"
    ```
-   Every line must say `True`.
+   Every line must say `True`, including `L14-7 True`, and the `finish` line's time must be later than the `L14-7` line's.
 7. **Send back:**
-   - the `git log -1 --oneline` line and the build log's `PASSED`/`FAILED` line;
-   - the last line of every step, and the whole output of any step that ends in `FAIL`;
-   - the Kali boundary output;
+   - step b's output (`cmp` and `git log` lines);
+   - the last line of `l14-7-before` and of `finish`;
+   - the whole output of `l14-7-after` (the live `reboot_check.sh` lines are part of it);
+   - the whole output of any step that ends in `FAIL` or `refused`;
    - the verify output.
 
    The evidence file is in the working tree, so Claude reads the details there.

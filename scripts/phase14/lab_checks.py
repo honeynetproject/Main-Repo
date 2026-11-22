@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Phase 14 lab checks (OT-10: L14-1 to L14-8; D-293). Standard library only.
 
-Run on the Ubuntu VM from the repository root, one step at a time, as yourself (each step calls sudo for what needs
-root and tells you when to act on Kali):
+Run on the Ubuntu VM from the repository root, one step at a time, as yourself. Each step first runs ``sudo -v`` in
+the open (type your password there if asked), then calls ``sudo -n`` for what needs root, and tells you when to act on
+Kali:
 
     .venv/bin/python scripts/phase14/lab_checks.py setup
     .venv/bin/python scripts/phase14/lab_checks.py l14-1
@@ -20,6 +21,11 @@ No shell functions to paste (OT-10 run 2 lost them in a new terminal). The execu
 ``nc -U`` (Ubuntu's AppArmor profile for nc.openbsd refuses its socket, run 1). The guard's records are read directly
 from ``data/app/state/safety_guard/guard.sqlite3`` (read-only), so no token is used or printed. Every step unblocks
 Kali where the next check needs it unblocked, and records its result in ``docs/phases/evidence/phase14_lab.json``.
+
+D-294 (OT-10 run 3): no captured command can wait on the terminal. Captured calls get ``/dev/null`` as stdin and use
+``sudo -n``, so they fail at once with a reason instead of prompting unseen; long ones print a progress line first;
+``reboot_check.sh`` is shown live as it runs. ``l14-8`` and ``finish`` unblock Kali, so they refuse to run while the
+latest ``l14-7-before`` has no later passing ``l14-7-after`` (``--abandon-l14-7`` overrides, and is recorded).
 """
 from __future__ import annotations
 
@@ -29,6 +35,7 @@ import re
 import sqlite3
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,22 +50,86 @@ BOUNDARY = 'for p in 2222 2224 8000 9000 9100 8501; do nc -z -w3 10.77.10.10 $p 
 CLIENT = ("import socket,sys; s=socket.socket(socket.AF_UNIX); s.settimeout(10); "
           "s.connect('/run/cdp-firewall/executor.sock'); s.sendall(sys.argv[1].encode()+b'\\n'); "
           "print(s.recv(65536).decode().strip())")
+SUDO = ["sudo", "-n"]          # captured calls never prompt: every step first runs an uncaptured ``sudo -v`` (D-294)
+STREAM_TIMEOUT_S = 300          # reboot_check.sh bounds each check itself (20 s); this only stops a runaway
+GATED = ("l14-8", "finish")     # both unblock Kali, which destroys the persisted block L14-7 checks after the reboot
 IDS = {"setup": "setup", "l14-1": "L14-1", "l14-2": "L14-2", "l14-3": "L14-3", "l14-4": "L14-4", "l14-5": "L14-5",
        "l14-6": "L14-6", "l14-7-before": "L14-7-before", "l14-7-after": "L14-7", "l14-8": "L14-8", "finish": "finish"}
 
 
-class Lab:
-    """Every outside effect goes through ``run``, ``ask`` and ``sleep``, so the steps can be tested with fakes."""
+class SudoError(RuntimeError):
+    """``sudo -v`` failed, or sudo still wants a password for non-interactive calls: the step does not start."""
 
-    def __init__(self, run=None, ask=None, sleep=time.sleep, root: Path = ROOT):
-        self.run = run or (lambda argv: subprocess.run(argv, cwd=root, capture_output=True, text=True))
+
+def stream_lines(argv, cwd, timeout_s: int = STREAM_TIMEOUT_S, show=None):
+    """Run ``argv`` showing each output line as it arrives, and keep the lines. Returns ``(exit code, lines)``.
+
+    Stdin is /dev/null, so nothing it starts can read the terminal (D-294). After ``timeout_s`` it is sent SIGTERM
+    (sudo passes that on to its command), then SIGKILL; the exit code is then None."""
+    show = show or (lambda line: print("    " + line, flush=True))
+    proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, bufsize=1)
+    lines = []
+
+    def pump():
+        for raw in proc.stdout:
+            lines.append(raw.rstrip("\n"))
+            show(lines[-1])
+
+    reader = threading.Thread(target=pump, daemon=True)
+    reader.start()
+    try:
+        code = proc.wait(timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        for stop in (proc.terminate, proc.kill):
+            try:
+                stop()
+                proc.wait(timeout=10)
+                break
+            except (OSError, subprocess.TimeoutExpired):
+                continue
+        code = None
+    reader.join(timeout=5)
+    if code is None:
+        lines.append(f"(stopped: no exit within {timeout_s} s)")
+        show(lines[-1])
+    return code, lines
+
+
+class Lab:
+    """Every outside effect goes through ``run`` (captured), ``tty`` (uncaptured), ``stream`` (shown live and kept),
+    ``ask`` and ``sleep``, so the steps can be tested with fakes."""
+
+    def __init__(self, run=None, ask=None, sleep=time.sleep, root: Path = ROOT, tty=None, stream=None):
+        self.run = run or (lambda argv: subprocess.run(argv, cwd=root, stdin=subprocess.DEVNULL, capture_output=True,
+                                                       text=True))
+        self.tty = tty or (lambda argv: subprocess.run(argv, cwd=root).returncode)
+        self.stream = stream or (lambda argv: stream_lines(argv, root))
         self.ask = ask or (lambda prompt: input(prompt))
         self.sleep = sleep
         self.root = root
 
     # ---- helpers ------------------------------------------------------------------------------------------------
+    def sudo_ready(self) -> None:
+        """Ask for the sudo password in the open, then prove a captured ``sudo -n`` needs none (D-294)."""
+        print("sudo -v (type your sudo password if asked) ...", flush=True)
+        if self.tty(["sudo", "-v"]) != 0:
+            raise SudoError("sudo -v failed (wrong password, or Ctrl+C)")
+        probe = self.run(SUDO + ["true"])
+        if probe.returncode != 0:
+            raise SudoError("sudo -v worked, but a non-interactive sudo call still asks for a password: "
+                            + (probe.stderr or "").strip()[-200:])
+
+    def note(self, text: str) -> None:
+        print(f"... {text}", flush=True)
+
+    def prompt(self, text: str) -> str:
+        answer = self.ask(text)
+        self.tty(["sudo", "-v"])        # silent while cached; asks in the open if your time on Kali outlasted it
+        return answer
+
     def executor(self, req: dict) -> dict:
-        out = self.run(["sudo", "python3", "-I", "-c", CLIENT, json.dumps(req)])
+        out = self.run(SUDO + ["python3", "-I", "-c", CLIENT, json.dumps(req)])
         try:
             return json.loads(out.stdout)
         except ValueError:
@@ -80,7 +151,8 @@ class Lab:
         text = re.sub(r"^GUARD_MODE=.*$", f"GUARD_MODE={mode}", text, flags=re.M) if re.search(
             r"^GUARD_MODE=", text, re.M) else text.rstrip("\n") + f"\nGUARD_MODE={mode}\n"
         env.write_text(text)
-        self.run(["sudo", "docker", "compose", "--profile", "application", "up", "-d", "safety-guard"])
+        self.note(f"GUARD_MODE={mode}: recreating the safety-guard container (sudo docker compose up -d) ...")
+        self.run(SUDO + ["docker", "compose", "--profile", "application", "up", "-d", "safety-guard"])
         print("waiting 20 s for the guard to start and catch up on the log ...")
         self.sleep(20)
 
@@ -102,6 +174,7 @@ class Lab:
 
     def wait_record(self, mark: int, timeout_s: int = 45):
         """The first guard record after ``mark`` once it is final (no pending status), or None."""
+        self.note(f"waiting up to {timeout_s} s for the guard's record ...")
         for _ in range(timeout_s):
             new = [r for r in self.records() if r["seq"] > mark]
             if new and "pending" not in (new[0]["block_status"], new[0]["disconnect_status"]):
@@ -114,7 +187,7 @@ class Lab:
         return log.read_text(errors="replace").count('"cowrie.direct-tcpip.request"') if log.is_file() else 0
 
     def counter(self) -> int:
-        out = self.run(["sudo", "iptables", "-L", "DOCKER-USER", "-v", "-n", "-x"]).stdout
+        out = self.run(SUDO + ["iptables", "-L", "DOCKER-USER", "-v", "-n", "-x"]).stdout
         line = next((l for l in out.splitlines() if "cdp-firewall-executor" in l), "")
         return int(line.split()[0]) if line.split() and line.split()[0].isdigit() else -1
 
@@ -122,21 +195,23 @@ class Lab:
         return Path("/proc/sys/kernel/random/boot_id").read_text().strip()
 
     def trigger(self) -> None:
-        self.ask(f"\nOn Kali, run the trigger (log in, wait 15 s, Ctrl+C if still open):\n  {TRIGGER}\n"
-                 "Press Enter here when done ... ")
+        self.prompt(f"\nOn Kali, run the trigger (log in, wait 15 s, Ctrl+C if still open):\n  {TRIGGER}\n"
+                    "Press Enter here when done ... ")
 
     def yes(self, question: str) -> bool:
-        return self.ask(question + " [y/n] ").strip().lower().startswith("y")
+        return self.prompt(question + " [y/n] ").strip().lower().startswith("y")
 
     # ---- steps --------------------------------------------------------------------------------------------------
     def setup(self):
-        self.run(["sudo", "systemctl", "daemon-reload"])
+        self.note("sudo systemctl daemon-reload ...")
+        self.run(SUDO + ["systemctl", "daemon-reload"])
         f = {"unblock": self.unblock_kali("setup") if KALI in self.blocked() else None}
         if self.guard_mode() != "detect":
             self.set_mode("detect")
         f["guard_mode"] = self.guard_mode()
         f["health"] = self.executor({"op": "health"})
-        ps = self.run(["sudo", "docker", "compose", "--profile", "application", "ps", "--all", "--format", "json"]).stdout
+        self.note("listing the containers (sudo docker compose ps) ...")
+        ps = self.run(SUDO + ["docker", "compose", "--profile", "application", "ps", "--all", "--format", "json"]).stdout
         try:
             items = json.loads(ps) if ps.strip().startswith("[") else [json.loads(l) for l in ps.splitlines() if l.strip()]
         except ValueError:
@@ -195,13 +270,15 @@ class Lab:
 
     def l14_4(self):
         f = {"unblock": self.unblock_kali("l14-4")}
-        self.run(["sudo", "systemctl", "stop", "cdp-firewall-executor.service"])
+        self.note("stopping the firewall executor (sudo systemctl stop) ...")
+        self.run(SUDO + ["systemctl", "stop", "cdp-firewall-executor.service"])
         mark = self.mark()
         try:
             self.trigger()
             rec = self.wait_record(mark)
         finally:
-            self.run(["sudo", "systemctl", "start", "cdp-firewall-executor.service"])
+            self.note("starting the firewall executor again (sudo systemctl start) ...")
+            self.run(SUDO + ["systemctl", "start", "cdp-firewall-executor.service"])
             self.sleep(2)
         f.update(record=rec, health_after=self.executor({"op": "health"}))
         reasons = []
@@ -216,7 +293,8 @@ class Lab:
     def l14_5(self):
         f = {"unblock": self.unblock_kali("l14-5")}
         mark = self.mark()
-        self.run(["sudo", "docker", "compose", "--profile", "application", "restart", "safety-guard"])
+        self.note("restarting the safety-guard container (sudo docker compose restart) ...")
+        self.run(SUDO + ["docker", "compose", "--profile", "application", "restart", "safety-guard"])
         print("waiting 20 s for the guard to catch up ...")
         self.sleep(20)
         new = [r for r in self.records() if r["seq"] > mark]
@@ -243,19 +321,22 @@ class Lab:
         reasons = [] if KALI in f["blocked"] and f["health"].get("persisted") else ["no persisted block of Kali"]
         if not reasons:
             print("\nNow save your work, then reboot (this also ends the desktop session):\n  sudo systemctl reboot -i\n"
-                  "After the reboot run:  .venv/bin/python scripts/phase14/lab_checks.py l14-7-after")
+                  "After the reboot run:  sudo -v   then   .venv/bin/python scripts/phase14/lab_checks.py l14-7-after\n"
+                  "Do not run l14-8 or finish before l14-7-after passes: both unblock Kali.")
         return reasons, f
 
     def l14_7_after(self):
         before = next((r.get("facts", {}).get("boot_id") for r in reversed(load_evidence()["runs"])
                        if r["step"] == "l14-7-before"), None)
-        out = self.run(["sudo", "deploy/reboot_check.sh"])
-        f = {"rebooted": bool(before) and before != self.boot_id(), "reboot_check": out.stdout.strip().splitlines(),
+        self.note("running sudo deploy/reboot_check.sh; each check prints PASS or FAIL as it finishes "
+                  "(at most 20 s each) ...")
+        code, lines = self.stream(SUDO + ["deploy/reboot_check.sh"])
+        f = {"rebooted": bool(before) and before != self.boot_id(), "reboot_check": lines, "reboot_check_exit": code,
              "blocked": self.blocked(), "health": self.executor({"op": "health"})}
         reasons = []
         if not f["rebooted"]:
             reasons.append("no reboot since l14-7-before (same boot id)")
-        if "T13: PASS" not in out.stdout:
+        if "T13: PASS" not in [line.strip() for line in lines]:
             reasons.append("reboot_check.sh did not end with T13: PASS")
         if KALI not in f["blocked"] or f["health"].get("missing"):
             reasons.append(f"the block was not restored: {f['health']}")
@@ -281,6 +362,21 @@ def load_evidence() -> dict:
                                                                          "runs": []}
 
 
+def l14_7_pending(doc: dict) -> bool:
+    """True while the latest ``l14-7-before`` has no later passing ``l14-7-after``: the reboot check is still due."""
+    runs = doc.get("runs") or []
+    last = max((i for i, r in enumerate(runs) if r.get("step") == "l14-7-before"), default=None)
+    return last is not None and not any(r.get("step") == "l14-7-after" and r.get("pass") for r in runs[last + 1:])
+
+
+def refusal(step: str) -> str:
+    return (f"{step} refused: the latest l14-7-before has no passing l14-7-after after it. {step} unblocks Kali, which "
+            "destroys the persisted block that L14-7 checks after the reboot. Nothing was run or recorded.\n"
+            "Next: if you have not rebooted since l14-7-before, sudo systemctl reboot -i; then  sudo -v  and  "
+            ".venv/bin/python scripts/phase14/lab_checks.py l14-7-after\n"
+            f"Only to give up on L14-7 and put the lab back anyway, add --abandon-l14-7 to {step} (it is recorded).")
+
+
 def record(step: str, reasons: list, facts: dict, commit: str) -> dict:
     doc = load_evidence()
     run = {"at": datetime.now(timezone.utc).isoformat(), "commit": commit, "step": step, "id": IDS[step],
@@ -295,9 +391,22 @@ def record(step: str, reasons: list, facts: dict, commit: str) -> dict:
 def main(argv=None, lab: Lab = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("step", choices=list(IDS))
+    ap.add_argument("--abandon-l14-7", action="store_true",
+                    help="let l14-8 or finish run although L14-7 has not passed since the last l14-7-before")
     args = ap.parse_args(argv)
+    pending = args.step in GATED and l14_7_pending(load_evidence())
+    if pending and not args.abandon_l14_7:
+        print(refusal(args.step))
+        return 2
     lab = lab or Lab()
+    try:
+        lab.sudo_ready()
+    except SudoError as e:
+        print(f"{args.step} not started: {e}. Nothing was recorded.")
+        return 2
     reasons, facts = getattr(lab, args.step.replace("-", "_"))()
+    if pending:
+        facts["l14_7_gate"] = "abandoned: L14-7 had not passed since the last l14-7-before"
     commit = lab.run(["git", "rev-parse", "--short=12", "HEAD"]).stdout.strip()
     run = record(args.step, reasons, facts, commit)
     for line in json.dumps(facts, indent=1, sort_keys=True, default=str).splitlines()[:50]:
