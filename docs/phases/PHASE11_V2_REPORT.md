@@ -76,7 +76,7 @@ The sanitized Phase 5/6 capture was replayed through Phase 7 ingestion, one batc
 ## 6. Conflicts and interpretations recorded (none chosen silently)
 
 1. **Base commit.** The instruction named `3d2ec71`, but `rl-adaptive-reconstruction` is at `afad9d0` (Phase 13 v2 on top). I followed the instruction; OT-18 covers the merge (one expected conflict, at the end of `DECISIONS.md`). Phase 13 v2 leaves every D-227 path unchanged, so the control also passes on the merged tree.
-2. **"`cdp-behavior-v1` destructive set"** (contract §2) does not exist in `behavior.py`. I read it as B-RM-001 plus B-PW-001 (D-252), so any `rm` gives POST. **Owner review requested** (OT-18, item 7).
+2. **"`cdp-behavior-v1` destructive set"** (contract §2) does not exist in `behavior.py`. I read it as B-RM-001 plus B-PW-001 (D-252), so any `rm` gives POST. **Owner review requested** (OT-18, item 7). **Resolved by D-255** (§10).
 3. **Same-profile action.** The contract treats it as a No-op; I remove it from P(s) instead (D-252), so no Q-value that can never be updated enters the masked max.
 4. **D-236 `pkg_simulated`** (Phase 13 v2) is not counted for `engaged`: I kept the contract's four events.
 5. **A blank Enter** is a decision point (it is a `cowrie.command.input`) whose reaction is NONE.
@@ -97,15 +97,24 @@ The sanitized Phase 5/6 capture was replayed through Phase 7 ingestion, one batc
 
 ## 8. Risks for the owner
 
-- **The stage feature is coarse on real bot traffic.** With the contract's rules, a typical dropper (`cd /tmp; rm -rf x; wget …`) reaches POST at its first command through `rm`. The simulator gate should check whether that leaves stage informative.
+- **The stage feature is coarse on real bot traffic.** With the contract's rules, a typical dropper (`cd /tmp; rm -rf x; wget …`) reaches POST at its first command through `rm`. The simulator gate should check whether that leaves stage informative. *(Addressed by D-255: such a dropper is now PAYLOAD; the simulator gate still has to show that stage is informative.)*
 - **The switch-limit view uses event time.** The controller counts on the extension's monotonic clock, so the two can disagree near the limit. The result is then `rejected / switch_limit`: an executed No-op with a failure penalty, never an unsafe action.
 - **The reward double is not `cdp-adaptive-reward-v1`.** No reward number in this phase means anything.
 
 ## 9. Owner tasks
 
-OT-18 (`docs/OWNER_TASKS.md`): review, commit, merge and push, and answer the destructive-set question. No sudo, Docker, network or download was needed.
+OT-18 (`docs/OWNER_TASKS.md`): review, commit, merge and push. The destructive-set question was answered (D-255). No sudo, Docker, network or download was needed.
 
-## 10. Verdict
+## 10. Addendum, 2026-11-22: D-255 (targeted impact rule)
+
+The owner reviewed D-250 to D-254 and chose "Adopt targeted rule". The sections above are kept as written at the verdict; this addendum records the change.
+
+- **Change** [IMPL]: `S-PO-IMPACT` is now B-PW-001 or system-wide destruction in one command. That second part is the Phase 10 labeller's IMP-02 rule, widened for `/<dir>/*`, `-R` and split flags. The `rm` part of `S-PO-EVASION` is now `rm` of shell history or `/var/log` in the same command. B-RM-001 still makes risk RISKY but no longer moves stage.
+- **Tests:** `tests/unit/test_adaptive_features.py` now has 82 tests, with the new cleanup, stray-token, destruction, evasion and risk-without-stage cases. Final D-150 run after the change: `.venv` 2009 passed, 59 skipped; `.venv-ml` 2127 passed, 5 skipped; 0 failures, 0 errors, 0 blocked opens; D-227 control OK (`reports/regression_v2/d255/`).
+- **Evidence:** `phase11v2_state_gate.json` was regenerated. Only its `features.py` hash changed: the fixture has no `rm`, so its reachability numbers (5 of 540) are unchanged.
+- **Acceptance criteria and verdict:** unchanged.
+
+## 11. Verdict
 
 Every criterion except AC11v2-5 is met with tests that were run. AC11v2-5 cannot be met before the Phase 13C simulator exists, and freezing the observation on 13 benign lab sessions would be unjustified.
 

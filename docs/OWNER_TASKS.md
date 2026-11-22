@@ -500,4 +500,4 @@ Claude finishes every independent step first and continues with whatever depends
    git ls-remote origin refs/heads/rl-adaptive-reconstruction
    ```
    Both lines show the same hash.
-7. **Send back:** the two hashes, plus your answer on D-252's destructive-set reading ("keep" or the indicators you want instead), or the error text.
+7. **Send back:** the two hashes, or the error text. (The destructive-set question was answered on 2026-11-22, "Adopt targeted rule": D-255.)
