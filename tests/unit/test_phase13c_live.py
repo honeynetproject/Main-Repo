@@ -601,3 +601,14 @@ def test_a_run_without_lag_samples_is_measured_from_its_decisions(tmp_path):
     doc = L.safety(lab, [run], egress_before=tmp_path / "eb.txt", egress_after=tmp_path / "ea.txt", kali=True)
     assert doc["checks"]["5_no_ingestion_stall"]["max_pending_age_s"] == [0.25]
     assert doc["checks"]["5_no_ingestion_stall"]["pass"]
+
+
+def test_a_result_drained_after_the_commit_stamp_counts_before_the_decision(episode):
+    """ai-core stamps committed_at, drains results, then steps: a result recorded between the two is known."""
+    rows, sid = episode["events"], episode["events"][0]["session_id"]
+    dcuts, results, live = _live(sid, rows, [5])
+    later = {0: ("applied", dcuts[1] + 500)}                         # after the 2nd commit stamp...
+    decided = [c + 1000 for c in dcuts]                               # ...but before that decision was written
+    by_cut = L.replay(sid, rows, dcuts, actions=[5], results=later)
+    by_decided = L.replay(sid, rows, dcuts, actions=[5], results=later, known_until_us=decided)
+    assert by_cut["transitions"][0]["result"] == "expired" and by_decided["transitions"][0]["result"] == "applied"

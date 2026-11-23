@@ -218,10 +218,14 @@ def batch_at(rows: Sequence[Mapping], cut_us: int, max_commands: Optional[int] =
 
 def replay(sid: str, rows: Sequence[Mapping], cuts_us: Sequence[int], *, actions: Sequence[int] = (),
            results: Optional[Mapping[int, tuple]] = None, closed_by_timeout: bool = False,
-           reward_config=None, max_commands: Optional[Sequence[Optional[int]]] = None) -> dict:
+           reward_config=None, max_commands: Optional[Sequence[Optional[int]]] = None,
+           known_until_us: Optional[Sequence[int]] = None, final_known_us: Optional[int] = None) -> dict:
     """Replay one session: one tracker step per cut over the rows with ``timestamp_us`` <= the cut, then a last step
     over every row. ``results`` maps a decision index to (status, known_at_us): the result reaches the tracker before
-    the first step whose cut is at or after ``known_at_us``, as ai-core writes results before a batch's commit."""
+    the step whose threshold (``known_until_us[i]``, default the cut) is at or after ``known_at_us``. ai-core stamps
+    ``committed_at``, then drains the controller's results, then steps the tracker and writes the decision
+    (``decided_at``), so a recorded decision's ``decided_at`` is the exact threshold. The last step uses
+    ``final_known_us`` (the live terminal transition's time, when known) or takes every result."""
     rows = sorted(rows, key=row_key)
     tracker = TransitionTracker(ReplayPolicy(actions), mode="act-learn", reward_config=reward_config)
     pending = dict(results or {})
@@ -242,11 +246,10 @@ def replay(sid: str, rows: Sequence[Mapping], cuts_us: Sequence[int], *, actions
     terminal = None
     for i, cut in enumerate(cuts_us):
         evs = batch_at(rows, cut, max_commands[i] if max_commands else None)
-        if evs and (terminal := feed(evs, cut)):
+        if evs and (terminal := feed(evs, known_until_us[i] if known_until_us else cut)):
             break
     if terminal is None and rows:
-        last = max((r["timestamp_us"] for r in rows if isinstance(r.get("timestamp_us"), int)), default=0)
-        terminal = feed(list(rows), max([last, *cuts_us]))
+        terminal = feed(list(rows), final_known_us if final_known_us is not None else float("inf"))
     if terminal is None and closed_by_timeout and sid not in tracker.ended:
         u = tracker.end(sid, list(rows), "inferred_timeout")
         if u is not None:
@@ -287,10 +290,14 @@ def replay_recorded(lab: Lab, sid: str) -> dict:
         if d["submitted"] and r is not None and r["status"] in ("applied", "rejected", "failed", "expired"):
             results[int(d["step_id"].rsplit("#", 1)[1])] = (r["status"], us(r["recorded_at"]))
     sess = lab.session(sid) or {}
+    terminal_at = [us(t["created_at"]) for t in lab.transitions(sid) if t["terminal"] and
+                   str(t.get("created_at", "")).endswith("Z")]
     out = replay(sid, lab.rows(sid), [us(d["committed_at"]) for d in decs],
                  actions=[d["selected_action"] for d in decs], results=results,
                  closed_by_timeout=sess.get("closure_reason") == "inferred_timeout",
-                 max_commands=[recorded_commands(d) for d in decs])
+                 max_commands=[recorded_commands(d) for d in decs],
+                 known_until_us=[us(d["decided_at"]) for d in decs],
+                 final_known_us=max(terminal_at) if terminal_at else None)
     out["live_decisions"] = [{"index": int(d["step_id"].rsplit("#", 1)[1]), "kind": d["kind"],
                               "action": d["selected_action"], "mode": d["mode"], "policy": d["policy"]} for d in decs]
     out["aligned"] = [(d["kind"], d["action"]) for d in out["decisions"]] == \
@@ -342,6 +349,9 @@ def replay_check(lab: Lab, sids: Optional[Iterable[str]] = None, tol: float = 1e
     return {"version": LIVE_VERSION, "label": "[LAB] replay check", "decision": "D-326", "sessions": sessions,
             "aligned_sessions": aligned, "transitions": n_t, "reward_equal": eq_reward, "result_equal": eq_result,
             "window_equal": eq_window, "return_equal_sessions": ret_eq, "max_abs_reward_diff": worst,
+            "max_abs_return_diff": max((abs(p["live_return"] - p["replay_return"]) for p in per), default=0.0),
+            "mean_abs_return_diff": (sum(abs(p["live_return"] - p["replay_return"]) for p in per) / len(per)
+                                     if per else 0.0),
             "tolerance": tol, "sessions_detail": per}
 
 

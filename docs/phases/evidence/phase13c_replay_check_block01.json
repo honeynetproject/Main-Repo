@@ -1,0 +1,18 @@
+{
+ "aligned_sessions": 150,
+ "block": "t2-block-01",
+ "decision": "D-326",
+ "label": "[LAB] replay check",
+ "max_abs_return_diff": 0.00075431666666681,
+ "max_abs_reward_diff": 2.000094783333333,
+ "mean_abs_return_diff": 4.0156194444471713e-05,
+ "result_equal": 1132,
+ "return_equal_sessions": 140,
+ "reward_equal": 1053,
+ "sessions": 150,
+ "tolerance": 1e-09,
+ "transitions": 1132,
+ "version": "cdp-13c-live-v1",
+ "window": "2026-11-23 17:10-17:23 UTC",
+ "window_equal": 1053
+}
