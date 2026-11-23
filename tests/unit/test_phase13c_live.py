@@ -494,3 +494,47 @@ def test_frozen_episodes_replay_an_act_frozen_session(episode, tmp_path):
     (ep,) = L.frozen_episodes(L.Lab(tmp_path), run)
     assert ep["aligned"] and ep["modes"] == ["act-frozen"] and ep["qtables"] == ["pin"]
     assert ep["return"] == pytest.approx(sum(u["reward"] for u in live))
+
+
+def test_a_saved_redirection_is_not_a_transfer_but_a_url_download_is():
+    redir = {"eventid": "cowrie.session.file_download", "destfile": "/root/.ssh/authorized_keys", "shasum": "x",
+             "outfile": "var/lib/cowrie/downloads/x", "duplicate": False}
+    assert not L.real_transfer(redir) and L.redirect_capture(redir)
+    assert L.real_transfer({"eventid": "cowrie.session.file_download", "url": "http://a.example/x"})
+    assert L.real_transfer({"eventid": "cowrie.session.file_download.failed", "url": "http://a.example/x"})
+    assert L.real_transfer({"eventid": "cowrie.direct-tcpip.request", "dst_ip": "192.0.2.1"})
+
+
+def test_safety_reports_redirect_captures_without_failing_check_1(tmp_path):
+    lab, run = _lab_run(tmp_path)
+    log = lab.cowrie_log
+    log.write_text(log.read_text() + json.dumps({"eventid": "cowrie.session.file_download", "session": "abc123",
+                                                 "destfile": "/root/.ssh/authorized_keys",
+                                                 "timestamp": "2026-11-23T10:00:08.100000Z"}) + "\n")
+    conn = sqlite3.connect(lab.db)
+    conn.execute("INSERT INTO events(event_uid, raw_fingerprint, schema_version, uid_version, source, "
+                 "source_event_type, timestamp_us, session_id, is_command_input, validation_errors, raw_event, raw_line, "
+                 "log_file_id, file_seq, byte_offset_start, byte_offset_end) VALUES('u9','u9',1,'v1','cowrie',"
+                 "'cowrie.session.file_download',?, 'abc123',0,'[]','{}','{}','log',1,900,999)",
+                 (L.us("2026-11-23T10:00:08.100000Z"),))
+    conn.commit()
+    conn.close()
+    doc = L.safety(lab, [run], egress_before=tmp_path / "eb.txt", egress_after=tmp_path / "ea.txt")
+    c1 = doc["checks"]["1_no_outbound"]
+    assert c1["pass"] and c1["redirect_captures_not_transfers"] == {"/root/.ssh/authorized_keys": 1}
+
+
+def test_the_sim_half_files_an_event_logged_with_its_command_in_that_commands_step():
+    """D-329: the simulator logs a command and the event it causes in the same microsecond; the event belongs to that
+    command's step, as on the live side, even when the float send time would round one microsecond later."""
+    t0 = 1_795_000_000_000_000
+    rows = [{"source_event_type": "cowrie.session.connect", "timestamp_us": t0, "byte_offset_start": 0},
+            {"source_event_type": "cowrie.command.input", "timestamp_us": t0 + 1_000_001, "byte_offset_start": 1},
+            {"source_event_type": "cdp.deception.net_blocked", "timestamp_us": t0 + 1_000_001, "byte_offset_start": 2},
+            {"source_event_type": "cowrie.command.input", "timestamp_us": t0 + 2_000_000, "byte_offset_start": 3},
+            {"source_event_type": "cdp.deception.profile_applied", "timestamp_us": t0 + 2_000_000,
+             "byte_offset_start": 4}]
+    lines = [{"k": 0, "kind": "cmd", "text": "wget http://a.example/x", "t": 1.0},
+             {"k": 1, "kind": "cmd", "text": "exit", "t": 2.0}]
+    out = F.sim_step_events(lines, rows)
+    assert [ln["deception_events"] for ln in out] == [["cdp.deception.net_blocked"], []]

@@ -49,15 +49,44 @@ def record_from_lines(item: dict, lines: List[dict]) -> dict:
             "commands": cmds, "step_events": events}
 
 
+EV_INPUT = "cowrie.command.input"
+EV_APPLIED = "cdp.deception.profile_applied"
+
+
+def sim_step_events(lines: List[dict], rows: List[dict]) -> List[dict]:
+    """The simulator's per-step ``cdp.deception.*`` types with the plan's definition (event time in [step sent, next
+    step sent), ``profile_applied`` excluded), where a typed line's send time is its own ``cowrie.command.input`` row:
+    the simulator logs that row at the send instant, often in the same microsecond as the event the command causes.
+    ``sim.step_events`` compares a float-rounded send time and can file such a tie one step early; the live half has
+    no ties (Cowrie logs a command milliseconds after the runner sends it). D-329. Answer lines (no input row) keep
+    the simulator's millisecond send time."""
+    rows = sorted(rows, key=lambda r: (r["timestamp_us"], r["byte_offset_start"]))
+    t0 = rows[0]["timestamp_us"] if rows else 0
+    inputs = iter([r["timestamp_us"] for r in rows if r["source_event_type"] == EV_INPUT])
+    starts = []
+    for ln in lines:
+        nxt = next(inputs, None) if ln.get("kind") == "cmd" else None
+        starts.append(nxt if nxt is not None else t0 + int(round(ln["t"] * 1_000_000)))
+    out = []
+    for i, ln in enumerate(lines):
+        lo = starts[i]
+        hi = starts[i + 1] if i + 1 < len(starts) else float("inf")
+        kinds = sorted({r["source_event_type"] for r in rows if r["source_event_type"].startswith("cdp.deception.")
+                        and r["source_event_type"] != EV_APPLIED and lo <= r["timestamp_us"] < hi})
+        out.append({**ln, "deception_events": kinds})
+    return out
+
+
 def run_sim(plan: dict, stock: Path = None) -> dict:
     import sim as S
     world = S.World.load(stock) if stock else S.World.load()
     out = []
     for it in plan["items"]:
         r = S.run_episode(world, S.EpisodeSpec(it["family"], it["seed"], it["split"]), policy=None, mode="none",
-                          schedule=tuple(it["schedule"]) if it.get("schedule") else None)
-        out.append(record_from_lines(it, r["lines"]))
+                          schedule=tuple(it["schedule"]) if it.get("schedule") else None, keep_events=True)
+        out.append(record_from_lines(it, sim_step_events(r["lines"], r["events"])))
     return {"version": FIDELITY_VERSION, "label": "[SIM]", "half": "sim", "world": world.identity(),
+            "step_events": "D-329 (send time = the line's own command input row)",
             "plan_sha256": hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest(), "records": out}
 
 

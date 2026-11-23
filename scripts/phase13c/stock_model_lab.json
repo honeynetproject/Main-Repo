@@ -1,0 +1,606 @@
+{
+ "commands": {
+  "/bin/apt": "cowrie.commands.apt",
+  "/bin/apt-get": "cowrie.commands.apt",
+  "/bin/awk": "cowrie.commands.awk",
+  "/bin/bash": "cowrie.commands.bash",
+  "/bin/busybox": "cowrie.commands.busybox",
+  "/bin/cat": "cowrie.commands.cat",
+  "/bin/chgrp": "cowrie.commands.base",
+  "/bin/chmod": "cowrie.commands.chmod",
+  "/bin/chown": "cowrie.commands.base",
+  "/bin/cp": "cowrie.commands.fs",
+  "/bin/cut": "cowrie.commands.cut",
+  "/bin/date": "cowrie.commands.base",
+  "/bin/dd": "cowrie.commands.dd",
+  "/bin/df": "cowrie.shell.protocol",
+  "/bin/dig": "cowrie.commands.dig",
+  "/bin/dir": "cowrie.commands.ls",
+  "/bin/dmesg": "cowrie.shell.protocol",
+  "/bin/echo": "cowrie.commands.base",
+  "/bin/egrep": "cowrie.commands.fs",
+  "/bin/enable": "cowrie.shell.protocol",
+  "/bin/false": "cowrie.commands.base",
+  "/bin/fgrep": "cowrie.commands.fs",
+  "/bin/find": "cowrie.commands.find",
+  "/bin/git": "cowrie.commands.git",
+  "/bin/grep": "cowrie.commands.fs",
+  "/bin/groups": "cowrie.commands.groups",
+  "/bin/head": "cowrie.commands.fs",
+  "/bin/hostname": "cowrie.commands.base",
+  "/bin/kill": "cowrie.commands.base",
+  "/bin/killall": "cowrie.commands.base",
+  "/bin/killall5": "cowrie.commands.base",
+  "/bin/locate": "cowrie.commands.locate",
+  "/bin/ls": "cowrie.commands.ls",
+  "/bin/mkdir": "cowrie.commands.fs",
+  "/bin/mount": "cowrie.shell.protocol",
+  "/bin/mv": "cowrie.commands.fs",
+  "/bin/nc": "cowrie.commands.nc",
+  "/bin/netcat": "cowrie.commands.nc",
+  "/bin/netstat": "cowrie.commands.netstat",
+  "/bin/ping": "cowrie.commands.ping",
+  "/bin/pkill": "cowrie.commands.base",
+  "/bin/ps": "cowrie.commands.base",
+  "/bin/pwd": "cowrie.commands.fs",
+  "/bin/rm": "cowrie.commands.fs",
+  "/bin/rmdir": "cowrie.commands.fs",
+  "/bin/sed": "cowrie.commands.sed",
+  "/bin/sh": "cowrie.commands.bash",
+  "/bin/sleep": "cowrie.commands.sleep",
+  "/bin/stty": "cowrie.shell.protocol",
+  "/bin/su": "cowrie.commands.su",
+  "/bin/sync": "cowrie.shell.protocol",
+  "/bin/tail": "cowrie.commands.fs",
+  "/bin/tar": "cowrie.commands.tar",
+  "/bin/tee": "cowrie.commands.tee",
+  "/bin/touch": "cowrie.commands.fs",
+  "/bin/tr": "cowrie.commands.tr",
+  "/bin/true": "cowrie.commands.base",
+  "/bin/ulimit": "cowrie.shell.protocol",
+  "/bin/uname": "cowrie.commands.uname",
+  "/bin/unzip": "cowrie.commands.unzip",
+  "/bin/wc": "cowrie.commands.wc",
+  "/sbin/ethtool": "cowrie.commands.ethtool",
+  "/sbin/halt": "cowrie.commands.base",
+  "/sbin/ifconfig": "cowrie.commands.ifconfig",
+  "/sbin/iptables": "cowrie.commands.iptables",
+  "/sbin/poweroff": "cowrie.commands.base",
+  "/sbin/reboot": "cowrie.commands.base",
+  "/sbin/shutdown": "cowrie.commands.base",
+  "/usr/bin/[": "cowrie.commands.base",
+  "/usr/bin/apt": "cowrie.commands.apt",
+  "/usr/bin/apt-get": "cowrie.commands.apt",
+  "/usr/bin/base64": "cowrie.commands.base64",
+  "/usr/bin/chattr": "cowrie.commands.base",
+  "/usr/bin/clear": "cowrie.commands.base",
+  "/usr/bin/crontab": "cowrie.commands.crontab",
+  "/usr/bin/curl": "cowrie.commands.curl",
+  "/usr/bin/cut": "cowrie.commands.cut",
+  "/usr/bin/dget": "cowrie.commands.wget",
+  "/usr/bin/emacs": "cowrie.shell.protocol",
+  "/usr/bin/env": "cowrie.commands.env",
+  "/usr/bin/free": "cowrie.commands.free",
+  "/usr/bin/ftpget": "cowrie.commands.ftpget",
+  "/usr/bin/gcc": "cowrie.commands.gcc",
+  "/usr/bin/getconf": "cowrie.shell.protocol",
+  "/usr/bin/head": "cowrie.commands.fs",
+  "/usr/bin/id": "cowrie.commands.base",
+  "/usr/bin/killall": "cowrie.shell.protocol",
+  "/usr/bin/last": "cowrie.commands.last",
+  "/usr/bin/locate": "cowrie.shell.protocol",
+  "/usr/bin/lscpu": "cowrie.shell.protocol",
+  "/usr/bin/lspci": "cowrie.commands.lspci",
+  "/usr/bin/make": "cowrie.shell.protocol",
+  "/usr/bin/nano": "cowrie.shell.protocol",
+  "/usr/bin/nc": "cowrie.commands.nc",
+  "/usr/bin/nohup": "cowrie.commands.nohup",
+  "/usr/bin/nproc": "cowrie.shell.protocol",
+  "/usr/bin/passwd": "cowrie.commands.base",
+  "/usr/bin/perl": "cowrie.commands.perl",
+  "/usr/bin/php": "cowrie.commands.base",
+  "/usr/bin/pico": "cowrie.shell.protocol",
+  "/usr/bin/pkill": "cowrie.shell.protocol",
+  "/usr/bin/printf": "cowrie.commands.printf",
+  "/usr/bin/python": "cowrie.commands.python",
+  "/usr/bin/reset": "cowrie.commands.base",
+  "/usr/bin/scp": "cowrie.commands.scp",
+  "/usr/bin/sed": "cowrie.commands.sed",
+  "/usr/bin/ssh": "cowrie.commands.ssh",
+  "/usr/bin/su": "cowrie.commands.su",
+  "/usr/bin/sync": "cowrie.shell.protocol",
+  "/usr/bin/tail": "cowrie.commands.fs",
+  "/usr/bin/test": "cowrie.commands.base",
+  "/usr/bin/tftp": "cowrie.commands.tftp",
+  "/usr/bin/top": "cowrie.shell.protocol",
+  "/usr/bin/tr": "cowrie.commands.tr",
+  "/usr/bin/uniq": "cowrie.commands.uniq",
+  "/usr/bin/uptime": "cowrie.commands.uptime",
+  "/usr/bin/users": "cowrie.commands.base",
+  "/usr/bin/vi": "cowrie.shell.protocol",
+  "/usr/bin/vim": "cowrie.shell.protocol",
+  "/usr/bin/w": "cowrie.commands.base",
+  "/usr/bin/wc": "cowrie.commands.wc",
+  "/usr/bin/wget": "cowrie.commands.wget",
+  "/usr/bin/who": "cowrie.commands.base",
+  "/usr/bin/whoami": "cowrie.commands.base",
+  "/usr/bin/yes": "cowrie.commands.base",
+  "/usr/bin/yum": "cowrie.commands.yum",
+  "/usr/sbin/adduser": "cowrie.commands.adduser",
+  "/usr/sbin/chpasswd": "cowrie.commands.chpasswd",
+  "/usr/sbin/service": "cowrie.commands.service",
+  "/usr/sbin/useradd": "cowrie.commands.adduser",
+  "/usr/sbin/vipw": "cowrie.shell.protocol",
+  ":": "cowrie.commands.base",
+  ">": "cowrie.commands.fs",
+  "[": "cowrie.commands.base",
+  "adduser": "cowrie.commands.adduser",
+  "alias": "cowrie.commands.base",
+  "apt": "cowrie.commands.apt",
+  "apt-get": "cowrie.commands.apt",
+  "awk": "cowrie.commands.awk",
+  "base64": "cowrie.commands.base64",
+  "bash": "cowrie.commands.bash",
+  "bin/finger": "cowrie.commands.finger",
+  "break": "cowrie.commands.base",
+  "busybox": "cowrie.commands.busybox",
+  "cat": "cowrie.commands.cat",
+  "cd": "cowrie.commands.fs",
+  "chattr": "cowrie.commands.base",
+  "chgrp": "cowrie.commands.base",
+  "chmod": "cowrie.commands.chmod",
+  "chown": "cowrie.commands.base",
+  "chpasswd": "cowrie.commands.chpasswd",
+  "clear": "cowrie.commands.base",
+  "continue": "cowrie.commands.base",
+  "cp": "cowrie.commands.fs",
+  "crontab": "cowrie.commands.crontab",
+  "curl": "cowrie.commands.curl",
+  "cut": "cowrie.commands.cut",
+  "date": "cowrie.commands.base",
+  "dd": "cowrie.commands.dd",
+  "dget": "cowrie.commands.wget",
+  "dig": "cowrie.commands.dig",
+  "dir": "cowrie.commands.ls",
+  "do": "cowrie.commands.base",
+  "done": "cowrie.commands.base",
+  "du": "cowrie.commands.du",
+  "echo": "cowrie.commands.base",
+  "env": "cowrie.commands.env",
+  "ethtool": "cowrie.commands.ethtool",
+  "exit": "cowrie.commands.bash",
+  "export": "cowrie.commands.base",
+  "false": "cowrie.commands.base",
+  "find": "cowrie.commands.find",
+  "finger": "cowrie.commands.finger",
+  "free": "cowrie.commands.free",
+  "ftpget": "cowrie.commands.ftpget",
+  "gcc": "cowrie.commands.gcc",
+  "git": "cowrie.commands.git",
+  "grep": "cowrie.commands.fs",
+  "groups": "cowrie.commands.groups",
+  "halt": "cowrie.commands.base",
+  "head": "cowrie.commands.fs",
+  "help": "cowrie.commands.base",
+  "history": "cowrie.commands.base",
+  "hostname": "cowrie.commands.base",
+  "id": "cowrie.commands.base",
+  "ifconfig": "cowrie.commands.ifconfig",
+  "iptables": "cowrie.commands.iptables",
+  "jobs": "cowrie.commands.base",
+  "kill": "cowrie.commands.base",
+  "last": "cowrie.commands.last",
+  "locate": "cowrie.commands.locate",
+  "logout": "cowrie.commands.bash",
+  "ls": "cowrie.commands.ls",
+  "lspci": "cowrie.commands.lspci",
+  "mkdir": "cowrie.commands.fs",
+  "mv": "cowrie.commands.fs",
+  "nc": "cowrie.commands.nc",
+  "netcat": "cowrie.commands.nc",
+  "netstat": "cowrie.commands.netstat",
+  "nohup": "cowrie.commands.nohup",
+  "passwd": "cowrie.commands.base",
+  "perl": "cowrie.commands.perl",
+  "php": "cowrie.commands.base",
+  "ping": "cowrie.commands.ping",
+  "poweroff": "cowrie.commands.base",
+  "printf": "cowrie.commands.printf",
+  "ps": "cowrie.commands.base",
+  "pwd": "cowrie.commands.fs",
+  "python": "cowrie.commands.python",
+  "read": "cowrie.commands.read",
+  "reboot": "cowrie.commands.base",
+  "reset": "cowrie.commands.base",
+  "rm": "cowrie.commands.fs",
+  "rmdir": "cowrie.commands.fs",
+  "scp": "cowrie.commands.scp",
+  "sed": "cowrie.commands.sed",
+  "service": "cowrie.commands.service",
+  "set": "cowrie.commands.base",
+  "sh": "cowrie.commands.bash",
+  "shutdown": "cowrie.commands.base",
+  "sleep": "cowrie.commands.sleep",
+  "ssh": "cowrie.commands.ssh",
+  "su": "cowrie.commands.su",
+  "sudo": "cowrie.commands.sudo",
+  "tail": "cowrie.commands.fs",
+  "tar": "cowrie.commands.tar",
+  "tee": "cowrie.commands.tee",
+  "test": "cowrie.commands.base",
+  "tftp": "cowrie.commands.tftp",
+  "touch": "cowrie.commands.fs",
+  "tr": "cowrie.commands.tr",
+  "true": "cowrie.commands.base",
+  "ulimit": "cowrie.commands.ulimit",
+  "umask": "cowrie.commands.base",
+  "uname": "cowrie.commands.uname",
+  "uniq": "cowrie.commands.uniq",
+  "unset": "cowrie.commands.base",
+  "unzip": "cowrie.commands.unzip",
+  "uptime": "cowrie.commands.uptime",
+  "useradd": "cowrie.commands.adduser",
+  "users": "cowrie.commands.base",
+  "w": "cowrie.commands.base",
+  "wc": "cowrie.commands.wc",
+  "wget": "cowrie.commands.wget",
+  "which": "cowrie.commands.which",
+  "who": "cowrie.commands.base",
+  "whoami": "cowrie.commands.base",
+  "yes": "cowrie.commands.base",
+  "yum": "cowrie.commands.yum"
+ },
+ "dirs": [
+  "/",
+  "/bin",
+  "/dev",
+  "/dev/shm",
+  "/etc",
+  "/etc/cron.d",
+  "/etc/init.d",
+  "/etc/systemd",
+  "/etc/systemd/system",
+  "/home",
+  "/home/phil",
+  "/lib",
+  "/opt",
+  "/proc",
+  "/root",
+  "/run",
+  "/sbin",
+  "/srv",
+  "/tmp",
+  "/usr",
+  "/usr/bin",
+  "/usr/local",
+  "/usr/local/bin",
+  "/usr/sbin",
+  "/var",
+  "/var/backups",
+  "/var/log",
+  "/var/spool",
+  "/var/spool/cron",
+  "/var/spool/cron/crontabs",
+  "/var/tmp"
+ ],
+ "files": {
+  "/etc/crontab": {
+   "data": "# /etc/crontab: system-wide crontab\nSHELL=/bin/sh\n",
+   "mode": "0644",
+   "source": "declared"
+  },
+  "/etc/hosts": {
+   "data": "127.0.0.1\tlocalhost\n127.0.1.1\tnas3\n\n# The following lines are desirable for IPv6 capable hosts\n::1     localhost ip6-localhost ip6-loopback\nff02::1 ip6-allnodes\nff02::2 ip6-allrouters\n",
+   "mode": "0644",
+   "source": "lab:phase13v2/deception_lab_vm-actions.json#PROFILE_E"
+  },
+  "/etc/os-release": {
+   "data": "",
+   "mode": "0644",
+   "source": "lab:runner#15/15"
+  },
+  "/etc/passwd": {
+   "data": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/bin/sh\nbin:x:2:2:bin:/bin:/bin/sh\nsys:x:3:3:sys:/dev:/bin/sh\nsync:x:4:65534:sync:/bin:/bin/sync\ngames:x:5:60:games:/usr/games:/bin/sh\nman:x:6:12:man:/var/cache/man:/bin/sh\nlp:x:7:7:lp:/var/spool/lpd:/bin/sh\nmail:x:8:8:mail:/var/mail:/bin/sh\nnews:x:9:9:news:/var/spool/news:/bin/sh\nuucp:x:10:10:uucp:/var/spool/uucp:/bin/sh\nproxy:x:13:13:proxy:/bin:/bin/sh\nwww-data:x:33:33:www-data:/var/www:/bin/sh\nbackup:x:34:34:backup:/var/backups:/bin/sh\nlist:x:38:38:Mailing List Manager:/var/list:/bin/sh\nirc:x:39:39:ircd:/var/run/ircd:/bin/sh\ngnats:x:41:41:Gnats Bug-Reporting System (admin):/var/lib/gnats:/bin/sh\nnobody:x:65534:65534:nobody:/nonexistent:/bin/sh\nlibuuid:x:100:101::/var/lib/libuuid:/bin/sh\nsshd:x:101:65534::/var/run/sshd:/usr/sbin/nologin\nphil:x:1000:1000:Phil California,,,:/home/phil:/bin/bash\n",
+   "mode": "0644",
+   "source": "lab:runner#13/13"
+  },
+  "/proc/cpuinfo": {
+   "data": "processor\t: 0\nmodel name\t: Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz\nprocessor\t: 1\nmodel name\t: Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz\n",
+   "mode": "0644",
+   "source": "declared"
+  },
+  "/root/.bashrc": {
+   "data": "# ~/.bashrc: executed by bash(1) for non-login shells.\n",
+   "mode": "0644",
+   "source": "declared"
+  },
+  "/root/.profile": {
+   "data": "# ~/.profile: executed by Bourne-compatible login shells.\n",
+   "mode": "0644",
+   "source": "declared"
+  }
+ },
+ "note": "Stock Cowrie 3.1.5 behaviour for the simulator. Sources: lab (sanitized OT-09/Phase 13 transcripts), cowrie-static (the pinned source read as text), declared (stand-ins to replace from the persona runner's transcripts before the fidelity gate). Rebuilt for the fidelity gate (step 1, D-325): lab:runner entries come from the persona runner's stock sessions (agent off, no schedule).",
+ "outputs": {
+  "/usr/bin/../bin/wget http://dl26.kitz.example/k": {
+   "exit": 0,
+   "source": "lab:runner#1/3",
+   "stdout": "--2026-11-23 13:49:45--  http://dl26.kitz.example/k\nResolving dl26.kitz.example (dl26.kitz.example)... failed: Temporary failure in name resolution.\nwget: unable to resolve host address \u2018dl26.kitz.example\u2019\n"
+  },
+  "@apt-get": {
+   "exit": 0,
+   "source": "declared",
+   "stdout": ""
+  },
+  "@ping": {
+   "exit": 0,
+   "source": "declared",
+   "stdout": ""
+  },
+  "@ps": {
+   "exit": 0,
+   "source": "declared",
+   "stdout": ""
+  },
+  "@scp": {
+   "exit": 0,
+   "source": "declared",
+   "stdout": ""
+  },
+  "@ssh": {
+   "exit": 0,
+   "source": "declared",
+   "stdout": ""
+  },
+  "@uname": {
+   "exit": 0,
+   "source": "declared",
+   "stdout": ""
+  },
+  "apt-get install -y nmap": {
+   "exit": 0,
+   "source": "lab:phase13v2/deception_lab_vm-actions.json#PROFILE_B",
+   "stdout": "Reading package lists... Done\nBuilding dependency tree\nReading state information... Done\nThe following NEW packages will be installed:\n  y nmap \n0 upgraded, 2 newly installed, 0 to remove and 259 not upgraded.\nNeed to get 448.2kB of archives.\nAfter this operation, 985.6kB of additional disk space will be used.\nGet:1 http://ftp.debian.org stable/main y 0.6-6 [256.2kB]\nGet:2 http://ftp.debian.org stable/main nmap 0.32-1 [192.2kB]\nFetched 448.2kB in 1s (4493B/s)\nReading package fields... Done\nReading package status... Done\n(Reading database ... 177887 files and directories currently installed.)\nUnpacking y (from .../archives/y_0.6-6_i386.deb) ...\nUnpacking nmap (from .../archives/nmap_0.32-1_i386.deb) ...\nProcessing triggers for man-db ...\nSetting up y (0.6-6) ...\nSetting up nmap (0.32-1) ...\n"
+  },
+  "arp -a": {
+   "exit": 0,
+   "source": "lab:runner#14/14",
+   "stdout": "-bash: arp: command not found\n"
+  },
+  "chattr +i /etc/passwd": {
+   "exit": 0,
+   "source": "lab:phase13v2/deception_lab_vm-actions.json#PROFILE_F",
+   "stdout": ""
+  },
+  "clear": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/usr/bin/clear",
+   "stdout": "\u001b[H\u001b[J"
+  },
+  "crontab -l": {
+   "exit": 0,
+   "source": "lab:runner#43/43",
+   "stdout": "no crontab for *\n"
+  },
+  "df": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/bin/df",
+   "stdout": "Filesystem                                              Size  Used Avail Use% Mounted on\nrootfs                                                  4.7G  731M  3.8G  17% /\nudev                                                     10M     0   10M   0% /dev\ntmpfs                                                    25M  192K   25M   1% /run\n/dev/disk/by-uuid/65626fdc-e4c5-4539-8745-edc212b9b0af  4.7G  731M  3.8G  17% /\ntmpfs                                                   5.0M     0  5.0M   0% /run/lock\ntmpfs                                                   101M     0  101M   0% /run/shm\n"
+  },
+  "df -h": {
+   "exit": 0,
+   "source": "lab:runner#27/27",
+   "stdout": "-bash: /usr/bin/df: cannot execute binary file: Exec format error\n"
+  },
+  "dmesg": {
+   "exit": 0,
+   "source": "lab:phase13/cowrie_lab_sessions.json#baseline_S2",
+   "stdout": "-bash: /usr/bin/dmesg: cannot execute binary file: Exec format error\n"
+  },
+  "eit": {
+   "exit": 0,
+   "source": "lab:runner#1/1",
+   "stdout": "-bash: eit: command not found\n"
+  },
+  "emacs": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/usr/bin/emacs",
+   "stdout": "E544: Keymap file not found\n"
+  },
+  "enable": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/bin/enable",
+   "stdout": "enable .\nenable :\nenable [\nenable alias\nenable bg\nenable bind\nenable break\nenable builtin\nenable caller\nenable cd\nenable command\nenable compgen\nenable complete\nenable continue\nenable declare\nenable dirs\nenable disown\nenable echo\nenable enable\nenable eval\nenable exec\nenable exit\nenable export\nenable false\nenable fc\nenable fg\nenable getopts\nenable hash\nenable help\nenable history\nenable jobs\nenable kill\nenable let\nenable local\nenable logout\nenable popd\nenable printf\nenable pushd\nenable pwd\nenable read\nenable readonly\nenable return\nenable set\nenable shift\nenable shopt\nenable source\nenable suspend\nenable test\nenable times\nenable trap\nenable true\nenable type\nenable typeset\nenable ulimit\nenable umask\nenable unalias\nenable unset\nenable wait\n"
+  },
+  "free -m": {
+   "exit": 0,
+   "source": "lab:runner#1/7",
+   "stdout": "              total        used        free      shared  buff/cache   available\nMem:          11670        5532        1096         227        5041        5953\nSwap:          4194           0        4193\n"
+  },
+  "getconf": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/usr/bin/getconf",
+   "stdout": "32\n"
+  },
+  "hello": {
+   "exit": 0,
+   "source": "lab:runner#4/4",
+   "stdout": "-bash: hello: command not found\n"
+  },
+  "id": {
+   "exit": 0,
+   "source": "lab:runner#34/34",
+   "stdout": "uid=8284(*) gid=8284(*) groups=8284(*)\n"
+  },
+  "ifconfig": {
+   "exit": 0,
+   "source": "lab:runner#1/11",
+   "stdout": "eth0      Link encap:Ethernet  HWaddr 79:c4:79:59:a9:c9\n          inet addr:172.28.0.10  Bcast:172.28.0.255  Mask:255.255.255.0\n          inet6 addr: fe13::372:f3ff:fe14:3401/64 Scope:Link\n          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1\n          RX packets:61990 errors:0 dropped:0 overruns:0 frame:0\n          TX packets:10011 errors:0 dropped:0 overruns:0 carrier:0\n          collisions:0 txqueuelen:1000\n          RX bytes:88956541 (89.0 MB)  TX bytes:14366954 (14.4 MB)\n\n\nlo        Link encap:Local Loopback\n          inet addr:127.0.0.1  Mask:255.0.0.0\n          inet6 addr: ::1/128 Scope:Host\n          UP LOOPBACK RUNNING  MTU:65536  Metric:1\n          RX packets:47382 errors:0 dropped:0 overruns:0 frame:0\n          TX packets:47382 errors:0 dropped:0 overruns:0 carrier:0\n          collisions:0 txqueuelen:0\n          RX bytes:67993676 (68.0 MB)  TX bytes:67993676 (68.0 MB)\n"
+  },
+  "killall": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/usr/bin/killall",
+   "stdout": "no process found\n"
+  },
+  "last": {
+   "exit": 0,
+   "source": "lab:runner#9/48",
+   "stdout": "*        pts/0        10.77.10.10      Mon Nov 23 13:40   still logged in\n\nwtmp begins Sat Oct  3 16:48:45 2026\n"
+  },
+  "locate": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/usr/bin/locate",
+   "stdout": "locate: can not open '/var/lib/mlocate/mlocate.db' no such file or directory\n"
+  },
+  "lscpu": {
+   "exit": 0,
+   "source": "lab:runner#23/23",
+   "stdout": "Architecture:             x86_64\n  CPU op-mode(s):         32-bit, 64-bit\n  Address sizes:          46 bits physical, 48 bits virtual\n  Byte Order:             Little Endian\nCPU(s):                   2\n  On-line CPU(s) list:    0,1\nVendor ID:                GenuineIntel\n  Model name:             Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz\n    CPU family:           6\n    Model:                79\n    Thread(s) per core:   1\n    Core(s) per socket:   2\n    Socket(s):            1\n    Stepping:             1\n    BogoMIPS:             4799.99\n    Flags:                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon rep_good nopl xtopology cpuid tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch invpcid_single pti tpr_shadow vnmi flexpriority ept vpid fsgsbase bmi1 hle avx2 smep bmi2 erms invpcid rtm rdseed adx smap xsaveopt arat\nVirtualization features:\n  Virtualization:         VT-x\n  Hypervisor vendor:      KVM\n  Virtualization type:    full\nCaches (sum of all):\n  L1d:                    64 KiB (2 instances)\n  L1i:                    64 KiB (2 instances)\n  L2:                     512 KiB (2 instances)\n  L3:                     35 MiB (1 instance)\nNUMA:\n  NUMA node(s):           1\n  NUMA node0 CPU(s):      0,1\nVulnerabilities:\n  Gather data sampling:   Not affected\n  Itlb multihit:          KVM: Mitigation: VMX disabled\n  L1tf:                   Mitigation; PTE Inversion; VMX conditional cache flushes, SMT vulnerable\n  Mds:                    Mitigation; Clear CPU buffers; SMT Host state unknown\n  Meltdown:               Mitigation; PTI\n  Mmio stale data:        Mitigation; Clear CPU buffers; SMT Host state unknown\n  Reg file data sampling: Not affected\n  Retbleed:               Mitigation; IBRS\n  Spec rstack overflow:   Not affected\n  Spec store bypass:      Mitigation; Speculative Store Bypass disabled via prctl\n  Spectre v1:             Mitigation; usercopy/swapgs barriers and __user pointer sanitization\n  Spectre v2:             Mitigation; IBRS; IBPB conditional; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop\n  Srbds:                  Not affected\n  Tsx async abort:        Mitigation; Clear CPU buffers; SMT Host state unknown\n"
+  },
+  "make": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/usr/bin/make",
+   "stdout": "make: *** No targets specified and no makefile found.  Stop.\n"
+  },
+  "mount": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/bin/mount",
+   "stdout": "/dev/sda1 on / type ext3 (rw,errors=remount-ro)\ntmpfs on /lib/init/rw type tmpfs (rw,nosuid,mode=0755)\nproc on /proc type proc (rw,noexec,nosuid,nodev)\nsysfs on /sys type sysfs (rw,noexec,nosuid,nodev)\nudev on /dev type tmpfs (rw,mode=0755)\ntmpfs on /dev/shm type tmpfs (rw,nosuid,nodev)\ndevpts on /dev/pts type devpts (rw,noexec,nosuid,gid=5,mode=620)\n"
+  },
+  "nano": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/usr/bin/nano",
+   "stdout": "E558: Terminal entry not found in terminfo\n"
+  },
+  "netstat -an": {
+   "exit": 0,
+   "source": "lab:runner#1/18",
+   "stdout": "Active Internet connections (w/o servers)\nProto Recv-Q Send-Q Local Address           Foreign Address         State\ntcp        0      0 *:ssh                   *:*                     LISTEN\ntcp        0    308 172.28.0.10:22          10.77.10.10:34466       ESTABLISHED\ntcp6       0      0 [::]:ssh                [::]:*                  LISTEN\nActive UNIX domain sockets (only servers)\nProto RefCnt Flags       Type       State         I-Node   Path\nunix  2      [ ACC ]     STREAM     LISTENING     8969     /var/run/acpid.socket\nunix  4      [ ]         DGRAM                    7445     /dev/log\nunix  2      [ ACC ]     STREAM     LISTENING     6807     @/com/ubuntu/upstart\nunix  2      [ ACC ]     STREAM     LISTENING     7299     /var/run/dbus/system_bus_socket\nunix  2      [ ACC ]     SEQPACKET  LISTENING     7159     /run/udev/control\nunix  3      [ ]         STREAM     CONNECTED     7323\nunix  3      [ ]         STREAM     CONNECTED     7348     /var/run/dbus/system_bus_socket\nunix  3      [ ]         STREAM     CONNECTED     7330\nunix  2      [ ]         DGRAM                    8966\nunix  3      [ ]         STREAM     CONNECTED     7424     /var/run/dbus/system_bus_socket\nunix  3      [ ]         STREAM     CONNECTED     7140\nunix  3      [ ]         STREAM     CONNECTED     7145     @/com/ubuntu/upstart\nunix  3      [ ]         DGRAM                    7199\nunix  3      [ ]         STREAM     CONNECTED     7347\nunix  3      [ ]         STREAM     CONNECTED     8594\nunix  3      [ ]         STREAM     CONNECTED     7331\nunix  3      [ ]         STREAM     CONNECTED     7364     @/com/ubuntu/upstart\nunix  3      [ ]         STREAM     CONNECTED     7423\nunix  3      [ ]         DGRAM                    7198\nunix  2      [ ]         DGRAM                    9570\nunix  3      [ ]         STREAM     CONNECTED     8619     @/com/ubuntu/upstart\n"
+  },
+  "nproc": {
+   "exit": 0,
+   "source": "lab:runner#15/15",
+   "stdout": "2\n"
+  },
+  "pico": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/usr/bin/pico",
+   "stdout": "E185: Cannot find color scheme\n"
+  },
+  "ping -c 1 db-prod-01": {
+   "exit": 0,
+   "source": "lab:phase13v2/deception_lab_vm-actions.json#PROFILE_E",
+   "stdout": "ping: bad number of packets to transmit.\n"
+  },
+  "pkill": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/usr/bin/pkill",
+   "stdout": ""
+  },
+  "ps aux": {
+   "exit": 0,
+   "source": "lab:runner#34/34",
+   "stdout": ""
+  },
+  "stty": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/bin/stty",
+   "stdout": ""
+  },
+  "sync": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/bin/sync",
+   "stdout": ""
+  },
+  "systemctl list-unit-files --type=service": {
+   "exit": 0,
+   "source": "lab:runner#2/2",
+   "stdout": "-bash: systemctl: command not found\n"
+  },
+  "systemctl status nginx": {
+   "exit": 0,
+   "source": "lab:phase13v2/deception_lab_vm-actions.json#PROFILE_G",
+   "stdout": "-bash: systemctl: command not found\n"
+  },
+  "top": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/usr/bin/top",
+   "stdout": "E82: Cannot allocate any buffer, exiting...\n"
+  },
+  "ulimit": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/bin/ulimit",
+   "stdout": "core file size          (blocks, -c) 0\ndata seg size           (kbytes, -d) unlimited\nscheduling priority             (-e) 0\nfile size               (blocks, -f) unlimited\npending signals                 (-i) 1867\nmax locked memory       (kbytes, -l) 64\nmax memory size         (kbytes, -m) unlimited\nopen files                      (-n) 1024\npipe size            (512 bytes, -p) 8\nPOSIX message queues     (bytes, -q) 819200\nreal-time priority              (-r) 0\nstack size              (kbytes, -s) 8192\ncpu time               (seconds, -t) unlimited\nmax user processes              (-u) 1867\nvirtual memory          (kbytes, -v) unlimited\nfile locks                      (-x) unlimited\n"
+  },
+  "uname -a": {
+   "exit": 0,
+   "source": "lab:runner#38/38",
+   "stdout": "Linux svr04 6.1.0-21-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.90-1 (2024-05-03) x86_64 GNU/Linux\n"
+  },
+  "uptime": {
+   "exit": 0,
+   "source": "lab:runner#2/43",
+   "stdout": "13:41:34  up 50 days, 20:52,  1 user,  load average: 0.00, 0.00, 0.00\n"
+  },
+  "vi": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/usr/bin/vi",
+   "stdout": "E558: Terminal entry not found in terminfo\n"
+  },
+  "vim": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/usr/bin/vim",
+   "stdout": "E558: Terminal entry not found in terminfo\n"
+  },
+  "vipw": {
+   "exit": 0,
+   "source": "cowrie-static:data/txtcmds/usr/sbin/vipw",
+   "stdout": "vipw: Couldn't lock file: Permission denied\nvipw: /etc/passwd is unchanged\n"
+  },
+  "w": {
+   "exit": 0,
+   "source": "lab:runner#1/41",
+   "stdout": " 13:39:15 up 50 days, 20:50,  1 user,  load average: 0.00, 0.00, 0.00\nUSER     TTY      FROM              LOGIN@   IDLE   JCPU   PCPU WHAT\n*        pts/0    10.77.10.10       13:39    0.00s  0.00s  0.00s w\n"
+  },
+  "which wget": {
+   "exit": 0,
+   "source": "lab:phase13/cowrie_lab_sessions.json#tells",
+   "stdout": "/usr/bin/wget\n/bin/wget\n"
+  },
+  "whoami": {
+   "exit": 0,
+   "source": "lab:runner#31/31",
+   "stdout": "*\n"
+  }
+ },
+ "path_binaries": [
+  "clear",
+  "df",
+  "dmesg",
+  "emacs",
+  "enable",
+  "getconf",
+  "killall",
+  "locate",
+  "lscpu",
+  "make",
+  "mount",
+  "nano",
+  "nproc",
+  "pico",
+  "pkill",
+  "stty",
+  "sync",
+  "top",
+  "ulimit",
+  "vi",
+  "vim",
+  "vipw"
+ ],
+ "sources": {
+  "cowrie_record_sha256": "52f8585f074b508d6c023f42f331b674708ea00ad573521c73e885ef2b0f6f08",
+  "phase13/cowrie_lab_sessions.json": "e3ca93e0defdbf80253034f8de3e09ad4a5281e2d147cf4062976235f1361ee3",
+  "phase13v2/deception_lab_vm-actions.json": "23f8ae294c9d5ae34db238b9cc646aabd2bb81e11e3b152110c7c1b583d9b40f"
+ },
+ "version": "cdp-sim-stock-v1"
+}

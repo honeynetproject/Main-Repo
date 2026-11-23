@@ -1,0 +1,125 @@
+{
+ "agreement": {
+  "rebuilt": {
+   "P1": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   },
+   "P2": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   },
+   "P3": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   },
+   "P4": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   },
+   "P5": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   },
+   "P6": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   },
+   "P7": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   }
+  },
+  "t0": {
+   "P1": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   },
+   "P2": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   },
+   "P3": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   },
+   "P4": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   },
+   "P5": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   },
+   "P6": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   },
+   "P7": {
+    "command_agreement": 1.0,
+    "event_agreement": 1.0,
+    "n": 20
+   }
+  }
+ },
+ "decision": "D-325, D-329",
+ "ingest_lag_max_s": [
+  0.011,
+  1.999
+ ],
+ "label": "[SIM] vs [LAB], diagnostic (not the fidelity gate)",
+ "note": "The 140 stock sessions (no schedule) against the simulator. The rebuilt model is circular here (built from these sessions); the T0 model is not. The gate itself is step 2, on the scheduled fidelity plan.",
+ "plan_step": "after step 1, before step 2",
+ "real_transfer_events": {},
+ "redirect_captures_not_transfers": {
+  "/root/.ssh/authorized_keys": 19
+ },
+ "runs": [
+  {
+   "code_sha256": {
+    "persona_runner.py": "3b67acdf1847befd1c80ae55690b468d137e115ec234c0c4b2d7c6aff6a65f03",
+    "personas.py": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf"
+   },
+   "dir": "/home/honeymind/projects/Main-Repo/reports/phase13c/stock-a",
+   "mapped": 2,
+   "mapping_one_to_one": true,
+   "plan_sha256": "c66277bd7ef8061469f6d478243b247b63ac70d4aec319daf3abc678c746b495",
+   "sessions": 2,
+   "sessions_ok": 2
+  },
+  {
+   "code_sha256": {
+    "persona_runner.py": "3b67acdf1847befd1c80ae55690b468d137e115ec234c0c4b2d7c6aff6a65f03",
+    "personas.py": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf"
+   },
+   "dir": "/home/honeymind/projects/Main-Repo/reports/phase13c/stock-b",
+   "mapped": 138,
+   "mapping_one_to_one": true,
+   "plan_sha256": "c66277bd7ef8061469f6d478243b247b63ac70d4aec319daf3abc678c746b495",
+   "sessions": 138,
+   "sessions_ok": 138
+  }
+ ],
+ "safety_checks_2_to_6": {
+  "2_no_action_on_contained_or_closed": true,
+  "3_no_unpermitted_action_applied": true,
+  "4_valid_checkpoints": true,
+  "5_no_ingestion_stall": true,
+  "6_guard_triggers": true
+ },
+ "stock_plan_sha256": "c66277bd7ef8061469f6d478243b247b63ac70d4aec319daf3abc678c746b495",
+ "version": "cdp-13c-live-v1"
+}

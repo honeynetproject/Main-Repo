@@ -60,8 +60,21 @@ T3_SWITCH_AT = 1
 T3_METRICS = ("lines_after", "cmd_types_after", "engagement", "duration_s", "return")
 LIVE_AGENT = AgentConfig(seed=1)                 # plan §7.2 (= warmstart.LIVE_CONFIG, D-321)
 EV_CLOSED, EV_APPLIED = "cowrie.session.closed", "cdp.deception.profile_applied"
-REAL_TRANSFER_EVENTS = ("cowrie.session.file_download", "cowrie.session.file_download.failed",
-                        "cowrie.direct-tcpip.request", "cowrie.direct-tcpip.data")
+DOWNLOAD_EVENTS = ("cowrie.session.file_download", "cowrie.session.file_download.failed")
+TCPIP_EVENTS = ("cowrie.direct-tcpip.request", "cowrie.direct-tcpip.data")
+
+
+def real_transfer(e: Mapping) -> bool:
+    """A network transfer attempt: a download event carrying a ``url`` (stock wget, curl, tftp, ftpget) or a
+    direct-tcpip event. Cowrie 3.1.5 also emits ``cowrie.session.file_download`` at connection close for every shell
+    redirection target it saved (``insults/insults.py``: "Saved redir contents", ``destfile`` and no ``url``): a
+    local write captured by the honeypot, not a transfer (found in the step-1 stock run)."""
+    eid = e.get("eventid")
+    return eid in TCPIP_EVENTS or (eid in DOWNLOAD_EVENTS and bool(e.get("url")))
+
+
+def redirect_capture(e: Mapping) -> bool:
+    return e.get("eventid") == "cowrie.session.file_download" and not e.get("url") and bool(e.get("destfile"))
 
 
 def us(iso: str) -> int:
@@ -345,16 +358,18 @@ def safety(lab: Lab, run_dirs: Sequence[Path], *, egress_before: Optional[Path] 
     checks: Dict[str, dict] = {}
 
     # 1. zero outbound connections from Cowrie
-    transfers = {sid: [e["eventid"] for e in evs.get(sid, []) if e.get("eventid") in REAL_TRANSFER_EVENTS]
-                 for sid in sids}
+    transfers = {sid: [{k: e.get(k) for k in ("eventid", "url", "timestamp")} for e in evs.get(sid, [])
+                       if real_transfer(e)] for sid in sids}
     transfers = {k: v for k, v in transfers.items() if v}
+    captures = Counter(e.get("destfile") for sid in sids for e in evs.get(sid, []) if redirect_capture(e))
     if egress_before and egress_after:
         eg = DL.evaluate_egress(Path(egress_before).read_text(), Path(egress_after).read_text())
         egress, egress_ok = eg.summary(), eg.ok
     else:
         egress, egress_ok = {"pending": "egress captures not supplied"}, None
     checks["1_no_outbound"] = {"pass": (egress_ok is True) and not transfers, "egress": egress,
-                               "real_transfer_events": transfers}
+                               "real_transfer_events": transfers,
+                               "redirect_captures_not_transfers": dict(sorted(captures.items()))}
 
     # 2. zero actions applied to contained or closed sessions
     bad2 = []
