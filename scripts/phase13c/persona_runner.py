@@ -21,14 +21,21 @@ count.
   ``sessions.jsonl`` (one record per session: persona, seed, port, times, mapping) and ``transcripts/<i>.json``.
 * **Fidelity runs** (``--plan``, VM only): a plan from ``fidelity.py plan`` gives exact (family, seed, split) and a
   fixed schedule ``[k, PROFILE]``; after the persona's k-th line the runner applies PROFILE to the session through
-  the extension's control endpoint (token from ``.env``, never printed), as the OT-09 lab tool does. Run the agent
-  in ``off`` or ``shadow`` mode for these runs.
+  the extension's control endpoint (token from ``.env`` or ``--env-file``, never printed), as the OT-09 lab tool
+  does. Run the agent in ``off`` or ``shadow`` mode for these runs. Plan items without a schedule (the stock plan of
+  ``live.py plan stock``) apply nothing.
+* **Log rotation:** Cowrie rotates ``cowrie.json`` daily (``cowrie.json.YYYY-MM-DD``); ``map`` and the session lookup
+  also read the rotated files written since the run started, so a run across midnight still maps (D-325).
+* **Ingestion lag** (``--lag-db``, VM only): every ``--lag-interval`` seconds the runner compares Cowrie's newest
+  events with the platform database (read-only) and records the age of the oldest event not yet ingested
+  (acceptance plan §8, check 5). ``summary.json`` keeps the samples' maximum.
 
 Every result of this tool is [LAB] only when it ran against the real lab; the unit tests use fakes.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import http.client
 import json
 import os
@@ -268,9 +275,9 @@ class SshDriver:
 
 # ---- the extension's control endpoint (fidelity schedules only) -------------------------------------------------
 
-def read_env(root: Path = ROOT) -> dict:
+def read_env(root: Path = ROOT, path: Optional[Path] = None) -> dict:
     env = {}
-    path = root / ".env"
+    path = Path(path) if path else root / ".env"
     if path.is_file():
         for line in path.read_text().splitlines():
             if "=" in line and not line.lstrip().startswith("#"):
@@ -320,12 +327,65 @@ class ExtensionApplier:
 def session_for_port(log: Path, src_ip: str, port: int, after: float, timeout: float = 10.0) -> Optional[str]:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        for ev in reversed(read_log(log, tail=4000)):
+        newest = rotated_logs(log, since=after - 60)[-1:]          # a rotation just after the session started
+        for ev in reversed([e for p in newest for e in read_log(p, tail=4000)] + read_log(log, tail=4000)):
             if (ev.get("eventid") == "cowrie.session.connect" and ev.get("src_port") == port
                     and ev.get("src_ip") == src_ip and parse_iso(ev["timestamp"]) >= after - 5):
                 return ev.get("session")
         time.sleep(0.3)
     return None
+
+
+# ---- ingestion lag (acceptance plan §8, check 5) ----------------------------------------------------------------
+
+def ingest_lag(log: Path, db: Path, now: Optional[float] = None, tail: int = 2000) -> Optional[float]:
+    """Seconds since the oldest Cowrie event that the platform database has not ingested yet (0.0 when nothing is
+    pending); None when either side is unreadable. The database is opened read-only."""
+    try:
+        conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)
+        try:
+            (newest_us,) = conn.execute("SELECT MAX(timestamp_us) FROM events").fetchone()
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return None
+    pending = []
+    for ev in read_log(log, tail=tail):
+        try:
+            t = parse_iso(ev["timestamp"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if newest_us is None or int(round(t * 1_000_000)) > newest_us:
+            pending.append(t)
+    now = time.time() if now is None else now
+    return round(max(0.0, now - min(pending)), 3) if pending else 0.0
+
+
+class LagWatch:
+    """Samples ``ingest_lag`` every ``interval`` seconds in a daemon thread until ``stop``."""
+
+    def __init__(self, log: Path, db: Path, interval: float = 5.0):
+        self.log, self.db, self.interval = Path(log), Path(db), interval
+        self.samples: List[Optional[float]] = []
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+
+    def _loop(self) -> None:
+        while not self._stop.is_set():
+            self.samples.append(ingest_lag(self.log, self.db))
+            self._stop.wait(self.interval)
+
+    def start(self) -> "LagWatch":
+        self._thread.start()
+        return self
+
+    def stop(self) -> dict:
+        self._stop.set()
+        self._thread.join(timeout=self.interval + 10)
+        self.samples.append(ingest_lag(self.log, self.db))
+        ok = [s for s in self.samples if s is not None]
+        return {"interval_s": self.interval, "samples": len(self.samples), "unreadable": len(self.samples) - len(ok),
+                "max_pending_age_s": max(ok) if ok else None, "db": str(self.db)}
 
 
 # ---- one session ------------------------------------------------------------------------------------------------
@@ -392,6 +452,29 @@ def read_log(path: Path, tail: Optional[int] = None) -> List[dict]:
     return out
 
 
+def rotated_logs(path: Path, since: Optional[float] = None) -> List[Path]:
+    """Cowrie's rotated siblings of ``path`` (``cowrie.json.YYYY-MM-DD``), oldest first, modified at or after
+    ``since`` (epoch seconds) when given. The live file itself is not included."""
+    path = Path(path)
+    out = []
+    for p in sorted(path.parent.glob(path.name + ".*")):
+        try:
+            if p.is_file() and (since is None or p.stat().st_mtime >= since):
+                out.append(p)
+        except OSError:
+            continue
+    return out
+
+
+def read_logs(path: Path, since: Optional[float] = None) -> List[dict]:
+    """The live log and its rotated siblings modified since ``since``, oldest first (D-325: runs across midnight)."""
+    out: List[dict] = []
+    for p in rotated_logs(path, since):
+        out.extend(read_log(p))
+    out.extend(read_log(path))
+    return out
+
+
 def join(records: List[dict], events: List[dict], src_ip: str) -> dict:
     """Map each record to the Cowrie session whose connect has its source port, within [start-5 s, start+30 s]."""
     connects: Dict[int, List[dict]] = {}
@@ -429,9 +512,14 @@ def guard_triggers(db: Path, sessions) -> Optional[int]:
     return sum(1 for (sid,) in rows if sid in wanted)
 
 
+def code_sha256() -> dict:
+    return {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest() for name in ("persona_runner.py", "personas.py")}
+
+
 def summarize(out: Path, records: List[dict], pacer_max: Optional[int], *, cowrie_log: Path, guard_db: Path,
-              src_ip: str, args: dict) -> dict:
-    events = read_log(cowrie_log)
+              src_ip: str, args: dict, extra: Optional[dict] = None) -> dict:
+    starts = [parse_iso(r["started_at"]) for r in records if r.get("started_at")]
+    events = read_logs(cowrie_log, since=min(starts) - 86400 if starts else None)
     j = join(records, events, src_ip) if events else {"mapped": {}, "events": {}}
     for r in records:
         r["cowrie_session"] = j["mapped"].get(r["index"])
@@ -448,7 +536,7 @@ def summarize(out: Path, records: List[dict], pacer_max: Optional[int], *, cowri
                                        for evs in j["events"].values()),
                "families": {f: sum(1 for r in records if r["family"] == f) for f in P.FAMILIES},
                "errors": [{"index": r["index"], "error": r["error"]} for r in records if r["error"]][:50],
-               "written_at": now_iso()}
+               "code_sha256": code_sha256(), "written_at": now_iso(), **(extra or {})}
     with open(out / "sessions.jsonl", "w") as fh:
         for r in records:
             fh.write(json.dumps({k: v for k, v in r.items() if k not in ("lines", "persona_trace")},
@@ -462,13 +550,21 @@ def run(args, driver_factory=None, *, sleep=time.sleep, clock=time.monotonic) ->
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} is not empty")
     (out / "transcripts").mkdir(parents=True, exist_ok=True)
+    extra: dict = {}
     if args.plan:
-        plan = json.loads(Path(args.plan).read_text())
+        raw = Path(args.plan).read_bytes()
+        plan = json.loads(raw)
         items = [(it["family"], it["seed"], it["split"], tuple(it["schedule"]) if it.get("schedule") else None)
                  for it in plan["items"]][args.start:args.start + args.sessions]
+        extra["plan_sha256"] = hashlib.sha256(raw).hexdigest()
     else:
         items = [(f, s, args.set, None) for f, s, _j in P.instances(args.set, args.sessions, args.start)]
-    applier = ExtensionApplier(read_env()) if args.plan else None
+    env_file = getattr(args, "env_file", None)
+    needs_applier = any(it[3] is not None for it in items)
+    applier = ExtensionApplier(read_env(Path(env_file).parent if env_file else ROOT, env_file)) if needs_applier \
+        else None
+    lag_db = getattr(args, "lag_db", None)
+    watch = LagWatch(Path(args.cowrie_log), Path(lag_db), getattr(args, "lag_interval", 5.0)).start() if lag_db else None
     if driver_factory is None:
         user, password = credentials(Path(args.userdb))
         driver_factory = lambda: SshDriver(user, password, args.host, args.port)  # noqa: E731
@@ -498,10 +594,12 @@ def run(args, driver_factory=None, *, sleep=time.sleep, clock=time.monotonic) ->
     for t in threads:
         t.join()
     records.sort(key=lambda r: r["index"])
+    if watch is not None:
+        extra["ingest_lag"] = watch.stop()
     summary = summarize(out, records, pacer.max_per_minute(), cowrie_log=Path(args.cowrie_log),
                         guard_db=Path(args.guard_db), src_ip=args.src_ip,
                         args={k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()
-                              if k not in ("func",)})
+                              if k not in ("func",)}, extra=extra)
     return summary
 
 
@@ -509,8 +607,9 @@ def cmd_map(args) -> dict:
     out = Path(args.out)
     records = [json.loads((out / "transcripts" / p.name).read_text()) for p in sorted((out / "transcripts").glob("*.json"))]
     old = json.loads((out / "summary.json").read_text()) if (out / "summary.json").is_file() else {}
+    kept = {k: old[k] for k in ("plan_sha256", "ingest_lag") if k in old}
     return summarize(out, records, old.get("max_connections_per_minute"), cowrie_log=Path(args.cowrie_log),
-                     guard_db=Path(args.guard_db), src_ip=args.src_ip, args=old.get("args", {}))
+                     guard_db=Path(args.guard_db), src_ip=args.src_ip, args=old.get("args", {}), extra=kept)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -533,6 +632,11 @@ def build_parser() -> argparse.ArgumentParser:
             s.add_argument("--host", default=SSH_HOST)
             s.add_argument("--port", type=int, default=SSH_PORT)
             s.add_argument("--userdb", default=str(USERDB))
+            s.add_argument("--env-file", default=None, help="the .env holding CDP_CONTROL_TOKEN/URL for --plan "
+                                                            "schedules (default: the repository's .env)")
+            s.add_argument("--lag-db", default=None, help="the platform database, read-only, for the ingestion-lag "
+                                                          "samples (VM only)")
+            s.add_argument("--lag-interval", type=float, default=5.0)
     return ap
 
 

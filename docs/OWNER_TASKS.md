@@ -25,22 +25,23 @@ Claude finishes every independent step first and continues with whatever depends
 |---|---|---|
 | OT-01 | Review, approve the commit of, and push the reconstruction (and later commits) | NOW |
 | OT-02 | Approve a download of `cowrie==3.1.5` for local trial tests (only if asked) | Only if Claude asks |
-| OT-03 | Complete `.env` (missing tokens and modes) | NOW |
+| OT-03 | Complete `.env` (missing tokens and modes) | Done (checked 2026-11-23 by key presence and length only: the five tokens are set and distinct, `FIREWALL_EXECUTOR_GID` is set, mode 600) |
 | OT-04 | Install the Cowrie egress drop | Done 2026-11-22 (verify PASS) |
 | OT-05 | Install the firewall executor | Done 2026-11-22 (health ok, GID 972 in `.env`) |
 | OT-06 | Inventory the running containers and Docker networks | Done 2026-11-22: every container is a declared compose service; the 172.19.0.0/16 bridge is `management_plane` (A-02 resolved) |
-| OT-07 | Back up the platform database | DUE before OT-11 (the new ai-core migrates the schema to v3, D-278) |
+| OT-07 | Back up the platform database | Done before OT-11 (`platform.sqlite3.bak-20261121`, `.bak-20261122` and the schema-1 copy exist) |
 | OT-08 | Rebuild the Cowrie image with extension v3 and restart Cowrie | Done: the D-244 activation build ran with OT-11 (`b875c10`, trial 53/53), and OT-11's health check shows all eight profiles bound (2026-11-22) |
 | OT-09 | Lab verification of every deception action (VM and Kali) | Done: run 2 passed on 2026-11-22 (D-244); run 1 found the D-242 defect |
 | OT-10 | Phase 14 live verification (L14-1 to L14-8) | Done 2026-11-22: run 3 passed all but L14-7 (helper hang, fixed by D-294); the L14-7 redo passed (`T13: PASS`, block restored) |
 | OT-11 | Start the application stack and step through shadow → act-frozen → act-learn (L15) | Done 2026-11-22: L15-1 to L15-8 pass, burst included (step h) |
-| OT-12 | Decide where persona campaigns run, then run or authorize them | Decided 2026-11-22: VM by Claude (go-ahead per run) plus Kali by you (D-322); runs LATER (session 6) |
+| OT-12 | Decide where persona campaigns run, then run or authorize them | Decided 2026-11-22: VM by Claude (go-ahead per run) plus Kali by you (D-322); the runs are OT-19 |
 | OT-13 | Optional human attacker sessions from Kali | LATER (Phase 13C) |
 | OT-14 | Approve the persona library and the Phase 13C acceptance plan | Done 2026-11-22: "Approve, cap 20" (D-321) |
 | OT-15 | Decide how brute force is treated by the connection-flood trigger (R-13) | Decided 2026-11-22: (a), only logins count (D-290) |
 | OT-16 | Decide whether personas may use TRAIN-split command sequences | Decided 2026-11-22: yes (D-323); TEST never |
 | OT-17 | Open the updated playbook in Word and check its layout | NOW |
 | OT-18 | Review, commit, merge and push Phase 11 v2 (adaptive agent) | NOW |
+| OT-19 | Phase 13C live campaign: mode switches, egress captures, Kali probes (acceptance plan steps 1–4) | DUE now: stage A (2026-11-23) |
 
 ---
 
@@ -739,3 +740,86 @@ Claude finishes every independent step first and continues with whatever depends
    ```
    Both lines show the same hash.
 7. **Send back:** the two hashes, or the error text. (The destructive-set question was answered on 2026-11-22, "Adopt targeted rule": D-255.)
+
+## OT-19 — Phase 13C live campaign: mode switches, egress captures and the Kali probes (DUE: stage A)
+
+1. **Why:** the approved acceptance plan (SHA-256 `53e6688e…`, D-321) needs live runs: the stock rebuild, the fidelity gate, T3 and T2 (plan §1, steps 1–4). Phase 13C's verdict and "learning demonstrated" depend on them (AC13C-2 to AC13C-7).
+2. **What:**
+   - **You:** switch ai-core's mode with one helper command (it also reads the egress counters, plan §8 check 1), and run the T2 probes from Kali (D-322).
+   - **Claude:** runs every VM persona run, only after your go-ahead for that run. Each go-ahead names the command, the seeds and the output folder. Claude also runs the safety checks and the analysis.
+   - **Stop rule (plan §8):** an outbound connection from Cowrie, an action applied to a contained or closed session, or an unpermitted action applied stops everything. Nothing restarts without you.
+3. **Where:**
+   - **The VM,** from `~/projects/Main-Repo`. Until the tools are merged, they live in the worktree:
+     ```bash
+     W=~/projects/Main-Repo/.claude/worktrees/live-lab-phases-13-15-7d8042
+     ```
+   - **Kali** (10.77.10.20), for the probes only.
+   - **Output:** every live file goes to the git-ignored `reports/phase13c/` of the main checkout.
+4. **Commands.** One stage at a time; Claude says in chat when a stage is due.
+   - **Helper:** `bash $W/scripts/phase13c/lab_switch.sh <command>`. It asks for your sudo password, then:
+     - captures the counters to `reports/phase13c/egress/<UTC>-<label>.txt`;
+     - changes only five `.env` keys (`ORCHESTRATOR_MODE`, `ADAPTIVE_QTABLE`, `ADAPTIVE_QTABLE_SHA256`, `ADAPTIVE_POLICY`, `ADAPTIVE_CONFIG`);
+     - recreates ai-core and prints its agent status;
+     - prints `CHECK: OK`, or `MISMATCH`, which stops the stage;
+     - logs each switch to `reports/phase13c/switch-log.jsonl`.
+   - **Stage A — agent off (steps 1–3):**
+     ```bash
+     bash $W/scripts/phase13c/lab_switch.sh off
+     ```
+     - Claude then runs, each after your go-ahead: the stock run (140 sessions), the stock rebuild, the fidelity run (140) and T3 (560).
+     - When Claude reports that a step is finished, capture the counters, with the label Claude names:
+       ```bash
+       bash $W/scripts/phase13c/lab_switch.sh egress <label>
+       ```
+   - **Stage B — T2 setup and probe 0.** Claude writes the warm-start table and the T2 configuration (`live.py live-config`) into `reports/phase13c/warmstart/`. Then:
+     ```bash
+     bash $W/scripts/phase13c/lab_switch.sh warmstart reports/phase13c/warmstart/qtable.json reports/phase13c/warmstart/live-config.json
+     bash $W/scripts/phase13c/lab_switch.sh probe 0
+     ```
+     - Then the **Kali probe**, the same for every probe *n*.
+     - Once per campaign, start Kali's SSH server (`sudo systemctl start ssh`). Copy the two files from the VM:
+       ```bash
+       scp $W/scripts/phase13c/personas.py $W/scripts/phase13c/persona_runner.py <kali-user>@10.77.10.20:~/cdp13c/
+       ```
+     - Put one userdb line that Cowrie accepts into `~/cdp13c/userdb.txt` on Kali. Never paste it into chat.
+     - On Kali:
+       ```bash
+       cd ~/cdp13c && python3 persona_runner.py run --set heldout --start 2000 --sessions 40 --concurrency 2 --src-ip 10.77.10.20 --userdb ./userdb.txt --out probe-<n>-$(date -u +%Y%m%dT%H%M%SZ)
+       ```
+     - Back on the VM:
+       ```bash
+       scp -r <kali-user>@10.77.10.20:~/cdp13c/probe-<n>-* reports/phase13c/
+       ```
+     - Then start act-learn:
+       ```bash
+       bash $W/scripts/phase13c/lab_switch.sh learn
+       ```
+   - **Stage C — T2 blocks *b* = 1 … 10.**
+     - Claude runs 150 training sessions after your go-ahead (`--set train --start 200000+150·(b−1) --sessions 150`).
+     - Then you run `lab_switch.sh probe <b>`, the Kali probe *b* (same command, same 40 seeds) and the copy back.
+     - Then `lab_switch.sh learn`, except after *b* = 10.
+   - **Stage D — final evaluation (D-327, VM, Claude).** After probe 10, ai-core is already in act-frozen on the final table (`probes/probe-10.json`). Claude runs held-out positions 2100–2219 (120 sessions), then you switch to each baseline in turn, Claude running 120 sessions after each:
+     ```bash
+     bash $W/scripts/phase13c/lab_switch.sh baseline random probes/probe-10.json
+     bash $W/scripts/phase13c/lab_switch.sh baseline static-a probes/probe-10.json
+     bash $W/scripts/phase13c/lab_switch.sh baseline rule-v2 probes/probe-10.json
+     bash $W/scripts/phase13c/lab_switch.sh shadow
+     ```
+5. **Expected:**
+   - Every helper call ends with a one-line status JSON, then `CHECK: OK`:
+     - `off`: `"mode": "off"`.
+     - `probe <n>` and `baseline …`: `"mode": "act-frozen"`, with `qtable_loaded_sha256` equal to the hash it printed.
+     - `learn`: `"mode": "act-learn"` with `agent_config_sha256` `2f2368680b09…`.
+   - `warmstart` prints the two SHA-256 lines and leaves ai-core stopped until `probe 0`.
+   - On Kali, the runner ends with `sessions ok 40/40, mapped ?/40, guard_triggers None`. Claude maps the run on the VM.
+6. **Verify:**
+   ```bash
+   tail -1 reports/phase13c/switch-log.jsonl
+   ```
+   It shows the command you just ran, with its egress file and status. A `MISMATCH` line, a helper error or any non-zero `guard_triggers` from Kali means stop: send the output.
+7. **Send back:**
+   - after each helper call, its last two lines (the status JSON and `CHECK: …`);
+   - after each Kali probe, the folder name and the runner's last line, once the folder is copied to `reports/phase13c/`;
+   - your go-ahead for each VM run Claude names.
+
+   Claude reads every other file itself.

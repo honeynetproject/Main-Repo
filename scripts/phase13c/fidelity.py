@@ -4,7 +4,8 @@ same persona seeds and the same fixed action schedule. The simulator half runs n
 runner against the real Cowrie (OT-12, OT-14) and stays pending until then.
 
     plan    --out PLAN.json [--k 20]       paired seeds (domain cdp-13c-fidelity-v1) and a schedule per item
-    sim     --plan PLAN.json --out SIM.json
+    sim     --plan PLAN.json --out SIM.json [--stock STOCK.json]   (default: the T0/T1 stock_model.json; the
+                                                                     gate uses the step-1 rebuild, D-325)
     live    --run RUN_DIR --out LIVE.json  (from a runner run with --plan, after `persona_runner.py map`)
     compare --sim SIM.json --live LIVE.json --out REPORT.json [--gate 0.95]
 
@@ -48,13 +49,13 @@ def record_from_lines(item: dict, lines: List[dict]) -> dict:
             "commands": cmds, "step_events": events}
 
 
-def run_sim(plan: dict) -> dict:
+def run_sim(plan: dict, stock: Path = None) -> dict:
     import sim as S
-    world = S.World.load()
+    world = S.World.load(stock) if stock else S.World.load()
     out = []
     for it in plan["items"]:
         r = S.run_episode(world, S.EpisodeSpec(it["family"], it["seed"], it["split"]), policy=None, mode="none",
-                          schedule=tuple(it["schedule"]))
+                          schedule=tuple(it["schedule"]) if it.get("schedule") else None)
         out.append(record_from_lines(it, r["lines"]))
     return {"version": FIDELITY_VERSION, "label": "[SIM]", "half": "sim", "world": world.identity(),
             "plan_sha256": hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest(), "records": out}
@@ -66,8 +67,10 @@ def run_live(run_dir: Path) -> dict:
     import persona_runner as R
     run_dir = Path(run_dir)
     log = json.loads((run_dir / "summary.json").read_text())["args"].get("cowrie_log")
+    starts = [R.parse_iso(s) for s in (json.loads(x).get("started_at") for x in
+                                       (run_dir / "sessions.jsonl").read_text().splitlines()) if s]
     by_session: Dict[str, list] = {}
-    for ev in R.read_log(Path(log)):
+    for ev in R.read_logs(Path(log), since=min(starts) - 86400 if starts else None):
         by_session.setdefault(ev.get("session"), []).append(ev)
     mapped = {r["index"]: r.get("cowrie_session")
               for r in map(json.loads, (run_dir / "sessions.jsonl").read_text().splitlines())}
@@ -128,6 +131,7 @@ def main(argv=None) -> int:
     b = sub.add_parser("sim")
     b.add_argument("--plan", required=True, type=Path)
     b.add_argument("--out", required=True, type=Path)
+    b.add_argument("--stock", type=Path, default=None)
     c = sub.add_parser("live")
     c.add_argument("--run", required=True, type=Path)
     c.add_argument("--out", required=True, type=Path)
@@ -140,7 +144,7 @@ def main(argv=None) -> int:
     if args.cmd == "plan":
         doc = make_plan(args.k)
     elif args.cmd == "sim":
-        doc = run_sim(json.loads(args.plan.read_text()))
+        doc = run_sim(json.loads(args.plan.read_text()), args.stock)
     elif args.cmd == "live":
         doc = run_live(args.run)
     else:

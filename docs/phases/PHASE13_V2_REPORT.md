@@ -285,3 +285,20 @@ Superseded by sections 13 and 14.
 4. Next phases, by the D-213 order: 11 v2 and 12 v2, which can run alongside 13 v2's results, then 15 v2.
 
 **Verdict: READY**
+
+## 15. Addendum, 2026-11-23: the D-244 activation is confirmed; final status
+
+Section 14's remaining step was the activation rebuild: one more build from the D-244 configuration, after which the extension reports all eight profiles as supported and the controller binds them. That step is done [LAB]:
+- **OT-11 (D-289, 2026-11-22):** its build was from `b875c10`, which carries the D-244 configuration (trial 53/53). Its health check L15-1 showed the controller (`cdp-controller-v2`) binding all eight profiles.
+- **The running Cowrie, read on 2026-11-23** (`docs/phases/evidence/phase13v2_activation.json`; read-only, no token recorded):
+  - build `c9ead18d758b` (rebuilt with Phase 14, started 2026-11-22 18:50 UTC), `cdp-cowrie-ext-v3`;
+  - `supported_profiles`: all eight;
+  - `lab_verified_modules`: all ten (D-244);
+  - `hook_ok` and `deny_set_ok` true, `egress_fallback` none;
+  - all 19 pins and all content items verified.
+- **The extension did not change after OT-09 run 2.** Between the run-2 build `afad9d0` and `fd1c401`, the only difference under `cowrie/` is `cowrie/config/cowrie.cfg` (the D-244 list), and none between `c9ead18` and `fd1c401`. The core file still has the SHA-256 the Phase 13C acceptance plan freezes (`cf4e2dcd…`). So run 2's per-action evidence (`phase13v2_lab.json`, 81/81) describes the extension that is running.
+- **Integration:** the branch was merged into `rl-adaptive-reconstruction` as `5d4a498` (2026-11-22) and is part of `fd1c401`, the base of the Phase 13C live campaign (branch `live-lab-steps`). The header's branch line is the implementation branch, kept as written.
+
+No open item remains for Phase 13 v2. The Phase 13C campaign uses the deception layer as it is. Any defect it finds would be fixed here, with tests and a dated decision.
+
+**Verdict: READY**
