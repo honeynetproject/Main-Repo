@@ -550,3 +550,30 @@ def test_session_components_are_summed_over_windows_and_add_up_to_the_return(epi
     comps = L.component_sums(rep["transitions"])
     assert len(rep["transitions"]) > 1 and sum(comps.values()) == pytest.approx(rep["return"])
     assert comps["novelty"] == pytest.approx(sum(t["components"]["novelty"] for t in rep["transitions"]))
+
+
+def test_a_recorded_decision_batch_stops_at_its_command_count_and_never_holds_the_close():
+    def row(kind, ts, off, cmd=None):
+        return {"source_event_type": kind, "timestamp_us": ts, "file_seq": 1, "byte_offset_start": off,
+                "command": cmd, "is_command_input": int(kind == EV_CMD)}
+    rows = [row(EV_LOGIN, 10, 0), row(EV_CMD, 20, 1, "uname -a"), row(EV_CMD, 30, 2, "exit"),
+            row("cowrie.session.closed", 31, 3)]
+    assert [r["byte_offset_start"] for r in L.batch_at(rows, 35)] == [0, 1, 2, 3]          # time alone
+    assert [r["byte_offset_start"] for r in L.batch_at(rows, 35, 2)] == [0, 1, 2]          # no close
+    assert [r["byte_offset_start"] for r in L.batch_at(rows, 35, 1)] == [0, 1]             # not the 2nd cmd
+    assert L.recorded_commands({"derivation_json": '{"tempo": {"commands": 8}}'}) == 8
+    assert L.recorded_commands({"derivation_json": "{}"}) is None
+
+
+def test_a_close_timestamped_before_the_last_commit_does_not_swallow_the_last_decision(episode):
+    rows, sid = episode["events"], episode["events"][0]["session_id"]
+    dcuts, results, live = _live(sid, rows, [0] * 60)
+    closed = next(r for r in rows if r["source_event_type"] == "cowrie.session.closed")
+    late = list(dcuts)
+    late[-1] = closed["timestamp_us"] + 5                      # the commit after the close's timestamp
+    n_cmds = [len([r for r in rows if r["source_event_type"] == EV_CMD and r["timestamp_us"] <= c
+                   and (r["command"] or "").strip()]) for c in dcuts]
+    plain = L.replay(sid, rows, late, actions=[0] * len(late))
+    fixed = L.replay(sid, rows, late, actions=[0] * len(late), max_commands=n_cmds)
+    assert len(fixed["decisions"]) == len(dcuts) and len(plain["decisions"]) == len(dcuts) - 1
+    assert fixed["return"] == pytest.approx(sum(u["reward"] for u in live))

@@ -50,6 +50,7 @@ from ai_core.adaptive import store  # noqa: E402
 from ai_core.adaptive.actions import PROFILE_TO_ACTION  # noqa: E402
 from ai_core.adaptive.agent import AgentConfig  # noqa: E402
 from ai_core.adaptive.config import AdaptiveConfig  # noqa: E402
+from ai_core.adaptive.features import commands_of  # noqa: E402
 from ai_core.adaptive.tracker import TransitionTracker, row_key  # noqa: E402
 
 LIVE_VERSION = "cdp-13c-live-v1"
@@ -201,9 +202,23 @@ class ReplayPolicy:
                 "next_state_id": next_state, "terminal": terminal}
 
 
+def batch_at(rows: Sequence[Mapping], cut_us: int, max_commands: Optional[int] = None) -> List[Mapping]:
+    """The rows a live batch committed at ``cut_us`` held. With ``max_commands`` (a recorded decision's
+    ``derivation.tempo.commands``) the batch stops before the next command row and never holds the session's close:
+    a decision at that commit proves both were not yet read, even when Cowrie timestamped them a few ms earlier."""
+    evs = [r for r in rows if isinstance(r.get("timestamp_us"), int) and r["timestamp_us"] <= cut_us]
+    if max_commands is None:
+        return evs
+    cmds = sorted(commands_of(evs), key=row_key)
+    if len(cmds) > max_commands:
+        stop = row_key(cmds[max_commands])
+        evs = [r for r in evs if row_key(r) < stop]
+    return [r for r in evs if r.get("source_event_type") != EV_CLOSED]
+
+
 def replay(sid: str, rows: Sequence[Mapping], cuts_us: Sequence[int], *, actions: Sequence[int] = (),
            results: Optional[Mapping[int, tuple]] = None, closed_by_timeout: bool = False,
-           reward_config=None) -> dict:
+           reward_config=None, max_commands: Optional[Sequence[Optional[int]]] = None) -> dict:
     """Replay one session: one tracker step per cut over the rows with ``timestamp_us`` <= the cut, then a last step
     over every row. ``results`` maps a decision index to (status, known_at_us): the result reaches the tracker before
     the first step whose cut is at or after ``known_at_us``, as ai-core writes results before a batch's commit."""
@@ -225,8 +240,8 @@ def replay(sid: str, rows: Sequence[Mapping], cuts_us: Sequence[int], *, actions
         return step.terminal
 
     terminal = None
-    for cut in cuts_us:
-        evs = [r for r in rows if isinstance(r.get("timestamp_us"), int) and r["timestamp_us"] <= cut]
+    for i, cut in enumerate(cuts_us):
+        evs = batch_at(rows, cut, max_commands[i] if max_commands else None)
         if evs and (terminal := feed(evs, cut)):
             break
     if terminal is None and rows:
@@ -253,6 +268,15 @@ def component_sums(transitions: Sequence[Mapping]) -> Dict[str, float]:
     return dict(sorted(tot.items()))
 
 
+def recorded_commands(decision: Mapping) -> Optional[int]:
+    """The number of commands the tracker had seen at a recorded decision (``derivation.tempo.commands``)."""
+    try:
+        n = json.loads(decision["derivation_json"])["tempo"]["commands"]
+    except (KeyError, TypeError, ValueError):
+        return None
+    return n if isinstance(n, int) and not isinstance(n, bool) and n >= 0 else None
+
+
 def replay_recorded(lab: Lab, sid: str) -> dict:
     """Windows cut at the recorded decisions' commit times; actions and results as recorded (act-frozen/act-learn)."""
     decs = lab.decisions(sid)
@@ -265,7 +289,8 @@ def replay_recorded(lab: Lab, sid: str) -> dict:
     sess = lab.session(sid) or {}
     out = replay(sid, lab.rows(sid), [us(d["committed_at"]) for d in decs],
                  actions=[d["selected_action"] for d in decs], results=results,
-                 closed_by_timeout=sess.get("closure_reason") == "inferred_timeout")
+                 closed_by_timeout=sess.get("closure_reason") == "inferred_timeout",
+                 max_commands=[recorded_commands(d) for d in decs])
     out["live_decisions"] = [{"index": int(d["step_id"].rsplit("#", 1)[1]), "kind": d["kind"],
                               "action": d["selected_action"], "mode": d["mode"], "policy": d["policy"]} for d in decs]
     out["aligned"] = [(d["kind"], d["action"]) for d in out["decisions"]] == \
