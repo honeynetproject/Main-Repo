@@ -6,6 +6,8 @@
 **Date:** 2026-11-22. **Decisions:** D-275 to D-288. **Authorization:** D-212.
 **Evidence labels:** §1–§4 are **[IMPL]**. §5 and the lab rows of §6 are **[LAB]**, from OT-11 (owner, 2026-11-22: run 1 at 12:14–13:04 UTC, step h at 13:37 UTC; commit `b875c10`; D-289). Nothing is **[SIM]**.
 
+**Current status (2026-11-23): READY on `rl-adaptive-reconstruction`**, which `phase15-v2-live-loop` now equals, together with Phase 11 v2, 12 v2 (reward v2), 13C (simulator side) and 14. Before the next start of a rebuilt ai-core, the live Q-table written under reward v1 must be replaced (§11.4).
+
 `docs/phases/PHASE15_REPORT.md` (2026-11-20, NOT READY) stays the historical assessment of the superseded RB-2 pipeline.
 
 ---
@@ -167,3 +169,68 @@ Evidence: `docs/phases/evidence/phase15v2_lab.json` (11 runs: 10 in run 1, then 
 ## 10. Verdict
 
 **READY.** The implementation and its tests are complete ([IMPL]), and OT-11 passed L15-1 to L15-8 in the lab ([LAB]), the scripted burst included. AC15-1 to AC15-10 are met. READY means the live loop's mechanics work as specified. It says nothing about learning quality: the observation and the reward stay provisional until the Phase 13C gates (D-254, D-268), and no learning claim is made.
+
+---
+
+## 11. Addendum, 2026-11-23: integration and checkup
+
+The sections above are kept as written at the verdict (2026-11-22, commit `1393db6`). This addendum records what changed around the live loop since then, and the checkup on the integrated tree.
+
+### 11.1 Where Phase 15 v2 lives now
+
+`phase15-v2-live-loop` and `rl-adaptive-reconstruction` point at the same commit. The merges were done in other sessions:
+- Phase 13C's simulator side merged into `rl-adaptive-reconstruction` (`16b382f`, D-310 to D-324);
+- that branch merged into `phase15-v2-live-loop` (`d7ddfe4`);
+- the Phase 14 work and the 11 v2 and 12 v2 report checkups (`153dba8`, `32c16c6`) followed, and `rl-adaptive-reconstruction` was fast-forwarded to it.
+
+Every phase this one depends on is now READY: 11 v2 (state gate met in the simulator, D-318), 12 v2 (reward frozen as v2, D-319), 13 v2 (D-244) and 14 (D-296).
+
+### 11.2 What changed in the live loop's code
+
+| Change | Commit | Effect on the live loop | Decision |
+|---|---|---|---|
+| R-09: delayed finalization | `c9ead18` | A closed session is finalized for the report service only 15 s after its close and once the guard has no `pending` status (regardless after 300 s); the closed-session sweep skips sessions its batch already processed. Reports appear up to about 15 s plus one batch later | D-292 |
+| Reward v2 | `16b382f`, merged by `d7ddfe4` | act-learn transitions are closed with `cdp-adaptive-reward-v2`: novelty 0.8 instead of 1.0; `download_simulated` no longer earns engagement. `REWARD_VERSION` in `ai_core/adaptive/agent.py` is now `cdp-adaptive-reward-v2`, and so is the reward version in every Q-table, bundle and transition record | D-319 |
+| Test follow-up | `d7ddfe4` | `test_act_learn_records_transitions_across_batches_and_a_terminal_one_at_close` expects `cdp-adaptive-reward-v2` | D-319 |
+
+Nothing else in `ai_core/orchestrator/`, `ai_core/api/`, `ai_core/service.py`, `controller/` or `scripts/phase15v2/` changed after `1393db6`, apart from a docstring that now names reward v2.
+
+### 11.3 Effect on the evidence
+
+- **The [LAB] results in §5 were taken under reward v1** (`b875c10`, 2026-11-22).
+- **What they verify still holds:** decision points, submission and read-back, mode semantics, transitions with all seven components, saving and resume, controller-down behaviour, traceability, the network boundary and latency. Reward v2 changes the reward's weights and one engagement source, not the loop.
+- **What is v1-specific:** the reward *values* quoted in §5. Novelty there is 1.0 per new command type; under v2 it is 0.8. The engagement +2.0 for PROFILE_D's `decoy_access` would be the same under v2, because `decoy_access` still counts.
+- **No lab re-run is needed for READY.** The first live run on a rebuilt ai-core will show v2 values.
+
+### 11.4 Operational note: the live table written under reward v1
+
+`data/app/state/adaptive/qtable.json` was created empty by OT-11's shadow step. It is stamped `cdp-adaptive-reward-v1` and has 0 updates, so nothing learned is in it.
+- A Q-table refuses to load under a different reward version (D-253). So an ai-core built from `d7ddfe4` or later refuses this file.
+- Per D-276, it then runs as **shadow**, with an empty in-memory table and nothing written, and logs `adaptive_agent ADAPTIVE_QTABLE_unusable … versions … differ`.
+- `GET /api/v1/agent/status` shows `mode: shadow`, and `/api/v1/status` shows the requested mode.
+
+Before the first start of the rebuilt ai-core, replace the file. Either:
+- Phase 13C's live session installs the warm-start table as `$STATE_DIR/adaptive/qtable.json` (`PHASE13C_REPORT.md`); or
+- move it aside, so ai-core creates a fresh v2 table at start:
+  ```bash
+  mv data/app/state/adaptive/qtable.json data/app/state/adaptive/qtable.reward-v1.json
+  ```
+
+The ai-core image itself must be rebuilt from `d7ddfe4` or later for the live loop to use reward v2 at all; until then the running image is the reward-v1 build.
+
+### 11.5 Checkup on the integrated tree
+
+`python3 scripts/regression_v2.py` at `32c16c6` (the D-150 form, both venvs; TMPDIR and `--basetemp` under `~/.cache`):
+
+| Run | Result | Blocked opens |
+|---|---|---|
+| D-227 control | **ok**: controlled inputs identical to `3d2ec71`, no unexpected untracked input, model SHA-256 matches | — |
+| `.venv` | **2382 passed, 55 skipped, 2 deselected, 0 failed, 0 errors** (225 s) | **0** |
+| `.venv-ml` | **2500 passed, 1 skipped, 2 deselected, 0 failed, 0 errors** (234 s) | **0** |
+
+### 11.6 Verdict on `rl-adaptive-reconstruction` (2026-11-23)
+
+The live loop's mechanics are unchanged and lab-verified, the tests pass on the integrated tree, and every dependency is READY. The reward the loop learns from is now the calibrated, frozen `cdp-adaptive-reward-v2`. As before, READY says nothing about learning quality: that is Phase 13C's live runs (T2, T3) and, later, Phase 19.
+
+**READY**
+
