@@ -1,13 +1,13 @@
 # Phase 14 Report — Independent Safety Guard and Ubuntu VM Firewall Execution
 
-**Date:** 2026-11-22 (first assessment 2026-11-20) · **Branch:** `phase14-ot10-reboot-fix`, on `c9ead18` (`phase15-v2-live-loop`); not pushed · **Decision: READY** (D-296)
+**Date:** 2026-11-23 (first assessment 2026-11-20) · **Branch:** `rl-adaptive-reconstruction` (integrated 2026-11-23; Phase 14 commits `c9ead18` to `f73eff9`, via `phase15-v2-live-loop`); not pushed · **Decision: READY** (D-296; checkup §13)
 **Governing documents:** `docs/phases/PHASE14_SPECIFICATION.md`; playbook Phase 14; `DECISIONS.md` D-032 to D-036, D-175, D-177, D-185, D-187, D-189 to D-191 and D-290 to D-296.
 
-Section 0 is the current state. Sections 1 to 12 are dated snapshots, kept as written (only their superseded verdict headings are marked) as the record of how Phase 14 got here. Their verdicts (NOT READY, then BLOCKED) are superseded. The decision register and the owner guides cite them by number.
+Section 0 is the current state. Sections 1 to 13 are dated snapshots, kept as written (only their superseded verdict headings are marked) as the record of how Phase 14 got here. Their verdicts (NOT READY, then BLOCKED) are superseded. The decision register and the owner guides cite them by number.
 
 ---
 
-## 0. Current status (2026-11-22): READY
+## 0. Current status (2026-11-23): READY
 
 ### 0.1 Summary
 
@@ -90,6 +90,9 @@ Run 3's first `l14-7-after` hung, because sudo-rs stopped a `docker compose exec
   - `test_reaudit_fixes.py` R-04 to R-07: 12;
   - one isolation test.
 - **Extension trial suites:** 53/53 in the image build at `c9ead18`.
+- **Checkup on the integrated tree** (`153dba8`, with Phase 13C and reward v2; 2026-11-23, §13):
+  - the D-150 regression is `ok`: `.venv` 2382 passed / 55 skipped, `.venv-ml` 2500 passed / 1 skipped, 0 failed, 0 blocked opens;
+  - all Phase 14 modules pass in both venvs.
 
 ### 0.6 Observations and what remains
 
@@ -97,8 +100,9 @@ Run 3's first `l14-7-after` hung, because sudo-rs stopped a `docker compose exec
 - The non-deception containers (ai-core, dashboard, controller, guard) have a route out through the VM's NAT; only Cowrie's egress is dropped (D-177). Restricting it would be a separate compose decision.
 - The dashboard container runs an image its tag no longer points to (Phase 16, not authorized).
 
-**What remains for the owner:**
-- Fast-forward the main checkout to this branch, then push. The VM has no GitHub credentials.
+**What remains:**
+- **Owner:** push `rl-adaptive-reconstruction` (the VM has no GitHub credentials). The main checkout's `phase15-v2-live-loop` is one commit behind it (this report update); fast-forward it with `git merge --ff-only rl-adaptive-reconstruction`.
+- **Before any act-learn run (not a Phase 14 matter):** rebuild the images. The running ai-core was built at `c9ead18` and still has reward v1; the branch now has reward v2 (D-319).
 
 ---
 
@@ -512,5 +516,34 @@ The D-296 row in `DECISIONS.md` was added after this run. The permitted tests th
 **Not run:** nothing new on the VM with sudo, Docker or Kali; the lab evidence is OT-10 and OT-06 as cited.
 
 ### 12.4 Decision
+
+**READY.**
+
+---
+
+## 13. Checkup and integration 2026-11-23: READY on `rl-adaptive-reconstruction`
+
+**Why.** On 2026-11-23 the owner asked whether Phase 14 is ready, and asked for it to be merged. By then `phase15-v2-live-loop` contained the Phase 14 commits through `f73eff9`, then the merge of `rl-adaptive-reconstruction` (Phase 13C, reward v2; `d7ddfe4`), then `153dba8` (Phase 11 v2 and 12 v2 reports). The checkup therefore ran on that integrated tree, `153dba8`.
+
+### 13.1 Checks
+
+| Check | Result |
+|---|---|
+| Phase 14 code since the build the lab verified (`c9ead18`) | Unchanged. In `safety_guard/`, `controller/`, `cowrie/`, `deploy/firewall-executor/`, `deploy/safety/`, `deploy/egress/`, `compose.yaml`, `ai_core/orchestrator/` and `ai_core/reports/`, the only change is one docstring line in `ai_core/orchestrator/pipeline.py` (the reward version's name). `deploy/reboot_check.sh` and `scripts/phase14/lab_checks.py` changed by D-294, and those are the versions the redo ran |
+| Host components installed on the VM vs. the repository | Byte-identical (SHA-256): `/usr/local/lib/cdp/cdp_firewall_executor.py`, `/etc/systemd/system/cdp-firewall-executor.service`, `/usr/local/sbin/cdp-cowrie-egress`, `/etc/systemd/system/cdp-cowrie-egress.service`. Both services `active` |
+| Lab evidence | `docs/phases/evidence/phase14_lab.json` is the same file in `f73eff9` and `153dba8` (SHA-256 `1b17b9693ba3a10b…`); 11 checks, all pass |
+| D-150 regression of `153dba8` (`regression_v2.py`, run `20261123T121212Z`) | `ok`; D-227 control passes. `.venv` 2382 passed / 55 skipped; `.venv-ml` 2500 passed / 1 skipped (Streamlit); 0 failed, 0 blocked opens. As in §10.5, the git-ignored owner data was linked per file, read-only; the prohibited paths stayed unreachable |
+| Phase 14 modules in that run | All pass in both venvs: `test_phase14_lab_checks.py` 29, `test_phase14_fixes.py` 9, `test_remediation_safety_guard.py` 18, `test_remediation_deploy.py` 2, `test_remediation_extension.py` 5, `test_reaudit_fixes.py` 20 (including its R-04 to R-07 cases) |
+| Specification §4 to §7 | Containment order (§4.4): block and disconnect verified separately, the report finalized afterwards (§12.2, AC14-8). Triggers from configuration only (§4.1). Only `safety-guard` mounts `/run/cdp-firewall`, through `group_add: FIREWALL_EXECUTOR_GID` (§4.6). Pins and the banned-word and forbidden-name scans pass inside the regression (§7). §7 names `scripts/phase13a/regression.py`; new work uses `regression_v2.py` under D-227 |
+| Live state (read-only) | Same boot as the L14-7 redo (`8fd98349`); `GUARD_MODE=detect`; nothing blocked or persisted since `finish` |
+
+**Outside Phase 14:** the running images predate reward v2. The ai-core image was built at `c9ead18`, while the branch now carries `cdp-adaptive-reward-v2` (D-319) from the Phase 13C merge. No Phase 14 behaviour depends on it, but the images need rebuilding before act-learn runs.
+
+### 13.2 Integration
+
+- `rl-adaptive-reconstruction` was fast-forwarded from `b21c444` to `153dba8` on 2026-11-23 (10 commits: Phase 15 v2 `b875c10`, `1393db6`; Phase 14 `c9ead18` to `f73eff9`; the merge `d7ddfe4`; `153dba8`). This report update was committed on top.
+- Nothing was pushed.
+
+### 13.3 Decision
 
 **READY.**
