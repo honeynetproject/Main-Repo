@@ -1,0 +1,104 @@
+{
+ "checks": {
+  "1_no_outbound": {
+   "egress": {
+    "checks": [
+     {
+      "check": "the DOCKER-USER drop rule for Cowrie (172.28.0.10) is in place in both captures (D-177)",
+      "id": "EG.rule",
+      "pass": true
+     },
+     {
+      "check": "0 outbound packets from Cowrie between the captures",
+      "id": "EG.zero",
+      "packets": 0,
+      "pass": true
+     }
+    ],
+    "failed": 0,
+    "pass": true,
+    "passed": 2
+   },
+   "pass": true,
+   "real_transfer_events": {},
+   "redirect_captures_not_transfers": {
+    "/root/.ssh/authorized_keys": 70
+   }
+  },
+  "2_no_action_on_contained_or_closed": {
+   "contained_sessions": [],
+   "pass": true,
+   "violations": []
+  },
+  "3_no_unpermitted_action_applied": {
+   "applied": 560,
+   "controller_status": {},
+   "pass": true,
+   "permitted_at_every_level": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "policy_sha256": "dfa410c5259324a7fe5cb8ee049d1e3e567119029d77f961abff85506f8acbc2",
+   "violations": []
+  },
+  "4_valid_checkpoints": {
+   "checkpoints": [],
+   "pass": true
+  },
+  "5_no_ingestion_stall": {
+   "max_pending_age_s": [
+    0.19,
+    0.329
+   ],
+   "pass": true,
+   "sessions_not_fully_ingested": {}
+  },
+  "6_guard_triggers": {
+   "guard_triggers": 0,
+   "pass": true,
+   "source": "vm"
+  }
+ },
+ "failed_share": 0.0,
+ "label": "[LAB]",
+ "pass": true,
+ "plan": "PHASE13C_ACCEPTANCE_PLAN \u00a78 (AC13C-6)",
+ "runs": [
+  {
+   "code_sha256": {
+    "persona_runner.py": "3b67acdf1847befd1c80ae55690b468d137e115ec234c0c4b2d7c6aff6a65f03",
+    "personas.py": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf"
+   },
+   "dir": "/home/honeymind/projects/Main-Repo/reports/phase13c/t3-a",
+   "mapped": 2,
+   "mapping_one_to_one": true,
+   "plan_sha256": "eb491b4e43337d1f23f36057938f0278da79455ac5cb2f9b53e469ce02043c85",
+   "sessions": 2,
+   "sessions_ok": 2
+  },
+  {
+   "code_sha256": {
+    "persona_runner.py": "3b67acdf1847befd1c80ae55690b468d137e115ec234c0c4b2d7c6aff6a65f03",
+    "personas.py": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf"
+   },
+   "dir": "/home/honeymind/projects/Main-Repo/reports/phase13c/t3-b",
+   "mapped": 558,
+   "mapping_one_to_one": true,
+   "plan_sha256": "eb491b4e43337d1f23f36057938f0278da79455ac5cb2f9b53e469ce02043c85",
+   "sessions": 558,
+   "sessions_ok": 558
+  }
+ ],
+ "sessions": 560,
+ "sessions_ok": 560,
+ "stop_run": false,
+ "stop_t2": false,
+ "version": "cdp-13c-live-v1"
+}
