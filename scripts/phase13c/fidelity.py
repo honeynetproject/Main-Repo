@@ -6,7 +6,7 @@ runner against the real Cowrie (OT-12, OT-14) and stays pending until then.
     plan    --out PLAN.json [--k 20]       paired seeds (domain cdp-13c-fidelity-v1) and a schedule per item
     sim     --plan PLAN.json --out SIM.json [--stock STOCK.json]   (default: the T0/T1 stock_model.json; the
                                                                      gate uses the step-1 rebuild, D-325)
-    live    --run RUN_DIR --out LIVE.json  (from a runner run with --plan, after `persona_runner.py map`)
+    live    --run RUN_DIR [RUN_DIR...] --out LIVE.json  (runner runs with --plan, after `persona_runner.py map`)
     compare --sim SIM.json --live LIVE.json --out REPORT.json [--gate 0.95]
 
 Schedule: item j of a family switches to profile ``PROFILES[j % 8]`` after the persona's 2nd line (the spec's
@@ -162,7 +162,7 @@ def main(argv=None) -> int:
     b.add_argument("--out", required=True, type=Path)
     b.add_argument("--stock", type=Path, default=None)
     c = sub.add_parser("live")
-    c.add_argument("--run", required=True, type=Path)
+    c.add_argument("--run", required=True, nargs="+", type=Path)
     c.add_argument("--out", required=True, type=Path)
     d = sub.add_parser("compare")
     d.add_argument("--sim", required=True, type=Path)
@@ -175,7 +175,8 @@ def main(argv=None) -> int:
     elif args.cmd == "sim":
         doc = run_sim(json.loads(args.plan.read_text()), args.stock)
     elif args.cmd == "live":
-        doc = run_live(args.run)
+        parts = [run_live(r) for r in args.run]
+        doc = {**parts[0], "run": [str(r) for r in args.run], "records": [x for d in parts for x in d["records"]]}
     else:
         doc = compare(json.loads(args.sim.read_text()), json.loads(args.live.read_text()), args.gate)
     args.out.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")

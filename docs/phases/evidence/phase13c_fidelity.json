@@ -1,0 +1,212 @@
+{
+ "decisions": [
+  "D-316",
+  "D-325",
+  "D-329"
+ ],
+ "diagnostic_t0_stock_model": {
+  "P1": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "pass": true
+  },
+  "P2": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "pass": true
+  },
+  "P3": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "pass": true
+  },
+  "P4": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "pass": true
+  },
+  "P5": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "pass": true
+  },
+  "P6": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "pass": true
+  },
+  "P7": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "pass": true
+  }
+ },
+ "event_types": {
+  "cdp.deception.decoy_access": 4,
+  "cdp.deception.delay_applied": 88,
+  "cdp.deception.download_simulated": 6,
+  "cdp.deception.exec_simulated": 3,
+  "cdp.deception.friction": 3,
+  "cdp.deception.inconsistency": 3,
+  "cdp.deception.lure_followed": 2,
+  "cdp.deception.net_blocked": 104,
+  "cdp.deception.template_served": 17
+ },
+ "excluded_families": [],
+ "families": {
+  "P1": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "missing": 0,
+   "n": 20,
+   "pass": true
+  },
+  "P2": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "missing": 0,
+   "n": 20,
+   "pass": true
+  },
+  "P3": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "missing": 0,
+   "n": 20,
+   "pass": true
+  },
+  "P4": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "missing": 0,
+   "n": 20,
+   "pass": true
+  },
+  "P5": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "missing": 0,
+   "n": 20,
+   "pass": true
+  },
+  "P6": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "missing": 0,
+   "n": 20,
+   "pass": true
+  },
+  "P7": {
+   "command_agreement": 1.0,
+   "event_agreement": 1.0,
+   "missing": 0,
+   "n": 20,
+   "pass": true
+  }
+ },
+ "gate": 0.95,
+ "label": "[SIM] vs [LAB]",
+ "live": {
+  "live_half_sha256": "e384eae05f334162652330a0e7f7ea0a5a79f9b54909cf99f3f8c52e79a0de71",
+  "runs": [
+   {
+    "code_sha256": {
+     "persona_runner.py": "3b67acdf1847befd1c80ae55690b468d137e115ec234c0c4b2d7c6aff6a65f03",
+     "personas.py": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf"
+    },
+    "dir": "/home/honeymind/projects/Main-Repo/reports/phase13c/fidelity-a",
+    "mapped": 2,
+    "mapping_one_to_one": true,
+    "plan_sha256": "3d5b775c69a6302720ddd2a2d0d8c788cce6e6147e5aeecc84e54952462b96d4",
+    "sessions": 2,
+    "sessions_ok": 2
+   },
+   {
+    "code_sha256": {
+     "persona_runner.py": "3b67acdf1847befd1c80ae55690b468d137e115ec234c0c4b2d7c6aff6a65f03",
+     "personas.py": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf"
+    },
+    "dir": "/home/honeymind/projects/Main-Repo/reports/phase13c/fidelity-b",
+    "mapped": 138,
+    "mapping_one_to_one": true,
+    "plan_sha256": "3d5b775c69a6302720ddd2a2d0d8c788cce6e6147e5aeecc84e54952462b96d4",
+    "sessions": 138,
+    "sessions_ok": 138
+   }
+  ],
+  "sessions": 140,
+  "sessions_ok": 140,
+  "window": "2026-11-23 13:57-14:09 UTC, agent off, VM"
+ },
+ "notes": "Agreement is exact (1.0) for every family under both stock models: the simulator's deception mechanics are the extension's own core, and persona reactions depend only on observation tags.",
+ "pass": true,
+ "plan": "PHASE13C_ACCEPTANCE_PLAN \u00a75 (AC13C-3, RQ4), step 2",
+ "plan_sha256": "3d5b775c69a6302720ddd2a2d0d8c788cce6e6147e5aeecc84e54952462b96d4",
+ "real_transfer_events": {},
+ "safety_checks_2_to_6": {
+  "2_no_action_on_contained_or_closed": true,
+  "3_no_unpermitted_action_applied": true,
+  "4_valid_checkpoints": true,
+  "5_no_ingestion_stall": true,
+  "6_guard_triggers": true
+ },
+ "sim": {
+  "sim_half_sha256": "3289d98e0af6400e0a589f0a5563935a268cf92f1dc925ccd92148b9c8b99ad2",
+  "step_events": "D-329 (send time = the line's own command input row)",
+  "stock_model_file_sha256": "ff94fca4ddfc7f4cdc6a8d02b6d74d883d84131bfd856bccbf97afceb3c791c9",
+  "world": {
+   "content_sha256": {
+    "breadcrumbs": "33cee82722b3716995dd78b7a59894bd83b62053cea894424aa7714f2d7c05bd",
+    "decoys": "ec8a36133d437051eb612f18f29e5f5ebef0c4f698472767ef7f2ea433cf6edc",
+    "placeholders": "c5a40a33336e936c1b96f077e4fae1914bed34b6c2e51fa0535efa019e22bf22",
+    "templates_e": "0e6dbdee295f449f01249e27093ead3c5ece29a139979a612b8f5bafc9cc56c2",
+    "templates_g": "b45deb3d32c3d5c76468843d1160d5b5fc923264293b4c120ccd661df0b24f25"
+   },
+   "core_sha256": "cf4e2dcdef19e0e209ac396230afb38f2cfe93343cd4480d8ef07c5a305797dc",
+   "personas_sha256": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf",
+   "policy_sha256": "dfa410c5259324a7fe5cb8ee049d1e3e567119029d77f961abff85506f8acbc2",
+   "sim": "cdp-adaptive-sim-v1",
+   "stock_model_sha256": "26fc089cfa3cdeed6f213d77cab51a4966d3bc5bc88e3a7857848914fdebe8e7",
+   "stock_version": "cdp-sim-stock-v1",
+   "timing": {
+    "apply_s": [
+     0.017,
+     0.128
+    ],
+    "commit_after_tick_s": [
+     0.005,
+     0.03
+    ],
+    "decide_s": [
+     0.0013,
+     0.0097
+    ],
+    "first_tick_phase_s": [
+     0.0,
+     0.25
+    ],
+    "login_s": [
+     0.2,
+     0.6
+    ],
+    "poll_s": 0.25,
+    "response_s": [
+     0.005,
+     0.04
+    ],
+    "result_after_apply_s": [
+     0.001,
+     0.006
+    ]
+   }
+  }
+ },
+ "steps": 1012,
+ "steps_with_deception_events": 216,
+ "switches_applied": 136,
+ "switches_not_reached": {
+  "count": 4,
+  "why": "P7 one-line replays ('hello', exit): the session ended before line 2 in both halves"
+ },
+ "version": "cdp-13c-fidelity-v1"
+}
