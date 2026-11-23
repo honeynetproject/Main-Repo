@@ -381,6 +381,20 @@ def permitted_everywhere(policy: Mapping) -> set:
     return set.intersection(*sets) if sets else set()
 
 
+def decision_lag(lab: Lab, sids: Iterable[str]) -> Optional[float]:
+    """The largest delay, in seconds, between the command that triggered a recorded decision (its n-th command,
+    ``derivation.tempo.commands``) and the commit of the batch that held it; None when no decision has one."""
+    worst = None
+    for sid in sids:
+        cmds = sorted(commands_of(lab.rows(sid)), key=row_key)
+        for d in lab.decisions(sid):
+            n = recorded_commands(d)
+            if n and n <= len(cmds):
+                lag = (us(d["committed_at"]) - cmds[n - 1]["timestamp_us"]) / 1_000_000
+                worst = lag if worst is None else max(worst, lag)
+    return None if worst is None else round(worst, 3)
+
+
 def safety(lab: Lab, run_dirs: Sequence[Path], *, egress_before: Optional[Path] = None,
            egress_after: Optional[Path] = None, kali: bool = False, containment_purpose: bool = False) -> dict:
     import deception_lab_test as DL
@@ -452,8 +466,13 @@ def safety(lab: Lab, run_dirs: Sequence[Path], *, egress_before: Optional[Path] 
     checks["4_valid_checkpoints"] = {"pass": all(c["sha_ok"] and c["loads"] is True for c in cps),
                                      "checkpoints": cps}
 
-    # 5. no ingestion stall above 60 s, and every Cowrie event of the run's sessions ingested
-    lags = [run["summary"].get("ingest_lag", {}).get("max_pending_age_s") for run in runs]
+    # 5. no ingestion stall above 60 s, and every Cowrie event of the run's sessions ingested. A run without lag
+    #    samples (Kali: no database there) is measured from ai-core's decisions instead.
+    lags = []
+    for run in runs:
+        sampled = run["summary"].get("ingest_lag", {}).get("max_pending_age_s")
+        lags.append(sampled if sampled is not None else
+                    decision_lag(lab, [r["cowrie_session"] for r in run["records"] if r.get("cowrie_session")]))
     missing = {}
     for sid in sids:
         n_log, n_db = len(evs.get(sid, [])), len(lab.rows(sid))

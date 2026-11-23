@@ -230,7 +230,8 @@ def _lab_run(tmp_path, *, applied_after_close=False, profile="PROFILE_D", lag=1.
     (run / "sessions.jsonl").write_text(json.dumps({**rec, "cowrie_session": sid}) + "\n")
     (run / "summary.json").write_text(json.dumps({"sessions": 1, "sessions_ok": 1, "mapped": 1,
                                                   "mapping_one_to_one": True,
-                                                  "ingest_lag": {"max_pending_age_s": lag}}))
+                                                  **({} if lag is None else
+                                                     {"ingest_lag": {"max_pending_age_s": lag}})}))
     (tmp_path / "eb.txt").write_text(EGRESS.format(n=5, b=300))
     (tmp_path / "ea.txt").write_text(EGRESS.format(n=5 + egress_after, b=300 + 60 * egress_after))
     return L.Lab(root), run
@@ -577,3 +578,26 @@ def test_a_close_timestamped_before_the_last_commit_does_not_swallow_the_last_de
     fixed = L.replay(sid, rows, late, actions=[0] * len(late), max_commands=n_cmds)
     assert len(fixed["decisions"]) == len(dcuts) and len(plain["decisions"]) == len(dcuts) - 1
     assert fixed["return"] == pytest.approx(sum(u["reward"] for u in live))
+
+
+def test_a_run_without_lag_samples_is_measured_from_its_decisions(tmp_path):
+    lab, run = _lab_run(tmp_path, lag=None)
+    conn = sqlite3.connect(lab.db)
+    conn.execute("INSERT INTO events(event_uid, raw_fingerprint, schema_version, uid_version, source, "
+                 "source_event_type, timestamp_us, session_id, command, is_command_input, validation_errors, "
+                 "raw_event, raw_line, log_file_id, file_seq, byte_offset_start, byte_offset_end) "
+                 "VALUES('c1','c1',1,'v1','cowrie','cowrie.command.input',?,'abc123','uname -a',1,'[]','{}','{}',"
+                 "'log',1,150,160)", (L.us("2026-11-23T10:00:03.000000Z"),))
+    conn.execute("INSERT INTO adaptive_decisions(decision_id, step_id, session_id, kind, mode, policy, state_version, "
+                 "state_id, features_json, derivation_json, permitted_json, switch_allowed, selected_action, explored, "
+                 "epsilon, q_values_json, submitted, config_sha256, committed_at, decided_at) "
+                 "VALUES('d','abc123#1','abc123','command','act-frozen','agent','v',0,'{}',?, '[0]',1,0,0,0,'[]',0,'c',"
+                 "'2026-11-23T10:00:03.250000Z','2026-11-23T10:00:03.251000Z')", ('{"tempo": {"commands": 1}}',))
+    conn.commit()
+    conn.close()
+    log = lab.cowrie_log
+    log.write_text(log.read_text() + json.dumps({"eventid": EV_CMD, "session": "abc123", "input": "uname -a",
+                                                 "timestamp": "2026-11-23T10:00:03.000000Z"}) + "\n")
+    doc = L.safety(lab, [run], egress_before=tmp_path / "eb.txt", egress_after=tmp_path / "ea.txt", kali=True)
+    assert doc["checks"]["5_no_ingestion_stall"]["max_pending_age_s"] == [0.25]
+    assert doc["checks"]["5_no_ingestion_stall"]["pass"]
