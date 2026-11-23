@@ -432,7 +432,8 @@ def test_the_switch_helper_parses_and_refuses_to_run_outside_the_repository_root
                        stdin=subprocess.DEVNULL)
     assert r.returncode == 1 and "repository root" in r.stderr
     text = script.read_text()
-    for needle in ("sudo -v", "sudo -n iptables -L DOCKER-USER -v -n -x </dev/null",
+    for needle in ("sudo -v", "sudo -n iptables -L DOCKER-USER -v -n -x </dev/null", "  frozen)",
+                   'status act-frozen "$sha" "$T2_AGENT"',
                    "ORCHESTRATOR_MODE", "ADAPTIVE_CONFIG", "live-config.json"):
         assert needle in text
     assert "keep = (" in text and "for k in keep" in text        # the status line prints only the kept keys

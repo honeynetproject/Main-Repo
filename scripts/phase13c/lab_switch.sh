@@ -14,6 +14,8 @@
 #                                             start as the live table and the T2 configuration (plan §7.1-§7.2)
 #   lab_switch.sh probe <n>                   stop ai-core (act-learn saves its table), pin a copy of the live table
 #                                             as probes/probe-<n>.json, start act-frozen on it (plan §7.3)
+#   lab_switch.sh frozen <pinned table>       act-frozen (agent policy) on a table already pinned under
+#                                             data/app/state/adaptive, e.g. probes/probe-0.json (redo a probe)
 #   lab_switch.sh learn                       act-learn on the live table with the T2 configuration
 #   lab_switch.sh baseline <random|static-a|rule-v2> <pinned table>
 #                                             act-frozen with ADAPTIVE_POLICY (final evaluation, plan §7.4)
@@ -136,6 +138,14 @@ case "$cmd" in
     sha=$(sha256sum "$ADIR/probes/probe-$n.json" | cut -d' ' -f1)
     set_env act-frozen "$CADIR/probes/probe-$n.json" "$sha" "" "$CADIR/live-config.json"
     restart; status act-frozen "$sha" "$T2_AGENT"; log_switch "$sha" ;;
+  frozen)
+    tbl=${2:-}
+    [ -f "$ADIR/$tbl" ] || die "frozen needs a pinned table under $ADIR (for example probes/probe-0.json)"
+    [ -f "$ADIR/live-config.json" ] || die "no $ADIR/live-config.json: run warmstart first"
+    capture frozen
+    sha=$(sha256sum "$ADIR/$tbl" | cut -d' ' -f1)
+    set_env act-frozen "$CADIR/$tbl" "$sha" "" "$CADIR/live-config.json"
+    restart; status act-frozen "$sha" "$T2_AGENT"; log_switch "$tbl" "$sha" ;;
   learn)
     [ -f "$ADIR/live-config.json" ] || die "no $ADIR/live-config.json: run warmstart first"
     capture learn; set_env act-learn "" "" "" "$CADIR/live-config.json"; restart; status act-learn "" "$T2_AGENT"
