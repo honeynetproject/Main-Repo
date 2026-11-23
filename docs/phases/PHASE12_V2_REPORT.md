@@ -1,8 +1,8 @@
-# Phase 12 v2 Report — Outcome-based reward `cdp-adaptive-reward-v1`
+# Phase 12 v2 Report — Outcome-based reward `cdp-adaptive-reward-v2` (v1 at first writing)
 
-**Date:** 2026-11-22 · **Branch:** `phase12-v2-outcome-reward` (worktree), base `6db317a` (Phase 11 v2 merged) · **Spec:** `PHASE12_V2_SPECIFICATION.md` · **Contracts:** `RL_ADAPTIVE_AGENT.md` §5; `DECEPTION_ACTIONS.md` §5 · **Decisions:** D-265 to D-268 · **Not committed** (OT-01).
+**Date:** 2026-11-22 (addenda 2026-11-22 and 2026-11-23) · **Branch:** `phase12-v2-outcome-reward` (base `6db317a`; commit `7ad60ac`), integrated into `rl-adaptive-reconstruction` (`64f75da`; reward v2 and its calibration from `phase13c-persona-lab` `460e31f`, merged in `16b382f`) and into `phase15-v2-live-loop` (`d7ddfe4`, §14) · **Spec:** `PHASE12_V2_SPECIFICATION.md` · **Contracts:** `RL_ADAPTIVE_AGENT.md` §5; `DECEPTION_ACTIONS.md` §5 · **Decisions:** D-265 to D-268, D-319 · **Committed, not pushed** (OT-01).
 
-Evidence labels (D-226): everything below is **[IMPL]** (implemented and unit-tested). Nothing here is [SIM] or [LAB]. No calibration was run, no number below is a calibration result, and nothing is claimed about learning or about attacker behaviour.
+Evidence labels (D-226): §1–§10 are **[IMPL]** (implemented and unit-tested). §11 adds **[SIM]** calibration evidence from the Phase 13C simulator, and §13–§14 re-check it. Nothing here is [LAB], and nothing is claimed about learning success or about attacker behaviour.
 
 ## 1. Summary
 
@@ -168,8 +168,58 @@ The sections above are kept as written. This addendum records the calibration th
 - **AC12v2-4: met [SIM].** The calibration evidence exists and the values are frozen by a dated decision. C1 is applied pooled, an owner-approved deviation from the per-family wording.
 - **AC12v2-5:** the D-150 suites on the Phase 13C tree are listed in `PHASE13C_REPORT.md` §6. The v1 pins are untouched.
 
-## 12. Verdict
+## 12. Verdict after the calibration (2026-11-22)
 
-All criteria are met with tests that were run. The values are calibrated in the simulator [SIM] and frozen (D-319). How the reward behaves on live traffic is measured in Phase 13C T2.
+All criteria were met with tests that were run. The values were calibrated in the simulator [SIM] and frozen (D-319). That verdict was written on `phase13c-persona-lab`; §13 re-checks it on the integration branch, and §14 brings the reward into the live loop.
+
+## 13. Addendum, 2026-11-23: independent checkup on `rl-adaptive-reconstruction` (`b21c444`)
+
+The owner asked for a checkup after Phase 13C. Everything below was re-run, not copied from §11.
+
+- **Evidence complete:** `phase12v2_calibration.json` is labelled [SIM]. It ran on validation personas only. It holds the criteria fixed before the first run (D-314), the four-run calibration log, the frozen configuration and its SHA-256, the reward version and the code hashes.
+- **Evidence matches the code:** all 13 code hashes in the evidence equal the files on `b21c444`.
+- **The running code is the frozen reward:**
+  - `REWARD_VERSION` is `cdp-adaptive-reward-v2` in both `reward.py` and `agent.py`;
+  - `DEFAULT_CONFIG.config_sha256()` is `985bd78c…`;
+  - `bounds()` gives −3.0 / +8.9 per window and 41 per session;
+  - engagement counts `decoy_access`, `lure_followed` and `exec_simulated` only.
+- **Evidence reproduces:** `scripts/phase13c/train.py t0 --check` reports "evidence matches" (47 s in `.venv`).
+- **AC12v2-5 on the integration branch.** §11 listed the D-150 suites only for the 13C tree. On `b21c444` (D-150 form, `scripts/regression_v2.py`, raw output in git-ignored `reports/regression_v2/p12v2-checkup-b21c444/`):
+
+  | | Passed | Skipped | Failures / errors | Blocked opens |
+  |---|---|---|---|---|
+  | `.venv` | 2295 | 57 | 0 / 0 | 0 |
+  | `.venv-ml` | 2413 | 3 | 0 / 0 | 0 |
+
+  The D-227 control passed.
+- **Documents agree:** `RL_ADAPTIVE_AGENT.md` §5, the `CLAUDE.md` phase-map row, D-319 and §11.
+- **Spec wording:** `PHASE12_V2_SPECIFICATION.md` §4 still says "in any persona family". The pooled reading is the owner-approved deviation recorded in D-319. Four families stay above 0.70 novelty share, reported as a diagnostic: P2 0.79, P4 0.71, P6 0.91, P7 0.72.
+- **Gap found:** `phase15-v2-live-loop`, the branch with the live loop, still had reward v1: novelty 1.0, and `download_simulated` still counted as engagement. It did not contain the 13C merge. §14 closes this.
+
+## 14. Addendum, 2026-11-23: integration into `phase15-v2-live-loop` (`d7ddfe4`)
+
+- **Merge** (owner request): `d7ddfe4` merges `rl-adaptive-reconstruction` (`b21c444`) into `phase15-v2-live-loop`. The live loop now closes transitions with `cdp-adaptive-reward-v2` and the frozen configuration.
+  - Conflicts were in documents only: `CLAUDE.md`, `DECISIONS.md`, `OWNER_TASKS.md` and the `RL_ADAPTIVE_AGENT.md` status line. Each row or line keeps the newer status from its side, both decision blocks are kept, and no decision ID is duplicated.
+  - Per D-319's merge note, the one Phase 15 test that pinned reward v1 (`test_act_learn_records_transitions_across_batches_and_a_terminal_one_at_close`) now expects v2. The live loop's docstring and `ARCHITECTURE.md` §3.6 name v2.
+- **No evidence-pinned file changed:**
+  - Phase 15 added `ai_core/adaptive/baselines.py`, `config.py` and a CLI command, and touched none of the 13 files the calibration pins;
+  - `train.py t0 --check` and `scripts/phase11v2/state_gate.py --check` both report "evidence matches" on the merged tree;
+  - `python -m ai_core.adaptive.cli validate-bundle` accepts the 13C bundle `cdp-adaptive-bundle-v1-20261122-46792148dfd5` (151 states; versions match).
+- **D-150 suites on the merged tree** (raw output in git-ignored `reports/regression_v2/merge-p15-rlrecon/`):
+
+  | | Passed | Skipped | Failures / errors | Blocked opens |
+  |---|---|---|---|---|
+  | `.venv` | 2382 | 55 | 0 / 0 | 0 |
+  | `.venv-ml` | 2500 | 1 | 0 / 0 | 0 |
+
+  The D-227 control passed.
+- **Consequences for the live steps:**
+  - The ai-core image used in OT-11 was built from `phase15-v2-live-loop` before this merge (D-289), so it still computes reward v1. Live T2/T3 runs need an image built from `d7ddfe4` or later.
+  - A table that the live loop saved with reward v1, such as the OT-11 act-learn scratch table, is refused by design (D-319).
+- **Not done here:** `rl-adaptive-reconstruction` itself does not yet hold the Phase 14 and Phase 15 v2 commits; this merge went the other way.
+
+## 15. Verdict
+
+All criteria are met with tests that were run, on the integration branch (§13) and on the live-loop branch (§14). The values are calibrated in the simulator [SIM] and frozen (D-319). How the reward behaves on live traffic is measured in Phase 13C T2.
 
 READY

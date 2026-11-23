@@ -1,8 +1,8 @@
 # Phase 11 v2 Report — Adaptive observation and online tabular Q-learning agent
 
-**Date:** 2026-11-22 · **Branch:** `phase11-v2-adaptive-agent` (base `3d2ec71`; commits `f2c3b84`, `1b69529`), integrated into `rl-adaptive-reconstruction` (`a5567f4`, `6db317a`; Phase 13C state gate merged in `16b382f`, §13) · **Spec:** `PHASE11_V2_SPECIFICATION.md` · **Contracts:** `RL_ADAPTIVE_AGENT.md` §1–§4, §6; `DECEPTION_ACTIONS.md` §2, §5 · **Decisions:** D-250 to D-255, D-318 · **Committed, not pushed** (OT-18).
+**Date:** 2026-11-22 (addenda 2026-11-22 and 2026-11-23) · **Branch:** `phase11-v2-adaptive-agent` (base `3d2ec71`; commits `f2c3b84`, `1b69529`), integrated into `rl-adaptive-reconstruction` (`a5567f4`, `6db317a`; Phase 13C state gate merged in `16b382f`, §13) and into `phase15-v2-live-loop` (`d7ddfe4`, §15) · **Spec:** `PHASE11_V2_SPECIFICATION.md` · **Contracts:** `RL_ADAPTIVE_AGENT.md` §1–§4, §6; `DECEPTION_ACTIONS.md` §2, §5 · **Decisions:** D-250 to D-255, D-318 · **Committed, not pushed** (OT-18).
 
-Evidence labels (D-226): §1–§11 are **[IMPL]** (implemented and unit-tested). §12 adds **[SIM]** simulator evidence for the state gate. Nothing here is [LAB], and nothing is claimed about learning success or about attacker behaviour.
+Evidence labels (D-226): §1–§11 are **[IMPL]** (implemented and unit-tested). §12 adds **[SIM]** simulator evidence for the state gate, and §15 re-checks it. Nothing here is [LAB], and nothing is claimed about learning success or about attacker behaviour.
 
 ## 1. Summary
 
@@ -160,8 +160,37 @@ Until this merge, the READY verdict existed only on `phase13c-persona-lab`. The 
 - **Not on the integration branch yet:** Phase 14 (`phase14-ot10-reboot-fix`) and Phase 15 v2 (`phase15-v2-live-loop`). The live wiring of this package is therefore not part of this tree.
 - **Branch copies:** the copy of this report on `phase11-v2-adaptive-agent` predates 13C and still ends NOT READY. This copy on `rl-adaptive-reconstruction` is authoritative.
 
-## 14. Verdict
+## 14. Verdict on `rl-adaptive-reconstruction` (2026-11-22)
 
-All criteria are met with tests that were run, now on the integration branch `rl-adaptive-reconstruction` (§13). The state gate is met on simulator evidence [SIM], as the specification allows. Live coverage remains a Phase 13C T2 measurement.
+All criteria were met with tests that were run, on the integration branch `rl-adaptive-reconstruction` (§13). The state gate was met on simulator evidence [SIM], as the specification allows. §15 brings this package and its evidence together with the live wiring.
+
+## 15. Addendum, 2026-11-23: integration into `phase15-v2-live-loop` (`d7ddfe4`)
+
+§13 noted that the live wiring of this package (Phase 15 v2) was not on the integration branch. That gap is now closed from the other side: the live-loop branch now holds this package's final state and evidence.
+
+- **Merge** (owner request): `d7ddfe4` merges `rl-adaptive-reconstruction` (`b21c444`) into `phase15-v2-live-loop`.
+  - That branch is where `ai_core/orchestrator/` runs this package live (D-275 to D-289). It also carries the Phase 14 commits.
+  - Conflicts were in documents only. Phase 12 v2's report §14 lists them.
+- **This package is unchanged by the merge:**
+  - Phase 15 added `ai_core/adaptive/baselines.py`, `config.py` and a CLI command (`probe-table`);
+  - none of the state, feature, decision-point or tracker files changed;
+  - the four hashes pinned by `phase11v2_state_gate.json` and the 13 pinned by `phase11v2_state_gate_sim.json` all match the merged tree.
+- **State-gate evidence reproduced on the merged tree:**
+  - `scripts/phase11v2/state_gate.py --check` reports "evidence matches" (fixture, D-254);
+  - `scripts/phase13c/train.py t0 --check` reports "evidence matches" (simulator, D-318).
+- **AC11v2-6 on the merged tree** (D-150 form, `scripts/regression_v2.py`, raw output in git-ignored `reports/regression_v2/merge-p15-rlrecon/`):
+
+  | | Passed | Skipped | Failures / errors | Blocked opens |
+  |---|---|---|---|---|
+  | `.venv` | 2382 | 55 | 0 / 0 | 0 |
+  | `.venv-ml` | 2500 | 1 | 0 / 0 | 0 |
+
+  The D-227 control passed.
+- **Report copy:** the main checkout held an uncommitted copy of §13 on `phase15-v2-live-loop`. It was identical to the version committed in `b21c444`, apart from one trailing blank line. It was restored before the merge, which brought that committed text in, so nothing was lost.
+- **Not done here:** `rl-adaptive-reconstruction` itself does not yet hold the Phase 14 and Phase 15 v2 commits.
+
+## 16. Verdict
+
+All criteria are met with tests that were run: on `rl-adaptive-reconstruction` (§13), and on `phase15-v2-live-loop` together with the live wiring (§15). The state gate is met on simulator evidence [SIM], as the specification allows. Live coverage remains a Phase 13C T2 measurement.
 
 READY
