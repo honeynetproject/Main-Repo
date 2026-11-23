@@ -105,7 +105,7 @@ def test_act_learn_records_transitions_across_batches_and_a_terminal_one_at_clos
     assert (t[0]["result"], t[0]["executed_action"], t[0]["next_state_id"]) == ("applied", 5, d[1]["state_id"])
     c = json.loads(t[0]["components_json"])
     assert c["novelty"] > 0 and c["switch_cost"] == -0.25 and t[0]["reward"] == pytest.approx(sum(c.values()))
-    assert t[0]["reward_version"] == "cdp-adaptive-reward-v1" and lab.pipe.agent.updates == 2
+    assert t[0]["reward_version"] == "cdp-adaptive-reward-v2" and lab.pipe.agent.updates == 2
     assert store.load(table).updates == 2                                            # saved after the batch
     lab.pipe.close()
     assert [r["reason"] for r in lab.rows("SELECT reason FROM agent_checkpoints")] == ["shutdown"]

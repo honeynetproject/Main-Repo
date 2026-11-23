@@ -2,7 +2,7 @@
 
 **Project:** Autonomous Cyber Deception Platform — RL-driven adaptive honeypot (D-211)
 **Phase:** 11 v2 (re-specified 2026-11-21, D-213). The Phase 11 v1 specification and report, and the v1 code (`ai_core/observations/`, `ai_core/rl/`, pinned), stay as history.
-**Status:** specification. Authorized under D-212. Implemented 2026-11-22 on branch `phase11-v2-adaptive-agent` [IMPL]; report `PHASE11_V2_REPORT.md` (NOT READY: the §3.3 state gate is pending the Phase 13C simulator, D-254). Implementation decisions: D-250 to D-255.
+**Status:** specification. Authorized under D-212. Implemented 2026-11-22 on branch `phase11-v2-adaptive-agent` [IMPL]; report `PHASE11_V2_REPORT.md` (READY: the §3.3 state gate was met in the Phase 13C simulator [SIM] and `cdp-adaptive-state-v1` frozen unchanged, D-318; integrated in `rl-adaptive-reconstruction` `16b382f`). Implementation decisions: D-250 to D-255, D-318.
 **Contract:** `docs/RL_ADAPTIVE_AGENT.md` §1–§4 and §6.
 
 ---

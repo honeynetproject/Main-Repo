@@ -1,6 +1,6 @@
 # Adaptive RL agent contract: observation, decision points, reward, learner and live loop
 
-**Status:** approved starting design (owner, 2026-11-21; D-215, D-216, D-221 to D-226). **§1–§4 and §6 are implemented in `ai_core/adaptive/` by Phase 11 v2 [IMPL]** (2026-11-22; exact cut-offs and semantics in D-252, D-253 and D-255; the state gate is pending, D-254). **§5 is implemented in `ai_core/adaptive/reward.py` by Phase 12 v2 [IMPL]** (2026-11-22; operational definitions in D-265 to D-268; the values stay provisional, calibration pending in Phase 13C). **§7–§8 (live loop, modes, records, API) are implemented in `ai_core/orchestrator/` and `ai_core/api/` by Phase 15 v2 [IMPL]** (2026-11-22; semantics in D-275 to D-287: P(s) is No-op only while the controller is unreachable, requests use action-request schema 2.0, and act-frozen pins its table with `ADAPTIVE_QTABLE_SHA256`). Nothing of the live loop is lab-verified yet; OT-11 is pending (D-288). Values marked *provisional* are starting parameters (OI-R1, OI-R2, OI-R9); they are frozen at the gates named in the phase specs. The v1 contracts (`RL_OBSERVATION_QLEARNING.md`, `REWARD_FUNCTION.md`, `RL_TRAINING.md`) are history.
+**Status:** approved starting design (owner, 2026-11-21; D-215, D-216, D-221 to D-226). **§1–§4 and §6 are implemented in `ai_core/adaptive/` by Phase 11 v2 [IMPL]** (2026-11-22; exact cut-offs and semantics in D-252, D-253 and D-255; **the state is frozen unchanged by the Phase 13C T0 state gate, D-318 [SIM]**). **§5 is implemented in `ai_core/adaptive/reward.py` by Phase 12 v2 [IMPL]** (2026-11-22; operational definitions in D-265 to D-268; **calibrated in the Phase 13C simulator and frozen as `cdp-adaptive-reward-v2` with novelty weight 0.8, D-319 [SIM]**). **§7–§8 (live loop, modes, records, API) are implemented in `ai_core/orchestrator/` and `ai_core/api/` by Phase 15 v2 [IMPL]** (2026-11-22; semantics in D-275 to D-287: P(s) is No-op only while the controller is unreachable, requests use action-request schema 2.0, and act-frozen pins its table with `ADAPTIVE_QTABLE_SHA256`). Its mechanics are lab-verified in OT-11 (D-289) [LAB]; nothing about learning success is claimed. Values marked *provisional* are starting parameters (OI-R1, OI-R2, OI-R9); they are frozen at the gates named in the phase specs. The v1 contracts (`RL_OBSERVATION_QLEARNING.md`, `REWARD_FUNCTION.md`, `RL_TRAINING.md`) are history.
 
 **Evidence labels** (D-226): **[IMPL]** implemented and unit-tested; **[SIM]** measured in the simulator under the declared persona population; **[LAB]** measured against the real Cowrie in the isolated lab. Nothing is claimed about real-world attackers.
 
@@ -15,7 +15,7 @@
 - **Not a gate:** classification. A decision never waits for DistilBERT. When a usable classification exists, it refines the stage feature (§2).
 - **Latency:** each decision records the batch commit time, the decision time, the controller's applied time and the timestamp of the first subsequent command handled under the new profile. Action-to-effect latency is reported, not assumed.
 
-## 2. Observation `cdp-adaptive-state-v1` (D-221; draft, frozen at the Phase 11 v2 state gate)
+## 2. Observation `cdp-adaptive-state-v1` (D-221; frozen unchanged at the state gate, D-318)
 
 Every feature is computed from stored rows of the session (events, commands, latest usable prediction, controller-confirmed active profile). Event time is used throughout, so replays agree.
 
@@ -47,21 +47,23 @@ The transition tracker keeps at most one pending transition per session: (s, a_e
 - **Executed action.** a_exec is the action the controller actually applied: a rejected, failed or expired request is an executed No-op, and its failure penalty enters r. Shadow decisions are never used for updates.
 - **Only `act-learn` updates.** Every update is recorded: s, a_exec, r and its components, s′, terminal flag, old and new Q, α and N.
 
-## 5. Reward `cdp-adaptive-reward-v1` (D-223; provisional values, frozen before any confirmatory evaluation)
+## 5. Reward `cdp-adaptive-reward-v2` (D-223; values frozen by the Phase 13C T0 calibration, D-319)
+
+*v2 (owner, 2026-11-22, D-319):* `download_simulated` is no longer engagement, and the novelty weight is 0.8. Configuration `cdp-adaptive-reward-config-v1` SHA-256 `985bd78ca8dab484e6aa59bb3d6b90694e120b994a4c092f3f97128d178b15cc`.
 
 The window runs from the decision's ingestion commit to the next decision point or to the episode end. Only telemetry with event time inside the window counts.
 
 | Component | Definition | Weight | Cap |
 |---|---|---|---|
-| `novelty` | Command types (`cdp-cmdtype-v1`) new to the session | +1.0 each | 3 per window, 15 per session |
-| `engagement` | Distinct new (event type, target) among `decoy_access`, `lure_followed`, `download_simulated`, `exec_simulated` | +2.0 each | 2 per window, 8 per session |
+| `novelty` | Command types (`cdp-cmdtype-v1`) new to the session | +0.8 each (D-319) | 3 per window, 15 per session |
+| `engagement` | Distinct new (event type, target) among `decoy_access`, `lure_followed`, `exec_simulated`. Not `download_simulated` (v2, D-319): it is the honeypot's answer to the attacker's own command, and it paid bots that never react | +2.0 each | 2 per window, 8 per session |
 | `ioc` | New indicators: URLs and hosts from network commands (any mode), hashes of uploaded files (`cowrie.session.file_upload`); lure contacts count under `engagement` only. Read from the command text, so the mode that answered never matters; a wget/curl URL gives a URL and a host; the deception address space (D-237) is never an IoC (D-265) | +1.0 each | 2 per window, 8 per session |
 | `dwell` | min(Δdwell / 120 s, 1), Δdwell = increase in event-time duration within the window | +0.5 | 1,200 s of credited dwell per session (Cowrie's limit, D-135, made an explicit cap by D-266), so at most 5 |
 | `switch_cost` | The decision applied a profile change | −0.25 | — |
 | `action_failure` | The request was rejected, failed or expired | −1.0 | — |
 | `inconsistency` | `cdp.deception.inconsistency` events | −1.0 each | 2 per window |
 
-Per-window bounds by construction: −3.25 ≤ r ≤ +9.5. A profile change and a failed request exclude each other, so the tight lower bound is −3.0; per session the positive terms sum to at most 44 (D-266). Rows before the opening decision are marked seen but earn nothing: the tracker passes them as the reward state's history (D-267).
+Per-window bounds by construction: −3.0 ≤ r ≤ +8.9 (a profile change and a failed request exclude each other; the contract's original −3.25 stays a loose bound); per session the positive terms sum to at most 41 (D-266, with the D-319 values). Rows before the opening decision are marked seen but earn nothing: the tracker passes them as the reward state's history (D-267).
 
 **Deliberately excluded:**
 - any table of "right" profiles per phase (the cause of the 13A/13B tie);

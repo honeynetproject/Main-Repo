@@ -1,0 +1,61 @@
+{
+ "config_sha256": "d4de6ac3df78a52f6006a01e9a92e68e45b9ded4fbee030cfe2748fc72dde1d2",
+ "configuration": {
+  "alpha": 0.1,
+  "alpha_mode": "visit",
+  "alpha_power": 0.8,
+  "epsilon_decay": 0.9999791965,
+  "epsilon_floor": 0.05,
+  "epsilon_start": 1.0,
+  "gamma": 0.9,
+  "seed": 2
+ },
+ "created_at": "2026-11-22T17:09:52.902223+00:00",
+ "format": "cdp-adaptive-bundle-v1",
+ "provenance": {
+  "commit": {
+   "code_sha256": {
+    "ai_core/adaptive/agent.py": "88a99fe4fd9cf61367e5e4617db025a5d78d12cf96780a7bf28b3d6b345997ac",
+    "ai_core/adaptive/decision_points.py": "1a1de4376719c6da50911bec176db99bb505520b70b86013a513683e7aeed41a",
+    "ai_core/adaptive/features.py": "19ef28f318e7e2af92aa22533b99e681233f54bd75ac180171e28ab33bfab539",
+    "ai_core/adaptive/reward.py": "86ca6d0784622bb197c06ff575321b5d9d7584f8b04a15f3f15d5a48d6378309",
+    "ai_core/adaptive/state.py": "4a1a05a26e19430bf6f3cabfdce2f4f2ede125218cddfb74b365f98eebdc4c3d",
+    "ai_core/adaptive/tracker.py": "b7b431f3473b96fb3558b4270342bae102e3a401639b03f315251613fa4ab9d9",
+    "cowrie/extension/cdpdeception_core.py": "cf4e2dcdef19e0e209ac396230afb38f2cfe93343cd4480d8ef07c5a305797dc",
+    "deploy/policy/permitted_actions.json": "dfa410c5259324a7fe5cb8ee049d1e3e567119029d77f961abff85506f8acbc2",
+    "scripts/phase13c/analysis.py": "46c99d17e95e79cd7496fc531cb32d7b58757ebe0cdbef62d512e9c235773991",
+    "scripts/phase13c/personas.py": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf",
+    "scripts/phase13c/sim.py": "d73b0b1d1309f2f2e26d5fd735e5c8dd89c8b87b15c8b31d360b784f7e6c9a84",
+    "scripts/phase13c/stock_model.json": "1a835ea3b80fb4db7194c5152e8290e932ba534e08d31edc84ab3cd299ee6ce9",
+    "scripts/phase13c/train.py": "cb5c628aa2ea2ce43e6d5e46288641e7ed0f95a2f8e064e0a5811e973d63dc48"
+   },
+   "git_head": "5d4a498118fe04ec0b1bdffbe59708e64212b342",
+   "working_tree": "uncommitted 13C files; hashes in code_sha256"
+  },
+  "episodes": 30000,
+  "persona_set": {
+   "episodes": 30000,
+   "library": "cdp-personas-v2",
+   "sha256": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf",
+   "split": "train",
+   "start": 60000
+  },
+  "seeds": {
+   "agent_seed": 2,
+   "persona_domain": "cdp-13c-train-v1",
+   "reward_config_sha256": "985bd78ca8dab484e6aa59bb3d6b90694e120b994a4c092f3f97128d178b15cc",
+   "sim": "cdp-adaptive-sim-v1"
+  }
+ },
+ "qtable_format": "cdp-adaptive-qtable-v1",
+ "sha256sums": {
+  "qtable.json": "46792148dfd515772068b11ab2f98031918dbdf6be9817cff1756b1060518747"
+ },
+ "updates": 213737,
+ "versions": {
+  "actions": "cdp-actions-v2",
+  "agent": "cdp-adaptive-agent-v1",
+  "reward": "cdp-adaptive-reward-v2",
+  "state": "cdp-adaptive-state-v1"
+ }
+}

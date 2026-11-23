@@ -112,7 +112,7 @@ It encodes `cdp-adaptive-state-v1` (D-221): stage, tempo, last reaction, decepti
 The Q-table and visit counts are persisted atomically with checksums, versions and a configuration hash. There are periodic checkpoints and rollback. Modes are `off`, `shadow`, `act-frozen` and `act-learn` (D-215). It can be warm-started from a simulator-trained bundle with matching versions.
 
 ### 3.6 Outcome reward (Phase 12 v2)
-`cdp-adaptive-reward-v1` (D-223), computed from the telemetry between two decision points.
+`cdp-adaptive-reward-v2` (D-223; values calibrated in the Phase 13C simulator and frozen, D-319), computed from the telemetry between two decision points.
 - **Positive terms:** novelty, deception engagement, new IoCs, bounded dwell.
 - **Negative terms:** switch cost, action failure, inconsistency.
 - **Excluded:** profile–phase lookup tables, terms that depend on the profile alone, and safety terms.

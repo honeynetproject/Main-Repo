@@ -37,7 +37,7 @@ def test_round_trip(tmp_path):
     b = ST.load(tmp_path / "qtable.json", expected_config_sha256=a.config.sha256())
     assert (b.q, b.n, b.updates, b.config) == (a.q, a.n, a.updates, a.config)
     assert doc["format"] == "cdp-adaptive-qtable-v1" and doc["versions"] == {
-        "state": "cdp-adaptive-state-v1", "actions": "cdp-actions-v2", "reward": "cdp-adaptive-reward-v1",
+        "state": "cdp-adaptive-state-v1", "actions": "cdp-actions-v2", "reward": "cdp-adaptive-reward-v2",
         "agent": "cdp-adaptive-agent-v1"}
     assert ST.save(b, tmp_path / "again.json") == doc                      # byte-stable content
 

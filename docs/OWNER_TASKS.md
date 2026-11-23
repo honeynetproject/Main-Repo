@@ -34,11 +34,11 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-09 | Lab verification of every deception action (VM and Kali) | Done: run 2 passed on 2026-11-22 (D-244); run 1 found the D-242 defect |
 | OT-10 | Phase 14 live verification (L14-1 to L14-8) | Done 2026-11-22: run 3 passed all but L14-7 (helper hang, fixed by D-294); the L14-7 redo passed (`T13: PASS`, block restored) |
 | OT-11 | Start the application stack and step through shadow → act-frozen → act-learn (L15) | Done 2026-11-22: L15-1 to L15-8 pass, burst included (step h) |
-| OT-12 | Decide where persona campaigns run, then run or authorize them | Decision NOW; runs LATER (Phase 13C) |
+| OT-12 | Decide where persona campaigns run, then run or authorize them | Decided 2026-11-22: VM by Claude (go-ahead per run) plus Kali by you (D-322); runs LATER (session 6) |
 | OT-13 | Optional human attacker sessions from Kali | LATER (Phase 13C) |
-| OT-14 | Approve the persona library and the Phase 13C acceptance plan | LATER (after T0/T1) |
+| OT-14 | Approve the persona library and the Phase 13C acceptance plan | Done 2026-11-22: "Approve, cap 20" (D-321) |
 | OT-15 | Decide how brute force is treated by the connection-flood trigger (R-13) | Decided 2026-11-22: (a), only logins count (D-290) |
-| OT-16 | Decide whether personas may use TRAIN-split command sequences | NOW |
+| OT-16 | Decide whether personas may use TRAIN-split command sequences | Decided 2026-11-22: yes (D-323); TEST never |
 | OT-17 | Open the updated playbook in Word and check its layout | NOW |
 | OT-18 | Review, commit, merge and push Phase 11 v2 (adaptive agent) | NOW |
 
@@ -600,20 +600,32 @@ Claude finishes every independent step first and continues with whatever depends
 
    `phase15v2_lab.json` is in the repository working tree, so Claude can read it directly once you say it is done.
 
-## OT-12 — Persona campaigns: where they run (decision NOW), running them (LATER)
+## OT-12 — Persona campaigns: where they run (decided), running them (LATER)
+
+**Decided:** owner, 2026-11-22, "VM by Claude, plus Kali" (D-322). That is option (a), the VM host run by Claude after your go-ahead for each run, plus option (c), Kali runs by you for the frozen probes and containment checks (after OT-10). The commands below stay the reference for the runs.
 
 1. **Why:** the agent learns from many live sessions, so a persona runner drives real SSH sessions against Cowrie.
    - **From the VM host:** the source address is 10.77.10.10, which the guard's executor refuses to block, so runs are never cut short. Containment paths are not exercised.
    - **From Kali:** the source is 10.77.10.20, which is realistic. Pacing must stay below the guard's triggers (see OT-15).
 2. **What now:** choose (a) the VM host, run by Claude after your go-ahead each time; (b) the VM host, run by you; or (c) Kali, run by you. Claude recommends (a) for training volume, plus (c) for the frozen-probe and containment checks.
 3. **Where:** chat (the decision); later the VM or Kali.
-4. **Commands (LATER, with the runner delivered in Phase 13C; Claude confirms the exact flags then):**
-   ```bash
-   .venv/bin/python scripts/phase13c/persona_runner.py run --set train --sessions 150 --concurrency 4 --out reports/phase13c/run-$(date -u +%Y%m%dT%H%M%SZ)
-   ```
-5. **Expected:** a summary line `sessions ok n/n, mapped n/n`.
-6. **Verify:** the run directory contains `summary.json` with `"guard_triggers": 0`, unless containment was the point of the run.
-7. **Send back now:** "OT-12: (a)", "(b)" or "(c)", and whether Claude may start runs without asking each time (for example "per run" or "per campaign").
+4. **Commands (LATER; the runner exists since 2026-11-22, D-313; these flags are final):**
+   - On the VM, from the repository root:
+     ```bash
+     .venv/bin/python scripts/phase13c/persona_runner.py run --set train --sessions 150 --concurrency 4 --out reports/phase13c/run-$(date -u +%Y%m%dT%H%M%SZ)
+     ```
+   - On Kali: copy `scripts/phase13c/personas.py` and `scripts/phase13c/persona_runner.py` into one folder, plus a userdb line that Cowrie accepts (never paste it into chat). Then run:
+     ```bash
+     python3 persona_runner.py run --set val --sessions 40 --concurrency 2 --src-ip 10.77.10.20 --userdb ./userdb.txt --out run-kali-$(date -u +%Y%m%dT%H%M%SZ)
+     ```
+   - Afterwards, copy the run folder to the VM under `reports/phase13c/` and map it to Cowrie's log and the guard's records:
+     ```bash
+     .venv/bin/python scripts/phase13c/persona_runner.py map --out reports/phase13c/<run folder> --src-ip 10.77.10.20
+     ```
+   - The runner never makes more than 20 new connections per minute (`--rate` cannot go higher), never types anything the persona did not choose, and never prints or stores the password.
+5. **Expected:** a final line `sessions ok n/n, mapped n/n, guard_triggers 0`. On Kali, before `map`, it prints `mapped ?/n` and `guard_triggers None`.
+6. **Verify:** the run folder contains `summary.json` with `"mapping_one_to_one": true` and `"guard_triggers": 0` (unless containment was the point of the run), plus `sessions.jsonl` and `transcripts/`.
+7. **Send back now:** "OT-12: (a)", "(b)" or "(c)", and whether Claude may start runs without asking each time (for example "per run" or "per campaign"). Later: the run folder name and the final line.
 
 ## OT-13 — Optional human attacker sessions from Kali (LATER, Phase 13C)
 
@@ -630,18 +642,26 @@ Claude finishes every independent step first and continues with whatever depends
 6. **Verify:** none for you.
 7. **Send back:** the start and end times (UTC) of each session and a sentence or two on anything that felt off or convincing.
 
-## OT-14 — Approve the persona library and the Phase 13C acceptance plan (LATER)
+## OT-14 — Approve the persona library and the Phase 13C acceptance plan (done 2026-11-22)
 
-1. **Why:** live learning runs and their pass criteria must be fixed before results exist (Phase 13C §8).
-2. **What:** read `docs/phases/PHASE13C_ACCEPTANCE_PLAN.md` and the persona library summary Claude provides. Approve them or ask for changes.
-3. **Where:** chat and the repository.
-4. **Commands:**
+**Done:** owner, 2026-11-22, "Approve, cap 20" (D-321). It covers plan SHA-256 `53e6688ebac3…` and personas SHA-256 `ee61598ca5de…`, with warm-start visit counts capped at 20. The guide is kept below for the record.
+
+1. **Why:** live learning runs and their pass criteria must be fixed before any live result exists (Phase 13C §8). The simulator side is finished: T0 froze the state (D-318) and the reward (`cdp-adaptive-reward-v2`, D-319), and T1 produced a candidate bundle (D-320).
+2. **What:** read three things and approve them, or ask for changes:
+   - the persona library summary (command below; the families are explained in `scripts/phase13c/personas.py` and D-311);
+   - `docs/phases/PHASE13C_ACCEPTANCE_PLAN.md`;
+   - its one open point, §7.1: warm start with visit counts capped at 20 (recommended), or unchanged counts.
+3. **Where:** the repository on the VM, and chat.
+4. **Commands** (repository root):
    ```bash
-   sha256sum docs/phases/PHASE13C_ACCEPTANCE_PLAN.md
+   python3 scripts/phase13c/personas.py summary
    ```
-5. **Expected:** the hash matches the one Claude quotes.
-6. **Verify:** compare the hashes.
-7. **Send back:** "Approve 13C acceptance plan <first 12 hex characters of the hash>", or your requested changes.
+   ```bash
+   sha256sum docs/phases/PHASE13C_ACCEPTANCE_PLAN.md scripts/phase13c/personas.py
+   ```
+5. **Expected:** the summary lists P1–P7, with P2 and P7 as non-reactive controls and P5 as deception-averse. Its `"sha256"` equals the second hash. Both hashes match the ones Claude quoted in chat.
+6. **Verify:** compare the hashes; any difference means the files changed after Claude quoted them, so stop and send the output.
+7. **Send back:** "Approve 13C acceptance plan <first 12 hex characters of the plan's hash>, warm start: cap 20" (or "warm start: keep counts"), or your requested changes.
 
 ## OT-15 — Brute-force treatment of the connection-flood trigger (decision NOW)
 
@@ -656,7 +676,9 @@ Claude finishes every independent step first and continues with whatever depends
 6. **Verify:** Claude shows the decision entry and the tests.
 7. **Send back:** "OT-15: (a)", "(b) <number>" or "(c)".
 
-## OT-16 — May personas use TRAIN-split command sequences? (decision NOW)
+## OT-16 — May personas use TRAIN-split command sequences? (decided)
+
+**Decided:** owner, 2026-11-22, "OT-16: yes" (D-323). TRAIN-split sequences may seed personas under the conditions below; TEST data is never used. The frozen 13C library `cdp-personas-v2` is unchanged; a TRAIN-derived library would be a new version and a deviation of the approved plan.
 
 1. **Why:** personas built from real attacker command sequences are more realistic. The Phase 10 dataset's TRAIN split could seed them (D-149 needs your approval). TEST data is never used, under any answer.
 2. **What:** yes or no.

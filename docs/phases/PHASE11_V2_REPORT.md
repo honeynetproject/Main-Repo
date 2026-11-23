@@ -1,8 +1,8 @@
 # Phase 11 v2 Report — Adaptive observation and online tabular Q-learning agent
 
-**Date:** 2026-11-22 · **Branch:** `phase11-v2-adaptive-agent` (worktree), base `3d2ec71` · **Spec:** `PHASE11_V2_SPECIFICATION.md` · **Contracts:** `RL_ADAPTIVE_AGENT.md` §1–§4, §6; `DECEPTION_ACTIONS.md` §2, §5 · **Decisions:** D-250 to D-254 · **Not committed** (OT-18).
+**Date:** 2026-11-22 · **Branch:** `phase11-v2-adaptive-agent` (base `3d2ec71`; commits `f2c3b84`, `1b69529`), integrated into `rl-adaptive-reconstruction` (`a5567f4`, `6db317a`; Phase 13C state gate merged in `16b382f`, §13) · **Spec:** `PHASE11_V2_SPECIFICATION.md` · **Contracts:** `RL_ADAPTIVE_AGENT.md` §1–§4, §6; `DECEPTION_ACTIONS.md` §2, §5 · **Decisions:** D-250 to D-255, D-318 · **Committed, not pushed** (OT-18).
 
-Evidence labels (D-226): everything below is **[IMPL]** (implemented and unit-tested). Nothing here is [SIM] or [LAB], and nothing is claimed about learning success or about attacker behaviour.
+Evidence labels (D-226): §1–§11 are **[IMPL]** (implemented and unit-tested). §12 adds **[SIM]** simulator evidence for the state gate. Nothing here is [LAB], and nothing is claimed about learning success or about attacker behaviour.
 
 ## 1. Summary
 
@@ -114,8 +114,54 @@ The owner reviewed D-250 to D-254 and chose "Adopt targeted rule". The sections 
 - **Evidence:** `phase11v2_state_gate.json` was regenerated. Only its `features.py` hash changed: the fixture has no `rm`, so its reachability numbers (5 of 540) are unchanged.
 - **Acceptance criteria and verdict:** unchanged.
 
-## 11. Verdict
+## 11. Verdict at first writing (2026-11-22)
 
-Every criterion except AC11v2-5 is met with tests that were run. AC11v2-5 cannot be met before the Phase 13C simulator exists, and freezing the observation on 13 benign lab sessions would be unjustified.
+Every criterion except AC11v2-5 was met with tests that were run. AC11v2-5 could not be met before the Phase 13C simulator existed, and freezing the observation on 13 benign lab sessions would have been unjustified. The verdict then was NOT READY; §12 records what changed it.
 
-NOT READY
+## 12. Addendum, 2026-11-22: the Phase 13C state gate (D-318) [SIM]
+
+The sections above are kept as written. This addendum records the simulator-based state gate that AC11v2-5 waited for.
+
+- **Evidence** [SIM]: `docs/phases/evidence/phase11v2_state_gate_sim.json`, produced by `scripts/phase13c/train.py t0`. It is deterministic, and `--check` reproduces it.
+  - **Setup:** 700 validation personas of `cdp-personas-v2` in `cdp-adaptive-sim-v1`, with the unchanged tracker, under a random policy and nine other policies.
+  - **Reach:** 4,935 random-policy decisions (7.05 per session) reach 124 of 540 states; all policies together reach 133. Every value of every feature is visited, and 23 of 54 behaviour combinations occur.
+  - **Forecast for a 1,500-session live budget:** 83 states expected to get at least 10 visits, 61 at least 30. 98.2 % of decisions fall in states expected to get at least 10 visits (criterion 90 %, fixed before the run, D-314).
+- **Decision D-318:** `cdp-adaptive-state-v1` is frozen unchanged. OI-R1 is closed. The interim file `phase11v2_state_gate.json` (D-254) is unchanged and stays the fixture evidence.
+- **Code:** no `ai_core/adaptive/` state, feature or tracker file changed. `agent.py` changed only its `REWARD_VERSION` constant for Phase 12 v2's reward v2 (D-319).
+- **AC11v2-5: met [SIM].** Live coverage is measured in Phase 13C T2, not assumed from the simulator.
+- **AC11v2-6:** the D-150 suites on the Phase 13C tree are listed in `PHASE13C_REPORT.md` §6.
+
+## 13. Addendum, 2026-11-22: integration into `rl-adaptive-reconstruction`
+
+Until this merge, the READY verdict existed only on `phase13c-persona-lab`. The integration branch still ended NOT READY, because it lacked the 13C commits that hold D-318 and its evidence.
+
+- **Merge:** `16b382f` merges `phase13c-persona-lab` (`460e31f`, `226f3f0`) into `rl-adaptive-reconstruction`, with no conflicts. The branch was at 13C's branch point (`5d4a498`), so the merged tree is byte-identical to the 13C tip.
+  - The merge brings the rest of the committed 13C simulator work too: personas, runner, simulator, T0/T1 and reward v2 (D-319).
+  - Phase 13C itself stays **BLOCKED** on its live runs. This merge does not change that verdict.
+- **The integration branch now holds every input of this report:**
+  - Phase 11 v2: `f2c3b84`, plus D-255 in `1b69529`;
+  - Phase 12 v2's reward: `7ad60ac`;
+  - Phase 13 v2's controller registry: `5d4a498`;
+  - the 13C state gate.
+- **AC11v2-6 on the merged tree** (D-150 form, `scripts/regression_v2.py`, raw output in git-ignored `reports/regression_v2/merge_13c/`):
+
+  | | Passed | Skipped | Failures / errors | Blocked opens |
+  |---|---|---|---|---|
+  | `.venv` | 2295 | 57 | 0 / 0 | 0 |
+  | `.venv-ml` | 2413 | 3 | 0 / 0 | 0 |
+
+  The D-227 control passed.
+- **The two tests that waited for merges now run and pass in both venvs:**
+  - `test_registry_equals_the_controller_copy` (Phase 13 v2);
+  - `test_the_phase12_reward_module_fits_the_tracker_interface` (Phase 12 v2).
+- **State-gate evidence reproduced on the merged tree:**
+  - `scripts/phase11v2/state_gate.py --check` reports "evidence matches" (fixture, D-254);
+  - `scripts/phase13c/train.py t0 --check` reports "evidence matches" (simulator, D-318; 53 s in `.venv`, where the router runs on its rule fallback).
+- **Not on the integration branch yet:** Phase 14 (`phase14-ot10-reboot-fix`) and Phase 15 v2 (`phase15-v2-live-loop`). The live wiring of this package is therefore not part of this tree.
+- **Branch copies:** the copy of this report on `phase11-v2-adaptive-agent` predates 13C and still ends NOT READY. This copy on `rl-adaptive-reconstruction` is authoritative.
+
+## 14. Verdict
+
+All criteria are met with tests that were run, now on the integration branch `rl-adaptive-reconstruction` (§13). The state gate is met on simulator evidence [SIM], as the specification allows. Live coverage remains a Phase 13C T2 measurement.
+
+READY

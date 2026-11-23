@@ -7,7 +7,7 @@ After each committed ingestion batch, for every touched session (``process``):
 1. classification at the D-072 cadence (``CheckpointPolicy``), for labels only; it never gates a decision (D-222);
 2. ``TransitionTracker.step`` (``ai_core.adaptive``) over the session's stored rows: the decision point (the opening
    batch after the login, then every batch with a command), the state, P(s) from the controller's published health
-   document and the session's switch state, the pending transition closed with ``cdp-adaptive-reward-v1`` and the
+   document and the session's switch state, the pending transition closed with ``cdp-adaptive-reward-v2`` (D-319) and the
    Q update (act-learn only), and the selected action;
 3. the closed transition and the decision go to ``adaptive_transitions`` and ``adaptive_decisions`` in one transaction;
 4. act-frozen and act-learn: a profile-changing decision goes on the bounded queue of ``ControllerWorker``, whose
