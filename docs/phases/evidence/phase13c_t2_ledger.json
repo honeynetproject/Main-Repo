@@ -1,0 +1,131 @@
+{
+ "blocks": [
+  {
+   "block": 1,
+   "guard_triggers": 0,
+   "ingest_lag_max_s": 0.356,
+   "mapped": 150,
+   "replay_check": {
+    "max_abs_return_diff": 0.00075431666666681,
+    "result_equal": 1132,
+    "return_equal_sessions": 140,
+    "transitions": 1132
+   },
+   "safety_checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "safety_file": "complete",
+   "sessions": 150,
+   "sessions_ok": 150,
+   "train_start": 200000,
+   "training_return": {
+    "ci": [
+     6.158867921583333,
+     6.9850155283055555
+    ],
+    "mean": 6.572015792694445,
+    "n": 150,
+    "one_sided_lower": 6.224559603583334
+   }
+  },
+  {
+   "block": 2,
+   "guard_triggers": 0,
+   "ingest_lag_max_s": 0.379,
+   "mapped": 150,
+   "replay_check": {
+    "max_abs_return_diff": 0.0007874125000002508,
+    "result_equal": 1163,
+    "return_equal_sessions": 141,
+    "transitions": 1163
+   },
+   "safety_checks": {
+    "1_no_outbound": false,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "safety_file": "egress pending",
+   "sessions": 150,
+   "sessions_ok": 150,
+   "train_start": 200150,
+   "training_return": {
+    "ci": [
+     6.407501825722222,
+     7.2320947809166665
+    ],
+    "mean": 6.823895823083333,
+    "n": 150,
+    "one_sided_lower": 6.473063045027778
+   }
+  }
+ ],
+ "label": "[LAB]",
+ "plan": "PHASE13C_ACCEPTANCE_PLAN \u00a77-\u00a78 (running ledger)",
+ "probes": [
+  {
+   "after_t2_sessions": 0,
+   "aligned": 40,
+   "dir": "probe-0-20261123T164700Z",
+   "episodes": 40,
+   "pinned_table": [
+    "84faf1f946de3d71257551d8d4ecd6d598ab87cc75789dca9153189b228bb36f"
+   ],
+   "probe": 0,
+   "return": {
+    "ci": [
+     6.9425211303125,
+     8.521693968541665
+    ],
+    "mean": 7.734410610729166,
+    "n": 40,
+    "one_sided_lower": 7.0766080515625
+   },
+   "safety_checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "safety_pass": true
+  },
+  {
+   "after_t2_sessions": 150,
+   "aligned": 40,
+   "dir": "probe-1-20261123T173106Z",
+   "episodes": 40,
+   "pinned_table": [
+    "0c65e08a15bdf100417b4b233c7fa692753954228fed6e5515be9400cdb71962"
+   ],
+   "probe": 1,
+   "return": {
+    "ci": [
+     5.915804148645834,
+     7.601558808333334
+    ],
+    "mean": 6.760482866354167,
+    "n": 40,
+    "one_sided_lower": 6.045318867916667
+   },
+   "safety_checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "safety_pass": true
+  }
+ ],
+ "version": "cdp-13c-live-v1"
+}
