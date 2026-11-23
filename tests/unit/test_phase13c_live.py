@@ -538,3 +538,14 @@ def test_the_sim_half_files_an_event_logged_with_its_command_in_that_commands_st
              {"k": 1, "kind": "cmd", "text": "exit", "t": 2.0}]
     out = F.sim_step_events(lines, rows)
     assert [ln["deception_events"] for ln in out] == [["cdp.deception.net_blocked"], []]
+
+
+def test_session_components_are_summed_over_windows_and_add_up_to_the_return(episode):
+    rows = episode["events"]
+    t0 = rows[0]["timestamp_us"] / 1e6
+    rec = {"lines": [{"k": ln["k"], "kind": ln["kind"], "text": ln["text"], "sent_at": S.iso(t0 + ln["t"])}
+                     for ln in episode["lines"]]}
+    rep = L.replay_lines(rows[0]["session_id"], rows, rec)
+    comps = L.component_sums(rep["transitions"])
+    assert len(rep["transitions"]) > 1 and sum(comps.values()) == pytest.approx(rep["return"])
+    assert comps["novelty"] == pytest.approx(sum(t["components"]["novelty"] for t in rep["transitions"]))

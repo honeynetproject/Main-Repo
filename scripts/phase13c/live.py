@@ -244,6 +244,15 @@ def replay(sid: str, rows: Sequence[Mapping], cuts_us: Sequence[int], *, actions
             "decisions": decisions, "terminal": terminal}
 
 
+def component_sums(transitions: Sequence[Mapping]) -> Dict[str, float]:
+    """Each reward component summed over a session's transitions (their sum is the session's return)."""
+    tot: Dict[str, float] = defaultdict(float)
+    for t in transitions:
+        for k, v in t["components"].items():
+            tot[k] += v
+    return dict(sorted(tot.items()))
+
+
 def replay_recorded(lab: Lab, sid: str) -> dict:
     """Windows cut at the recorded decisions' commit times; actions and results as recorded (act-frozen/act-learn)."""
     decs = lab.decisions(sid)
@@ -473,8 +482,7 @@ def t3_metrics(rec: Mapping, rows: Sequence[Mapping], events: Sequence[Mapping])
     rep = replay_lines(rec["cowrie_session"], rows, rec)
     return {"lines_after": len(after), "cmd_types_after": len(types), "engagement": len(engage),
             "duration_s": duration, "return": rep["return"], "switch_at": applied[0]["timestamp"],
-            "components": dict(sorted(Counter({k: v for t in rep["transitions"]
-                                               for k, v in t["components"].items()}).items()))}
+            "components": component_sums(rep["transitions"])}
 
 
 def t3(lab: Lab, run_dirs: Sequence[Path], plan: Optional[Mapping] = None) -> dict:
@@ -561,8 +569,7 @@ def frozen_episodes(lab: Lab, run: dict) -> List[dict]:
                     "return": rep["return"], "aligned": rep["aligned"], "decisions": len(decs),
                     "modes": sorted({d["mode"] for d in decs}), "policies": sorted({d["policy"] for d in decs}),
                     "qtables": sorted({d["qtable_sha256"] for d in decs if d["qtable_sha256"]}),
-                    "components": dict(sorted(Counter({k: v for t in rep["transitions"]
-                                                       for k, v in t["components"].items()}).items()))})
+                    "components": component_sums(rep["transitions"])})
     return out
 
 
