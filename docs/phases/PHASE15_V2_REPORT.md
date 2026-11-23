@@ -6,7 +6,7 @@
 **Date:** 2026-11-22. **Decisions:** D-275 to D-288. **Authorization:** D-212.
 **Evidence labels:** §1–§4 are **[IMPL]**. §5 and the lab rows of §6 are **[LAB]**, from OT-11 (owner, 2026-11-22: run 1 at 12:14–13:04 UTC, step h at 13:37 UTC; commit `b875c10`; D-289). Nothing is **[SIM]**.
 
-**Current status (2026-11-23): READY on `rl-adaptive-reconstruction`**, which `phase15-v2-live-loop` now equals, together with Phase 11 v2, 12 v2 (reward v2), 13C (simulator side) and 14. Before the next start of a rebuilt ai-core, the live Q-table written under reward v1 must be replaced (§11.4).
+**Current status (2026-11-23): READY on `rl-adaptive-reconstruction`**, which `phase15-v2-live-loop` now equals, together with Phase 11 v2, 12 v2 (reward v2), 13C (simulator side) and 14. The running ai-core was rebuilt from `275c109` on 2026-11-23 and runs reward v2 with a fresh table (§11.4).
 
 `docs/phases/PHASE15_REPORT.md` (2026-11-20, NOT READY) stays the historical assessment of the superseded RB-2 pipeline.
 
@@ -216,7 +216,14 @@ Before the first start of the rebuilt ai-core, replace the file. Either:
   mv data/app/state/adaptive/qtable.json data/app/state/adaptive/qtable.reward-v1.json
   ```
 
-The ai-core image itself must be rebuilt from `d7ddfe4` or later for the live loop to use reward v2 at all; until then the running image is the reward-v1 build.
+The ai-core image itself must be rebuilt from `d7ddfe4` or later for the live loop to use reward v2 at all.
+
+**Done on 2026-11-23 (owner) [LAB]:**
+- The v1 table was moved aside to `data/app/state/adaptive/qtable.reward-v1.json`.
+- `deploy/build.sh` was run from `275c109` (`reports/build/build-20261123T124911Z.log`, first line `commit=275c10901424`). The extension's trial suites ran in the Cowrie build: `PASSED (successes=53)`.
+- ai-core was recreated with `up -d ai-core`. At start it created a fresh table: `qtable.json`, SHA-256 `e8b7d202…`, versions `cdp-adaptive-reward-v2` / `cdp-adaptive-state-v1` / `cdp-actions-v2` / `cdp-adaptive-agent-v1`, 0 updates.
+- The log shows `ai-core service started mode=shadow requested=shadow policy=agent` and no `adaptive_agent` error.
+- The controller and Safety Guard containers still run the image built from `c9ead18`. The rebuilt controller image differs only in its bundled `ai_core` copy (the reward module), which neither service uses; they pick it up at the next full `up -d`.
 
 ### 11.5 Checkup on the integrated tree
 
