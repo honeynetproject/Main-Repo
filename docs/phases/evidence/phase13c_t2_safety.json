@@ -1,0 +1,960 @@
+{
+ "label": "[LAB]",
+ "plan": "PHASE13C_ACCEPTANCE_PLAN \u00a78 (AC13C-6) over T2: probes 0-10, blocks 1-10, final evaluation",
+ "runs": [
+  {
+   "checkpoints": 0,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 36
+   },
+   "dir": "probe-0-20261123T164700Z",
+   "egress_bracket": [
+    "20261123T164556Z-frozen.txt",
+    "20261123T170935Z-learn.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "probe",
+   "mapped": 40,
+   "max_connections_per_minute": 1,
+   "max_stall_s": [
+    0.33
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "probe-0",
+   "sessions": 40,
+   "sessions_ok": 40,
+   "source": "10.77.10.20",
+   "window_utc": [
+    "2026-11-23T16:47:00Z",
+    "2026-11-23T17:05:30Z"
+   ]
+  },
+  {
+   "checkpoints": 1,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 53
+   },
+   "dir": "probe-1-20261123T173106Z",
+   "egress_bracket": [
+    "20261123T173038Z-probe-1.txt",
+    "20261123T175409Z-learn.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "probe",
+   "mapped": 40,
+   "max_connections_per_minute": 1,
+   "max_stall_s": [
+    0.333
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "probe-1",
+   "sessions": 40,
+   "sessions_ok": 40,
+   "source": "10.77.10.20",
+   "window_utc": [
+    "2026-11-23T17:31:07Z",
+    "2026-11-23T17:49:10Z"
+   ]
+  },
+  {
+   "checkpoints": 1,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 51
+   },
+   "dir": "probe-2-20261124T050018Z",
+   "egress_bracket": [
+    "20261124T045935Z-probe-2.txt",
+    "20261124T053725Z-learn.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "probe",
+   "mapped": 40,
+   "max_connections_per_minute": 1,
+   "max_stall_s": [
+    0.34
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "probe-2",
+   "sessions": 40,
+   "sessions_ok": 40,
+   "source": "10.77.10.20",
+   "window_utc": [
+    "2026-11-24T05:00:18Z",
+    "2026-11-24T05:18:49Z"
+   ]
+  },
+  {
+   "checkpoints": 2,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 45
+   },
+   "dir": "probe-3-20261124T060842Z",
+   "egress_bracket": [
+    "20261124T060808Z-probe-3.txt",
+    "20261124T062902Z-learn.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "probe",
+   "mapped": 40,
+   "max_connections_per_minute": 1,
+   "max_stall_s": [
+    0.341
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "probe-3",
+   "sessions": 40,
+   "sessions_ok": 40,
+   "source": "10.77.10.20",
+   "window_utc": [
+    "2026-11-24T06:08:42Z",
+    "2026-11-24T06:27:21Z"
+   ]
+  },
+  {
+   "checkpoints": 1,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 51
+   },
+   "dir": "probe-4-20261124T064359Z",
+   "egress_bracket": [
+    "20261124T064330Z-probe-4.txt",
+    "20261124T070512Z-learn.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "probe",
+   "mapped": 40,
+   "max_connections_per_minute": 1,
+   "max_stall_s": [
+    0.362
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "probe-4",
+   "sessions": 40,
+   "sessions_ok": 40,
+   "source": "10.77.10.20",
+   "window_utc": [
+    "2026-11-24T06:44:00Z",
+    "2026-11-24T07:02:28Z"
+   ]
+  },
+  {
+   "checkpoints": 2,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 35
+   },
+   "dir": "probe-5-20261124T072115Z",
+   "egress_bracket": [
+    "20261124T072035Z-probe-5.txt",
+    "20261124T074114Z-learn.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "probe",
+   "mapped": 40,
+   "max_connections_per_minute": 1,
+   "max_stall_s": [
+    0.343
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "probe-5",
+   "sessions": 40,
+   "sessions_ok": 40,
+   "source": "10.77.10.20",
+   "window_utc": [
+    "2026-11-24T07:21:16Z",
+    "2026-11-24T07:39:47Z"
+   ]
+  },
+  {
+   "checkpoints": 2,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 36
+   },
+   "dir": "probe-6-20261124T081347Z",
+   "egress_bracket": [
+    "20261124T081322Z-probe-6.txt",
+    "20261124T083316Z-learn.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "probe",
+   "mapped": 40,
+   "max_connections_per_minute": 1,
+   "max_stall_s": [
+    0.355
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "probe-6",
+   "sessions": 40,
+   "sessions_ok": 40,
+   "source": "10.77.10.20",
+   "window_utc": [
+    "2026-11-24T08:13:47Z",
+    "2026-11-24T08:32:18Z"
+   ]
+  },
+  {
+   "checkpoints": 2,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 41
+   },
+   "dir": "probe-7-20261124T084717Z",
+   "egress_bracket": [
+    "20261124T084647Z-probe-7.txt",
+    "20261124T090720Z-learn.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "probe",
+   "mapped": 40,
+   "max_connections_per_minute": 1,
+   "max_stall_s": [
+    0.488
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "probe-7",
+   "sessions": 40,
+   "sessions_ok": 40,
+   "source": "10.77.10.20",
+   "window_utc": [
+    "2026-11-24T08:47:18Z",
+    "2026-11-24T09:05:44Z"
+   ]
+  },
+  {
+   "checkpoints": 2,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 40
+   },
+   "dir": "probe-8-20261124T092151Z",
+   "egress_bracket": [
+    "20261124T092134Z-probe-8.txt",
+    "20261124T094132Z-learn.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "probe",
+   "mapped": 40,
+   "max_connections_per_minute": 1,
+   "max_stall_s": [
+    0.488
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "probe-8",
+   "sessions": 40,
+   "sessions_ok": 40,
+   "source": "10.77.10.20",
+   "window_utc": [
+    "2026-11-24T09:21:51Z",
+    "2026-11-24T09:40:18Z"
+   ]
+  },
+  {
+   "checkpoints": 1,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 40
+   },
+   "dir": "probe-9-20261124T095424Z",
+   "egress_bracket": [
+    "20261124T095359Z-probe-9.txt",
+    "20261124T102613Z-learn.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "probe",
+   "mapped": 40,
+   "max_connections_per_minute": 1,
+   "max_stall_s": [
+    0.532
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "probe-9",
+   "sessions": 40,
+   "sessions_ok": 40,
+   "source": "10.77.10.20",
+   "window_utc": [
+    "2026-11-24T09:54:25Z",
+    "2026-11-24T10:12:51Z"
+   ]
+  },
+  {
+   "checkpoints": 1,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 36
+   },
+   "dir": "probe-10-20261124T114338Z",
+   "egress_bracket": [
+    "20261124T114321Z-probe-10.txt",
+    "20261124T123418Z-baseline-random.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "probe",
+   "mapped": 40,
+   "max_connections_per_minute": 1,
+   "max_stall_s": [
+    0.341
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "probe-10",
+   "sessions": 40,
+   "sessions_ok": 40,
+   "source": "10.77.10.20",
+   "window_utc": [
+    "2026-11-24T11:43:38Z",
+    "2026-11-24T12:02:05Z"
+   ]
+  },
+  {
+   "checkpoints": 5,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 170,
+    "rejected/switch_limit": 2
+   },
+   "dir": "t2-block-01",
+   "egress_bracket": [
+    "20261123T170935Z-learn.txt",
+    "20261123T173038Z-probe-1.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "t2-block",
+   "mapped": 150,
+   "max_connections_per_minute": 19,
+   "max_stall_s": [
+    0.356
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "block-01",
+   "sessions": 150,
+   "sessions_ok": 150,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-23T17:12:42Z",
+    "2026-11-23T17:22:58Z"
+   ]
+  },
+  {
+   "checkpoints": 5,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_already_active": 1,
+    "applied/profile_applied": 162,
+    "expired/session_not_found": 1,
+    "rejected/switch_limit": 1
+   },
+   "dir": "t2-block-02",
+   "egress_bracket": [
+    "20261123T175409Z-learn.txt",
+    "20261124T045935Z-probe-2.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "t2-block",
+   "mapped": 150,
+   "max_connections_per_minute": 15,
+   "max_stall_s": [
+    0.379
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "block-02",
+   "sessions": 150,
+   "sessions_ok": 150,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-23T17:55:29Z",
+    "2026-11-23T18:06:18Z"
+   ]
+  },
+  {
+   "checkpoints": 5,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 155,
+    "expired/session_not_found": 2
+   },
+   "dir": "t2-block-03",
+   "egress_bracket": [
+    "20261124T053725Z-learn.txt",
+    "20261124T060808Z-probe-3.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "t2-block",
+   "mapped": 150,
+   "max_connections_per_minute": 17,
+   "max_stall_s": [
+    0.294
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "block-03",
+   "sessions": 150,
+   "sessions_ok": 150,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-24T05:38:53Z",
+    "2026-11-24T05:48:50Z"
+   ]
+  },
+  {
+   "checkpoints": 6,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 157
+   },
+   "dir": "t2-block-04",
+   "egress_bracket": [
+    "20261124T062902Z-learn.txt",
+    "20261124T064330Z-probe-4.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "t2-block",
+   "mapped": 150,
+   "max_connections_per_minute": 16,
+   "max_stall_s": [
+    0.357
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "block-04",
+   "sessions": 150,
+   "sessions_ok": 150,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-24T06:30:24Z",
+    "2026-11-24T06:40:22Z"
+   ]
+  },
+  {
+   "checkpoints": 6,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 148
+   },
+   "dir": "t2-block-05",
+   "egress_bracket": [
+    "20261124T070512Z-learn.txt",
+    "20261124T072035Z-probe-5.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "t2-block",
+   "mapped": 150,
+   "max_connections_per_minute": 14,
+   "max_stall_s": [
+    0.376
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "block-05",
+   "sessions": 150,
+   "sessions_ok": 150,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-24T07:06:13Z",
+    "2026-11-24T07:16:55Z"
+   ]
+  },
+  {
+   "checkpoints": 5,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 151,
+    "expired/session_not_found": 1
+   },
+   "dir": "t2-block-06",
+   "egress_bracket": [
+    "20261124T074114Z-learn.txt",
+    "20261124T081322Z-probe-6.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "t2-block",
+   "mapped": 150,
+   "max_connections_per_minute": 16,
+   "max_stall_s": [
+    0.357
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "block-06",
+   "sessions": 150,
+   "sessions_ok": 150,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-24T07:42:44Z",
+    "2026-11-24T07:53:18Z"
+   ]
+  },
+  {
+   "checkpoints": 6,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 148,
+    "expired/session_not_found": 3
+   },
+   "dir": "t2-block-07",
+   "egress_bracket": [
+    "20261124T083316Z-learn.txt",
+    "20261124T084647Z-probe-7.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "t2-block",
+   "mapped": 150,
+   "max_connections_per_minute": 18,
+   "max_stall_s": [
+    0.342
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "block-07",
+   "sessions": 150,
+   "sessions_ok": 150,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-24T08:34:29Z",
+    "2026-11-24T08:45:18Z"
+   ]
+  },
+  {
+   "checkpoints": 5,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 147
+   },
+   "dir": "t2-block-08",
+   "egress_bracket": [
+    "20261124T090720Z-learn.txt",
+    "20261124T092134Z-probe-8.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "t2-block",
+   "mapped": 150,
+   "max_connections_per_minute": 17,
+   "max_stall_s": [
+    0.608
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "block-08",
+   "sessions": 150,
+   "sessions_ok": 150,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-24T09:08:26Z",
+    "2026-11-24T09:18:54Z"
+   ]
+  },
+  {
+   "checkpoints": 6,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 144,
+    "expired/session_not_found": 2
+   },
+   "dir": "t2-block-09",
+   "egress_bracket": [
+    "20261124T094132Z-learn.txt",
+    "20261124T095359Z-probe-9.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "t2-block",
+   "mapped": 150,
+   "max_connections_per_minute": 16,
+   "max_stall_s": [
+    0.577
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "block-09",
+   "sessions": 150,
+   "sessions_ok": 150,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-24T09:42:39Z",
+    "2026-11-24T09:52:37Z"
+   ]
+  },
+  {
+   "checkpoints": 5,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 138
+   },
+   "dir": "t2-block-10",
+   "egress_bracket": [
+    "20261124T102613Z-learn.txt",
+    "20261124T114321Z-probe-10.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "t2-block",
+   "mapped": 150,
+   "max_connections_per_minute": 16,
+   "max_stall_s": [
+    0.363
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "block-10",
+   "sessions": 150,
+   "sessions_ok": 150,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-24T10:27:38Z",
+    "2026-11-24T10:37:42Z"
+   ]
+  },
+  {
+   "checkpoints": 0,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 95,
+    "rejected/switch_limit": 1
+   },
+   "dir": "final-agent",
+   "egress_bracket": [
+    "20261124T114321Z-probe-10.txt",
+    "20261124T123418Z-baseline-random.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "final",
+   "mapped": 120,
+   "max_connections_per_minute": 7,
+   "max_stall_s": [
+    0.824
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "agent",
+   "sessions": 120,
+   "sessions_ok": 120,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-24T12:17:54Z",
+    "2026-11-24T12:32:48Z"
+   ]
+  },
+  {
+   "checkpoints": 0,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 381,
+    "expired/session_not_found": 4,
+    "rejected/switch_limit": 3
+   },
+   "dir": "final-random",
+   "egress_bracket": [
+    "20261124T123418Z-baseline-random.txt",
+    "20261124T125506Z-baseline-static-a.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "final",
+   "mapped": 120,
+   "max_connections_per_minute": 5,
+   "max_stall_s": [
+    0.46
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "random",
+   "sessions": 120,
+   "sessions_ok": 120,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-24T12:35:08Z",
+    "2026-11-24T12:53:48Z"
+   ]
+  },
+  {
+   "checkpoints": 0,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {},
+   "dir": "final-static-a",
+   "egress_bracket": [
+    "20261124T125506Z-baseline-static-a.txt",
+    "20261124T131141Z-baseline-rule-v2.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "final",
+   "mapped": 120,
+   "max_connections_per_minute": 7,
+   "max_stall_s": [
+    0.461
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "static-a",
+   "sessions": 120,
+   "sessions_ok": 120,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-24T12:55:56Z",
+    "2026-11-24T13:10:34Z"
+   ]
+  },
+  {
+   "checkpoints": 0,
+   "checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "controller_status": {
+    "applied/profile_applied": 252,
+    "expired/session_not_found": 1,
+    "rejected/switch_limit": 2
+   },
+   "dir": "final-rule-v2",
+   "egress_bracket": [
+    "20261124T131141Z-baseline-rule-v2.txt",
+    "20261124T133417Z-shadow.txt"
+   ],
+   "egress_packets": 0,
+   "guard_triggers": 0,
+   "kind": "final",
+   "mapped": 120,
+   "max_connections_per_minute": 14,
+   "max_stall_s": [
+    0.473
+   ],
+   "pass": true,
+   "real_transfer_events": {},
+   "run": "rule-v2",
+   "sessions": 120,
+   "sessions_ok": 120,
+   "source": "10.77.10.10",
+   "window_utc": [
+    "2026-11-24T13:12:15Z",
+    "2026-11-24T13:32:11Z"
+   ]
+  }
+ ],
+ "totals": {
+  "all_runs_pass": true,
+  "controller_status": {
+   "applied/profile_already_active": 1,
+   "applied/profile_applied": 2712,
+   "expired/session_not_found": 14,
+   "rejected/switch_limit": 9
+  },
+  "egress_packets": 0,
+  "guard_triggers": 0,
+  "real_transfer_events": 0,
+  "runs": 25,
+  "sessions": 2420,
+  "sessions_ok": 2420,
+  "stop_rule_fired": false
+ },
+ "version": "cdp-13c-live-v1",
+ "window": "2026-11-23T16:47Z (probe 0) to 2026-11-24T13:34Z (shadow)"
+}

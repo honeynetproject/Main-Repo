@@ -612,3 +612,40 @@ def test_a_result_drained_after_the_commit_stamp_counts_before_the_decision(epis
     by_cut = L.replay(sid, rows, dcuts, actions=[5], results=later)
     by_decided = L.replay(sid, rows, dcuts, actions=[5], results=later, known_until_us=decided)
     assert by_cut["transitions"][0]["result"] == "expired" and by_decided["transitions"][0]["result"] == "applied"
+
+
+def _t2_doc(qtable_sha):
+    return {"training": {"blocks": [{"dir": "/x/t2-block-01", "sessions": 150}], "transitions": 1141},
+            "probes": [{"probe": 0, "dir": "/x/probe-0-a"}],
+            "final": {"arms": {"agent": {"episodes": 120, "qtables": [qtable_sha]},
+                               "random": {"episodes": 120, "qtables": []}}},
+            "criterion": {"learning_demonstrated": False}}
+
+
+def test_the_final_bundle_carries_live_provenance_and_validates(tmp_path):
+    from ai_core.adaptive.agent import AdaptiveAgent
+    table = tmp_path / "probe-10.json"
+    store_mod = L.store
+    store_mod.save(AdaptiveAgent(L.LIVE_AGENT), table)
+    ws = {"version": "cdp-13c-warmstart-v1", "decision": "D-321", "qtable_sha256": "84", "bundle": "b",
+          "bundle_qtable_sha256": "46", "visit_cap": 20, "bundle_updates": 213737}
+    m = L.bundle(table, tmp_path / "bundle", t2_doc=_t2_doc(L.sha256_file(table)), warmstart=ws,
+                 images={"ai-core": "sha256:aa"}, head="abc")
+    agent, manifest = store_mod.validate_bundle(tmp_path / "bundle")
+    assert manifest == m and manifest["updates"] == agent.updates == 0
+    prov = manifest["provenance"]
+    assert prov["commit"]["git_head"] == "abc" and prov["commit"]["images"] == {"ai-core": "sha256:aa"}
+    assert set(prov["commit"]["code_sha256"]) == set(L.BUNDLE_CODE)
+    assert prov["seeds"]["agent_seed"] == 1 and prov["seeds"]["agent_config_sha256"] == L.LIVE_AGENT.sha256()
+    assert prov["episodes"]["live_act_learn_sessions"] == 150
+    assert prov["episodes"]["learning_demonstrated"] is False
+    assert prov["persona_set"]["final_evaluation"]["episodes_per_arm"] == {"agent": 120, "random": 120}
+
+
+def test_the_bundle_refuses_a_table_the_final_evaluation_did_not_run(tmp_path):
+    from ai_core.adaptive.agent import AdaptiveAgent
+    table = tmp_path / "other.json"
+    L.store.save(AdaptiveAgent(L.LIVE_AGENT), table)
+    with pytest.raises(SystemExit, match="not the final evaluation"):
+        L.bundle(table, tmp_path / "bundle", t2_doc=_t2_doc("0" * 64), warmstart={}, images={}, head="abc")
+    assert not (tmp_path / "bundle").exists()

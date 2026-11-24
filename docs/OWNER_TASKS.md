@@ -41,7 +41,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-16 | Decide whether personas may use TRAIN-split command sequences | Decided 2026-11-22: yes (D-323); TEST never |
 | OT-17 | Open the updated playbook in Word and check its layout | NOW |
 | OT-18 | Review, commit, merge and push Phase 11 v2 (adaptive agent) | NOW |
-| OT-19 | Phase 13C live campaign: mode switches, egress captures, Kali probes (acceptance plan steps 1–4) | DUE now: stage A (2026-11-23) |
+| OT-19 | Phase 13C live campaign: mode switches, egress captures, Kali probes (acceptance plan steps 1–4) | DONE 2026-11-24: stages A–D, probes 0–10, final-evaluation switches, back to shadow, image IDs recorded (PHASE13C_REPORT §13) |
 
 ---
 
@@ -741,7 +741,9 @@ Claude finishes every independent step first and continues with whatever depends
    Both lines show the same hash.
 7. **Send back:** the two hashes, or the error text. (The destructive-set question was answered on 2026-11-22, "Adopt targeted rule": D-255.)
 
-## OT-19 — Phase 13C live campaign: mode switches, egress captures and the Kali probes (DUE: stage A)
+## OT-19 — Phase 13C live campaign: mode switches, egress captures and the Kali probes (DONE 2026-11-24)
+
+**Status: done (2026-11-24).** Every stage ran: steps 1–3 with the agent off, the warm start, probes 0–10 from Kali with 1,500 act-learn sessions between them, the four final-evaluation switches, and the return to shadow. The owner recorded the image IDs (`reports/phase13c/images.json`). Results are in `PHASE13C_REPORT.md` §13. ai-core is left in shadow on the final table (`c18a75bf…`). The guide below is kept as the record of how the runs were done.
 
 1. **Why:** the approved acceptance plan (SHA-256 `53e6688e…`, D-321) needs live runs: the stock rebuild, the fidelity gate, T3 and T2 (plan §1, steps 1–4). Phase 13C's verdict and "learning demonstrated" depend on them (AC13C-2 to AC13C-7).
 2. **What:**

@@ -1,0 +1,164 @@
+{
+ "config_sha256": "2f2368680b09d62123abef786dd988e2609f632de6df0635a1bbf30d113e3251",
+ "configuration": {
+  "alpha": 0.1,
+  "alpha_mode": "visit",
+  "alpha_power": 0.8,
+  "epsilon_decay": 0.999,
+  "epsilon_floor": 0.05,
+  "epsilon_start": 0.2,
+  "gamma": 0.9,
+  "seed": 1
+ },
+ "created_at": "2026-11-24T13:37:25.509488+00:00",
+ "format": "cdp-adaptive-bundle-v1",
+ "provenance": {
+  "commit": {
+   "code_sha256": {
+    "ai_core/adaptive/actions.py": "12bf3bfea0f56dac5d572ae17017b0feb56d37aae1eb7552b7cd56f3b6f551f5",
+    "ai_core/adaptive/agent.py": "88a99fe4fd9cf61367e5e4617db025a5d78d12cf96780a7bf28b3d6b345997ac",
+    "ai_core/adaptive/config.py": "3c80f224803f67972ce32c9911d682652f5593944b0fc84b0de67173a47f04c7",
+    "ai_core/adaptive/decision_points.py": "1a1de4376719c6da50911bec176db99bb505520b70b86013a513683e7aeed41a",
+    "ai_core/adaptive/features.py": "19ef28f318e7e2af92aa22533b99e681233f54bd75ac180171e28ab33bfab539",
+    "ai_core/adaptive/reward.py": "86ca6d0784622bb197c06ff575321b5d9d7584f8b04a15f3f15d5a48d6378309",
+    "ai_core/adaptive/state.py": "4a1a05a26e19430bf6f3cabfdce2f4f2ede125218cddfb74b365f98eebdc4c3d",
+    "ai_core/adaptive/store.py": "b012d6bb75e5f31c22e858a835f2378573ce702bdbabe2b93251c601ae30cc11",
+    "ai_core/adaptive/tracker.py": "b7b431f3473b96fb3558b4270342bae102e3a401639b03f315251613fa4ab9d9",
+    "cowrie/extension/cdpdeception_core.py": "cf4e2dcdef19e0e209ac396230afb38f2cfe93343cd4480d8ef07c5a305797dc",
+    "deploy/policy/permitted_actions.json": "dfa410c5259324a7fe5cb8ee049d1e3e567119029d77f961abff85506f8acbc2",
+    "scripts/phase13c/analysis.py": "46c99d17e95e79cd7496fc531cb32d7b58757ebe0cdbef62d512e9c235773991",
+    "scripts/phase13c/live.py": "dcdbbdf5164e7bc82d5239c6089c7e077c6bd918202f3a12b5e3f63814c9e609",
+    "scripts/phase13c/persona_runner.py": "3b67acdf1847befd1c80ae55690b468d137e115ec234c0c4b2d7c6aff6a65f03",
+    "scripts/phase13c/personas.py": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf",
+    "scripts/phase13c/warmstart.py": "729df00d1e6134bbf5e16d8e876f7a2fe264278471892fbcba8a4f3475b3f02b"
+   },
+   "git_head": "bd882f021dcb090bd3d96e6aa828652ebfe5cc8d",
+   "images": {
+    "_cowrie_base_digest": "sha256:797d45ca8823d313bec0994232b982f3b99412d4e68e234608d6c1f78d32e3fe",
+    "_recorded": "2026-11-24T13:34:49Z by the owner (docker inspect of the running containers, after the campaign); the switch log shows only lab_switch.sh recreations during the campaign, no rebuild",
+    "autonomous-deception-ai-core-1": {
+     "id": "sha256:4ad4c77641b9355d57cab6bca3a9608de35a53b04e7b6c7c6d2709cc3cdb19d2",
+     "image": "autonomous-deception/ai-core:dev"
+    },
+    "autonomous-deception-controller-1": {
+     "id": "sha256:b42883d6fb5c10ee42fa5c89999375020793d8b87828b82bbb88d59af7d505dd",
+     "image": "autonomous-deception/controller:dev"
+    },
+    "autonomous-deception-safety-guard-1": {
+     "id": "sha256:b42883d6fb5c10ee42fa5c89999375020793d8b87828b82bbb88d59af7d505dd",
+     "image": "autonomous-deception/controller:dev"
+    },
+    "cowrie": {
+     "id": "sha256:144f3848992759aabe346459f2cf28f9abf9302103cb3cf55ae3926798fbb48a",
+     "image": "autonomous-deception/cowrie:3.1.5-cdp1"
+    }
+   }
+  },
+  "episodes": {
+   "learning_demonstrated": true,
+   "live_act_learn_sessions": 1500,
+   "live_transitions": 11668,
+   "warm_start_sim_updates": 213737
+  },
+  "persona_set": {
+   "final_evaluation": {
+    "episodes_per_arm": {
+     "agent": 120,
+     "random": 120,
+     "rule-v2": 120,
+     "static-a": 120
+    },
+    "split": "heldout"
+   },
+   "library": "cdp-personas-v2",
+   "live_training": {
+    "dirs": [
+     "t2-block-01",
+     "t2-block-02",
+     "t2-block-03",
+     "t2-block-04",
+     "t2-block-05",
+     "t2-block-06",
+     "t2-block-07",
+     "t2-block-08",
+     "t2-block-09",
+     "t2-block-10"
+    ],
+    "sessions": 1500,
+    "split": "train"
+   },
+   "probes": [
+    {
+     "dir": "probe-0-20261123T164700Z",
+     "probe": 0
+    },
+    {
+     "dir": "probe-1-20261123T173106Z",
+     "probe": 1
+    },
+    {
+     "dir": "probe-2-20261124T050018Z",
+     "probe": 2
+    },
+    {
+     "dir": "probe-3-20261124T060842Z",
+     "probe": 3
+    },
+    {
+     "dir": "probe-4-20261124T064359Z",
+     "probe": 4
+    },
+    {
+     "dir": "probe-5-20261124T072115Z",
+     "probe": 5
+    },
+    {
+     "dir": "probe-6-20261124T081347Z",
+     "probe": 6
+    },
+    {
+     "dir": "probe-7-20261124T084717Z",
+     "probe": 7
+    },
+    {
+     "dir": "probe-8-20261124T092151Z",
+     "probe": 8
+    },
+    {
+     "dir": "probe-9-20261124T095424Z",
+     "probe": 9
+    },
+    {
+     "dir": "probe-10-20261124T114338Z",
+     "probe": 10
+    }
+   ],
+   "sha256": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf"
+  },
+  "seeds": {
+   "adaptive_config_sha256": "a6454139a6b5b50c534b0353bf32565119810d10c205bf315563d63175e4b927",
+   "agent_config_sha256": "2f2368680b09d62123abef786dd988e2609f632de6df0635a1bbf30d113e3251",
+   "agent_seed": 1,
+   "reward_config_sha256": "985bd78ca8dab484e6aa59bb3d6b90694e120b994a4c092f3f97128d178b15cc",
+   "warm_start": {
+    "bundle": "artifacts/rl/cdp-adaptive-bundle-v1-20261122-46792148dfd5",
+    "bundle_qtable_sha256": "46792148dfd515772068b11ab2f98031918dbdf6be9817cff1756b1060518747",
+    "decision": "D-321",
+    "qtable_sha256": "84faf1f946de3d71257551d8d4ecd6d598ab87cc75789dca9153189b228bb36f",
+    "version": "cdp-13c-warmstart-v1",
+    "visit_cap": 20
+   }
+  }
+ },
+ "qtable_format": "cdp-adaptive-qtable-v1",
+ "sha256sums": {
+  "qtable.json": "c18a75bf81f378862209be7da95ed1df89e24160a90d768d36c2527337127782"
+ },
+ "updates": 11668,
+ "versions": {
+  "actions": "cdp-actions-v2",
+  "agent": "cdp-adaptive-agent-v1",
+  "reward": "cdp-adaptive-reward-v2",
+  "state": "cdp-adaptive-state-v1"
+ }
+}

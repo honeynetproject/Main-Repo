@@ -309,14 +309,14 @@
     "transitions": 1141
    },
    "safety_checks": {
-    "1_no_outbound": false,
+    "1_no_outbound": true,
     "2_no_action_on_contained_or_closed": true,
     "3_no_unpermitted_action_applied": true,
     "4_valid_checkpoints": true,
     "5_no_ingestion_stall": true,
     "6_guard_triggers": true
    },
-   "safety_file": "egress pending",
+   "safety_file": "complete",
    "sessions": 150,
    "sessions_ok": 150,
    "train_start": 201350,
@@ -603,6 +603,34 @@
     "mean": 7.6284739373958335,
     "n": 40,
     "one_sided_lower": 6.946575983125001
+   },
+   "safety_checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "safety_pass": true
+  },
+  {
+   "after_t2_sessions": 1500,
+   "aligned": 40,
+   "dir": "probe-10-20261124T114338Z",
+   "episodes": 40,
+   "pinned_table": [
+    "c18a75bf81f378862209be7da95ed1df89e24160a90d768d36c2527337127782"
+   ],
+   "probe": 10,
+   "return": {
+    "ci": [
+     6.965885939166666,
+     8.5450405353125
+    ],
+    "mean": 7.7786600435416675,
+    "n": 40,
+    "one_sided_lower": 7.098869823333334
    },
    "safety_checks": {
     "1_no_outbound": true,

@@ -1,0 +1,50 @@
+{
+ "candidate_seed": {
+  "original": 2,
+  "reproduced": 2
+ },
+ "clean_checkout": {
+  "command": "scripts/phase13c/train.py t1 --workers 5",
+  "date": "2026-11-24",
+  "git_head": "bd882f021dcb090bd3d96e6aa828652ebfe5cc8d",
+  "how": "git worktree add --detach of the committed head, no local edits, no models/ (the simulator always runs on the rule fallback, sim.py _RulesOnly)"
+ },
+ "criterion": "AC13C-8: the reproduction of T1 from a clean checkout matches",
+ "evidence_keys_differing": [
+  "git_head"
+ ],
+ "label": "[SIM] reproduction",
+ "original": {
+  "git_head": "5d4a498118fe04ec0b1bdffbe59708e64212b342"
+ },
+ "pass": true,
+ "seeds": [
+  {
+   "identical": true,
+   "qtable_sha256": "29f782835b0b18649fb12571d5a8c779e1ac6f1da39dd858633ac8139bb1eadd",
+   "seed": 0
+  },
+  {
+   "identical": true,
+   "qtable_sha256": "6908c79cd2ae4f311c7d7da7b93f06b6002e88492a73f112eee6b815e0003bdb",
+   "seed": 1
+  },
+  {
+   "identical": true,
+   "qtable_sha256": "46792148dfd515772068b11ab2f98031918dbdf6be9817cff1756b1060518747",
+   "seed": 2
+  },
+  {
+   "identical": true,
+   "qtable_sha256": "fdb2ca874bf9140edb1bee48d1974b7c30dd6ec6e0023895a6f393b06088dcb5",
+   "seed": 3
+  },
+  {
+   "identical": true,
+   "qtable_sha256": "2b255c13f5d7c209fdb9802393130e0822441d70bd6759d1cfeb7a314d3dcad0",
+   "seed": 4
+  }
+ ],
+ "version": "cdp-13c-t1-repro-v1",
+ "warm_start_source_bundle_qtable_sha256": "46792148dfd515772068b11ab2f98031918dbdf6be9817cff1756b1060518747"
+}

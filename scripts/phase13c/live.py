@@ -13,6 +13,9 @@ repository's own modules; the platform, guard and controller databases are opene
     t2 --train DIR... --probes DIR... --final agent=DIR random=DIR static-a=DIR rule-v2=DIR --out FILE
                                RQ3: the probe curve, the final evaluation and the AC13C-7 criterion, the replay check
                                and the plan §7.5 diagnostics
+    bundle --table FILE --t2 FILE --images FILE --out DIR
+                               AC13C-8: the final table as cdp-adaptive-bundle-v1 with its live provenance (refuses a
+                               table other than the final evaluation's agent table)
 
 Every path option defaults to the repository's own git-ignored data (``--data-root``, default this checkout).
 
@@ -718,6 +721,55 @@ def t2(lab: Lab, train_dirs: Sequence[Path], probe_dirs: Sequence[Path], finals:
             "diagnostics": diagnostics}
 
 
+# ---- final bundle (AC13C-8) -----------------------------------------------------------------------------------------
+
+BUNDLE_CODE = ("ai_core/adaptive/actions.py", "ai_core/adaptive/agent.py", "ai_core/adaptive/config.py",
+               "ai_core/adaptive/decision_points.py", "ai_core/adaptive/features.py", "ai_core/adaptive/reward.py",
+               "ai_core/adaptive/state.py", "ai_core/adaptive/store.py", "ai_core/adaptive/tracker.py",
+               "cowrie/extension/cdpdeception_core.py", "deploy/policy/permitted_actions.json",
+               "scripts/phase13c/analysis.py", "scripts/phase13c/live.py", "scripts/phase13c/persona_runner.py",
+               "scripts/phase13c/personas.py", "scripts/phase13c/warmstart.py")
+
+
+def git_head(root: Path = ROOT) -> str:
+    import subprocess
+    try:
+        return subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True,
+                              check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def bundle(table: Path, out_dir: Path, *, t2_doc: Mapping, warmstart: Mapping, images: Mapping,
+           head: Optional[str] = None) -> dict:
+    """Export the final live table as ``cdp-adaptive-bundle-v1``. Refuses a table other than the one the final
+    evaluation's agent arm ran on (its decisions' ``qtable_sha256``)."""
+    sha = sha256_file(table)
+    ran = (t2_doc.get("final", {}).get("arms", {}).get("agent") or {}).get("qtables")
+    if ran != [sha]:
+        raise SystemExit(f"table {sha[:12]} is not the final evaluation's agent table {ran}")
+    blocks = t2_doc["training"]["blocks"]
+    finals = t2_doc["final"]["arms"]
+    prov = {"commit": {"git_head": head or git_head(), "code_sha256": {f: sha256_file(ROOT / f) for f in BUNDLE_CODE},
+                       "images": dict(images)},
+            "persona_set": {"library": P.LIBRARY_VERSION, "sha256": P.library_sha256(),
+                            "live_training": {"split": "train", "dirs": [Path(b["dir"]).name for b in blocks],
+                                              "sessions": sum(b["sessions"] for b in blocks)},
+                            "probes": [{"probe": p["probe"], "dir": Path(p["dir"]).name} for p in t2_doc["probes"]],
+                            "final_evaluation": {"split": "heldout", "episodes_per_arm":
+                                                 {k: v["episodes"] for k, v in finals.items()}}},
+            "seeds": {"agent_seed": LIVE_AGENT.seed, "agent_config_sha256": LIVE_AGENT.sha256(),
+                      "adaptive_config_sha256": live_config().sha256(),
+                      "reward_config_sha256": RW.DEFAULT_CONFIG.config_sha256(),
+                      "warm_start": {k: warmstart[k] for k in ("version", "decision", "qtable_sha256", "bundle",
+                                                                "bundle_qtable_sha256", "visit_cap")}},
+            "episodes": {"live_act_learn_sessions": sum(b["sessions"] for b in blocks),
+                         "live_transitions": t2_doc["training"]["transitions"],
+                         "warm_start_sim_updates": warmstart["bundle_updates"],
+                         "learning_demonstrated": (t2_doc.get("criterion") or {}).get("learning_demonstrated")}}
+    return store.export_bundle(table, out_dir, prov)
+
+
 # ---- CLI ------------------------------------------------------------------------------------------------------------
 
 def _write(path: Path, doc: dict) -> None:
@@ -748,6 +800,12 @@ def main(argv=None) -> int:
     t2p.add_argument("--probes", nargs="*", default=[], type=Path)
     t2p.add_argument("--final", nargs="*", default=[], help="arm=DIR for agent, random, static-a, rule-v2")
     t2p.add_argument("--out", required=True, type=Path)
+    bp = sub.add_parser("bundle")
+    bp.add_argument("--table", required=True, type=Path)
+    bp.add_argument("--t2", required=True, type=Path, help="the t2 evidence JSON")
+    bp.add_argument("--warmstart", type=Path, default=ROOT / "reports" / "phase13c" / "warmstart" / "warmstart.json")
+    bp.add_argument("--images", required=True, type=Path, help="JSON {image name: image id} recorded by the owner")
+    bp.add_argument("--out", required=True, type=Path)
     t = sub.add_parser("t3")
     t.add_argument("--runs", nargs="+", required=True, type=Path)
     t.add_argument("--plan", type=Path, default=None)
@@ -784,6 +842,12 @@ def main(argv=None) -> int:
         print(json.dumps({"criterion": doc["criterion"], "probes": [(p["probe"], p["return"].get("mean"))
                                                                     for p in doc["probes"]],
                           "replay_check": doc["replay_check"]}, indent=1, default=str))
+    elif args.cmd == "bundle":
+        m = bundle(args.table, args.out, t2_doc=json.loads(args.t2.read_text()),
+                   warmstart=json.loads(args.warmstart.read_text()), images=json.loads(args.images.read_text()))
+        store.validate_bundle(args.out)
+        print(json.dumps({"out": str(args.out), "qtable_sha256": m["sha256sums"][store.TABLE_FILE],
+                          "updates": m["updates"], "validated": True}))
     else:
         plan = json.loads(args.plan.read_text()) if args.plan else None
         doc = t3(lab, args.runs, plan)
