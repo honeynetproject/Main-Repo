@@ -243,14 +243,14 @@
     "transitions": 1178
    },
    "safety_checks": {
-    "1_no_outbound": false,
+    "1_no_outbound": true,
     "2_no_action_on_contained_or_closed": true,
     "3_no_unpermitted_action_applied": true,
     "4_valid_checkpoints": true,
     "5_no_ingestion_stall": true,
     "6_guard_triggers": true
    },
-   "safety_file": "egress pending",
+   "safety_file": "complete",
    "sessions": 150,
    "sessions_ok": 150,
    "train_start": 201050,
@@ -262,6 +262,39 @@
     "mean": 7.056651500194445,
     "n": 150,
     "one_sided_lower": 6.712177049305556
+   }
+  },
+  {
+   "block": 9,
+   "guard_triggers": 0,
+   "ingest_lag_max_s": 0.577,
+   "mapped": 150,
+   "replay_check": {
+    "max_abs_return_diff": 0.0012361416666664127,
+    "result_equal": 1152,
+    "return_equal_sessions": 104,
+    "transitions": 1152
+   },
+   "safety_checks": {
+    "1_no_outbound": false,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "safety_file": "egress pending",
+   "sessions": 150,
+   "sessions_ok": 150,
+   "train_start": 201200,
+   "training_return": {
+    "ci": [
+     6.587187508472223,
+     7.419038719416667
+    ],
+    "mean": 6.998620715888889,
+    "n": 150,
+    "one_sided_lower": 6.652747889555555
    }
   }
  ],
@@ -481,6 +514,34 @@
     "mean": 7.622359986666668,
     "n": 40,
     "one_sided_lower": 6.9572580125000005
+   },
+   "safety_checks": {
+    "1_no_outbound": true,
+    "2_no_action_on_contained_or_closed": true,
+    "3_no_unpermitted_action_applied": true,
+    "4_valid_checkpoints": true,
+    "5_no_ingestion_stall": true,
+    "6_guard_triggers": true
+   },
+   "safety_pass": true
+  },
+  {
+   "after_t2_sessions": 1200,
+   "aligned": 40,
+   "dir": "probe-8-20261124T092151Z",
+   "episodes": 40,
+   "pinned_table": [
+    "7663759bb584c6da8e6356851f90a02e90d2f25f07d46fcf807e1022cdd51f75"
+   ],
+   "probe": 8,
+   "return": {
+    "ci": [
+     6.809055111041667,
+     8.38091367625
+    ],
+    "mean": 7.603746366666667,
+    "n": 40,
+    "one_sided_lower": 6.927961416250001
    },
    "safety_checks": {
     "1_no_outbound": true,
