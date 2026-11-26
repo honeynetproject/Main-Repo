@@ -96,15 +96,73 @@ The tests pass in both venvs. No training or evaluation run was made: those belo
 | `.venv` | 2480 passed, 57 skipped, 0 failed, 0 errors, 0 blocked opens |
 | `.venv-ml` | 2598 passed, 3 skipped, 0 failed, 0 errors, 0 blocked opens |
 
+## Stage 2 tooling — the simulator ladder, no runs (2026-11-26)
+
+| File | Content |
+|---|---|
+| `ai_core/adaptive/store_mc.py` | The table file `cdp-adaptive-qtable-v2` (D-339): the v1 fields with the agent-v2 versions and `AgentConfigMC`, plus `applied_episodes` (at most 4,096) and `journal_seq` from Revision 3 §7.4 (empty and 0 for simulator tables). It was moved forward from Stage 1c because the ladder must save tables, and the v1 store would label them agent-v1. v1 and v2 tables refuse each other |
+| `scripts/adaptive_v2/ladder.py` | `cdp-mc-v2-ladder-v1` with five commands: `addendum1`, `train`, `select`, `pin-candidate`, `confirm`. The plan constants are the pre-registered ones (§2, §5); a test checks them against the pinned seed-allocation evidence |
+
+**What the commands do**
+- **Training:** each seed's epsilon goes from 1.0 to 0.05, reaching the floor at 60 % of the expected updates, as T1 did.
+  The step size is 1/(1+N)^0.9.
+- **Learning curves:** every 1,500 episodes on val 0–279, the T1 curve set, which is already used. The curves are for
+  reporting only and never select.
+- **Selection:** the frozen rule of Revision 3 §8.2, with the strict boundary of E8.
+- **Confirmation:** writes its marker before reading S3a and S3b, and refuses a second run. It evaluates all K
+  tables, rule-v2, Random, Static-A and the v1 simulator table (bundle `46792148…`), and gates only the candidate.
+  It reports:
+  - the labels of §4.3;
+  - per-family results;
+  - training-seed spread, the selection effect and the recipe-level two-level bootstrap.
+- **Guards:** `train`, `select` and `confirm` refuse unless:
+  - the Stage 0 pins still match;
+  - addendum 1 is pinned and unchanged;
+  - every code file it lists still has its pinned SHA-256.
+
+  `confirm` also needs the pinned candidate (addendum 2), and checks that its table matches.
+
+**Not run.** Addendum 1 was not written, because writing it pins the code. It is the first step of the Stage 2 run, so
+any later code change (for example in Stage 1c) is captured at run time instead of breaking a pin.
+
+**Estimated cost of the Stage 2 run**, measured at about 51 ms per simulated episode on this VM (6 cores):
+
+| Step | Episodes | Estimated time |
+|---|---|---|
+| Training, five workers | about 356,000 | about 1 h |
+| Selection | 11,000 | about 10 min |
+| Confirmation | about 39,000 | about 35 min, plus the bootstraps |
+
+**Tests.** `tests/unit/test_adaptive_store_mc.py` (10) and `tests/unit/test_adaptive_ladder.py` (14). They use only
+train-split positions 900000 and above; a test asserts these never meet a pre-registered range. They cover:
+- the store: round trip, mutual refusal between v1 and v2, the 4,096-entry tail, and malformed documents;
+- the plan against the seed allocation;
+- the epsilon schedule;
+- deterministic training that writes v2 tables;
+- the selection rule at its boundary, and the labels;
+- toy-scale selection and the one-shot confirmation, with the marker written only after the argument checks;
+- the pin guards (missing addendum, changed addendum, broken Stage 0 pin).
+
+**Regression** (`scripts/regression_v2.py`, D-150 form, 2026-11-26) passed:
+
+| Check | Result |
+|---|---|
+| D-227 byte-identity control | OK |
+| `.venv` | 2504 passed, 57 skipped, 0 failed, 0 errors, 0 blocked opens |
+| `.venv-ml` | 2622 passed, 3 skipped, 0 failed, 0 errors, 0 blocked opens |
+
+No file under `docs/phases/evidence/` was created or changed.
+
 ### Not yet done (later stages, each needs its own go-ahead)
 
+- **2 (run):** `ladder.py addendum1`, then `train`, `select`, `pin-candidate`, `confirm`.
 - **1c:** persistence:
   - additive schema version 4;
-  - an agent-v2 table store, where the reverse version refusal is tested;
+  - checkpoints and rollback for `store_mc` tables (the table file itself exists since Stage 2 tooling);
   - the update journal and recovery, with R1–R9 and C0–C12;
   - orchestrator and service wiring.
-- **Later stages:** the simulator ladder, the bundle and every live stage.
+- **Later stages:** the bundle (Stage 3) and every live stage.
 
 ## Status
 
-Stages 1a and 1b are complete [IMPL]. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for the next stage (D-336).
+Stages 1a, 1b and the Stage 2 tooling are complete [IMPL]; no simulator run has been made. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for the next stage (D-336).
