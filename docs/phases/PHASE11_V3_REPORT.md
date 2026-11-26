@@ -65,9 +65,39 @@ The banned-word, import-boundary and classifier-isolation guards cover both new 
 `models/models/` holds two symlinks to the main checkout's checkpoint and tokenizer, as the other worktrees do.
 Nothing in `models/` was modified.
 
+## Stage 1b — the simulator runner (2026-11-26)
+
+`scripts/adaptive_v2/sim_mc.py` (`cdp-adaptive-sim-mc-runner-v1`, D-338) runs one persona session through the
+unchanged 13C simulator with `EpisodeTracker`.
+- **Tracker swap:** `sim.py` is hash-pinned and not edited. For the duration of one call the runner rebinds
+  `sim.TransitionTracker` to an `EpisodeTracker` factory and restores it on exit or error. A nested call is refused.
+- **Policies:** an `AdaptiveAgentMC` in act-learn learns once per eligible episode. A `sim.Policy` (the baselines,
+  or greedy over a table) computes rewards and the ledger with `learn=False`. Shadow and act-frozen pass through.
+- **Refusals:** a v1 agent and mode `none` are refused; v1 runs keep using `sim.run_episode` directly.
+- **Result:** the simulator's result plus `episode` (the ledger entry).
+
+`tests/unit/test_adaptive_sim_mc.py` (11 tests, train-split positions 0–19 only) checks:
+- the rebinding is restored, including after an error, and nesting is refused;
+- one applied update per decision at the end of the episode, with the return equal to the ledger return;
+- byte-identical tables from two training runs with the same seeds;
+- for Random, Static-A and rule-v2: returns, selections, per-window rewards and executed actions are identical to the v1 tracker on the same personas;
+- greedy evaluation leaves the table unchanged;
+- shadow and act-frozen pass through;
+- v1 runs still learn per window;
+- `sim.py` still has the SHA-256 pinned in the T0 evidence.
+
+The tests pass in both venvs. No training or evaluation run was made: those belong to Stage 2.
+
+**Regression** (`scripts/regression_v2.py`, D-150 form, 2026-11-26) passed:
+
+| Check | Result |
+|---|---|
+| D-227 byte-identity control | OK |
+| `.venv` | 2480 passed, 57 skipped, 0 failed, 0 errors, 0 blocked opens |
+| `.venv-ml` | 2598 passed, 3 skipped, 0 failed, 0 errors, 0 blocked opens |
+
 ### Not yet done (later stages, each needs its own go-ahead)
 
-- **1b:** the simulator runner. It will rebind `TransitionTracker` from a new module, so `sim.py` is not edited.
 - **1c:** persistence:
   - additive schema version 4;
   - an agent-v2 table store, where the reverse version refusal is tested;
@@ -77,4 +107,4 @@ Nothing in `models/` was modified.
 
 ## Status
 
-Stage 1a is complete [IMPL]. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for Stage 1b (D-336).
+Stages 1a and 1b are complete [IMPL]. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for the next stage (D-336).
