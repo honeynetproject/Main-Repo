@@ -9,5 +9,12 @@
   "docs/phases/evidence/mc_v2_seed_allocation.json": "9e340cded0e89c06e37e15fc6a01928a37a173306a2d34a4d5dec066a86f07fb"
  },
  "decisions": "D-330 to D-336 in docs/DECISIONS.md (range D-330 to D-349)",
- "addenda": []
+ "addenda": [
+  {
+   "role": "addendum1",
+   "path": "docs/phases/evidence/mc_v2_addendum1.json",
+   "sha256": "59cf6588a01ca85a5dd91c194d44992bceb5cc8974f23f3b415705eccef07b49",
+   "pinned_at": "2026-11-26T18:48:22.163722+00:00"
+  }
+ ]
 }
