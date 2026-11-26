@@ -15,6 +15,12 @@
    "path": "docs/phases/evidence/mc_v2_addendum1.json",
    "sha256": "59cf6588a01ca85a5dd91c194d44992bceb5cc8974f23f3b415705eccef07b49",
    "pinned_at": "2026-11-26T18:48:22.163722+00:00"
+  },
+  {
+   "role": "candidate",
+   "path": "docs/phases/evidence/mc_v2_addendum2_candidate.json",
+   "sha256": "e1cfe36b5faaa4bc1152707ed568ca7afbc2196b6b6bc0c5aab0eccf02d0fc0a",
+   "pinned_at": "2026-11-26T19:00:24.566846+00:00"
   }
  ]
 }

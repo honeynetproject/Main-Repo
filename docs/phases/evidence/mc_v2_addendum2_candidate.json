@@ -1,0 +1,8 @@
+{
+ "candidate_seed": 8,
+ "payload_sha256": "4eb5cdcec8fd266cc03234fab13896dde50a54966f9eaf9bc007211a6000def3",
+ "qtable_sha256": "5c786a8782b9729d4b64f7289edf44ac29e6f4c73160144b1e3769e52dadd15e",
+ "selection_evidence_sha256": "84bf0dedae810f5b61a3730a8c13ee2a1f14fee980b038b7f690e12c9a90e4d6",
+ "version": "cdp-mc-v2-addendum2",
+ "written_at": "2026-11-26T19:00:24.566497+00:00"
+}
