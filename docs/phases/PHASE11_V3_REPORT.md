@@ -153,16 +153,101 @@ train-split positions 900000 and above; a test asserts these never meet a pre-re
 
 No file under `docs/phases/evidence/` was created or changed.
 
-### Not yet done (later stages, each needs its own go-ahead)
+## Stage 2 run — simulator ladder [SIM] (2026-11-26)
 
-- **2 (run):** `ladder.py addendum1`, then `train`, `select`, `pin-candidate`, `confirm`.
+Every number in this section is **[SIM]**: simulator personas written by the project, rule-fallback classification.
+It says nothing about live attackers or about live learning.
+
+**Sequence.** Every step was guarded by the pins:
+
+| Step | Commit |
+|---|---|
+| Addendum 1 pinned (code hashes, plan, configurations) | `3b5fe02` |
+| Training | `6b45e47` |
+| S2 selection | `2b86710` |
+| Candidate pinned as addendum 2 (seed 8, table `5c786a87…`), before S3a/S3b were read | `60db90c` |
+| One-shot confirmation (marker written first) | `bad047f` |
+
+Wall-clock: training 9 min 46 s (5 workers, peak memory about 36 MB per process), selection 1 min 26 s, confirmation
+5 min 2 s.
+
+**Training** (`mc_v2_train.json`). Seeds 0–9 at train positions 400000–699999, 30,000 episodes each, all 300,000
+episodes applied (no discard). Each table took about 224,000–228,000 updates and reached 160–165 states, with epsilon
+at 0.05. The last curve point (val 0–279, reporting only) ran 7.13 to 7.53; seeds 1 and 5 were lowest (7.13, 7.29).
+
+**Selection on S2** (`mc_v2_selection.json`, val 100000–100999, rule-v2 mean 7.456). Eight of the ten tables have a
+one-sided lower bound above −0.05; seeds 1 (−0.33) and 5 (−0.19) do not. The highest S2 mean is seed 8: +0.058
+against rule-v2, 95 % interval [+0.044, +0.071].
+
+**Confirmation** (`mc_v2_confirmation.json`). The candidate minus each comparator, paired over the same 1,400 persona
+instances:
+
+| Set | vs rule-v2 (95 % CI; one-sided 95 % LB) | Non-inferiority, delta 0.05 | Superiority vs rule-v2 | vs Random | vs Static-A | vs v1 simulator table |
+|---|---|---|---|---|---|---|
+| S3a in-range (val 110000–111399) | **+0.061** ([+0.046, +0.079]; LB +0.048) | **PASS** | SUPERIOR | +1.71 SUPERIOR | +1.50 SUPERIOR | +0.41 |
+| S3b out-of-range (heldout 120000–121399) | **+0.055** ([+0.032, +0.076]; LB +0.036) | **PASS** | SUPERIOR | +1.82 SUPERIOR | +1.76 SUPERIOR | +0.49 |
+
+Rule-v2 means were 7.400 (S3a) and 8.291 (S3b). **Simulator gate (Revision 3 §4.2): PASS on both sets.**
+
+**Per family, candidate minus rule-v2** (mean, one-sided 95 % LB):
+
+| Family | S3a | S3b |
+|---|---|---|
+| P1 | 0.000 | −0.026 (LB −0.087) |
+| P2 | −0.014 (LB −0.043) | 0.000 |
+| P3 | +0.126 | +0.358 |
+| P4 | +0.054 | +0.041 |
+| P5 | +0.139 | +0.108 |
+| P6 | +0.077 | **−0.129 (LB −0.190)** |
+| P7 | +0.032 | +0.030 |
+
+The candidate is behind the rule on P6 out-of-range, slightly behind on P1 out-of-range, and slightly behind on P2
+in-range.
+
+**Variability, reported separately (Revision 3 §8.2):**
+- **Training-seed spread (minus rule-v2):**
+
+  | Set | Mean over 10 tables | SD | Range |
+  |---|---|---|---|
+  | S3a | −0.008 | 0.119 | −0.274 to +0.061 |
+  | S3b | −0.043 | 0.117 | −0.343 to +0.055 |
+
+  Seeds 1 and 5 are clearly worse on both sets, as they were on S2.
+- **Recipe-level 95 % interval** (two-level bootstrap over tables and instances): S3a [−0.087, +0.051], S3b
+  [−0.121, +0.013]. The recipe as such is not shown to reach parity; the chosen table is.
+- **Selection effect** (S2 difference minus S3 difference): candidate −0.003 (S3a) and +0.003 (S3b); the average over
+  the 10 tables is −0.012 and +0.023. No winner's-curse inflation is visible for the candidate.
+
+**Action use of the candidate:**
+
+| Set | Forced No-op share | Unforced decisions: largest action share | Entropy |
+|---|---|---|---|
+| S3a | 0.53 | 0.58 | 1.46 bits |
+| S3b | 0.40 | 0.72 | 1.14 bits |
+
+**Reading.** The selected agent-v2 table is non-inferior to `cdp-rule-v2`, and in fact slightly better, on fresh
+in-range and out-of-range simulator personas. That matches the exploratory expectation of parity plus a few
+hundredths. It beats Random and Static-A by about 1.5 to 1.8 per session, and beats the v1 simulator table by about
+0.4 to 0.5.
+
+**What this does not show:**
+- Anything live: the old table's live gap to the rule (−1.10) was larger than its simulator gap, so a live result can
+  differ.
+- That every seed reaches parity: two of ten do not, which is why selection on S2 matters.
+- Parity in every family: P6 out-of-range is worse.
+
+## Not yet done (later stages, each needs its own go-ahead)
+
+- **3:** bundle generation and validation for the candidate. This needs a v2 bundle export and `validate-bundle`; the v1 bundles stay untouched.
 - **1c:** persistence:
   - additive schema version 4;
-  - checkpoints and rollback for `store_mc` tables (the table file itself exists since Stage 2 tooling);
+  - checkpoints and rollback for `store_mc` tables;
   - the update journal and recovery, with R1–R9 and C0–C12;
   - orchestrator and service wiring.
-- **Later stages:** the bundle (Stage 3) and every live stage.
+
+  Needed before the live act-learn arms (stage 6) only.
+- **4 to 7:** every live stage (owner rebuild, pre-flight, A/A, pilot, n addendum, live arms, confirmation).
 
 ## Status
 
-Stages 1a, 1b and the Stage 2 tooling are complete [IMPL]; no simulator run has been made. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for the next stage (D-336).
+Stages 1a, 1b and 2 are complete. The simulator gate passes [SIM] for candidate seed 8 on both sealed sets. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for the next stage (D-336).
