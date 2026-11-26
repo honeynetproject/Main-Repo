@@ -1,0 +1,46 @@
+{
+ "act_frozen_pin": {
+  "ADAPTIVE_QTABLE_SHA256": "5c786a8782b9729d4b64f7289edf44ac29e6f4c73160144b1e3769e52dadd15e"
+ },
+ "bundle": "artifacts/rl/cdp-adaptive-bundle-v2-20261126-5c786a8782b9",
+ "checks": {
+  "deterministic_reproduction": true,
+  "finite_values": true,
+  "refused_by_v1_bundle_validator": true,
+  "states_within_0_539": true,
+  "v1_bundle_refused_by_v2_validator": true,
+  "validate_bundle_v2": true,
+  "values_within_observed_return_range": true
+ },
+ "evidence_label": "[SIM]",
+ "manifest_sha256": "ecf6f2bf34da974d60e9eabeb65886541ae55ff0c8b4f661c221809fd1159b6d",
+ "ok": true,
+ "qtable_sha256": "5c786a8782b9729d4b64f7289edf44ac29e6f4c73160144b1e3769e52dadd15e",
+ "reproduction": {
+  "seed": 8,
+  "table": "/home/honeymind/projects/Main-Repo/.claude/worktrees/mc-agent-v2/reports/adaptive_v2/bundle_repro/seed8/qtable.json",
+  "table_sha256": "5c786a8782b9729d4b64f7289edf44ac29e6f4c73160144b1e3769e52dadd15e"
+ },
+ "validated_at": "2026-11-26T19:46:22.406243+00:00",
+ "value_range": {
+  "observed_target_max": 16.813543695833335,
+  "observed_target_min": -1.4098369291666666,
+  "q_max": 10.602116204862194,
+  "q_min": -0.7824694351631947
+ },
+ "version": "cdp-mc-v2-bundle-tool-v1",
+ "visits": {
+  "cells_visited": 782,
+  "cells_with_at_least_cap": 299,
+  "per_state_total_max": 41480,
+  "per_state_total_median": 137.5,
+  "per_state_total_min": 1,
+  "states": 164
+ },
+ "warm_start_cap": {
+  "alpha_at_cap_v1": 0.08754363272631162,
+  "alpha_at_cap_v2": 0.06456581460446889,
+  "cap": 20,
+  "note": "with the cap, the first live update of a capped cell moves Q by about 6.5 % of the gap to the realised return (v1: about 8.8 %)"
+ }
+}

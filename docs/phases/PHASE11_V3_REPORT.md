@@ -236,18 +236,72 @@ hundredths. It beats Random and Static-A by about 1.5 to 1.8 per session, and be
 - That every seed reaches parity: two of ten do not, which is why selection on S2 matters.
 - Parity in every family: P6 out-of-range is worse.
 
+## Stage 3 — bundle and validation (2026-11-26)
+
+**Tooling** (commit `fa11885`, D-341). The Stage 2-pinned code is unchanged.
+- `ai_core/adaptive/bundle_mc.py`: `cdp-adaptive-bundle-v2`, with export and validation. A bundle is a starting
+  table (no applied episodes, `journal_seq` 0). v1 and v2 bundles refuse each other.
+- `scripts/adaptive_v2/bundle.py`:
+  - `export` refuses unless the confirmation passed for the pinned candidate and the table still has its pinned
+    SHA-256.
+  - `validate` runs the checks of Revision 3 §8.3.
+- 7 tests (`tests/unit/test_adaptive_bundle_mc.py`). One of them shows the reproduction follows the training code path
+  exactly.
+
+**Bundle** `artifacts/rl/cdp-adaptive-bundle-v2-20261126-5c786a8782b9/`:
+- table SHA-256 `5c786a8782b9729d4b64f7289edf44ac29e6f4c73160144b1e3769e52dadd15e` (seed 8);
+- manifest SHA-256 `ecf6f2bf34da974d60e9eabeb65886541ae55ff0c8b4f661c221809fd1159b6d`.
+
+The provenance records the Stage 2 code hashes, the persona set and train positions 640000–669999, all ten table
+hashes, both addenda and the selection and confirmation evidence. The v1 bundles are unchanged.
+
+**Validation** (`docs/phases/evidence/mc_v2_bundle_validation.json`), all checks pass:
+
+| Check | Result |
+|---|---|
+| `validate_bundle` under v2 | pass |
+| Refused by the v1 bundle validator; the v1 simulator bundle refused by the v2 validator (and still valid under v1) | pass |
+| Finite values; states within 0..539 | pass (164 states) |
+| Every Q value within [min(0, lowest observed return-to-go), max(0, highest)] | pass: Q from −0.78 to 10.60, observed returns-to-go from −1.41 to 16.81 |
+| Determinism: seed 8 retrained with the same code path (3 min 17 s) | byte-identical table |
+
+**Visit counts** (reported):
+
+| Measure | Value |
+|---|---|
+| Cells visited | 782 |
+| Cells with at least 20 visits (the warm-start cap) | 299 |
+| Visits per state | min 1, median 137.5, max 41,480 |
+
+**Warm start (reported, for the live stages).** With the visit cap of 20 (D-321) and step-size exponent 0.9, the first
+live update of a capped cell moves Q by 1/21^0.9 = 6.5 % of the gap to the realised return (v1 with 0.8: 8.8 %).
+
+**Pin for act-frozen runs.** `ADAPTIVE_QTABLE_SHA256=5c786a8782b9729d4b64f7289edf44ac29e6f4c73160144b1e3769e52dadd15e`.
+Loading it live needs the agent-v2 service wiring of Stage 1c, which does not exist yet.
+
+**Regression** (`scripts/regression_v2.py`, D-150 form, 2026-11-26) passed:
+
+| Check | Result |
+|---|---|
+| D-227 byte-identity control | OK |
+| `.venv` | 2511 passed, 57 skipped, 0 failed, 0 errors, 0 blocked opens |
+| `.venv-ml` | 2629 passed, 3 skipped, 0 failed, 0 errors, 0 blocked opens |
+
+The candidate-record test ran here, because the Stage 2 tables exist in this worktree.
+
 ## Not yet done (later stages, each needs its own go-ahead)
 
-- **3:** bundle generation and validation for the candidate. This needs a v2 bundle export and `validate-bundle`; the v1 bundles stay untouched.
-- **1c:** persistence:
+- **1c:** persistence and live wiring:
   - additive schema version 4;
   - checkpoints and rollback for `store_mc` tables;
   - the update journal and recovery, with R1–R9 and C0–C12;
-  - orchestrator and service wiring.
+  - orchestrator and service wiring, including loading a `cdp-adaptive-bundle-v2` table under `ADAPTIVE_QTABLE` and
+    the warm-start tool for v2.
 
-  Needed before the live act-learn arms (stage 6) only.
+  The service wiring is needed before any live stage. The journal and recovery are needed before the live act-learn
+  arms (stage 6).
 - **4 to 7:** every live stage (owner rebuild, pre-flight, A/A, pilot, n addendum, live arms, confirmation).
 
 ## Status
 
-Stages 1a, 1b and 2 are complete. The simulator gate passes [SIM] for candidate seed 8 on both sealed sets. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for the next stage (D-336).
+Stages 1a, 1b, 2 and 3 are complete. The simulator gate passes [SIM] for seed 8, whose bundle is validated. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for Stage 1c (D-336).
