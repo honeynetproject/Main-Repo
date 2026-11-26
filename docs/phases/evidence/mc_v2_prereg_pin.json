@@ -1,0 +1,13 @@
+{
+ "version": "cdp-mc-v2-prereg-pin-v1",
+ "pinned_on": "2026-11-26",
+ "branch": "mc-agent-v2",
+ "base_commit": "cdc67463edd8f8728f97b2496e890a6321b4bea9",
+ "sha256": {
+  "docs/phases/MC_V2_PREREGISTRATION.md": "8e8b7ab97696a168fdb1422ee997161a86003fff8de0602253677fd774f1a138",
+  "docs/phases/MC_V2_PLAN_REVISION3.md": "21a8c1ce829dd5fe672bcd49f588eee078e392e484bb51d181425e834b38f503",
+  "docs/phases/evidence/mc_v2_seed_allocation.json": "9e340cded0e89c06e37e15fc6a01928a37a173306a2d34a4d5dec066a86f07fb"
+ },
+ "decisions": "D-330 to D-336 in docs/DECISIONS.md (range D-330 to D-349)",
+ "addenda": []
+}
