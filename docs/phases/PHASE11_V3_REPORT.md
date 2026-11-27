@@ -289,19 +289,88 @@ Loading it live needs the agent-v2 service wiring of Stage 1c, which does not ex
 
 The candidate-record test ran here, because the Stage 2 tables exist in this worktree.
 
+## Stage 1c — persistence, restart recovery and live wiring (2026-11-27)
+
+Everything here is **[IMPL]**: implemented and unit-tested, not deployed. The Stage 2 and Stage 3 code (`agent_mc.py`,
+`tracker_mc.py`, `store_mc.py`, `bundle_mc.py`, the ladder and the bundle tool) is unchanged, so the live loop learns
+with exactly the code the simulator used.
+
+### What was built (D-342)
+
+| File | Content |
+|---|---|
+| `ai_core/persistence/db.py` | **Schema version 4**, additive (the existing backup-before-migration copy is made once). New tables: `adaptive_steps` (one row per closed window, written when it closes; its reward is authoritative), `adaptive_episodes` (ledger: applied or discarded with a reason), `adaptive_session_state` (write-ahead snapshot per open act-learn session), `adaptive_update_journal` (Revision 3 §7.4), `adaptive_rollbacks`. No v3 table, column or row changes |
+| `ai_core/adaptive/config_mc.py` | `cdp-adaptive-config-v2`: the v1 document with `AgentConfigMC` (no gamma) |
+| `ai_core/adaptive/tracker_live.py` | `LiveEpisodeTracker` (subclass of the Stage 1a tracker): exact JSON snapshot and restore of a session's tracker state; `exclude` for a session that cannot continue exactly; at the terminal event the update is planned, not applied |
+| `ai_core/adaptive/journal_mc.py` | Exactly-once updates: T1 (journal row PREPARED with the pre-update table SHA-256, absolute post-values and the T2 payload), atomic table save carrying `applied_episodes` and `journal_seq`, T2 (COMMITTED, ledger, transitions, last step, snapshot removal) from the journal row alone. Start-up reconciliation (orders A and B, CONFLICT, committed episode missing, incomplete rollback). Checkpoints and rollback |
+| `ai_core/orchestrator/pipeline_mc.py` | `LivePipelineMC` (subclass of the Phase 15 v2 pipeline): steps and snapshots written with each step; controller results re-snapshotted and replayed at restore; trajectory checked against the stored rows before T1; `recover()`; exclusion of sessions first seen with earlier decisions; halting on a journal conflict or write failure (no table write, no submission) |
+| `ai_core/service.py` | `ADAPTIVE_AGENT` v1 (default) or v2. With v2: v2 table and configuration, the same fail-safe rules as v1, `recover()` before ingestion, and a start-up journal conflict running as shadow until the owner rolls back |
+| `ai_core/adaptive/cli_mc.py` | `status`, `checkpoints`, `journal`, `rollback` (also the way to resolve a conflict), `validate-bundle` |
+| `scripts/adaptive_v2/warmstart.py` | Warm start from a validated v2 bundle: visit counts capped at 20, update counter 0, live configuration (seed 1), plus the matching `config.json` |
+
+### How exact recovery works
+
+The ingestion follower calls the live loop right after each committed batch, so at most one batch can be committed but
+not yet processed when a crash happens. Each step's records and the session's complete tracker snapshot are written
+in one transaction.
+
+At start, recovery runs in this order:
+1. Reconcile the journal.
+2. Restore every snapshot. Controller results stored after a snapshot are fed to the tracker again, in order.
+3. Process each restored session, and each open session never seen by act-learn, once against the rows committed
+   since. This runs before the follower's next batch, so the original partition is reproduced and Revision 3's
+   `adaptive_batches` table is not needed.
+
+A snapshot that is missing, unreadable, written under another version or configuration, or inconsistent with the
+stored step rows excludes the session: it keeps getting decisions, and its trajectory is discarded whole at its end.
+A session first seen with decisions from another mode is excluded the same way.
+
+### Tests
+
+| File | Tests | Covers |
+|---|---|---|
+| `tests/unit/test_adaptive_live_mc.py` | 29 | the records; **R1–R9**; exclusion of sessions begun in another mode; a seeded **30-trial randomised campaign** with three interleaved sessions and random crash and unhooked-commit points; halting on a journal write failure and recovery by order B; act-frozen v2; checkpoints; the v4 migration; the v2 configuration; reconciliation orders A and B, CONFLICT, and a committed episode missing from the table |
+| `tests/unit/test_adaptive_live_mc_crash.py` | 25 | **C0–C12** in child processes ending at the boundary with `os._exit` (`tests/phase11v3_crash.py`), including both outcomes of C5, ten pairs of a second crash during recovery, the interrupted rollback (refused, then completed by running it again) and an older table without a rollback record (halted). Every case reaches the uninterrupted result: byte-identical table, one entry in `applied_episodes`, one COMMITTED journal row, one ledger row, one set of transitions, a valid chain |
+| `tests/unit/test_adaptive_service_mc.py` | 7 | settings; fail-safe opening; the built v2 pipeline, its checkpoints and restore; a conflict at start running as shadow; v1 still the default; the warm start from the Stage 3 bundle; the CLI |
+
+Updated test: `test_phase15v2_orchestrator.py`, where the v3 migration test now expects the current schema version.
+
+**Regression** (`scripts/regression_v2.py`, D-150 form, 2026-11-27) passed:
+
+| Check | Result |
+|---|---|
+| D-227 byte-identity control | OK |
+| `.venv` | 2572 passed, 57 skipped, 0 failed, 0 errors, 0 blocked opens |
+| `.venv-ml` | 2690 passed, 3 skipped, 0 failed, 0 errors, 0 blocked opens |
+
+The first run failed four 13C warm-start tests. The new service test had imported `scripts/adaptive_v2/warmstart.py`
+under the module name `warmstart`, which the 13C tests also use. The test now loads it under a unique name. The run
+above is the rerun.
+
+### Deviations from Revision 3, and limits
+
+- **No `adaptive_batches` table.** The one-unprocessed-batch argument above gives the same exact partition; R4 and the
+  randomised campaign test it.
+- **The 1,000-trial campaign is not repeated in child processes.** The suite runs 30 seeded in-process trials (three
+  sessions, random crash and unhooked-commit points) plus the 35 child-process boundary cases. A 1,000-trial
+  child-process campaign would take about 15 minutes and was optional in the readiness report.
+- **`adaptive_transitions` rows are written only for applied episodes**, at T2, with their update fields. Discarded
+  episodes keep their steps in `adaptive_steps` and a ledger row. The read API and the Phase 17 reports, unchanged,
+  therefore see applied v2 episodes only.
+- **In-flight submissions at a crash.** A request submitted but without a stored result when the process died closes as
+  `expired`, as Revision 3's R3 states. If the controller did apply it, the session's real profile differs from the
+  tracker's view until the next confirmed change. The controller is not queried at restart.
+- **Not deployed.** ai-core still runs v1 in shadow on the VM. Switching to v2 needs an owner rebuild, the warm-start
+  files installed, `ADAPTIVE_AGENT=v2` and the owner guide that comes with Stage 4.
+
 ## Not yet done (later stages, each needs its own go-ahead)
 
-- **1c:** persistence and live wiring:
-  - additive schema version 4;
-  - checkpoints and rollback for `store_mc` tables;
-  - the update journal and recovery, with R1–R9 and C0–C12;
-  - orchestrator and service wiring, including loading a `cdp-adaptive-bundle-v2` table under `ADAPTIVE_QTABLE` and
-    the warm-start tool for v2.
-
-  The service wiring is needed before any live stage. The journal and recovery are needed before the live act-learn
-  arms (stage 6).
-- **4 to 7:** every live stage (owner rebuild, pre-flight, A/A, pilot, n addendum, live arms, confirmation).
+- **4:** owner rebuild of ai-core from this branch (schema v4 migration with its automatic backup), the warm-start
+  files, `ADAPTIVE_AGENT=v2`, lab checks L15-1..8, the six AC13C-6 safety checks and the pre-flight log (Revision 3
+  §9), with a step-by-step owner guide.
+- **5 to 7:** A/A, pilot, the pinned n addendum, the live arms and the confirmation.
 
 ## Status
 
-Stages 1a, 1b, 2 and 3 are complete. The simulator gate passes [SIM] for seed 8, whose bundle is validated. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for Stage 1c (D-336).
+Stages 1a, 1b, 1c, 2 and 3 are complete: implementation [IMPL], the simulator gate PASS for seed 8 [SIM], and the
+validated bundle. No live stage has run. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for Stage 4 (D-336).
