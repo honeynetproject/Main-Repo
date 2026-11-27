@@ -837,6 +837,11 @@ Claude finishes every independent step first and continues with whatever depends
 - To pick up the fix, run `git switch --detach mc-agent-v2` in the main checkout. Your untracked evidence files stay,
   and no rebuild is needed, because the helper runs on the VM, not in an image. Then repeat step f's last command.
 - Steps d and e have no pre-flight record, because their `preflight` commands were not run.
+- **Redo of d and e (owner's choice, 2026-11-27),** after picking up the fix:
+  - Run step d without its `date … | tee` and `egress stage4-before` lines. The original start time and "before"
+    capture stay, so the safety check in step l still covers every Stage 4 session.
+  - Run step e without the `probe-table` line. The probe table exists, and the command refuses to overwrite it.
+  - Each repeated L15 check records again (the run list keeps both).
 
 1. **Why:** stages 1a to 3 built and validated the Monte-Carlo agent v2 in code and in the simulator only (D-330 to
    D-342). Before any live stage (A/A, pilot, live arms, confirmation, Revision 3 §11 stages 5 to 7), the lab must
