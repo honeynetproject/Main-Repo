@@ -363,14 +363,51 @@ above is the rerun.
 - **Not deployed.** ai-core still runs v1 in shadow on the VM. Switching to v2 needs an owner rebuild, the warm-start
   files installed, `ADAPTIVE_AGENT=v2` and the owner guide that comes with Stage 4.
 
+## Stage 4 preparation — owner guide OT-20 and its helpers (2026-11-27)
+
+Stage 4 is owner-run. Claude prepared it (D-343):
+
+- **A Stage 1c gap, fixed.** `compose.yaml` passed ai-core's agent variables one by one and did not include
+  `ADAPTIVE_AGENT`, so v2 could not have been switched on in the container. It now passes
+  `ADAPTIVE_AGENT: ${ADAPTIVE_AGENT:-v1}`.
+- **Tools:**
+  - `cli_mc probe-table` (a v2 probe table for the act-frozen checks) and `--adaptive-dir`;
+  - `lab_checks.py --evidence`, so the L15 checks rerun for v2 go to `mc_v2_stage4_lab.json` and the Phase 15 evidence
+    stays as it is;
+  - `scripts/adaptive_v2/stage4.py` with `preflight` (Revision 3 §9, six items, signed), `egress`, `safety` (AC13C-6
+    over every Stage 4 session, v2 checkpoints included) and `recovery` (the §7.6 restart check).
+- **Guide OT-20** (`docs/OWNER_TASKS.md`), in this order:
+  1. detached checkout of `mc-agent-v2`, backup, rebuild;
+  2. the schema-4 migration check;
+  3. the warm start installed under `data/app/state/adaptive/v2/`, with expected hashes: table `ec736076…`, config
+     `b701eb5a…`;
+  4. v2 shadow;
+  5. act-frozen on a probe table, then on the pinned warm start;
+  6. act-learn on a scratch copy, with the resume check;
+  7. a restart during an active session;
+  8. controller down, the network boundary, a burst;
+  9. the safety checks;
+  10. finish in v2 shadow.
+
+  The v1 table is never touched, and the warm-start table is never trained in Stage 4.
+- **Tests:** `tests/unit/test_adaptive_stage4.py` (6) covers the pre-flight items one by one, a pre-flight with a fake
+  host, the safety checks and the recovery check on lab-harness sessions, the probe table and the separate evidence
+  file.
+
+**Regression** (`scripts/regression_v2.py`, D-150 form, 2026-11-27) passed:
+
+| Check | Result |
+|---|---|
+| D-227 byte-identity control | OK |
+| `.venv` | 2578 passed, 57 skipped, 0 failed, 0 errors, 0 blocked opens |
+| `.venv-ml` | 2696 passed, 3 skipped, 0 failed, 0 errors, 0 blocked opens |
+
 ## Not yet done (later stages, each needs its own go-ahead)
 
-- **4:** owner rebuild of ai-core from this branch (schema v4 migration with its automatic backup), the warm-start
-  files, `ADAPTIVE_AGENT=v2`, lab checks L15-1..8, the six AC13C-6 safety checks and the pre-flight log (Revision 3
-  §9), with a step-by-step owner guide.
+- **4:** the owner runs OT-20 and sends back the results; Claude records them here [LAB].
 - **5 to 7:** A/A, pilot, the pinned n addendum, the live arms and the confirmation.
 
 ## Status
 
-Stages 1a, 1b, 1c, 2 and 3 are complete: implementation [IMPL], the simulator gate PASS for seed 8 [SIM], and the
-validated bundle. No live stage has run. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for Stage 4 (D-336).
+Stages 1a, 1b, 1c, 2 and 3 are complete. Stage 4 is prepared (OT-20) and waits for the owner. Phase 11 v3 is
+**BLOCKED** on OT-20.

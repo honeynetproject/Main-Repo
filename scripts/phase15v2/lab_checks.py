@@ -385,15 +385,16 @@ def services_running(runner) -> tuple:
     return state, [f"service not running: {s} ({state.get(s)})" for s in missing]
 
 
-def record(result: dict, commit: str) -> None:
-    doc = json.loads(EVIDENCE.read_text()) if EVIDENCE.is_file() else {"format": FORMAT, "checks": {}, "runs": []}
+def record(result: dict, commit: str, evidence: Path = None) -> None:
+    evidence = evidence or EVIDENCE
+    doc = json.loads(evidence.read_text()) if evidence.is_file() else {"format": FORMAT, "checks": {}, "runs": []}
     stamped = {"at": datetime.now(timezone.utc).isoformat(), "commit": commit, **result}
     doc["runs"].append(stamped)
     for i in result["ids"]:
         doc["checks"][i] = {"at": stamped["at"], "check": result["check"], "pass": result["pass"],
                             "reasons": result["reasons"]}
-    EVIDENCE.parent.mkdir(parents=True, exist_ok=True)
-    EVIDENCE.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
+    evidence.parent.mkdir(parents=True, exist_ok=True)
+    evidence.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
 
 
 def main(argv=None, runner=None) -> int:
@@ -402,7 +403,10 @@ def main(argv=None, runner=None) -> int:
     ap.add_argument("check", choices=("health", "shadow", "act", "learn", "controller-down", "burst", "resume"))
     ap.add_argument("--last-session", action="store_true")
     ap.add_argument("--resume-check", action="store_true")
+    ap.add_argument("--evidence", type=Path, default=None,
+                    help="record into this file instead of phase15v2_lab.json (agent v2 Stage 4: mc_v2_stage4_lab.json)")
     args = ap.parse_args(argv)
+    evidence = (args.evidence if args.evidence is None or args.evidence.is_absolute() else ROOT / args.evidence)
     check = "resume" if args.check == "learn" and args.resume_check else args.check
     if check in SESSION_CHECKS and not args.last_session:
         ap.error(f"{args.check} needs --last-session")
@@ -419,10 +423,10 @@ def main(argv=None, runner=None) -> int:
         result["reasons"] += missing
         result["pass"] = not result["reasons"]
     git = runner(["git", "rev-parse", "--short=12", "HEAD"], capture_output=True)
-    record(result, git.stdout.decode().strip())
+    record(result, git.stdout.decode().strip(), evidence)
     for line in json.dumps(result["facts"], indent=1, sort_keys=True, default=str).splitlines()[:60]:
         print(line)
-    print(f"{' '.join(result['ids'])} recorded in {EVIDENCE.relative_to(ROOT)}")
+    print(f"{' '.join(result['ids'])} recorded in {(evidence or EVIDENCE).relative_to(ROOT)}")
     print("PASS" if result["pass"] else "FAIL: " + "; ".join(result["reasons"]))
     return 0 if result["pass"] else 1
 

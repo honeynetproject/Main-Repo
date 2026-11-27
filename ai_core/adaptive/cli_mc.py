@@ -1,10 +1,15 @@
 """Agent v2: operator commands for the live table and its journal (D-342).
 
-    python -m ai_core.adaptive.cli_mc [--state-dir DIR] status
+    python -m ai_core.adaptive.cli_mc [--state-dir DIR | --adaptive-dir DIR] status
     python -m ai_core.adaptive.cli_mc [--state-dir DIR] checkpoints
     python -m ai_core.adaptive.cli_mc [--state-dir DIR] journal --db <platform.sqlite3>
     python -m ai_core.adaptive.cli_mc [--state-dir DIR] rollback --to <checkpoint file name> --db <platform.sqlite3>
     python -m ai_core.adaptive.cli_mc validate-bundle <bundle dir>
+    python -m ai_core.adaptive.cli_mc probe-table --prefer <action 1..8> --out <new file>
+
+``probe-table`` writes a hand-made agent-v2 table for an act-frozen lab check, never a learned one (as the v1
+``cli probe-table``, D-285): Q = 1 for the preferred action and 0.5 for No-op in every state, so the greedy choice is
+that action wherever P(s) holds it and No-op otherwise. It refuses to overwrite a file.
 
 ``rollback`` is also how a journal conflict is resolved: it marks every journal row after the checkpoint (and every
 CONFLICT row) ROLLED_BACK, records the rollback, then replaces the table; it takes the writer lock, so it refuses
@@ -21,6 +26,9 @@ from pathlib import Path
 from ai_core.persistence import connect
 
 from . import bundle_mc, journal_mc, store, store_mc
+from .actions import N_ACTIONS
+from .agent_mc import AdaptiveAgentMC
+from .state import N_STATES
 
 
 def _status(adir: Path) -> dict:
@@ -55,9 +63,22 @@ def _journal(db: Path) -> dict:
         conn.close()
 
 
+def _probe_table(prefer: int, out: Path) -> dict:
+    if not 1 <= prefer < N_ACTIONS:
+        raise ValueError("--prefer must be an action ID 1..8")
+    if Path(out).exists():
+        raise store.StoreError(f"{out} exists; the probe table is always a new file")
+    row = [1.0 if a == prefer else 0.5 if a == 0 else 0.0 for a in range(N_ACTIONS)]
+    agent = AdaptiveAgentMC(q={s: list(row) for s in range(N_STATES)}, n={s: [0] * N_ACTIONS for s in range(N_STATES)})
+    store_mc.save(agent, Path(out))
+    return {"probe_table": str(out), "prefer": prefer, "file_sha256": store.file_sha256(Path(out))}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--state-dir", type=Path, default=None)
+    ap.add_argument("--adaptive-dir", type=Path, default=None,
+                    help="the table's directory when it is not <state dir>/adaptive (e.g. /app/state/adaptive/v2)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status")
     sub.add_parser("checkpoints")
@@ -66,8 +87,11 @@ def main(argv=None) -> int:
     rb.add_argument("--to", required=True)
     rb.add_argument("--db", type=Path, required=True)
     sub.add_parser("validate-bundle").add_argument("bundle", type=Path)
+    pt = sub.add_parser("probe-table")
+    pt.add_argument("--prefer", type=int, required=True)
+    pt.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
-    adir = (args.state_dir / "adaptive") if args.state_dir else store.adaptive_dir()
+    adir = args.adaptive_dir or ((args.state_dir / "adaptive") if args.state_dir else store.adaptive_dir())
     try:
         if args.cmd == "status":
             out = _status(adir)
@@ -81,6 +105,8 @@ def main(argv=None) -> int:
                 out = journal_mc.rollback(conn, adir, args.to)
             finally:
                 conn.close()
+        elif args.cmd == "probe-table":
+            out = _probe_table(args.prefer, args.out)
         else:
             _agent, m = bundle_mc.validate_bundle(args.bundle)
             out = {"ok": True, "versions": m["versions"], "updates": m["updates"],
