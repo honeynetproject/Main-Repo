@@ -61,7 +61,9 @@ SUDO = ["sudo", "-n"]
 EXECUTOR = ("import socket,sys; s=socket.socket(socket.AF_UNIX); s.settimeout(10); "
             "s.connect('/run/cdp-firewall/executor.sock'); s.sendall(sys.argv[1].encode()+b'\\n'); "
             "print(s.recv(65536).decode().strip())")
-GUARD_HEALTH = ("import json,os,urllib.request; r=urllib.request.Request('http://127.0.0.1:9100/api/v1/health', "
+# The guard listens on its own app_plane address (compose: GUARD_HOST=172.29.0.30), not on 127.0.0.1 (OT-20 run 1).
+GUARD_HEALTH = ("import json,os,urllib.request; r=urllib.request.Request('http://%s:%s/api/v1/health' % "
+                "(os.environ.get('GUARD_HOST','127.0.0.1'), os.environ.get('GUARD_PORT','9100')), "
                 "headers={'Authorization': 'Bearer '+os.environ.get('GUARD_API_TOKEN','')}); "
                 "print(json.dumps(json.load(urllib.request.urlopen(r, timeout=5))))")
 AGENT_STATUS = ("import json,os,urllib.request; r=urllib.request.Request('http://127.0.0.1:%s/api/v1/agent/status' "

@@ -829,6 +829,15 @@ Claude finishes every independent step first and continues with whatever depends
 
 ## OT-20 — Agent v2, Stage 4: rebuild ai-core, install the warm start, switch to v2 and verify it in the lab (NOW)
 
+**Run 1 (2026-11-27, in progress):**
+- Steps a to e passed: L15-1 health, L15-2 shadow, L15-3 and L15-8 act-frozen with the probe table. The schema-3
+  backup and the migration to 4 are in place.
+- At step f, `preflight` failed item 1 with `running: null`. This was a defect in the helper, not in the guard: the
+  guard listens on its own address (`GUARD_HOST`), and the helper asked `127.0.0.1`. It is fixed on `mc-agent-v2`.
+- To pick up the fix, run `git switch --detach mc-agent-v2` in the main checkout. Your untracked evidence files stay,
+  and no rebuild is needed, because the helper runs on the VM, not in an image. Then repeat step f's last command.
+- Steps d and e have no pre-flight record, because their `preflight` commands were not run.
+
 1. **Why:** stages 1a to 3 built and validated the Monte-Carlo agent v2 in code and in the simulator only (D-330 to
    D-342). Before any live stage (A/A, pilot, live arms, confirmation, Revision 3 §11 stages 5 to 7), the lab must
    show that the rebuilt ai-core runs agent v2 correctly in every mode. That covers:

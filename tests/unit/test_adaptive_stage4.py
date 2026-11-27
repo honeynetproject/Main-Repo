@@ -2,6 +2,7 @@
 restart-recovery lab check, the v2 probe table and the Phase 15 helper's separate evidence file. [IMPL]; no Docker,
 sudo or VM state is touched: the host is a fake and the sessions come from the agent-v2 lab harness."""
 import importlib.util
+import itertools
 import json
 import types
 from pathlib import Path
@@ -87,9 +88,17 @@ def test_preflight_end_to_end_with_a_fake_host(tmp_path, monkeypatch):
     assert doc["pass"] and doc["signed_by"] == "owner" and "egress_text" not in doc["facts"]
 
 
+def _clock():
+    """ai-core's clock for the lab: shortly after the lab's event times and always increasing (no wall clock)."""
+    from datetime import datetime, timedelta
+    ticks = itertools.count()
+    base = datetime(2026, 11, 27, 10, 0, 30)
+    return lambda: (base + timedelta(milliseconds=10 * next(ticks))).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
 def _lab(tmp_path, restart=False):
     tmp_path.mkdir(parents=True, exist_ok=True)
-    lab = LabMC(tmp_path, controller=FakeController())
+    lab = LabMC(tmp_path, controller=FakeController(), clock=_clock())
     lab.send(lab.login(), lab.cmd("uname -a"))
     lab.send(lab.cmd("id"))
     if restart:
@@ -142,3 +151,34 @@ def test_phase15_helper_can_record_elsewhere(tmp_path):
     target = tmp_path / "stage4_lab.json"
     LC.record({"check": "health", "ids": ["L15-1"], "pass": True, "reasons": [], "facts": {}}, "abc", target)
     assert json.loads(target.read_text())["checks"]["L15-1"]["pass"] is True
+
+
+def test_the_guard_health_call_uses_the_guards_own_address():
+    """OT-20 run 1: the guard binds GUARD_HOST (its app_plane address), so the in-container call must use it."""
+    import os
+    import subprocess
+    import sys
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            ok = self.path == "/api/v1/health" and self.headers.get("Authorization") == "Bearer tok"
+            body = json.dumps({"status": "ok", "mode": "detect"} if ok else {"error": "unauthorized"}).encode()
+            self.send_response(200 if ok else 401)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        env = {**os.environ, "GUARD_HOST": "127.0.0.1", "GUARD_PORT": str(srv.server_address[1]),
+               "GUARD_API_TOKEN": "tok"}
+        out = subprocess.run([sys.executable, "-c", S4.GUARD_HEALTH], env=env, capture_output=True, text=True,
+                             timeout=20)
+    finally:
+        srv.shutdown()
+    assert json.loads(out.stdout)["mode"] == "detect"

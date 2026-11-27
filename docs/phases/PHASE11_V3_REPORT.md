@@ -402,6 +402,20 @@ Stage 4 is owner-run. Claude prepared it (D-343):
 | `.venv` | 2578 passed, 57 skipped, 0 failed, 0 errors, 0 blocked opens |
 | `.venv-ml` | 2696 passed, 3 skipped, 0 failed, 0 errors, 0 blocked opens |
 
+### OT-20 run 1 (2026-11-27, in progress) [LAB]
+
+| Check | Result |
+|---|---|
+| Steps a–e | Passed: L15-1 health, L15-2 shadow, L15-3 and L15-8 act-frozen on the v2 probe table |
+| Schema migration | The schema-3 backup `platform.sqlite3.bak-schema3-20261127T094219579490Z` exists |
+| Step f pre-flight | Failed item 1 (`running: null`), a helper defect: the guard listens on `GUARD_HOST` (172.29.0.30), the helper asked `127.0.0.1` |
+
+The helper is fixed and covered by a test that runs the in-container call against a stub server. The same change gives
+the Stage 4 test lab a deterministic clock: one safety test had depended on the wall-clock time of day. Regression
+after the fix: `.venv` 2579 passed, `.venv-ml` 2697 passed, 0 failed, control OK.
+
+Steps d and e have no pre-flight record (their `preflight` commands were not run).
+
 ## Not yet done (later stages, each needs its own go-ahead)
 
 - **4:** the owner runs OT-20 and sends back the results; Claude records them here [LAB].
