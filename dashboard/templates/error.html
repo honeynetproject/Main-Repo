@@ -1,0 +1,2 @@
+{% extends "base.html" %}
+{% block main %}<header class="head"><h1>Not found</h1></header>{{ notice(message, "fail") }}<p><a class="btn" href="{{ url_for('platform-health') }}">Platform Health</a></p>{% endblock %}

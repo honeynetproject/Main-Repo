@@ -58,7 +58,7 @@ The objectives are to:
 - A Cowrie extension implementing per-session deception modules with no outbound network access (D-217, D-218).
 - Reactive attacker personas, a live persona runner and a calibrated simulator for training and evaluation (Phase 13C, D-226).
 - A separate controller, safety guard, Cowrie control adapter, and restricted Ubuntu firewall executor.
-- Streamlit dashboard and STIX 2.1/PDF reporting.
+- Flask dashboard (D-356; Streamlit until 2026-12-02) and STIX 2.1/PDF reporting.
 - Controlled testing using the project's own Kali VM or scripted test client.
 
 ### 3.2 Out of scope

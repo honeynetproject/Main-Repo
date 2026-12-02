@@ -44,7 +44,7 @@ touch it. Everything runs inside one Ubuntu VM. **Never expose it to a real netw
 | Cowrie | 3.1.5, `cowrie/cowrie:3.1.5@sha256:797d45ca…e3fe` (D-060/D-129); Twisted 26.10.0 |
 | Python images | `python:3.14-slim-bookworm@sha256:3fe1a0b6…c32b` |
 | Model | `RESCUED_checkpoint.pth`, SHA-256 `d2087f59…9bb9ee1`, distilbert-base-uncased, 7 labels, threshold 0.5, 128 tokens |
-| Streamlit (dashboard image) | 1.66.1 |
+| Flask, waitress (dashboard image) | 3.1.3, 3.0.2 |
 | Docker Engine / Compose | 29.9.2 (Compose v2) |
 | State / actions | `cdp-state-v1`, `cdp-actions-v1` (current code) [→ `cdp-adaptive-state-v1`, `cdp-actions-v2`] |
 | Live policy | RB-2 table `9c773d77…d889` (current code, superseded) [→ `cdp-adaptive-agent-v1`] |

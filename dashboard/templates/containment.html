@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block live %}
+{{ keynum("Contained sessions", enforced) }}
+{{ table(rows, mono=["Session", "Source"], empty="No containment recorded.") }}
+{% endblock %}

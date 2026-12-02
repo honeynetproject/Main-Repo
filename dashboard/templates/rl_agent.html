@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block live %}
+{{ keynum("Q-table updates", updates) }}
+{{ facts(facts_list) }}
+<h3>Counters</h3>
+{{ table(counters, empty="No counters yet.") }}
+<h3>Last checkpoint</h3>
+{{ table(checkpoint, mono=["Payload SHA-256"], empty="No checkpoint written yet.") }}
+<h3>Learning curve</h3>
+{% if series %}{{ chart(series, "Reward per episode") }}{% else %}<p class="empty">No episodes recorded yet.</p>{% endif %}
+<h3>Executed actions</h3>
+{% if actions %}{{ bars(actions, "Executed action", "Transitions") }}{% else %}<p class="empty">Nothing recorded yet.</p>{% endif %}
+{% endblock %}

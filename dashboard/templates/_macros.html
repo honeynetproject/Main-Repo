@@ -1,0 +1,47 @@
+{#- Shared pieces. Jinja autoescaping is on: every value an attacker can influence is escaped on output. -#}
+{% macro icon(kind) -%}
+<svg class="ic" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if kind == "ok" %}<path d="M3 8.5l3.2 3.2L13 4.8"/>
+{%- elif kind == "fail" %}<path d="M4 4l8 8M12 4l-8 8"/>
+{%- elif kind == "wait" %}<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/>
+{%- else %}<circle cx="8" cy="8" r="5.5"/><path d="M8 7.2V11M8 5v.01"/>{% endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro notice(text, kind="info") -%}
+<p class="notice{% if kind == 'fail' %} fail{% endif %}">{{ icon("fail" if kind == "fail" else "info") }}<span>{{ text }}</span></p>
+{%- endmacro %}
+
+{% macro keynum(label, value) -%}
+<div class="keynum"><span class="keynum-label">{{ label }}</span><span class="keynum-value">{{ value }}</span></div>
+{%- endmacro %}
+
+{% macro metric(label, value) -%}
+<div class="metric"><span class="metric-label">{{ label }}</span><span class="metric-value">{{ value }}</span></div>
+{%- endmacro %}
+
+{% macro facts(items) -%}
+<dl class="facts">{% for label, value, mono in items %}<dt>{{ label }}</dt><dd{% if mono %} class="mono"{% endif %}>{{ value }}</dd>{% endfor %}</dl>
+{%- endmacro %}
+
+{% macro cell(col, value, mono, links) -%}
+{%- set kind = state_kind(value) -%}
+<td{% if mono %} class="mono"{% endif %}>
+{%- if kind %}<span class="chip {{ kind }}">{{ icon(kind) }}{{ value }}</span>
+{%- elif col in links and value %}<a href="{{ links[col].format(value|urlencode) }}">{{ value }}</a>
+{%- else %}{{ "" if value is none else value }}{% endif -%}
+</td>
+{%- endmacro %}
+
+{% macro table(rows, mono=[], links={}, limit=200, empty="Nothing recorded yet.") -%}
+{% if not rows %}<p class="empty">{{ empty }}</p>{% else %}
+<div class="cdp-scroll"><table class="cdp-table"><thead><tr>{% for c in rows[0] %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in rows[:limit] %}<tr>{% for c, v in r.items() %}{{ cell(c, v, c in mono, links) }}{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% if rows|length > limit %}<p class="more">Showing {{ limit }} of {{ rows|length }} rows.</p>{% endif %}{% endif %}
+{%- endmacro %}
+
+{% macro picker(options, selected, name="session", label="Session") -%}
+<form method="get" class="picker" data-autosubmit><label for="pick-{{ name }}">{{ label }}</label>
+<select id="pick-{{ name }}" name="{{ name }}">{% for o in options %}<option value="{{ o }}"{% if o == selected %} selected{% endif %}>{{ o }}</option>{% endfor %}</select>
+<noscript><button type="submit" class="btn">Show</button></noscript></form>
+{%- endmacro %}

@@ -7,7 +7,7 @@ This is a starter contract pack for the single-Cowrie SSH honeypot project. It d
 - AI Core modules run together initially: event ingestion/normalization, session management, DistilBERT + rule fallback, observation builder, tabular Q-learning, persistence/reporting.
 - Honeynet Controller is a separate service and is the only service allowed to request Cowrie behavior changes or containment.
 - VM firewall executor runs inside the Ubuntu VM (not Windows) and exposes a narrowly scoped local Unix socket to the controller.
-- Streamlit is the dashboard; it reads the AI Core API.
+- The Flask dashboard (D-356) reads the AI Core API.
 - The six-feature 144-state design and nine action IDs are retained from the proposal for Phase 0 contract compatibility.
 
 ## Files

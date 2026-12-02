@@ -27,7 +27,7 @@ Actual Linux interface names must be checked using `ip -br addr`; do not assume 
 | Source | Destination | Port | Purpose |
 |---|---|---:|---|
 | Kali `10.77.10.20` | Ubuntu `10.77.10.10` | TCP 2222 | SSH to Cowrie only |
-| Analyst `10.77.20.20` | Ubuntu `10.77.20.10` | TCP 8501 | Streamlit dashboard |
+| Analyst `10.77.20.20` | Ubuntu `10.77.20.10` | TCP 8501 | Flask dashboard |
 | Dashboard container | `ai-core` service | TCP 8000 | Read-only dashboard API |
 | AI Core | `controller` service | TCP 9000 | Submit action/containment requests |
 | Controller | Cowrie control adapter | Private internal TCP endpoint | Apply allowlisted per-session behavior change |

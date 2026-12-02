@@ -7,7 +7,7 @@
 - AI Core calls the separate Honeynet Controller over a private Docker network.
 - Controller calls a custom Cowrie control adapter over a private network. This adapter must be implemented; stock log output is not a session-control API.
 - Controller requests VM firewall operations through a protected Unix-domain socket to a narrowly scoped executor running inside the Ubuntu VM. Windows is not involved.
-- Streamlit reads the AI Core's dashboard API; it does not execute actions or firewall operations.
+- The Flask dashboard reads the AI Core's dashboard API; it does not execute actions or firewall operations.
 
 ## 2. Service names and ports
 
@@ -16,7 +16,7 @@
 | AI Core | `http://ai-core:8000` | Docker backend network only |
 | Controller | `http://controller:9000` | Docker backend network only |
 | Cowrie control adapter | `http://cowrie:2223` (proposed) | Backend network only; custom implementation |
-| Streamlit | `http://10.77.20.10:8501` | Management network only |
+| Flask dashboard | `http://10.77.20.10:8501` | Management network only |
 | Cowrie SSH | `10.77.10.10:2222` | Honeypot network only |
 | Firewall executor | Unix socket | Ubuntu VM local socket only |
 

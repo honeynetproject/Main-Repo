@@ -30,7 +30,7 @@ flowchart LR
       CT[Controller container]
       SG[Safety Guard container]
       FW[Restricted firewall executor - systemd service]
-      D[Streamlit dashboard container]
+      D[Flask dashboard container]
       DB[(SQLite structured store + Q-table state)]
 
       C -->|append JSON events| L
@@ -58,7 +58,7 @@ flowchart LR
 | Controller container | Validates action requests (allowlist, permitted-action policy, switch limit, session state, idempotency), applies them through the extension, reads back, records `accepted` and `applied` separately | Narrow access to the extension's control route; no firewall, no disconnect |
 | Safety Guard container | Its own follower and triggers (`deploy/safety/guard_triggers.json`). Marks sessions contained, disconnects through the guard-only route, blocks the source through the executor | Independent of the classifier, the agent and the controller |
 | Ubuntu firewall executor | Fixed block/unblock operations for Cowrie's published SSH service | Ubuntu VM only; Unix socket; fixed schema; protected networks refused |
-| Streamlit dashboard | Read-only analyst view (Phase 16; implementation awaits authorization) | Reads AI Core APIs only |
+| Flask dashboard (Jinja2, waitress; D-356) | Read-only analyst view (Phase 16) | Reads AI Core APIs only |
 | SQLite | Events, sessions, predictions, decisions, transitions, rewards, action results | One AI Core writer |
 | Cowrie JSONL log | Original telemetry, including the extension's deception events | Raw source of truth |
 

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block live %}
+{{ notice("No Phase 13C or Phase 19 result is available through the AI Core API. The Phase 13C campaign results are evidence files in the repository and are not served here; Phase 19 (the pre-registered comparison with baselines) has not run. Nothing on this page is an experiment result.") }}
+{{ keynum("Episodes recorded", episodes) }}
+{{ facts([("Transitions recorded", transitions, false), ("Summed reward", reward_total, false)]) }}
+{% if actions %}{{ bars(actions, "Executed action", "Transitions") }}{% else %}<p class="empty">Nothing recorded yet.</p>{% endif %}
+{% endblock %}
