@@ -1,7 +1,7 @@
 # Phase 16 Report — Flask dashboard
 
 **Project:** Autonomous Cyber Deception Platform, RL-driven adaptive honeypot (D-211)
-**Written:** 2026-12-02; **updated 2026-12-04** with the live results. **Branch:** `phase16-dashboard`, created from `rl-adaptive-reconstruction` at `cdc6746`. Committed as `fade76e` (not pushed). The three live-data fixes of D-362 are in the working tree and not yet committed.
+**Written:** 2026-12-02; **updated 2026-12-04** with the live results. **Branch:** `phase16-dashboard`, created from `rl-adaptive-reconstruction` at `cdc6746`. Committed as `fade76e` and `9008a50` (not pushed). The running image is built from `9008a50` (OT-26), so the live-data fixes of D-362 are deployed.
 **Authorization:** D-350 (the owner's start prompt). Framework: Flask, by the owner's directive of the same day (D-356).
 **Decisions:** D-350 to D-362 (the owner's range D-350 to D-364, D-351). **Owner guides:** OT-21 to OT-26.
 
@@ -9,10 +9,9 @@
 
 **READY.** Every acceptance criterion is met (section 7). The live ones were run on the lab VM after the commit: the owner's OT-21 to OT-24 passed, and Claude's own read-only checks of the deployed dashboard confirmed the pages and the automatic refresh (section 6a). The regression and the Phase 16 tests pass on the fixed code.
 
-Three conditions of the verdict, none an acceptance criterion:
-- Looking at the deployed pages with real data, Claude found three display defects that the mock could not show (D-362): the controller policy printed as a raw dictionary, four counts capped by their request limits without saying so, and one label. They are fixed and tested in the working tree. **The deployed image predates the fixes**; the fix commit and OT-26 (rebuild, three `curl` lines, health state) bring them to the lab.
-- The owner did not report the Docker health state (`ps` was captured one second after the start, "health: starting") nor the yes or no of OT-21 step d, and reported OT-25 (screenshots) only as done, without naming the folder. OT-26 closes the health state; the folder is needed for Phase 20.
-- The verdict covers the code at `fade76e` plus the D-362 fixes once they are committed.
+Closed since the first live round (D-363): the three display defects found on real data (D-362) are fixed in `9008a50` and deployed (OT-26: healthy, all three guide lines as expected, and Claude's re-probe of the ten pages), and the Docker health state is reported (healthy).
+
+Left open, none an acceptance criterion: the owner reported OT-25 (screenshots) only as done, without naming the folder; and the owner never sent the yes or no of OT-21 step d (Claude checked the pages, the refresh and the theme itself, section 6a).
 
 ## 2. What was done
 
@@ -127,6 +126,8 @@ Environment: Python 3.14.4; the dedicated venv `~/.cache/cdp-dashboard-venv` hol
 | OT-23 STIX and PDF (AC16-4) | owner | `file`: PDF document, 1 page; the STIX file parsed as JSON; the SHA-256 of both files equal the values the Reports page shows (compared in full by Claude). The guide expected the `"type": "bundle"` line first; the file keeps its keys sorted, so it is last. The guide was wrong, not the file; corrected and tested on a real bundle. |
 | OT-24 port 8501 from Kali (AC16-6) | owner | `curl` to both VM addresses failed with exit 7 and `nc` to the honeypot-facing address was refused; `ss` on the VM shows only the management address. |
 | OT-25 screenshots | owner | Reported done; no folder or file names given, nothing inspected. |
+| OT-26 rebuild with the fixes (D-362, D-363) | owner | From `9008a50`: dashboard only rebuilt and recreated; `ps`: Up, **healthy**; the policy line, `Counts and rows cover the newest 200 sessions of 3,378`, and zero raw dictionaries. |
+| After OT-26 | Claude, `GET` only | Ten pages 200, no failure notice; cap notices on Live Sessions, Reports (200 reports or more), ML Intent Results, Deception Effects and RL Decisions; label "No classifier"; health endpoint ok. |
 | Ten deployed pages | Claude, `GET` only | All answer 200 with `[LAB]`, one key number and a 3 s interval; none shows an AI Core failure notice. |
 | Automatic refresh on the deployed image (AC16-5) | Claude, browser pane on `http://10.77.20.10:8501` | The fragment was fetched every 3 s for 40 s (13 fetches), the Updated time advanced, no stale marker. |
 | Theme on the deployed image | Claude, same browser | Light, Dark and System set the theme and survived a reload; left on System. |
@@ -140,7 +141,7 @@ Environment: Python 3.14.4; the dedicated venv `~/.cache/cdp-dashboard-venv` hol
 | L16-2 | Live Sessions showed "200" (3,378 sessions exist), Reports "200", ML Intent Results counted the newest 500 classifications, Deception Effects the newest 1,000 transitions, each without saying so. | The mock lists were shorter than the limits. | `cap_note`: a notice under the number, with the total where AI Core gives it. |
 | L16-3 | The classifier method `none` was labelled "None". | Not in the mock. | "No classifier". |
 
-The mock also used decision kind `batch`; the real pipeline writes `command`. Fixtures and tests now use `command`.
+The mock also used decision kind `batch`; the real pipeline writes `command`. Fixtures and tests now use `command`. All three fixes are deployed (OT-26).
 
 ## 7. Acceptance criteria
 
@@ -163,12 +164,12 @@ The mock also used decision kind `batch`; the real pipeline writes `command`. Fi
 
 ## 9. Outstanding
 
-- **Commit the D-362 fixes and run OT-26** (rebuild, three `curl` lines, the health state). Until then the lab runs the image of `fade76e`.
 - Name the folder of the OT-25 screenshots (Phase 20 needs it; the files are not committed).
 - The Salt Black Combat licence decision (D-358); the font file is in `fade76e`.
 - `CLAUDE.md` still calls the dashboard Streamlit (outside the allowed paths; edit it when convenient). Historical reports keep their Streamlit mentions.
 - The three API gaps (section 4). The deployed ai-core reports pipeline `cdp-live-pipeline-mc-v1` (the Phase 11 v3 code, not in this branch's base); every field the dashboard reads was present, so the gaps are unchanged.
-- Not checked: all ten pages in both themes (a sample was), a real phone, the CI `dashboard` job (needs a push), the Docker health state before OT-26.
+- Not checked: all ten pages in both themes (a sample was), a real phone, the CI `dashboard` job (needs a push).
+- Nothing is pushed or merged; the owner decides both.
 - The first Streamlit-era environment `~/.venvs/cdp-dashboard` and `~/.cache/cdp-pytest-shim` were not touched.
 
 READY

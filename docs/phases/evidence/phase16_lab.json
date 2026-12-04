@@ -2,7 +2,7 @@
   "phase": 16,
   "evidence_label": "LAB",
   "recorded": "2026-12-04",
-  "commit_under_test": "fade76e",
+  "commit_under_test": "fade76e (OT-21 to OT-24); the running image is rebuilt from 9008a50 (OT-26)",
   "note": "Pass or fail only; no identifiers, hashes or secrets. 'owner' checks were run by the owner from the guides OT-21 to OT-25; 'claude' checks are read-only requests Claude made to the deployed dashboard from the lab VM on the same day.",
   "owner": {
     "OT-21 build and start the dashboard": {
@@ -13,26 +13,58 @@
         "dashboard container started without touching other services": "pass",
         "port 8501 listens on the management address only": "pass",
         "health endpoint answers ok": "pass",
-        "docker health state healthy": "not_reported",
+        "docker health state healthy": "pass",
         "ten pages open, theme survives a reload, time changes by itself (owner yes or no)": "not_reported"
-      }
+      },
+      "note": "The healthy state was not in the OT-21 output; it was reported by the OT-26 ps on the rebuilt container (Up, healthy). The yes or no of step d was never sent; Claude checked the pages, refresh and theme itself (see claude)."
     },
     "OT-22 dashboard against the database for a live Kali session (AC16-2)": {
       "result": "pass",
-      "checks": {"source address": "pass", "store status": "pass", "command count": "pass", "commands shown": "pass", "classifier results": "pass", "decisions": "pass", "sessions-table row commands": "pass", "sessions-table row labels": "pass"}
+      "checks": {
+        "source address": "pass",
+        "store status": "pass",
+        "command count": "pass",
+        "commands shown": "pass",
+        "classifier results": "pass",
+        "decisions": "pass",
+        "sessions-table row commands": "pass",
+        "sessions-table row labels": "pass"
+      }
     },
     "OT-23 STIX and PDF through the dashboard (AC16-4)": {
       "result": "pass",
-      "checks": {"PDF file is a PDF document": "pass", "STIX file parses as JSON": "pass", "PDF SHA-256 equals the page": "pass", "STIX SHA-256 equals the page": "pass", "top-level type line seen": "not_reported"},
+      "checks": {
+        "PDF file is a PDF document": "pass",
+        "STIX file parses as JSON": "pass",
+        "PDF SHA-256 equals the page": "pass",
+        "STIX SHA-256 equals the page": "pass",
+        "top-level type line seen": "not_reported"
+      },
       "note": "The guide expected the type line first; the file keeps its keys sorted, so it comes last. The guide was corrected."
     },
     "OT-24 port 8501 from Kali (AC16-6)": {
       "result": "pass",
-      "checks": {"honeypot-facing address, curl": "pass", "management address, curl": "pass", "honeypot-facing address, nc": "pass", "published port bound to the management address only": "pass"}
+      "checks": {
+        "honeypot-facing address, curl": "pass",
+        "management address, curl": "pass",
+        "honeypot-facing address, nc": "pass",
+        "published port bound to the management address only": "pass"
+      }
     },
     "OT-25 screenshots in Light and Dark": {
       "result": "reported_done",
       "note": "The owner reported the task done; the folder and file names were not given and nothing was inspected by Claude."
+    },
+    "OT-26 rebuild with the live-data fixes (D-362)": {
+      "result": "pass",
+      "checks": {
+        "git log shows the fix commit": "pass",
+        "image rebuilt and container recreated, dashboard only": "pass",
+        "docker health state healthy": "pass",
+        "controller policy reads as one short line": "pass",
+        "capped-sessions notice names the cap and the total": "pass",
+        "no raw dictionary on the RL Agent page": "pass"
+      }
     }
   },
   "claude": {
@@ -43,7 +75,8 @@
     "served script and stylesheets are byte-identical to the repository; /tokens.css equals the generated sheet": "pass",
     "security headers present; a POST is refused with 405": "pass",
     "the OT-22 session was a Kali session (source address of the honeypot test host)": "pass",
-    "owner's hashes: page and sha256sum agree for both files": "pass"
+    "owner's hashes: page and sha256sum agree for both files": "pass",
+    "after OT-26: ten pages 200 with no failure notice; cap notices on Live Sessions, Reports, ML Intent Results, Deception Effects and RL Decisions; label No classifier; health endpoint ok; fragment timestamp present": "pass"
   },
   "acceptance": {
     "AC16-1 ten pages exist and each has a passing test": "pass",
@@ -55,8 +88,29 @@
     "AC16-7 D-150 regression ok": "pass"
   },
   "defects_found_on_live_data": [
-    {"id": "L16-1", "what": "The controller policy was printed as a raw dictionary (the mock fixture had a string).", "fixed_in_working_tree": true, "redeployed": false},
-    {"id": "L16-2", "what": "Four key numbers were capped by their request limits without saying so (sessions 200 of thousands, reports 200, classified sessions from the newest 500, applied changes from the newest 1,000).", "fixed_in_working_tree": true, "redeployed": false},
-    {"id": "L16-3", "what": "The classifier method 'none' was labelled just None.", "fixed_in_working_tree": true, "redeployed": false}
+    {
+      "id": "L16-1",
+      "what": "The controller policy was printed as a raw dictionary (the mock fixture had a string).",
+      "fixed_in_working_tree": true,
+      "redeployed": true
+    },
+    {
+      "id": "L16-2",
+      "what": "Four key numbers were capped by their request limits without saying so (sessions 200 of thousands, reports 200, classified sessions from the newest 500, applied changes from the newest 1,000).",
+      "fixed_in_working_tree": true,
+      "redeployed": true
+    },
+    {
+      "id": "L16-3",
+      "what": "The classifier method 'none' was labelled just None.",
+      "fixed_in_working_tree": true,
+      "redeployed": true
+    }
+  ],
+  "not_checked": [
+    "OT-25 folder and files (owner reported done, not inspected)",
+    "all ten pages in both themes",
+    "a real phone",
+    "the CI dashboard job (needs a push)"
   ]
 }
