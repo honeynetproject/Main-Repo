@@ -127,8 +127,10 @@ def timeline_painter(c: dict, number_of_table: int):
         w = cv.w
         cv.text(0, 10, "Active deception profile (from profile events)", T.SIZES["furniture"], "strong", "muted")
         cv.rect(0, 16, w, 30, stroke="chart_3", lw=T.RULES["hair"])
-        marks = [(0.0, (events[0]["details"].get("previous_profile") if events else None))]
+        marks = [(0.0, events[0]["details"].get("previous_profile"))] if events else []
         marks += [(x(e["at"], w), e["profile"]) for e in events if x(e["at"], w) is not None]
+        if not events:
+            cv.rect(0, 16, w, 30, fill="chart_fill", stroke="chart_2", lw=T.RULES["hair"])
         for i, (x0, name) in enumerate(marks):
             x1 = marks[i + 1][0] if i + 1 < len(marks) else w
             cv.rect(x0, 16, x1 - x0, 30, fill="chart_fill" if i % 2 == 0 else "rule", stroke="chart_2", lw=T.RULES["hair"])
@@ -285,9 +287,9 @@ def build(c: dict) -> pdf.Doc:
         doc.heading(2, "Decisions and profile timeline")
         if dec:
             paint = timeline_painter(c, doc.n_table + 1)
-            doc.table("Agent decisions in order (agent decision)", ["#", "Decided (UTC)", "Kind", "Mode", "Action", "Profile",
+            doc.table("Agent decisions in order (agent decision)", ["#", "Decided (UTC)", "Kind", "Mode", "Action", "Target profile",
                                                                     "Explored", "Submitted"],
-                      [(n, ts2(d["decided_at"]), d["kind"], d["mode"], d["selected_action"], nr(d["target_profile"] or "none"),
+                      [(n, ts2(d["decided_at"]), d["kind"], d["mode"], d["selected_action"], nr(d["target_profile"]),
                         "yes" if d["explored"] else "no", "yes" if d["submitted"] else "no") for n, d in enumerate(dec, 1)],
                       [4, 21, 13, 12, 9, 15, 12, 14], ["r", "l", "l", "l", "r", "l", "l", "l"], lab)
             if paint:

@@ -1,4 +1,17 @@
 {
+ "lab_spot_check_2026-12-04": {
+  "checks": {
+   "L17-1": "pass",
+   "L17-2": "pass",
+   "L17-3": "pass",
+   "L17-4": "pass",
+   "L17-5": "pass",
+   "L17-6": "pass",
+   "L17-7": "pass"
+  },
+  "note": "report written at the first start of the Phase 17 ai-core for a session that closed on 2026-12-02, with the dashboard running: a spot check of real data, not the AC17-1 proof",
+  "session_id": "4ed4c66e7d43"
+ },
  "live_checks": "pending (OT-27 to OT-29; scripts/phase17/lab_checks.py fills runs and owner_confirmations)",
  "official_validator": {
   "package": "stix2-validator 3.3.2",

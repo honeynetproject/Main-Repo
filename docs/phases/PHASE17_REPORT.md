@@ -1,7 +1,7 @@
 # Phase 17 Report — STIX 2.1 and PDF incident reports
 
 **Date:** 2026-12-04. **Branch:** `phase17-reports`, cut from `rl-adaptive-reconstruction` at `d84f9c1` (Phase 16 merged). Committed, not merged, not pushed.
-**Authority:** the owner's start prompt of 2026-12-04 (D-365). **Decisions:** D-365 to D-373 (range D-365 to D-379). **Contract:** `PHASE17_SPECIFICATION.md`.
+**Authority:** the owner's start prompt of 2026-12-04 (D-365). **Decisions:** D-365 to D-375 (range D-365 to D-379). **Contract:** `PHASE17_SPECIFICATION.md`.
 Labels: **[IMPL]** implemented and unit-tested, **[SIM]** synthetic or simulator data, **[LAB]** the real Cowrie in the lab. Everything below that was run is [IMPL] on synthetic data [SIM]; **no [LAB] result exists yet**.
 
 ## 1. Verdict
@@ -19,7 +19,7 @@ Labels: **[IMPL]** implemented and unit-tested, **[SIM]** synthetic or simulator
 | Schema 4, API, tick | `ai_core/persistence/db.py`, `ai_core/api/server.py`, `ai_core/service.py`, `phase0_contracts/contracts/openapi.yaml` | Four `reports` columns (additive); `?status=` filter; "not ready" downloads are 404; the idle tick runs the finalization and report sweeps (D-369). |
 | Owner helpers | `scripts/phase17/lab_checks.py`, `validate_stix.py`, `make_samples.py` | Read-only checks L17-1 to L17-7, the official validator wrapper, byte-reproducible `[SIM]` sample reports. |
 | Tests | `tests/unit/test_phase17_reports.py` (37 tests), `test_phase17_pdf_engine.py` (10), `test_phase17_lab_checks.py` (9), `tests/phase17_helpers.py` | 56 new tests. |
-| Docs | `DECISIONS.md` (D-365 to D-373), `OWNER_TASKS.md` (OT-27 to OT-29), spec status, `CLAUDE.md`, `ARCHITECTURE.md`, `RUNBOOK.md`, `PROJECT_CONTEXT.md`, `evidence/phase17_lab.json` | |
+| Docs | `DECISIONS.md` (D-365 to D-375), `OWNER_TASKS.md` (OT-27 to OT-29), spec status, `CLAUDE.md`, `ARCHITECTURE.md`, `RUNBOOK.md`, `PROJECT_CONTEXT.md`, `evidence/phase17_lab.json` | |
 
 The fonts (`ai_core/reports/fonts/`, about 1 MB, copied unmodified from the owner's `assets/fonts`) ride along with the existing `COPY ai_core/` line: neither `Dockerfile` nor `compose.yaml` changed, no pip pin changed.
 
@@ -53,7 +53,7 @@ The fonts (`ai_core/reports/fonts/`, about 1 MB, copied unmodified from the owne
 |---|---|---|
 | AC17-1 a closed live session produces both files with the dashboard closed | **Not shown live** | Mechanism tested [IMPL]: lifecycle, R-09 hold and release, idle tick. Live proof is OT-29 steps a to c. |
 | AC17-2 STIX passes the official validator and the project check | **Met on synthetic data** [SIM]: both pass on the three sample bundles (normal, failed block, verified) after the D-373 fix; the project check rejects broken bundles (indicator, dangling reference, wrong observable id, missing property, null or empty value) | The owner's rerun (OT-27 run 2, commit `3315395`) passed all three. The live bundles (after OT-29) are pending. |
-| AC17-3 the PDF opens in a standard parser and has every playbook step 5 section, including limitations | **Met on synthetic data** [IMPL]; live pending | `pdfinfo`, `pdffonts` (all four fonts embedded, subset), `pdftotext -layout` and `pdftoppm` (colour and gray) on generated reports; the contents list matches the headings and their pages. |
+| AC17-3 the PDF opens in a standard parser and has every playbook step 5 section, including limitations | **Met on synthetic data** [IMPL]; one real session's report (written by the rebuilt ai-core) also passes the checks, pages 2 and 6 looked at: a spot check, not AC17-1; live proof pending | `pdfinfo`, `pdffonts` (all four fonts embedded, subset), `pdftotext -layout` and `pdftoppm` (colour and gray) on generated reports; the contents list matches the headings and their pages. |
 | AC17-4 files match the database and each other (T14) | **Met on synthetic data**; live pending | Tests compare STIX, PDF and rows for session, times, containment; `lab_checks.py` repeats it live. |
 | AC17-5 status recorded; retries idempotent | **Met** [IMPL] | `pending`, `ready`, `failed`, attempts, a `ready` report never rewritten, a retry writes identical bytes. |
 | AC17-6 a contained report shows final block and disconnect statuses | **Met on synthetic data**; live pending | Final, "NOT FINAL" (pending after the cap) and failed-block cases tested; the two statuses are separate rows. |
@@ -85,6 +85,8 @@ Pages looked at: the normal sample (title page, summary, provenance, observed ac
 
 **Left as they are:** tables of more than 14 rows may still split (their header repeats); a figure can land on the page after its table; the title page is half empty; no kerning or ligatures (the font's GPOS table is not read), so spacing is slightly looser than typeset text; headings in Salt Black Combat are rough-textured by design and are not used below 18 pt. The page tint (`#FBF8F2`) is drawn as page content: print preview (OT-29 step e) is where the owner should confirm it prints as a near-white page.
 
+**Live data (2026-12-04, [LAB], read-only):** the first report the rebuilt ai-core wrote (session `4ed4c66e7d43`, 8 pages, five commands, five shadow decisions, no containment record) passes L17-1 to L17-7. Pages 2 and 6 were looked at. One defect: a shadow decision of action 5 showed "Target profile: none", which reads as "no profile"; now "not recorded". The profile band also carried a stray "not recorded" label when there was no profile event; removed. Both fixes are committed and not yet deployed (OT-29 step a). The last full regression ran on `3315395`; these later changes (documentation, the two wording fixes) are covered by the 56 Phase 17 tests, and a full run is due before any READY.
+
 ## 8. Existing tests changed
 
 | Test | Change | Reason |
@@ -112,8 +114,8 @@ No Phase 13A or 13B file, pinned v1 file, evidence file of an earlier phase, fix
 ## 10. Owner tasks (guides in `OWNER_TASKS.md`, every named script exists)
 
 1. **OT-27** — done (2026-12-04): the owner installed the validator and, on a rerun after the D-373 fix, all three samples passed the project check and the official validator (the first run skipped step 2 and validated nothing). The same command will be pointed at the live bundles after OT-29.
-2. **OT-28** — back up the database, check out `phase17-reports` in the main checkout, rebuild only ai-core. **Decide first:** it replaces the build that runs today (the main checkout is on `mc-agent-v2`, the agent v2 of OT-20). Going back is one `git switch --detach` and one rebuild.
-3. **OT-29** — a normal and a contained live Kali session with the dashboard stopped, `lab_checks.py`, PDFs opened on screen and in print preview, downloads through the dashboard, `finish`.
+2. **OT-28** — done (2026-12-04, `1d0af98`): database copied with SQLite's backup (`integrity ok`), main checkout switched, only ai-core rebuilt; schema 4 with the four new columns; the one session without a report got one (`ready` 3378). It runs the Phase 15 v2 agent in shadow on default settings (the agent-v2 `.env` config is unusable to it, logged, safe); going back to agent v2 is `git switch --detach c96693b` and one rebuild. That first report (a real session of 2026-12-02) passes L17-1 to L17-7.
+3. **OT-29** — pick up one wording fix (a never-submitted decision's target profile printed "none"; now "not recorded"; one more ai-core rebuild), then `setup`, stop the dashboard, a normal and a contained live Kali session, `lab_checks.py`, PDFs opened on screen and in print preview, downloads through the dashboard, `finish`. (The Phase 14 `setup` needs the dashboard running, so it comes first.)
 
 I will check each output against its "Expected" before the next step, and the verdict changes only when `lab_checks.py finish` prints `ALL LIVE CHECKS PASS` and the owner's confirmations are in `evidence/phase17_lab.json`.
 

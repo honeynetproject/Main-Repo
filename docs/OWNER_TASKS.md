@@ -49,8 +49,8 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-25 | Phase 16: capture screenshots in Light and Dark mode for Phase 20 | Done 2026-12-04: the owner approved the Light and Dark colours; no folder needed (D-364) |
 | OT-26 | Phase 16: rebuild the dashboard with the live-data fixes (D-362) and check three lines | Done 2026-12-04: healthy, all three lines as expected (D-363) |
 | OT-27 | Phase 17: approve the official STIX validator download and validate sample bundles (AC17-2) | Done 2026-12-04: the owner's redo on `3315395` passed all three samples (project and official), exit 0 (D-374) |
-| OT-28 | Phase 17: back up the database, check out `phase17-reports`, rebuild and start ai-core | NOW (decide first: it replaces the build that runs today) |
-| OT-29 | Phase 17: one normal and one contained live Kali session, reports with the dashboard stopped, open the PDFs on screen and in print preview (AC17-1, 3 to 7) | LATER (after OT-28) |
+| OT-28 | Phase 17: back up the database, check out `phase17-reports`, rebuild and start ai-core | Done 2026-12-04 on `1d0af98` (D-375); OT-29 step a picks up one later wording fix |
+| OT-29 | Phase 17: one normal and one contained live Kali session, reports with the dashboard stopped, open the PDFs on screen and in print preview (AC17-1, 3 to 7) | NOW (OT-28 is done) |
 
 ---
 
@@ -1052,6 +1052,8 @@ Claude finishes every independent step first and continues with whatever depends
 
 ## OT-28 — Phase 17: back up the database, check out `phase17-reports`, rebuild and start ai-core
 
+**Run 1 (2026-12-04, the owner): done.** Every step matched, with three differences from this guide: (1) `ps` showed `Up` without `(healthy)`, because ai-core has no health check, so `Up` is the expected state; (2) the `ls | grep bak` listing also shows `-shm` and `-wal` files next to the backups, which SQLite creates when a copy is opened (zero or 32 KB, harmless; the two beside `...bak-schema1-...` came from Claude's read-only test of the backup command on that old copy, and they may be deleted); (3) the status line printed `[('ready', 3378)]`, so the one missing report was written at start. The log showed the expected `ADAPTIVE_CONFIG_unusable ... running as shadow` line and `ai-core service started mode=shadow requested=shadow policy=agent reports=True`; the classifier runs on the rule fallback, as in the default image.
+
 1. **Why:** the running ai-core still writes the old reports (Helvetica text, no lifecycle). The new report code, the embedded fonts, the idle-tick sweep and the four new `reports` columns (D-369) only run after ai-core is rebuilt from `phase17-reports`.
 2. **What:** stop ai-core, copy the database, check out the branch in the main checkout (compose bind-mounts `data/` and `reports/` relative to it), rebuild only ai-core, start it, and check the migration.
 3. **Where:** the Ubuntu VM, repository root `~/projects/Main-Repo` (not the worktree: the worktree has no `data/` and a compose run from it would create empty ones).
@@ -1102,9 +1104,9 @@ Claude finishes every independent step first and continues with whatever depends
    - **a:** the `c96693b` commit line (your way back); `git status` prints nothing; `ps` shows ai-core (it may already be stopped); the `grep` prints the four lines listed above.
    - **b:** the `ls` shows a file of about 183 MB with `-rw-------`; the check prints `integrity ok` and `sessions 3378 reports 3377` (the numbers may be higher if sessions ended since).
    - **c:** `git log` shows the commit Claude named (the tip of `phase17-reports`); `git status` prints nothing.
-   - **d:** `build` ends with `Image ... Built`; `ps` shows `ai-core` `Up` (and `healthy`); the log shows `adaptive_agent ADAPTIVE_CONFIG_unusable: ...; running as shadow` (expected, see above) and `ai-core service started mode=shadow requested=shadow`, and no `Traceback`.
+   - **d:** `build` ends with `Image ... Built`; `ps` shows `ai-core` `Up` (ai-core has no health check, so there is no `healthy`); the log shows `adaptive_agent ADAPTIVE_CONFIG_unusable: ...; running as shadow` (expected, see above) and `ai-core service started mode=shadow requested=shadow`, and no `Traceback`.
    - **e:** `schema 4`; the column list ends with `status`, `error`, `attempts`, `generated_at`; the status line is `[('ready', 3377)]` or `[('ready', 3378)]` (the missing report is written at start); the `ls` shows your new copy and the older ones.
-6. **Verify:** `$DC ps ai-core` says `healthy` and the step e line shows `schema 4`.
+6. **Verify:** `$DC ps ai-core` says `Up` and the step e line shows `schema 4`.
 7. **Send back:** the step a lines (commit, `ps`, the four `.env` lines), the step b `ls` and check lines, the step c commit line, the step d `ps` line and log lines, and the step e output.
 
 ---
@@ -1113,18 +1115,31 @@ Claude finishes every independent step first and continues with whatever depends
 
 1. **Why:** AC17-1 (a closed live session produces both files without the dashboard), AC17-3 and AC17-4 (the PDF opens in a standard parser and agrees with the database and the STIX bundle), AC17-5 to AC17-7 (lifecycle, final block and disconnect statuses, downloads) can only be shown on live sessions. The verdict of Phase 17 stays BLOCKED until this passes.
 2. **What:** stop the dashboard so nothing depends on it, run a normal Kali session and a contained one, run the checker for each, open both PDFs on screen and in print preview, compare them with the database, restart the dashboard and download both reports through it.
-3. **Where:** the Ubuntu VM (`~/projects/Main-Repo`) and Kali. **Prerequisite:** OT-28 done, ai-core healthy. Use the honeypot test user from `data/cowrie/etc/userdb.txt`; type it yourself and never paste it into the chat. Run `sudo -v` before every Phase 14 step, as in OT-10.
+3. **Where:** the Ubuntu VM (`~/projects/Main-Repo`) and Kali. **Prerequisite:** OT-28 done, ai-core `Up`. Use the honeypot test user from `data/cowrie/etc/userdb.txt`; type it yourself and never paste it into the chat. Run `sudo -v` before every Phase 14 step, as in OT-10.
    - **Mode:** any mode works (`shadow` shows decisions without deception events; `act-frozen` or `act-learn` also shows profile events). Say which one you used.
-   - **Helpers:** `scripts/phase17/lab_checks.py` reads the database and the guard store read-only and prints no password. The contained session reuses the Phase 14 helper (OT-10): its steps rewrite `docs/phases/evidence/phase14_lab.json` in this checkout, which step d restores.
+   - **Helpers:** `scripts/phase17/lab_checks.py` reads the database and the guard store read-only and prints no password. The contained session reuses the Phase 14 helper (OT-10): its steps rewrite `docs/phases/evidence/phase14_lab.json` in this checkout, which step f restores.
 4. **Commands:**
-   - **a. Stop the dashboard:**
+   - **a. Pick up the wording fix** (one commit after OT-28: a decision that was never submitted now shows its target profile as "not recorded" instead of "none"). The main checkout is on `1d0af98`; this moves it to the branch tip Claude names and rebuilds ai-core. No backup is needed (nothing in the database changes):
      ```bash
      cd ~/projects/Main-Repo
      DC="sudo docker compose --profile application"
+     git switch --detach phase17-reports
+     git log -1 --oneline
+     ```
+     ```bash
+     $DC build ai-core
+     $DC up -d --no-deps ai-core
+     ```
+   - **b. Check that the lab is clean** (the Phase 14 `setup` needs all five services running, so this comes **before** the dashboard is stopped; it also puts the guard in `detect` and checks that nothing is blocked):
+     ```bash
+     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py setup
+     ```
+   - **c. Stop the dashboard:**
+     ```bash
      $DC stop dashboard
      $DC ps dashboard
      ```
-   - **b. The normal session.** On Kali, log in, type these lines a few seconds apart, then `exit`:
+   - **d. The normal session.** On Kali, log in, type these lines a few seconds apart, then `exit`:
      ```bash
      ssh -p 2222 <user>@10.77.10.10
      ```
@@ -1138,33 +1153,38 @@ Claude finishes every independent step first and continues with whatever depends
      On the VM, wait 40 seconds (no further Kali activity is needed), then:
      ```bash
      .venv/bin/python scripts/phase17/lab_checks.py list
+     ```
+     ```bash
      .venv/bin/python scripts/phase17/lab_checks.py check --session <the newest closed session id> --label normal --evidence
      ```
-   - **c. The contained session** (the Phase 14 steps; the Kali commands are the ones the helper prints, as in OT-10: the port-forward trigger, then the reconnect test, which must time out):
+   - **e. The contained session** (the Phase 14 steps; the Kali commands are the ones the helper prints, as in OT-10: the port-forward trigger, then the reconnect test, which must time out):
      ```bash
-     sudo -v && .venv/bin/python scripts/phase14/lab_checks.py setup
      sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-3
      ```
      Wait 40 seconds after `l14-3` ends, then:
      ```bash
      .venv/bin/python scripts/phase17/lab_checks.py list
+     ```
+     ```bash
      .venv/bin/python scripts/phase17/lab_checks.py check --session <the session id of the trigger> --label contained --evidence
+     ```
+     ```bash
      sudo -v && .venv/bin/python scripts/phase14/lab_checks.py finish
      ```
-   - **d. Restore the Phase 14 evidence file** (the helper rewrote it):
+   - **f. Restore the Phase 14 evidence file** (`setup`, `l14-3` and `finish` rewrote it):
      ```bash
      git checkout -- docs/phases/evidence/phase14_lab.json
      git status --short --untracked-files=no
      ```
-   - **e. Look at the PDFs.** `check` printed each PDF path. Open both in the document viewer (`xdg-open <path>`), and:
+   - **g. Look at the PDFs.** `check` printed each PDF path. Open both in the document viewer (`xdg-open <path>`), and:
      - on screen: read every page; look for clipped or overlapping text, a missing section, a table that runs off the page, unreadable headings;
      - print preview: open File > Print in the viewer, choose black and white (or grayscale) if offered, and look at the preview of the first page, a table page and a figure page; do not print.
      - compare with the database: the `Database against PDF` table printed by `check` lists the fields; for one session also check by eye that the command list in the PDF is the list you typed.
-   - **f. Record your confirmations** (only for what you did):
+   - **h. Record your confirmations** (only for what you did):
      ```bash
      .venv/bin/python scripts/phase17/lab_checks.py confirm --dashboard-stopped --pdf-screen --pdf-print-preview
      ```
-   - **g. Restart the dashboard and download both reports through it** (as in OT-23):
+   - **i. Restart the dashboard and download both reports through it** (as in OT-23):
      ```bash
      $DC up -d --no-deps dashboard
      ```
@@ -1176,11 +1196,13 @@ Claude finishes every independent step first and continues with whatever depends
      .venv/bin/python scripts/phase17/lab_checks.py finish
      ```
 5. **Expected:**
-   - **a:** the dashboard container is `Exited`.
-   - **b and c:** `list` shows the new session as `closed ... report: ready` within about 40 seconds of its end (a contained session can take up to 5 minutes if the guard is slow; `report: pending` means the report is waiting for the guard, not lost).
+   - **a:** the commit line is the one Claude named; `build` ends with `Image ... Built`.
+   - **b:** the helper ends with `PASS` (services running, guard in `detect`, nothing blocked).
+   - **c:** the dashboard container is `Exited`.
+   - **d and e:** `list` shows the new session as `closed ... report: ready` within about 40 seconds of its end (a contained session can take up to 5 minutes if the guard is slow; `report: pending` means the report is waiting for the guard, not lost).
    - **`check`:** seven `PASS` lines (`L17-1` to `L17-7`), then the `Database against PDF` table with every line `ok`, and `recorded in docs/phases/evidence/phase17_lab.json`.
    - **contained session:** the PDF's section 6 shows `Block status` and `Disconnect status` as two separate rows with the values the guard recorded; for a verified containment both read `verified`.
-   - **d:** `git status` prints nothing.
-   - **g:** the two `sha256sum` values equal the PDF SHA-256 and STIX SHA-256 rows the Reports page shows; the last command prints `ALL LIVE CHECKS PASS`.
-6. **Verify:** the last command's `ALL LIVE CHECKS PASS`, and your own answer to the on-screen and print-preview questions in step e.
+   - **f:** `git status` prints nothing.
+   - **i:** the two `sha256sum` values equal the PDF SHA-256 and STIX SHA-256 rows the Reports page shows; the last command prints `ALL LIVE CHECKS PASS`.
+6. **Verify:** the last command's `ALL LIVE CHECKS PASS`, and your own answer to the on-screen and print-preview questions in step g.
 7. **Send back:** both `check` outputs (the PDF path lines may stay), the `finish` line, the two hash lines, the mode you used, and for each PDF one line: readable on screen yes or no, print preview fine yes or no, and a description of anything clipped, overlapping or confusing. Do not send the PDFs unless Claude asks; they contain commands you typed.
