@@ -25,7 +25,7 @@ BLOCK_TEXT = {"verified": "Block verified", "failed": "Block failed", "pending":
 DISCONNECT_TEXT = {"verified": "Disconnect verified", "not_live": "Session no longer live", "failed": "Disconnect failed",
                    "pending": "Disconnect pending", "skipped": "Disconnect skipped (not enforcing)"}
 METHOD_TEXT = {"distilbert": "DistilBERT", "distilbert_with_rule_evidence": "DistilBERT (uncertain) with rule evidence",
-               "rule_fallback": "Rule fallback", "none": "None"}
+               "rule_fallback": "Rule fallback", "none": "No classifier"}
 SESSION_TEXT = {"active": "Active", "closed": "Closed", "contained": "Contained", "timed_out": "Timed out"}
 FAILURES = frozenset({"failed", "rejected", "expired"})
 
@@ -84,6 +84,20 @@ def clock(value) -> str:
 
 def features_text(features: dict) -> str:
     return " / ".join(str((features or {}).get(k, "?")) for k in FEATURES)
+
+
+def policy_text(policy) -> str:
+    """The controller's permitted-action policy: AI Core publishes the whole document, the dashboard shows its identity."""
+    if isinstance(policy, dict):
+        return f"{policy.get('version', '?')}, {'valid' if policy.get('valid') else 'NOT VALID'}, sha256 {str(policy.get('sha256') or '')[:12]}..."
+    return str(policy) if policy else "n/a"
+
+
+def cap_note(shown: int, limit: int, what: str, total=None) -> str:
+    """A list that hit its request limit must say so: the numbers beside it count only what was fetched."""
+    if shown < limit:
+        return ""
+    return f"Counts and rows cover the newest {limit:,} {what}" + (f" of {total:,}" if total else "") + "; older ones are not included."
 
 
 def labels_text(labels) -> str:

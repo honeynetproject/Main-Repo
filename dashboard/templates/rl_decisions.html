@@ -8,4 +8,5 @@
 {{ table(latency, empty="No decision to time.") }}
 <h3>Closed transitions, all sessions</h3>
 {{ table(transitions, mono=["Session"], empty="No closed transition yet (they exist only in act-learn).") }}
+{% if note %}{{ notice(note) }}{% endif %}
 {% endblock %}

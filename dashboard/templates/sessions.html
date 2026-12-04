@@ -2,5 +2,6 @@
 {% block controls %}{% if statuses %}{{ picker(statuses, status_filter, "status", "Status") }}{% endif %}{% endblock %}
 {% block live %}
 {{ keynum("Sessions shown", count) }}
+{% if note %}{{ notice(note) }}{% endif %}
 {{ table(rows, mono=["Session", "Source"], links={"Session": "/session-detail?session={}"}, empty="No sessions match this status.") }}
 {% endblock %}

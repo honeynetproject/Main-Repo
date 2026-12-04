@@ -521,7 +521,53 @@
   "checkpoint_every": 200,
   "config_sha256": "985bd78ca8dab484e6aa59bb3d6b90694e120b994a4c092f3f97128d178b15cc",
   "controller_health_ok": true,
-  "controller_policy": "cdp-permitted-actions-v1",
+  "controller_policy": {
+   "delay_budget_ms": 90000,
+   "permitted": {
+    "RISKY": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "SAFE": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "permitted_when_risk_unknown": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "reason": null,
+   "sha256": "dfa410c5259324a7fe5cb8ee049d1e3e567119029d77f961abff85506f8acbc2",
+   "source": "deploy/policy/permitted_actions.json",
+   "switch_limit": {
+    "min_commands_between_changes": 2,
+    "min_seconds_between_changes": 5.0
+   },
+   "valid": true,
+   "version": "cdp-permitted-actions-v1"
+  },
   "counters": {
    "decisions_act-learn": 33,
    "episodes": 24,
@@ -715,7 +761,7 @@
      "tempo": "AUTOMATED_LIKE"
     },
     "first_command_at": null,
-    "kind": "batch",
+    "kind": "command",
     "mode": "act-learn",
     "permitted": [
      0
@@ -788,7 +834,7 @@
      "tempo": "AUTOMATED_LIKE"
     },
     "first_command_at": "2026-12-01T10:00:16.000000Z",
-    "kind": "batch",
+    "kind": "command",
     "mode": "act-learn",
     "permitted": [
      0,
@@ -869,7 +915,7 @@
      "tempo": "INTERACTIVE_LIKE"
     },
     "first_command_at": null,
-    "kind": "batch",
+    "kind": "command",
     "mode": "act-learn",
     "permitted": [
      0,
@@ -1007,7 +1053,7 @@
      "tempo": "INTERACTIVE_LIKE"
     },
     "first_command_at": null,
-    "kind": "batch",
+    "kind": "command",
     "mode": "shadow",
     "permitted": [
      0,
@@ -5478,7 +5524,7 @@
       "tempo": "AUTOMATED_LIKE"
      },
      "first_command_at": null,
-     "kind": "batch",
+     "kind": "command",
      "mode": "act-learn",
      "permitted": [
       0
@@ -5551,7 +5597,7 @@
       "tempo": "AUTOMATED_LIKE"
      },
      "first_command_at": "2026-12-01T10:00:16.000000Z",
-     "kind": "batch",
+     "kind": "command",
      "mode": "act-learn",
      "permitted": [
       0,
@@ -5632,7 +5678,7 @@
       "tempo": "INTERACTIVE_LIKE"
      },
      "first_command_at": null,
-     "kind": "batch",
+     "kind": "command",
      "mode": "act-learn",
      "permitted": [
       0,
@@ -5813,7 +5859,7 @@
       "tempo": "INTERACTIVE_LIKE"
      },
      "first_command_at": null,
-     "kind": "batch",
+     "kind": "command",
      "mode": "shadow",
      "permitted": [
       0,
@@ -9241,7 +9287,53 @@
    "checkpoint_every": 200,
    "config_sha256": "985bd78ca8dab484e6aa59bb3d6b90694e120b994a4c092f3f97128d178b15cc",
    "controller_health_ok": true,
-   "controller_policy": "cdp-permitted-actions-v1",
+   "controller_policy": {
+    "delay_budget_ms": 90000,
+    "permitted": {
+     "RISKY": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "SAFE": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    },
+    "permitted_when_risk_unknown": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "reason": null,
+    "sha256": "dfa410c5259324a7fe5cb8ee049d1e3e567119029d77f961abff85506f8acbc2",
+    "source": "deploy/policy/permitted_actions.json",
+    "switch_limit": {
+     "min_commands_between_changes": 2,
+     "min_seconds_between_changes": 5.0
+    },
+    "valid": true,
+    "version": "cdp-permitted-actions-v1"
+   },
    "counters": {
     "decisions_act-learn": 33,
     "episodes": 24,

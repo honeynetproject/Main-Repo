@@ -227,3 +227,17 @@ def test_compare_session_passes_on_the_fake_api_and_fails_on_a_wrong_claim(lab, 
     assert compare.main(["check", "--session", helpers.A, "--export", str(path), "--db", str(db)]) == 1
     assert "FAIL decisions" in capsys.readouterr().out
     assert compare.main(["check", "--session", helpers.B, "--export", str(path), "--db", str(db)]) == 1   # another session's export
+
+
+def test_the_controller_policy_document_is_shown_by_identity_not_as_a_raw_dict():
+    live = helpers.POLICY            # the shape AI Core publishes: a whole document (found on the deployed dashboard, OT-21)
+    assert fmt.policy_text(live) == "cdp-permitted-actions-v1, valid, sha256 dfa410c52593..."
+    assert fmt.policy_text({**live, "valid": False}).startswith("cdp-permitted-actions-v1, NOT VALID")
+    assert fmt.policy_text("cdp-permitted-actions-v1") == "cdp-permitted-actions-v1" and fmt.policy_text(None) == "n/a"
+    assert "{" not in fmt.policy_text(live)
+
+
+def test_a_list_that_hit_its_request_limit_says_so():
+    assert fmt.cap_note(199, 200, "sessions") == ""
+    assert fmt.cap_note(200, 200, "sessions", 3376) == "Counts and rows cover the newest 200 sessions of 3,376; older ones are not included."
+    assert "newest 1,000 closed transitions" in fmt.cap_note(1000, 1000, "closed transitions") and "No classifier" == fmt.METHOD_TEXT["none"]

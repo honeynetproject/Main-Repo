@@ -1,13 +1,18 @@
 # Phase 16 Report — Flask dashboard
 
 **Project:** Autonomous Cyber Deception Platform, RL-driven adaptive honeypot (D-211)
-**Written:** 2026-12-02. **Branch:** `phase16-dashboard`, created from `rl-adaptive-reconstruction` at `cdc6746`. Nothing is committed or pushed.
+**Written:** 2026-12-02; **updated 2026-12-04** with the live results. **Branch:** `phase16-dashboard`, created from `rl-adaptive-reconstruction` at `cdc6746`. Committed as `fade76e` (not pushed). The three live-data fixes of D-362 are in the working tree and not yet committed.
 **Authorization:** D-350 (the owner's start prompt). Framework: Flask, by the owner's directive of the same day (D-356).
-**Decisions:** D-350 to D-360 (the owner's range D-350 to D-364, D-351). **Owner guides:** OT-21 to OT-25.
+**Decisions:** D-350 to D-362 (the owner's range D-350 to D-364, D-351). **Owner guides:** OT-21 to OT-26.
 
 ## 1. Verdict
 
-**BLOCKED.** The dashboard is built and every check that can run without the owner passes. The acceptance criteria that need the live lab (AC16-2, and the deployed side of AC16-4, AC16-5 and AC16-6) have not been run, and the Docker image has not been built, because building it needs sudo (see section 6). The verdict stays BLOCKED until the owner runs OT-21 to OT-24 and the evidence file `docs/phases/evidence/phase16_lab.json` is written from their results.
+**READY.** Every acceptance criterion is met (section 7). The live ones were run on the lab VM after the commit: the owner's OT-21 to OT-24 passed, and Claude's own read-only checks of the deployed dashboard confirmed the pages and the automatic refresh (section 6a). The regression and the Phase 16 tests pass on the fixed code.
+
+Three conditions of the verdict, none an acceptance criterion:
+- Looking at the deployed pages with real data, Claude found three display defects that the mock could not show (D-362): the controller policy printed as a raw dictionary, four counts capped by their request limits without saying so, and one label. They are fixed and tested in the working tree. **The deployed image predates the fixes**; the fix commit and OT-26 (rebuild, three `curl` lines, health state) bring them to the lab.
+- The owner did not report the Docker health state (`ps` was captured one second after the start, "health: starting") nor the yes or no of OT-21 step d, and reported OT-25 (screenshots) only as done, without naming the folder. OT-26 closes the health state; the folder is needed for Phase 20.
+- The verdict covers the code at `fade76e` plus the D-362 fixes once they are committed.
 
 ## 2. What was done
 
@@ -88,11 +93,11 @@ Environment: Python 3.14.4; the dedicated venv `~/.cache/cdp-dashboard-venv` hol
 
 | Run | Result |
 |---|---|
-| Phase 16 files in the dedicated venv (`test_phase16_dashboard.py`, `test_phase16_flask.py`, `test_remediation_dashboard.py`) | **71 passed, 0 skipped.** |
-| The same files in `.venv` | 28 passed, 2 skipped (the two Flask tests, reason printed). A skip is not a pass. |
-| D-227/D-150 regression, `scripts/regression_v2.py`, `.venv` | **2444 passed, 58 skipped, 2 deselected** (three minutes); the skips are numpy, torch, jsonschema, PyYAML and Phase 13 lab data absent, plus the two Flask tests. |
-| D-227/D-150 regression, `.venv-ml` | **2562 passed, 4 skipped, 2 deselected** (4 min 24 s): the skips are the two Flask tests (no Flask in this venv, reason printed) and two tests that need Phase 13 lab data. |
-| D-227 byte-identity control and the regression summary | **`ok: true`**: the controlled inputs are identical to base `3d2ec71`, no unexpected untracked input, model SHA-256 ok; both suites with no failure, error or blocked open. The control reads the checkpoint, so a git-ignored symlink `models/models` to the main checkout's folder was made for the run and removed afterwards (`models/data` was never linked). Output: the git-ignored scratch folder, not the repository. |
+| Phase 16 files in the dedicated venv (`test_phase16_dashboard.py`, `test_phase16_flask.py`, `test_remediation_dashboard.py`) | **74 passed, 0 skipped** after the D-362 fixes (71 before them). |
+| The same files in `.venv` | `.venv`: 30 passed, 2 skipped; `.venv-ml`: 30 passed, 2 skipped (the two Flask tests, reason printed in each). A skip is not a pass. |
+| D-227/D-150 regression, `scripts/regression_v2.py`, `.venv` (rerun 2026-12-04 on the fixed tree) | **2446 passed, 58 skipped, 2 deselected** (3 min 42 s); the skips are numpy, torch, jsonschema, PyYAML and Phase 13 lab data absent, plus the two Flask tests. The first run on `fade76e` gave 2444 passed; the two extra tests are the D-362 ones. |
+| D-227/D-150 regression, `.venv-ml` | **2564 passed, 4 skipped, 2 deselected** (4 min 8 s): the skips are the two Flask tests (no Flask in this venv) and two tests that need Phase 13 lab data. (2562 on `fade76e`.) |
+| D-227 byte-identity control and the regression summary | **`ok: true`**: the controlled inputs are identical to base `3d2ec71`, no unexpected untracked input, model SHA-256 ok; both suites with no failure, error or blocked open. The control reads the checkpoint, so a git-ignored symlink `models/models` to the main checkout's folder was made for each run and removed afterwards (`models/data` was never linked). Output: the git-ignored scratch folder, not the repository. |
 | Flask test client over the real read API with a token, every page and fragment | 10 pages and 10 fragments: status 200, `[LAB]`, one key number, interval 2 to 5 s. Mock mode: same, `[SIM]` and the mock notice. |
 | An unreachable API | Every page renders a boxed `AI Core API:` failure notice, never an empty table; `/healthz` stays 200. |
 | Security | CSP and other headers on pages, fragments, 404, health, CSS and static files; no inline script, style or event handler in any page; only GET/HEAD/OPTIONS routes, POST and DELETE give 405; the token string and the AI Core address appear in no page, fragment, header, CSS or script, and a wrong token shows a 401 notice without leaking it; hostile command text and source address are escaped. |
@@ -113,17 +118,41 @@ Environment: Python 3.14.4; the dedicated venv `~/.cache/cdp-dashboard-venv` hol
 - **Screenshots:** the owner captures them (OT-25). The pages I looked at were mock data [SIM]; no screenshot of mine is a deliverable.
 - **Both themes on every page** and a real phone: not checked.
 
+## 6a. Live results (2026-12-04) [LAB]
+
+| Check | By | Result |
+|---|---|---|
+| OT-21 build and start | owner | Image built from `fade76e` (115 s); container started without touching other services; `ss` shows port 8501 on the management address only; the health endpoint answered `ok`. Not reported: the `healthy` state, and the yes or no of the page, theme and refresh checks (step d). |
+| OT-22 dashboard against the database (AC16-2) | owner | `compare_session.py check`: eight PASS lines, `RESULT: PASS`, exit 0, for a live Kali session. Claude confirmed on the deployed page that this session came from the honeypot test host (Kali) and has five shadow-mode decisions and a rule-fallback classification. |
+| OT-23 STIX and PDF (AC16-4) | owner | `file`: PDF document, 1 page; the STIX file parsed as JSON; the SHA-256 of both files equal the values the Reports page shows (compared in full by Claude). The guide expected the `"type": "bundle"` line first; the file keeps its keys sorted, so it is last. The guide was wrong, not the file; corrected and tested on a real bundle. |
+| OT-24 port 8501 from Kali (AC16-6) | owner | `curl` to both VM addresses failed with exit 7 and `nc` to the honeypot-facing address was refused; `ss` on the VM shows only the management address. |
+| OT-25 screenshots | owner | Reported done; no folder or file names given, nothing inspected. |
+| Ten deployed pages | Claude, `GET` only | All answer 200 with `[LAB]`, one key number and a 3 s interval; none shows an AI Core failure notice. |
+| Automatic refresh on the deployed image (AC16-5) | Claude, browser pane on `http://10.77.20.10:8501` | The fragment was fetched every 3 s for 40 s (13 fetches), the Updated time advanced, no stale marker. |
+| Theme on the deployed image | Claude, same browser | Light, Dark and System set the theme and survived a reload; left on System. |
+| Served files | Claude | `live.js`, `theme.js`, `dashboard.css` byte-identical to the repository; `/tokens.css` equals the generated sheet; headers present; a `POST` gives 405. |
+
+### Defects found on the live data (D-362)
+
+| ID | Defect | Why the mock hid it | Fix |
+|---|---|---|---|
+| L16-1 | RL Agent printed the controller policy as a raw Python dictionary. | The fixture held a string; AI Core publishes the whole policy document. | `policy_text`: version, valid or NOT VALID, first 12 characters of the SHA-256. Fixtures now use the live shape. |
+| L16-2 | Live Sessions showed "200" (3,378 sessions exist), Reports "200", ML Intent Results counted the newest 500 classifications, Deception Effects the newest 1,000 transitions, each without saying so. | The mock lists were shorter than the limits. | `cap_note`: a notice under the number, with the total where AI Core gives it. |
+| L16-3 | The classifier method `none` was labelled "None". | Not in the mock. | "No classifier". |
+
+The mock also used decision kind `batch`; the real pipeline writes `command`. Fixtures and tests now use `command`.
+
 ## 7. Acceptance criteria
 
 | AC | Status |
 |---|---|
 | AC16-1 All ten pages exist; a test passes for each against the fake API | **Met** (Flask test client, in the dedicated venv and in CI's job; skipped with a reason in both project venvs). |
-| AC16-2 Sessions and classifier results match the database for a live Kali session | **Pending**: OT-22 (helper tested against the fake API). |
+| AC16-2 Sessions and classifier results match the database for a live Kali session | **Met**: OT-22, eight PASS, `RESULT: PASS`. |
 | AC16-3 Action and execution statuses stay distinct; a failed block is shown as failure | **Met** in tests and in the browser. |
-| AC16-4 STIX and PDF downloads work through the API | Met against the real report writers and the real read API; **live download pending** (OT-23). |
-| AC16-5 Status refreshes automatically | Met in the browser (3 s); pending on the deployed image (OT-21). |
-| AC16-6 Port 8501 unreachable from Kali; bound to the management IP | Compose bind unchanged and tested by reading it; **live check pending** (OT-21, OT-24). |
-| AC16-7 D-150 regression `ok`; a report ending in READY | Regression **ok** (section 6); the report ends in BLOCKED because AC16-2 and the live parts are open. |
+| AC16-4 STIX and PDF downloads work through the API | **Met**: OT-23, both hashes equal the page's; also against the real report writers in tests. |
+| AC16-5 Status refreshes automatically | **Met**: observed on the deployed origin (every 3 s). |
+| AC16-6 Port 8501 unreachable from Kali; bound to the management IP | **Met**: OT-24 and the `ss` line. |
+| AC16-7 D-150 regression `ok`; a report ending in READY | **Met**: regression ok (section 6), this report ends in READY. |
 
 ## 8. Existing tests changed
 
@@ -134,11 +163,12 @@ Environment: Python 3.14.4; the dedicated venv `~/.cache/cdp-dashboard-venv` hol
 
 ## 9. Outstanding
 
-- Owner tasks OT-21 to OT-25 (due once the owner asks for the commit; Claude repeats the guides then).
-- `CLAUDE.md` still calls the dashboard Streamlit (it is outside the allowed paths; edit it when convenient). Historical reports (Phases 13 to 15, audit remediation) keep their Streamlit mentions.
-- The Salt Black Combat licence decision (D-358).
-- The three API gaps (section 4).
-- OT-21 replaces the running older dashboard container.
-- The first Streamlit-era environment `~/.venvs/cdp-dashboard` and `~/.cache/cdp-pytest-shim` from the earlier owner-approved attempt were not touched.
+- **Commit the D-362 fixes and run OT-26** (rebuild, three `curl` lines, the health state). Until then the lab runs the image of `fade76e`.
+- Name the folder of the OT-25 screenshots (Phase 20 needs it; the files are not committed).
+- The Salt Black Combat licence decision (D-358); the font file is in `fade76e`.
+- `CLAUDE.md` still calls the dashboard Streamlit (outside the allowed paths; edit it when convenient). Historical reports keep their Streamlit mentions.
+- The three API gaps (section 4). The deployed ai-core reports pipeline `cdp-live-pipeline-mc-v1` (the Phase 11 v3 code, not in this branch's base); every field the dashboard reads was present, so the gaps are unchanged.
+- Not checked: all ten pages in both themes (a sample was), a real phone, the CI `dashboard` job (needs a push), the Docker health state before OT-26.
+- The first Streamlit-era environment `~/.venvs/cdp-dashboard` and `~/.cache/cdp-pytest-shim` were not touched.
 
-BLOCKED
+READY

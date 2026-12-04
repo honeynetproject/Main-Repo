@@ -258,3 +258,15 @@ def test_dockerfile_requirements_and_compose_describe_a_flask_service():
     service = compose[compose.index("\n  dashboard:"):compose.index("\nnetworks:")]
     assert "${DASHBOARD_BIND_IP:?" in service and ':8501:8501"' in service and "read_only: true" in service and "cap_drop" in service
     assert "streamlit" not in service.lower() and "management_plane" in service
+
+
+def test_capped_lists_are_disclosed_and_the_policy_is_readable(mock_web, monkeypatch):
+    html = text(mock_web.get("/rl-agent"))
+    assert "cdp-permitted-actions-v1, valid, sha256 dfa410c52593..." in html and "{&#39;" not in html and "&#34;permitted" not in html
+    for key, path, needle in (("sessions", "/live-sessions", "newest 5 sessions of 29"), ("reports", "/reports", "newest 1 reports"),
+                              ("predictions", "/ml-intent-results", "newest 3 classifications"),
+                              ("transitions", "/deception-effects", "newest 4 closed transitions"),
+                              ("recent_transitions", "/rl-decisions", "newest 2 closed transitions")):
+        assert "older ones are not included" not in text(mock_web.get(path)), path
+        monkeypatch.setitem(pages.LIMITS, key, int(re.search(r"newest (\d+)", needle).group(1)))
+        assert needle in text(mock_web.get(path)), (path, needle)

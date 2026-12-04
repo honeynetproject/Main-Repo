@@ -29,6 +29,10 @@ T0 = datetime(2026, 12, 1, 10, 0, 0, tzinfo=timezone.utc)
 STATE_V, REWARD_V = "cdp-adaptive-state-v1", "cdp-adaptive-reward-v2"
 SHA = {"table": "ab" * 32, "config": "985bd78ca8dab484e6aa59bb3d6b90694e120b994a4c092f3f97128d178b15cc",
        "payload": "cd" * 32, "agent_config": "2f2368680b09" + "ef" * 26}
+POLICY = {"version": "cdp-permitted-actions-v1", "valid": True, "sha256": "dfa410c5259324a7fe5cb8ee049d1e3e567119029d77f961abff85506f8acbc2",   # the live shape: a document, not a string
+          "source": "deploy/policy/permitted_actions.json", "reason": None, "delay_budget_ms": 90000,
+          "permitted": {"SAFE": list(range(9)), "RISKY": list(range(9))}, "permitted_when_risk_unknown": list(range(9)),
+          "switch_limit": {"min_commands_between_changes": 2, "min_seconds_between_changes": 5.0}}
 COMPONENTS = ("novelty", "engagement", "ioc", "dwell", "switch_cost", "action_failure", "inconsistency")
 PROFILE_OF = {1: "SAFE_BASELINE", 2: "PROFILE_A", 3: "PROFILE_B", 4: "PROFILE_C", 5: "PROFILE_D", 6: "PROFILE_E",
               7: "PROFILE_F", 8: "PROFILE_G"}
@@ -108,16 +112,16 @@ def seed(tmp: Path) -> ApiContext:
     full = list(range(9))
     d1 = _decision(conn, A, 1, 3, kind="opening", mode="act-learn", selected=5, state_id=12, permitted=full, explored=1,
                    result="applied", applied=4.3, effect=4.5, first=7)
-    d2 = _decision(conn, A, 2, 11, kind="batch", mode="act-learn", selected=3, state_id=48, permitted=[0], eps=0.2,
+    d2 = _decision(conn, A, 2, 11, kind="command", mode="act-learn", selected=3, state_id=48, permitted=[0], eps=0.2,
                    result="failed", code="switch_limit", features={"stage": "PAYLOAD", "tempo": "AUTOMATED_LIKE", "last_reaction": "PROGRESSED", "engaged": "YES", "profile_family": "LURE", "risk": "RISKY"})
-    d3 = _decision(conn, A, 3, 14, kind="batch", mode="act-learn", selected=3, state_id=61, permitted=full, applied=15.3, result="applied", effect=15.5, first=16,
+    d3 = _decision(conn, A, 3, 14, kind="command", mode="act-learn", selected=3, state_id=61, permitted=full, applied=15.3, result="applied", effect=15.5, first=16,
                    features={"stage": "PAYLOAD", "tempo": "AUTOMATED_LIKE", "last_reaction": "PROGRESSED", "engaged": "YES", "profile_family": "LURE", "risk": "RISKY"})
-    _decision(conn, A, 4, 22, kind="batch", mode="act-learn", selected=6, state_id=77, permitted=full)             # accepted, no final result
+    _decision(conn, A, 4, 22, kind="command", mode="act-learn", selected=6, state_id=77, permitted=full)             # accepted, no final result
     _transition(conn, d1, A, 11, selected=5, executed=5, result="applied", comps={"novelty": 1.6, "engagement": 2.0, "dwell": 0.4, "switch_cost": -0.25}, state_id=12, updates=1)
     _transition(conn, d2, A, 14, selected=3, executed=0, result="failed", comps={"action_failure": -1.0, "novelty": 0.8}, state_id=48, updates=2)
     _transition(conn, d3, A, 22, selected=3, executed=3, result="applied", comps={"novelty": 0.8, "ioc": 2.0, "inconsistency": -1.0, "switch_cost": -0.25}, state_id=61, updates=3)
     for n, (start, sel) in enumerate([(103, 5), (111, 5)], 1):
-        _decision(conn, B, n, start, kind="opening" if n == 1 else "batch", mode="shadow", selected=sel, state_id=9 + n, permitted=full, submitted=False)
+        _decision(conn, B, n, start, kind="opening" if n == 1 else "command", mode="shadow", selected=sel, state_id=9 + n, permitted=full, submitted=False)
     _decision(conn, C, 1, 203, kind="opening", mode="act-frozen", selected=1, state_id=30, permitted=full, result="applied", applied=204.3, effect=204.5, first=207)
     _decision(conn, D, 1, 303, kind="opening", mode="act-learn", selected=0, state_id=3, permitted=full)
     _decision(conn, E, 1, 403, kind="opening", mode="act-learn", selected=7, state_id=20, permitted=full, result="applied", applied=404.3, effect=404.5, first=407)
@@ -166,7 +170,7 @@ def seed(tmp: Path) -> ApiContext:
     agent = {"mode": "act-learn", "policy": "agent", "learning": True, "versions": {"state": STATE_V, "reward": REWARD_V, "actions": "cdp-actions-v2", "table": "cdp-adaptive-qtable-v1"},
              "config_sha256": SHA["config"], "agent_config_sha256": SHA["agent_config"], "checkpoint_every": 200, "qtable_path": "/state/adaptive/qtable.json",
              "qtable_loaded_sha256": SHA["table"], "qtable_payload_sha256": SHA["payload"], "epsilon": 0.2, "updates": 27, "states_reached": 24,
-             "active_episodes": 2, "queue_depth": 0, "controller_health_ok": True, "controller_policy": "cdp-permitted-actions-v1",
+             "active_episodes": 2, "queue_depth": 0, "controller_health_ok": True, "controller_policy": POLICY,
              "counters": {"decisions_act-learn": 33, "transitions": 27, "episodes": 24, "queued": 31, "result_applied": 28, "result_failed": 1}}
     status = {"service": "ai-core", "orchestrator_mode": "act-learn", "requested_mode": "act-learn", "reports_enabled": True, "agent": agent,
               "classifier_mode": "rule_fallback", "classifier": {"mode": "rule_fallback"}, "controller_status": "ok", "pipeline": {"pipeline_version": "cdp-pipeline-v2", "mode": "act-learn", "policy": "agent"}}

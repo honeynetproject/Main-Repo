@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block live %}
 {{ keynum("Classified sessions", classified) }}
+{% if note %}{{ notice(note) }}{% endif %}
 <div class="metrics">{% for name, n in methods %}{{ metric(name, n) }}{% endfor %}</div>
 {% if status.get("classifier_mode") == "rule_fallback" %}{{ notice(fallback_note) }}{% endif %}
 {{ notice(harmless_note) }}

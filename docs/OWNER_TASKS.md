@@ -42,11 +42,12 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-17 | Open the updated playbook in Word and check its layout | NOW |
 | OT-18 | Review, commit, merge and push Phase 11 v2 (adaptive agent) | NOW |
 | OT-19 | Phase 13C live campaign: mode switches, egress captures, Kali probes (acceptance plan steps 1–4) | DONE 2026-11-24: stages A–D, probes 0–10, final-evaluation switches, back to shadow, image IDs recorded (PHASE13C_REPORT §13) |
-| OT-21 | Phase 16: build and start the Flask dashboard, open it from the management side (AC16-5, AC16-6 part 1) | LATER (after Claude hands over the Phase 16 commit) |
-| OT-22 | Phase 16: compare the dashboard with the database for one live Kali session (AC16-2) | LATER (after OT-21) |
-| OT-23 | Phase 16: download a STIX and a PDF report through the dashboard (AC16-4) | LATER (after OT-21) |
-| OT-24 | Phase 16: confirm from Kali that port 8501 is unreachable (AC16-6) | LATER (after OT-21) |
-| OT-25 | Phase 16: capture screenshots in Light and Dark mode for Phase 20 | LATER (after OT-21) |
+| OT-21 | Phase 16: build and start the Flask dashboard, open it from the management side (AC16-5, AC16-6 part 1) | Done (build, start, bind, health reported 2026-12-04; Claude checked pages and refresh) |
+| OT-22 | Phase 16: compare the dashboard with the database for one live Kali session (AC16-2) | Done: RESULT: PASS |
+| OT-23 | Phase 16: download a STIX and a PDF report through the dashboard (AC16-4) | Done: both SHA-256 match |
+| OT-24 | Phase 16: confirm from Kali that port 8501 is unreachable (AC16-6) | Done: refused from Kali |
+| OT-25 | Phase 16: capture screenshots in Light and Dark mode for Phase 20 | Reported done 2026-12-04 (folder not named; send it) |
+| OT-26 | Phase 16: rebuild the dashboard with the live-data fixes (D-362) and check three lines | LATER (after the fixes are committed) |
 
 ---
 
@@ -934,14 +935,15 @@ Claude finishes every independent step first and continues with whatever depends
      ```bash
      cd ~/Downloads
      file <REPORT_ID>.pdf
-     python3 -m json.tool <REPORT_ID>.stix.json | head -5
+     python3 -m json.tool <REPORT_ID>.stix.json | head -3
+     python3 -m json.tool <REPORT_ID>.stix.json | grep -m1 '"type": "bundle"'
      sha256sum <REPORT_ID>.pdf <REPORT_ID>.stix.json
      ```
 5. **Expected:**
-   - `file` says `PDF document`; `json.tool` prints a JSON object that starts with `"type": "bundle"`.
+   - `file` says `PDF document`. `json.tool` prints a JSON object whose first keys are `"id": "bundle--…"` and `"objects": [` (the file keeps its keys in alphabetical order, so the top-level `"type": "bundle"` comes last; the `grep` finds it). *Correction after OT-23 run 1: the first version of this guide said the output starts with `"type": "bundle"`; it does not.*
    - The two `sha256sum` values equal the **PDF SHA-256** and **STIX SHA-256** rows on the Reports page.
 6. **Verify:** compare the hashes by eye, first 16 characters are enough, then say yes or no.
-7. **Send back:** the `file` line, the first line of `json.tool`, the two hash lines, and yes or no for the hash match. Do not send the report files.
+7. **Send back:** the `file` line, the `json.tool` and `grep` output, the two hash lines, and yes or no for the hash match. Do not send the report files.
 
 ---
 
@@ -973,3 +975,29 @@ Claude finishes every independent step first and continues with whatever depends
 5. **Expected:** both themes look complete (not an inversion of each other); the burgundy accent appears only on the one large number, the selected menu item, the pressed theme button and the **Download PDF report** button; every table is readable without scrolling sideways at 1280 pixels or more, or scrolls inside its own box.
 6. **Verify:** open two of the files and check that **[LAB]** is visible and that no session ID in the pictures is one you would not want in the thesis.
 7. **Send back:** tell Claude where the 16 files are (a folder under `reports/`, which is git-ignored, is fine). Claude lists them in the Phase 16 report; the files are not committed.
+
+---
+
+## OT-26 — Phase 16: rebuild the dashboard with the live-data fixes and check three lines
+
+1. **Why:** looking at the deployed pages with real data, Claude found three display defects that the mock data could not show (D-362): the controller policy was printed as a raw dictionary, four counts were capped by their request limits without saying so, and one label read "None". They are fixed in the commit after `fade76e`; the container you started in OT-21 still runs the older image.
+2. **What:** rebuild and restart only the dashboard, then run three `curl` lines and read the health state.
+3. **Where:** the Ubuntu VM, the same shell as OT-21 (if it is a new terminal, run OT-21 step a first). **Prerequisite:** Claude has told you the fix commit; `git log -1 --oneline` must show it.
+4. **Commands:**
+   ```bash
+   cd $W
+   git log -1 --oneline
+   $DC build dashboard
+   $DC up -d --no-deps dashboard
+   ```
+   Wait 40 seconds, then:
+   ```bash
+   $DC ps dashboard
+   curl -s http://10.77.20.10:8501/rl-agent/live | grep -o 'cdp-permitted-actions-v1, valid, sha256 [0-9a-f]*\.\.\.'
+   curl -s http://10.77.20.10:8501/live-sessions/live | grep -o 'Counts and rows cover the newest 200 sessions of [0-9,]*'
+   curl -s http://10.77.20.10:8501/rl-agent/live | grep -c "{&#39;"
+   ```
+5. **Expected:** `ps` ends with `(healthy)`. The first `curl` prints one line (the policy version, `valid`, and the first 12 characters of its SHA-256). The second prints one line with the number of sessions in the database. The third prints `0`.
+6. **Verify:** open **RL Agent** and **Live Sessions** in the browser: the policy reads as one short line, and a boxed notice names the cap under the big number on Live Sessions (and on Reports, ML Intent Results and Deception Effects when their lists are that long).
+7. **Send back:** the `git log` line, the `ps` line (it should say healthy; this also closes the health state that OT-21 left unreported) and the three `curl` outputs.
+
