@@ -52,8 +52,8 @@
       }
     },
     "OT-25 screenshots in Light and Dark": {
-      "result": "reported_done",
-      "note": "The owner reported the task done; the folder and file names were not given and nothing was inspected by Claude."
+      "result": "pass",
+      "note": "The owner checked the screenshots and approved the Light and Dark colours (D-364); the files were not shared and Claude did not inspect them."
     },
     "OT-26 rebuild with the live-data fixes (D-362)": {
       "result": "pass",
@@ -108,9 +108,12 @@
     }
   ],
   "not_checked": [
-    "OT-25 folder and files (owner reported done, not inspected)",
-    "all ten pages in both themes",
+    "all ten pages in both themes by Claude (a sample; the owner approved both colour sets)",
     "a real phone",
     "the CI dashboard job (needs a push)"
-  ]
+  ],
+  "owner_decisions": {
+    "font": "kept by the owner's decision (D-364)",
+    "merge": "authorized for Phase 16 only; no push"
+  }
 }

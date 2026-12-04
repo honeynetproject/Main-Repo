@@ -11,7 +11,7 @@
 
 Closed since the first live round (D-363): the three display defects found on real data (D-362) are fixed in `9008a50` and deployed (OT-26: healthy, all three guide lines as expected, and Claude's re-probe of the ten pages), and the Docker health state is reported (healthy).
 
-Left open, none an acceptance criterion: the owner reported OT-25 (screenshots) only as done, without naming the folder; and the owner never sent the yes or no of OT-21 step d (Claude checked the pages, the refresh and the theme itself, section 6a).
+Closed by the owner on 2026-12-04 (D-364): OT-25 (the owner checked the screenshots and approved the Light and Dark colours; no folder needed) and the font ("I trust the font so no need for its license"). Left open, not an acceptance criterion: the owner never sent the yes or no of OT-21 step d (Claude checked the pages, the refresh and the theme itself, section 6a).
 
 ## 2. What was done
 
@@ -84,7 +84,7 @@ D-031 holds: `accepted` reads "Accepted, not yet confirmed applied"; only a fina
 - States do not rely on colour: each has a word and an icon shape (check, cross, clock).
 - Contrast (WCAG 2.x, tested for both modes): text against ground 16.1 (light) and 16.1 (dark); accent against ground 8.9 and 5.4; button label against accent 10.1 and 5.4; chart series 3.2 to 12.4 against the surface.
 - Known limit: the owner's hairline-border rule (6 to 10 %) is used for depth only. Controls (buttons, selects, theme buttons) have a solid text-colour 1 px outline, because an 8 % border cannot meet 3:1 for a control boundary (WCAG 1.4.11).
-- **Salt Black Combat is licensed for personal use only** (its author's ReadMe). `dashboard/static/fonts/LICENSES.txt` says so. No licensing decision was made: the font is used as the owner specified, nothing is committed or pushed, and whether the file may enter a commit, an image or a published repository is the owner's decision (D-358). Cinzel is SIL OFL 1.1.
+- Salt Black Combat's author licenses it for personal use only (its ReadMe); `dashboard/static/fonts/LICENSES.txt` records that as a fact. Claude made no licensing decision (D-358). On 2026-12-04 the owner decided: "I trust the font so no need for its license" (D-364); the file stays. Cinzel is SIL OFL 1.1.
 
 ## 6. Tests actually run
 
@@ -125,7 +125,7 @@ Environment: Python 3.14.4; the dedicated venv `~/.cache/cdp-dashboard-venv` hol
 | OT-22 dashboard against the database (AC16-2) | owner | `compare_session.py check`: eight PASS lines, `RESULT: PASS`, exit 0, for a live Kali session. Claude confirmed on the deployed page that this session came from the honeypot test host (Kali) and has five shadow-mode decisions and a rule-fallback classification. |
 | OT-23 STIX and PDF (AC16-4) | owner | `file`: PDF document, 1 page; the STIX file parsed as JSON; the SHA-256 of both files equal the values the Reports page shows (compared in full by Claude). The guide expected the `"type": "bundle"` line first; the file keeps its keys sorted, so it is last. The guide was wrong, not the file; corrected and tested on a real bundle. |
 | OT-24 port 8501 from Kali (AC16-6) | owner | `curl` to both VM addresses failed with exit 7 and `nc` to the honeypot-facing address was refused; `ss` on the VM shows only the management address. |
-| OT-25 screenshots | owner | Reported done; no folder or file names given, nothing inspected. |
+| OT-25 screenshots | owner | Checked by the owner, who approved the Light and Dark colours (D-364); the files were not shared and Claude did not inspect them. |
 | OT-26 rebuild with the fixes (D-362, D-363) | owner | From `9008a50`: dashboard only rebuilt and recreated; `ps`: Up, **healthy**; the policy line, `Counts and rows cover the newest 200 sessions of 3,378`, and zero raw dictionaries. |
 | After OT-26 | Claude, `GET` only | Ten pages 200, no failure notice; cap notices on Live Sessions, Reports (200 reports or more), ML Intent Results, Deception Effects and RL Decisions; label "No classifier"; health endpoint ok. |
 | Ten deployed pages | Claude, `GET` only | All answer 200 with `[LAB]`, one key number and a 3 s interval; none shows an AI Core failure notice. |
@@ -164,12 +164,10 @@ The mock also used decision kind `batch`; the real pipeline writes `command`. Fi
 
 ## 9. Outstanding
 
-- Name the folder of the OT-25 screenshots (Phase 20 needs it; the files are not committed).
-- The Salt Black Combat licence decision (D-358); the font file is in `fade76e`.
-- `CLAUDE.md` still calls the dashboard Streamlit (outside the allowed paths; edit it when convenient). Historical reports keep their Streamlit mentions.
+- `CLAUDE.md` is updated (Phase 16 authorized and READY, Phases 17 to 20 still specs only). Historical reports keep their Streamlit mentions.
 - The three API gaps (section 4). The deployed ai-core reports pipeline `cdp-live-pipeline-mc-v1` (the Phase 11 v3 code, not in this branch's base); every field the dashboard reads was present, so the gaps are unchanged.
-- Not checked: all ten pages in both themes (a sample was), a real phone, the CI `dashboard` job (needs a push).
-- Nothing is pushed or merged; the owner decides both.
+- Not checked: all ten pages in both themes by Claude (a sample; the owner approved both colour sets), a real phone, the CI `dashboard` job (needs a push).
+- Merged into `rl-adaptive-reconstruction` on the owner's instruction (D-364); nothing is pushed. A push is still the owner's decision.
 - The first Streamlit-era environment `~/.venvs/cdp-dashboard` and `~/.cache/cdp-pytest-shim` were not touched.
 
 READY

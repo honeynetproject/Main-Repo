@@ -46,7 +46,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-22 | Phase 16: compare the dashboard with the database for one live Kali session (AC16-2) | Done: RESULT: PASS |
 | OT-23 | Phase 16: download a STIX and a PDF report through the dashboard (AC16-4) | Done: both SHA-256 match |
 | OT-24 | Phase 16: confirm from Kali that port 8501 is unreachable (AC16-6) | Done: refused from Kali |
-| OT-25 | Phase 16: capture screenshots in Light and Dark mode for Phase 20 | Reported done 2026-12-04 (folder not named; send it) |
+| OT-25 | Phase 16: capture screenshots in Light and Dark mode for Phase 20 | Done 2026-12-04: the owner approved the Light and Dark colours; no folder needed (D-364) |
 | OT-26 | Phase 16: rebuild the dashboard with the live-data fixes (D-362) and check three lines | Done 2026-12-04: healthy, all three lines as expected (D-363) |
 
 ---

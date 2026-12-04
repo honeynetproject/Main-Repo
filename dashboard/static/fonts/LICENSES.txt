@@ -3,3 +3,4 @@ Cinzel-Variable.ttf        Cinzel (variable weight), SIL Open Font License 1.1, 
 SaltBlackCombat-Regular.ttf  Salt Black Combat, copied from the owner's assets/fonts. Its ReadMe calls this file a demo for
                            personal use, not for commercial use (alitdesign.net/license). Research lab only; the owner
                            decides whether it stays in the repository when the project is shared (D-353).
+                           Owner decision 2026-12-04 (D-364): "I trust the font so no need for its license"; it stays.
