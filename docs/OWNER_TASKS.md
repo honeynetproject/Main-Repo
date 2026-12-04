@@ -1052,11 +1052,15 @@ Claude finishes every independent step first and continues with whatever depends
 
 ## OT-28 — Phase 17: back up the database, check out `phase17-reports`, rebuild and start ai-core
 
-1. **Why:** the running ai-core still writes the old reports (Helvetica text, no lifecycle). The new report code, the embedded fonts, the idle-tick sweep and the schema change (version 4: four columns added to `reports`, nothing else) only run after ai-core is rebuilt from `phase17-reports` (D-365 to D-369).
+1. **Why:** the running ai-core still writes the old reports (Helvetica text, no lifecycle). The new report code, the embedded fonts, the idle-tick sweep and the four new `reports` columns (D-369) only run after ai-core is rebuilt from `phase17-reports`.
 2. **What:** stop ai-core, copy the database, check out the branch in the main checkout (compose bind-mounts `data/` and `reports/` relative to it), rebuild only ai-core, start it, and check the migration.
 3. **Where:** the Ubuntu VM, repository root `~/projects/Main-Repo` (not the worktree: the worktree has no `data/` and a compose run from it would create empty ones).
-   - **Decide first.** The main checkout is detached on another commit today (`git log -1` in step a shows which; at the time of writing it is `mc-agent-v2`, the Monte-Carlo agent v2 of OT-20). Rebuilding ai-core from `phase17-reports` replaces that build: the agent-v2 code is not on this branch, so ai-core runs the Phase 15 v2 agent (v1 table) again, and your `.env` lines for agent v2 stay but are ignored. The database keeps the agent-v2 tables and rows. If OT-20 is still open, finish or pause it first. To go back later: `git switch --detach <the commit step a printed>` and repeat step d.
-   - **Database:** the first start of this build migrates `platform.sqlite3` to schema version 4 if it is at 3. If it is already at 4 (OT-20 migrated it), nothing is copied again; your own copy from step b is the reference either way. Reports written before this change keep their files and become `ready` rows.
+   - **State checked on 2026-12-04 (read-only):** the main checkout is detached on `c96693b` (`mc-agent-v2`, tracked files clean, 92 untracked files, none of which the switch touches). `.env` has `ORCHESTRATOR_MODE=shadow`, `ADAPTIVE_AGENT=v2`, `ADAPTIVE_QTABLE=/app/state/adaptive/v2/qtable.json` and `ADAPTIVE_CONFIG=/app/state/adaptive/v2/config.json`. The database is already at schema 4 (the agent-v2 migration), with 3378 sessions, all closed, and 3377 reports.
+   - **Decide first.** Rebuilding ai-core from `phase17-reports` replaces the agent-v2 build (OT-20) with the Phase 15 v2 agent:
+     - **The agent-v2 lines in `.env` are read, not ignored.** The Phase 17 build reads `ADAPTIVE_CONFIG`, finds a `cdp-adaptive-config-v2` file where it wants v1, and runs as **shadow on its default settings, with no table, writing nothing** (it logs `adaptive_agent ADAPTIVE_CONFIG_unusable: ...; running as shadow`). That is safe and enough for the report checks (shadow records decisions, and the report shows them), so this guide leaves `.env` alone: going back needs no `.env` change. `ADAPTIVE_AGENT` is not read. If you want the live report to carry a Q-table hash too, say so and Claude gives the two `.env` lines for the v1 table; that is optional.
+     - **41 tracked files leave your checkout** while it is on this branch (the agent-v2 modules and the OT-20 helpers such as `scripts/adaptive_v2/stage4.py`). They come back when you switch back. Your untracked files, `data/` and the evidence under `docs/phases/evidence/` stay.
+     - **If OT-20 is still open, finish or pause it first.** To go back: `git switch --detach c96693b` (or the commit step a prints) and repeat step d.
+   - **Database:** it is already at schema 4, so ai-core makes **no copy of its own** this time: the copy in step b is the only backup. The new build adds four columns to `reports` (a metadata change, instant on 3377 rows) and, at start, writes the one missing report. Old reports keep their files and become `ready` rows. The copy is made with SQLite's own backup, not `cp`: the database has an unmerged `-wal` file, and a plain copy of the main file would miss what it holds.
    - **Mode:** `ORCHESTRATOR_MODE` and the other `.env` keys are not touched.
 4. **Commands:**
    - **a. Where things stand:**
@@ -1066,12 +1070,14 @@ Claude finishes every independent step first and continues with whatever depends
      git log -1 --oneline
      git status --short --untracked-files=no
      $DC ps ai-core
+     grep -E '^(ORCHESTRATOR_MODE|ADAPTIVE_[A-Z_]*)=' .env
      ```
-   - **b. Stop ai-core and copy the database:**
+   - **b. Stop ai-core, copy the database (SQLite backup, owner-only file) and check the copy:**
      ```bash
      $DC stop ai-core
-     sudo cp -p data/app/db/platform.sqlite3 data/app/db/platform.sqlite3.bak-phase17-$(date +%Y%m%d)
-     sudo sha256sum data/app/db/platform.sqlite3 data/app/db/platform.sqlite3.bak-phase17-*
+     (umask 077; python3 -c "import sqlite3,sys; s=sqlite3.connect('file:data/app/db/platform.sqlite3?mode=ro', uri=True); d=sqlite3.connect(sys.argv[1]); s.backup(d); d.close(); s.close()" data/app/db/platform.sqlite3.bak-phase17-$(date +%Y%m%d))
+     ls -l data/app/db/platform.sqlite3.bak-phase17-*
+     python3 -c "import sqlite3,sys; c=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro', uri=True); print('integrity', c.execute('pragma integrity_check').fetchone()[0]); print('sessions', c.execute('select count(*) from sessions').fetchone()[0], 'reports', c.execute('select count(*) from reports').fetchone()[0])" data/app/db/platform.sqlite3.bak-phase17-$(date +%Y%m%d)
      ```
    - **c. Check out Phase 17** (your untracked files under `audit/`, `assets/` and `docs/phases/evidence/` stay):
      ```bash
@@ -1093,13 +1099,13 @@ Claude finishes every independent step first and continues with whatever depends
      ls data/app/db | grep bak
      ```
 5. **Expected:**
-   - **a:** a commit line and the `ps` line (note them; they are your way back).
-   - **b:** two identical hashes.
-   - **c:** `git log` shows the commit Claude named; `git status` prints nothing.
-   - **d:** `build` ends with `Image ... Built`; `ps` shows `ai-core` `Up` (and `healthy`); the log shows `ai-core service started mode=...` and no `Traceback`.
-   - **e:** `schema 4`; the column list ends with `status`, `error`, `attempts`, `generated_at`; the status line is `[('ready', N)]` where N is your old report count; the `ls` shows your copy and, if the database was at version 3, a `platform.sqlite3.bak-schema3-...` made by ai-core.
+   - **a:** the `c96693b` commit line (your way back); `git status` prints nothing; `ps` shows ai-core (it may already be stopped); the `grep` prints the four lines listed above.
+   - **b:** the `ls` shows a file of about 183 MB with `-rw-------`; the check prints `integrity ok` and `sessions 3378 reports 3377` (the numbers may be higher if sessions ended since).
+   - **c:** `git log` shows the commit Claude named (the tip of `phase17-reports`); `git status` prints nothing.
+   - **d:** `build` ends with `Image ... Built`; `ps` shows `ai-core` `Up` (and `healthy`); the log shows `adaptive_agent ADAPTIVE_CONFIG_unusable: ...; running as shadow` (expected, see above) and `ai-core service started mode=shadow requested=shadow`, and no `Traceback`.
+   - **e:** `schema 4`; the column list ends with `status`, `error`, `attempts`, `generated_at`; the status line is `[('ready', 3377)]` or `[('ready', 3378)]` (the missing report is written at start); the `ls` shows your new copy and the older ones.
 6. **Verify:** `$DC ps ai-core` says `healthy` and the step e line shows `schema 4`.
-7. **Send back:** the step a lines (commit and `ps`), the two hash lines, the step d `ps` line and log lines, and the step e output.
+7. **Send back:** the step a lines (commit, `ps`, the four `.env` lines), the step b `ls` and check lines, the step c commit line, the step d `ps` line and log lines, and the step e output.
 
 ---
 
