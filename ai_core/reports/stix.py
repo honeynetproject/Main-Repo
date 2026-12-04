@@ -52,6 +52,27 @@ def _ts(value):
     return value if TS_RE.match(value) else None
 
 
+def _present(v):
+    """Drop what the platform did not record: STIX forbids null and empty values (the official validator rejects them,
+    OT-27), and a missing value is omitted, never guessed."""
+    blank = lambda x: x is None or (isinstance(x, (str, list, dict)) and not x)      # noqa: E731 - 0 and False are values
+    if isinstance(v, dict):
+        return {k: x for k, x in ((k, _present(x)) for k, x in v.items()) if not blank(x)}
+    if isinstance(v, list):
+        return [x for x in (_present(i) for i in v) if not blank(x)]
+    return v
+
+
+def _blank_paths(v, path="") -> list:
+    if v is None or (isinstance(v, (str, list, dict)) and not v):
+        return [path or "."]
+    if isinstance(v, dict):
+        return [p for k, x in v.items() for p in _blank_paths(x, f"{path}.{k}")]
+    if isinstance(v, list):
+        return [p for i, x in enumerate(v) for p in _blank_paths(x, f"{path}[{i}]")]
+    return []
+
+
 def build_bundle(content: Mapping) -> dict:
     s = content["session"]
     session_id = s["session_id"]
@@ -83,15 +104,16 @@ def build_bundle(content: Mapping) -> dict:
     decisions = [{k: d.get(k) for k in ("decision_id", "kind", "mode", "state_id", "selected_action", "target_profile",
                                         "submitted", "result_status", "result_code", "applied_at", "effect_event_at")}
                  for d in content.get("decisions", [])]
+    custom = _present({
+        "x_cdp_report_version": content["report_version"], "x_cdp_data_label": content.get("data_label", "LAB"),
+        "x_cdp_intent_labels": list(content.get("labels") or []), "x_cdp_classification": content.get("classification"),
+        "x_cdp_decisions": decisions, "x_cdp_deception_event_counts": (content.get("deception") or {}).get("counts", {}),
+        "x_cdp_containment": content.get("containment"), "x_cdp_containment_state": content.get("containment_state"),
+        "x_cdp_provenance": content.get("provenance"), "x_cdp_content_sha256": content["content_sha256"]})
     objects.append({
         "type": "note", "spec_version": SPEC, "id": sid("note", session_id), "created_by_ref": ident["id"],
         "created": made, "modified": made, "abstract": f"CDP session report {session_id}",
-        "content": content["summary_text"], "object_refs": [o["id"] for o in objects[1:]] or [ident["id"]],
-        "x_cdp_report_version": content["report_version"], "x_cdp_data_label": content.get("data_label", "LAB"), "x_cdp_intent_labels": list(content.get("labels") or []),
-        "x_cdp_classification": content.get("classification"), "x_cdp_decisions": decisions,
-        "x_cdp_deception_event_counts": (content.get("deception") or {}).get("counts", {}),
-        "x_cdp_containment": content.get("containment"), "x_cdp_containment_state": content.get("containment_state"),
-        "x_cdp_provenance": content.get("provenance"), "x_cdp_content_sha256": content["content_sha256"]})
+        "content": content["summary_text"], "object_refs": [o["id"] for o in objects[1:]] or [ident["id"]], **custom})
     return {"type": "bundle", "id": sid("bundle", session_id, content["content_sha256"]), "objects": objects}
 
 
@@ -133,6 +155,7 @@ def validate_bundle(bundle: Mapping) -> list:
             except ValueError:
                 problems.append(f"{oid}: ipv4 value")
         problems += [f"{oid}: property name {k}" for k in o if not re.fullmatch(r"[a-z0-9_]{2,250}", k)]
+        problems += [f"{oid}: null or empty value at {p}" for p in _blank_paths(o)]
         for ref_key in ("created_by_ref", "src_ref", "dst_ref"):
             if ref_key in o and o[ref_key] not in ids:
                 problems.append(f"{oid}: dangling {ref_key}")

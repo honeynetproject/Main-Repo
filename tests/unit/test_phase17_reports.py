@@ -377,7 +377,7 @@ def test_stix_and_pdf_agree_on_session_times_and_containment(world, sid):
         assert (c["block_status"], c["disconnect_status"]) == (rec["block_status"], rec["disconnect_status"])
         assert f"Block status {rec['block_status']}" in text and f"Disconnect status {rec['disconnect_status']}" in text
     else:
-        assert "No containment record exists" in text and note["x_cdp_containment"] is None
+        assert "No containment record exists" in text and "x_cdp_containment" not in note
 
 
 # ---- the PDF opens in a standard parser, fonts are embedded, contents match -----------------------------------------------
@@ -567,3 +567,20 @@ def test_the_idle_tick_sweeps_held_sessions_without_a_new_event(tmp_path):
     tick()                                                       # nothing unfinished: no sweep at all
     assert calls[n:] == ["tick"] and not s.has_unfinished()
     assert make_tick(None, None)() is None                       # reports disabled, pipeline off: a no-op
+
+
+def test_the_bundle_has_no_null_or_empty_value_and_the_project_check_flags_one(world):
+    """The official validator rejected 'x_cdp_containment: null' (OT-27): a value that was not recorded is omitted."""
+    conn, lookup, _ = world
+    for sid in (H.A, H.C):
+        b = bundle_of(conn, sid, lookup)
+        assert stix._blank_paths(b) == [] and stix.validate_bundle(b) == []
+    note = next(o for o in bundle_of(conn, H.A)["objects"] if o["type"] == "note")
+    assert "x_cdp_containment" not in note and "result_status" not in json.dumps(note["x_cdp_decisions"][-1])    # accepted, no final status: absent, not null
+    assert note["x_cdp_decisions"][0]["result_status"] == "applied"
+    bad = json.loads(json.dumps(bundle_of(conn, H.A)))
+    next(o for o in bad["objects"] if o["type"] == "note")["x_cdp_containment"] = None
+    next(o for o in bad["objects"] if o["type"] == "note")["x_cdp_decisions"] = []
+    problems = stix.validate_bundle(bad)
+    assert any("x_cdp_containment" in p for p in problems) and any("x_cdp_decisions" in p for p in problems)
+    assert stix._present({"a": 0, "b": False, "c": None, "d": [], "e": {"f": None, "g": ""}, "h": [None, 1, {}]}) == {"a": 0, "b": False, "h": [1]}

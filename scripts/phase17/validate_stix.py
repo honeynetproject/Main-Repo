@@ -40,7 +40,11 @@ def main(argv=None) -> int:
     ap.add_argument("--require-official", action="store_true")
     a = ap.parse_args(argv)
     out, bad, missing = {}, 0, False
-    for p in sorted(a.dir.glob("*.stix.json")):
+    files = sorted(a.dir.glob("*.stix.json"))
+    if not files:                                   # nothing to validate is a failure, never a pass
+        print(f"no *.stix.json file in {a.dir}: nothing was validated")
+        return 1
+    for p in files:
         problems = stix.validate_bundle(json.loads(p.read_text()))
         have, ok, msgs = official(p)
         missing |= not have

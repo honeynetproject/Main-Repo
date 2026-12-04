@@ -107,6 +107,10 @@ def test_validate_stix_runs_the_project_check_and_says_when_the_official_one_is_
     except ImportError:
         assert all(v["official"] == "not installed" for v in res.values())
         assert VS.main(["--dir", str(world / "reports"), "--require-official"]) == 2
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    assert VS.main(["--dir", str(empty), "--require-official"]) == 1                # no bundle is a failure, not a pass
+    assert "nothing was validated" in capsys.readouterr().out and VS.main(["--dir", str(tmp_path / "missing")]) == 1
     bad = next(iter((world / "reports").glob("*.stix.json")))
     data = json.loads(bad.read_text())
     data["objects"].append({"type": "indicator", "spec_version": "2.1", "id": "indicator--" + data["id"].split("--")[1],

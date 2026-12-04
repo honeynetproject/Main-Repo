@@ -1,12 +1,12 @@
 # Phase 17 Report — STIX 2.1 and PDF incident reports
 
 **Date:** 2026-12-04. **Branch:** `phase17-reports`, cut from `rl-adaptive-reconstruction` at `d84f9c1` (Phase 16 merged). Committed, not merged, not pushed.
-**Authority:** the owner's start prompt of 2026-12-04 (D-365). **Decisions:** D-365 to D-372 (range D-365 to D-379). **Contract:** `PHASE17_SPECIFICATION.md`.
+**Authority:** the owner's start prompt of 2026-12-04 (D-365). **Decisions:** D-365 to D-373 (range D-365 to D-379). **Contract:** `PHASE17_SPECIFICATION.md`.
 Labels: **[IMPL]** implemented and unit-tested, **[SIM]** synthetic or simulator data, **[LAB]** the real Cowrie in the lab. Everything below that was run is [IMPL] on synthetic data [SIM]; **no [LAB] result exists yet**.
 
 ## 1. Verdict
 
-**BLOCKED.** The code, the tests and the owner's guides are done. The acceptance criteria that need a live Kali session (AC17-1 and the live halves of AC17-3 to AC17-7) and the official STIX validator (AC17-2) wait for the owner tasks OT-27 to OT-29. Nothing was installed, downloaded, rebuilt or run in Docker.
+**BLOCKED.** The code, the tests and the owner's guides are done. The acceptance criteria that need a live Kali session (AC17-1 and the live halves of AC17-2 to AC17-7) wait for OT-28 and OT-29. The official STIX validator is installed (the owner ran the download in OT-27) and passes the synthetic samples. I installed nothing, downloaded nothing, rebuilt nothing and ran nothing in Docker.
 
 ## 2. What was built [IMPL]
 
@@ -18,8 +18,8 @@ Labels: **[IMPL]** implemented and unit-tested, **[SIM]** synthetic or simulator
 | STIX | `ai_core/reports/stix.py` (142) | Observed data only (D-368): no indicator, destination port and protocol only when the connect event recorded them, spec-conformant observable identifiers, stricter project check. |
 | Schema 4, API, tick | `ai_core/persistence/db.py`, `ai_core/api/server.py`, `ai_core/service.py`, `phase0_contracts/contracts/openapi.yaml` | Four `reports` columns (additive); `?status=` filter; "not ready" downloads are 404; the idle tick runs the finalization and report sweeps (D-369). |
 | Owner helpers | `scripts/phase17/lab_checks.py`, `validate_stix.py`, `make_samples.py` | Read-only checks L17-1 to L17-7, the official validator wrapper, byte-reproducible `[SIM]` sample reports. |
-| Tests | `tests/unit/test_phase17_reports.py` (36 tests), `test_phase17_pdf_engine.py` (10), `test_phase17_lab_checks.py` (9), `tests/phase17_helpers.py` | 55 new tests. |
-| Docs | `DECISIONS.md` (D-365 to D-372), `OWNER_TASKS.md` (OT-27 to OT-29), spec status, `CLAUDE.md`, `ARCHITECTURE.md`, `RUNBOOK.md`, `PROJECT_CONTEXT.md`, `evidence/phase17_lab.json` | |
+| Tests | `tests/unit/test_phase17_reports.py` (37 tests), `test_phase17_pdf_engine.py` (10), `test_phase17_lab_checks.py` (9), `tests/phase17_helpers.py` | 56 new tests. |
+| Docs | `DECISIONS.md` (D-365 to D-373), `OWNER_TASKS.md` (OT-27 to OT-29), spec status, `CLAUDE.md`, `ARCHITECTURE.md`, `RUNBOOK.md`, `PROJECT_CONTEXT.md`, `evidence/phase17_lab.json` | |
 
 The fonts (`ai_core/reports/fonts/`, about 1 MB, copied unmodified from the owner's `assets/fonts`) ride along with the existing `COPY ai_core/` line: neither `Dockerfile` nor `compose.yaml` changed, no pip pin changed.
 
@@ -34,7 +34,7 @@ The fonts (`ai_core/reports/fonts/`, about 1 MB, copied unmodified from the owne
 - **Font sizes:** body 10.5 pt; tables, captions and notes 9.5 pt; running header and footer 9 pt. The 10 pt rule was applied to body text.
 - **The dashboard's text face is Cinzel; the PDF uses Source Serif 4** as the brief says. Colours match the dashboard exactly.
 - **Salt Black Combat:** its ReadMe says "font Demo just for personal use, Not permitted for commercial use". The owner's D-364 decision ("I trust the font so no need for its license") is applied to the PDF; `fonts/LICENSES.txt` records the terms as a fact and I make no claim.
-- **The official STIX validator was not installed.** OT-27 has the owner approve and run the download in a scratch environment.
+- **The official STIX validator** (`stix2-validator` 3.3.2, STIX 2.1) was installed by the owner in `~/.cache/cdp-stix-venv` (OT-27 step c). Its first run on the samples found a real defect (D-373, section 4 item 6); after the fix all three samples pass.
 - **D-150 re-base:** `ai_core/reports/` is not in the D-227 controlled set (the older sentence in the spec predates D-227); `scripts/regression_v2.py` reports `control.ok = true`, so no re-base decision was needed.
 
 ## 4. Defects found and fixed while building
@@ -45,12 +45,14 @@ The fonts (`ai_core/reports/fonts/`, about 1 MB, copied unmodified from the owne
 4. **A per-IP indicator** was created for every session; removed (D-368).
 5. **Layout defects seen in the renders** (section 6) and **two fragile checks** in my own tests and in `lab_checks.py` (a footer number counted as an event count); the second was found by the full regression and fixed.
 
+6. **Null values in the STIX note.** The official validator rejected `x_cdp_containment: null` (a session without containment). A value that was not recorded is now omitted, the project check flags nulls and empties too, and `validate_stix.py` no longer exits 0 when it finds no bundle (the owner's first OT-27 run skipped step 2 and validated nothing, which showed this). D-373.
+
 ## 5. Acceptance criteria
 
 | AC | Status | Basis |
 |---|---|---|
 | AC17-1 a closed live session produces both files with the dashboard closed | **Not shown live** | Mechanism tested [IMPL]: lifecycle, R-09 hold and release, idle tick. Live proof is OT-29 steps a to c. |
-| AC17-2 STIX passes the official validator and the project check | **Partly**: project check passes [IMPL] on every generated bundle and rejects broken ones (indicator, dangling reference, wrong observable id, missing property) | The official validator is OT-27 (pending). |
+| AC17-2 STIX passes the official validator and the project check | **Met on synthetic data** [SIM]: both pass on the three sample bundles (normal, failed block, verified) after the D-373 fix; the project check rejects broken bundles (indicator, dangling reference, wrong observable id, missing property, null or empty value) | The owner's rerun of OT-27 and the live bundles (after OT-29) are pending. |
 | AC17-3 the PDF opens in a standard parser and has every playbook step 5 section, including limitations | **Met on synthetic data** [IMPL]; live pending | `pdfinfo`, `pdffonts` (all four fonts embedded, subset), `pdftotext -layout` and `pdftoppm` (colour and gray) on generated reports; the contents list matches the headings and their pages. |
 | AC17-4 files match the database and each other (T14) | **Met on synthetic data**; live pending | Tests compare STIX, PDF and rows for session, times, containment; `lab_checks.py` repeats it live. |
 | AC17-5 status recorded; retries idempotent | **Met** [IMPL] | `pending`, `ready`, `failed`, attempts, a `ready` report never rewritten, a retry writes identical bytes. |
@@ -65,13 +67,13 @@ D-150 form through `scripts/regression_v2.py` (`--venv-root` the main checkout; 
 | Run | Result |
 |---|---|
 | Control (D-227) | `ok: true`: inputs identical to the base, no unexpected untracked input, model SHA-256 ok |
-| `.venv` (standard library, pytest) | **2501 passed, 58 skipped**, 0 failed, 0 errors, blocked opens 0 |
-| `.venv-ml` (torch, real model) | **2619 passed, 4 skipped**, 0 failed, 0 errors, blocked opens 0; `test_lab_reference_real.py` ran with the real model: 14 closed sessions still give 14 reports |
+| `.venv` (standard library, pytest) | **2502 passed, 58 skipped**, 0 failed, 0 errors, blocked opens 0 |
+| `.venv-ml` (torch, real model) | **2620 passed, 4 skipped**, 0 failed, 0 errors, blocked opens 0; `test_lab_reference_real.py` ran with the real model: 14 closed sessions still give 14 reports |
 | Dashboard Flask venv (`~/.cache/cdp-dashboard-venv`, the Flask tests skip elsewhere) | **74 passed** (`test_phase16_flask`, `test_phase16_dashboard` incl. the mock-fixture staleness test, `test_remediation_dashboard`) |
 
-The first full run found my own two failures (a footer number inside a count, a model-link mistake in my setup); the table above is the second, clean run. Also run by hand, outside pytest: `make_samples.py` twice (every file byte-identical), `validate_stix.py` over the three samples (project check pass, official `not installed`).
+The full regression ran three times: the first found two faults of mine (a footer number counted as an event count, a wrong model link in my setup), the second was clean, and the table above is the third, after the D-373 fix to the STIX bundle. Also run by hand, outside pytest: `make_samples.py` twice (every file byte-identical), `validate_stix.py` over the three samples with the owner-installed validator (project check and official: pass, after D-373).
 
-New tests (55) cover: status transitions and R-09 ordering (held inside the grace period, held while pending, released when final, released at the cap as "NOT FINAL", unreadable record waits); retries and the attempt cap; the pipeline constants equal the reports' constants; same input gives identical bytes; **content integrity** (every number, timestamp, hash and identifier in the PDF text of three sessions is traceable to a database row or a fixed sentence; counts equal independent queries); **labels** (every table row or block carries exactly one of `[LAB]`, `[SIM]`, `[IMPL]`; text mentioning the simulator carries `[SIM]`; a synthetic world prints `[SIM]` on every datum and never `[LAB]`); limitations section; privacy (seven password forms typed in commands and one login password never reach the PDF, the STIX or the content; ordinary `-p` options are kept); indicator policy; STIX project-check negatives; T14; poppler checks (pages, fonts embedded, contents entries and section starts); colour tokens equal the dashboard's with contrast thresholds; no colour or font literal outside `tokens.py` and no emoji; font embedding flags; API; schema migration (backup once, additive, old rows `ready`); the idle tick; the engine (wrapping, escapes, subsetting, split tables, heading carry, determinism, xref); and `lab_checks.py` (every check passes for a normal and two contained sessions; a tampered report and a leaked password fail).
+New tests (56) cover: status transitions and R-09 ordering (held inside the grace period, held while pending, released when final, released at the cap as "NOT FINAL", unreadable record waits); retries and the attempt cap; the pipeline constants equal the reports' constants; same input gives identical bytes; **content integrity** (every number, timestamp, hash and identifier in the PDF text of three sessions is traceable to a database row or a fixed sentence; counts equal independent queries); **labels** (every table row or block carries exactly one of `[LAB]`, `[SIM]`, `[IMPL]`; text mentioning the simulator carries `[SIM]`; a synthetic world prints `[SIM]` on every datum and never `[LAB]`); limitations section; privacy (seven password forms typed in commands and one login password never reach the PDF, the STIX or the content; ordinary `-p` options are kept); indicator policy; STIX project-check negatives; T14; poppler checks (pages, fonts embedded, contents entries and section starts); colour tokens equal the dashboard's with contrast thresholds; no colour or font literal outside `tokens.py` and no emoji; font embedding flags; API; schema migration (backup once, additive, old rows `ready`); the idle tick; the engine (wrapping, escapes, subsetting, split tables, heading carry, determinism, xref); and `lab_checks.py` (every check passes for a normal and two contained sessions; a tampered report and a leaked password fail).
 
 ## 7. Visual review (rendered with `pdftoppm`, colour and `-gray`)
 
@@ -97,7 +99,7 @@ No Phase 13A or 13B file, pinned v1 file, evidence file of an earlier phase, fix
 ## 9. Not verified, known limits
 
 - **Everything live** ([LAB]): the guard timing, real sessions, the idle tick on the running service, the lab's own report counts, the download through the dashboard.
-- **The official STIX validator** was never run. `validate_stix.py` calls it through the package's documented `ValidationOptions` and `validate_file`; that call has not been executed because the package is not installed. If it differs, OT-27's output shows it and I fix it.
+- **The official STIX validator** has run only on synthetic samples (`validate_stix.py` calls `ValidationOptions` and `validate_file`; that call works with 3.3.2). It has not seen a live bundle, and it checks the properties STIX defines, not whether a report is true.
 - **PDF viewers** other than poppler (Chrome, Firefox, Acrobat) were not tried; the files are plain PDF 1.7 with simple TrueType fonts. No tagged-PDF structure: only `/Lang`, the title and the display-title flag. Fonts carry no `ToUnicode` map (WinAnsi simple fonts need none; poppler extracts the text).
 - **Redaction is pattern-based** (six patterns covering the common forms of a password typed in a command) and says so in the limitations. Login passwords are never read into the report: only counts.
 - **A missing guard record** cannot be told from an unreadable store; the report says so.
@@ -108,7 +110,7 @@ No Phase 13A or 13B file, pinned v1 file, evidence file of an earlier phase, fix
 
 ## 10. Owner tasks (guides in `OWNER_TASKS.md`, every named script exists)
 
-1. **OT-27** — approve and run the official validator download in a scratch virtual environment; validate the three `[SIM]` samples. Independent of the others.
+1. **OT-27** — the validator is installed (done by the owner, 2026-12-04). Left: the owner's rerun of steps 2 and 4 on the samples, for the record; the first run skipped step 2 and so validated nothing. Independent of the others.
 2. **OT-28** — back up the database, check out `phase17-reports` in the main checkout, rebuild only ai-core. **Decide first:** it replaces the build that runs today (the main checkout is on `mc-agent-v2`, the agent v2 of OT-20). Going back is one `git switch --detach` and one rebuild.
 3. **OT-29** — a normal and a contained live Kali session with the dashboard stopped, `lab_checks.py`, PDFs opened on screen and in print preview, downloads through the dashboard, `finish`.
 

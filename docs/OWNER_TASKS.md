@@ -48,7 +48,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-24 | Phase 16: confirm from Kali that port 8501 is unreachable (AC16-6) | Done: refused from Kali |
 | OT-25 | Phase 16: capture screenshots in Light and Dark mode for Phase 20 | Done 2026-12-04: the owner approved the Light and Dark colours; no folder needed (D-364) |
 | OT-26 | Phase 16: rebuild the dashboard with the live-data fixes (D-362) and check three lines | Done 2026-12-04: healthy, all three lines as expected (D-363) |
-| OT-27 | Phase 17: approve the official STIX validator download and validate sample bundles (AC17-2) | NOW (a download needs your approval) |
+| OT-27 | Phase 17: approve the official STIX validator download and validate sample bundles (AC17-2) | Download done 2026-12-04 (`stix2-validator` 3.3.2); the first run validated nothing: redo steps 2 and 4 (see run 1 below) |
 | OT-28 | Phase 17: back up the database, check out `phase17-reports`, rebuild and start ai-core | NOW (decide first: it replaces the build that runs today) |
 | OT-29 | Phase 17: one normal and one contained live Kali session, reports with the dashboard stopped, open the PDFs on screen and in print preview (AC17-1, 3 to 7) | LATER (after OT-28) |
 
@@ -1007,6 +1007,8 @@ Claude finishes every independent step first and continues with whatever depends
 ---
 
 ## OT-27 — Phase 17: approve the official STIX validator download and validate sample bundles
+
+**Run 1 (2026-12-04):** step c passed (`stix2-validator` 3.3.2 and 28 dependencies installed; `cpe` was built locally from its source distribution). Step 2 was skipped, so step 4 found no bundle: `0 bundles, 0 failing`, `exit 0`, and `grep -c` printed `0`. That was a defect in the helper (an empty directory counted as a pass), now fixed: it exits 1 and says "nothing was validated". Claude then ran the validator on its own copy of the samples: it rejected one bundle (`x_cdp_containment: null`, D-373), which is fixed. **Redo:** in the Phase 17 worktree run `git log -1 --oneline` (it must show the commit Claude names), then step 2 and step 4 below; the validator is already installed, so skip step 3. Expected: three lines ending `project: pass  official: pass`, `3 bundles, 0 failing`, `exit 0`, and `3` from the `grep`.
 
 1. **Why:** AC17-2 asks that a bundle passes the official OASIS STIX 2.1 validator, not only the project's own check. Claude cannot download it without your approval, and the validator is a Python package that would also change the pip freeze if it went into the repository's environments, so it goes into a scratch virtual environment outside the repository.
 2. **What:** build sample reports from the synthetic test sessions (every datum in them is labelled `[SIM]`, none is lab data), install `stix2-validator` and its dependencies from PyPI into `~/.cache/cdp-stix-venv`, run the validator over the three sample bundles, and delete the scratch environment if you like. The download is your decision: the first command of step c is the only network use of this task.
