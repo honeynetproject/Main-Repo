@@ -329,7 +329,7 @@ def test_the_v3_migration_backs_up_once_and_is_additive(tmp_path):
     assert old.execute("SELECT value FROM meta").fetchone()[0] == "2"
     assert old.execute("SELECT COUNT(*) FROM sqlite_master WHERE name='adaptive_decisions'").fetchone()[0] == 0
     old.close()
-    assert conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()[0] == "3"
+    assert conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()[0] == str(DB.SCHEMA_VERSION) == "4"   # Phase 17: reports gain a lifecycle (D-369)
     assert [tuple(r) for r in conn.execute("SELECT * FROM session_finalization")] == [("s", "x")]
     init_schema(conn)
     assert len(list(tmp_path.glob("platform.sqlite3.bak-*"))) == 1                  # idempotent: no second copy

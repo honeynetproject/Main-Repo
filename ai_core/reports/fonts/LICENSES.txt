@@ -1,0 +1,11 @@
+Fonts embedded in the session incident report PDF (D-367). The files are copied unmodified from the owner's assets/fonts.
+
+SourceSerif4-Regular.ttf, SourceSerif4-Italic.ttf, SourceSerif4-SemiBold.ttf
+    Source Serif 4 (static instances), SIL Open Font License 1.1, see SourceSerif4-OFL.txt.
+
+Saltblackcombat-Regular.ttf
+    Salt Black Combat, copied from the owner's assets/fonts. Its ReadMe calls this file a demo for personal use, not for
+    commercial use (alitdesign.net/license). Research lab only; the owner decides whether it stays in the repository when
+    the project is shared. Owner decision 2026-12-04 (D-364, applied to the PDF by D-367): "I trust the font so no need
+    for its license"; it stays. This file records the author's terms as a fact and makes no claim about them.
+    The report uses it for the title and the major section headings only.

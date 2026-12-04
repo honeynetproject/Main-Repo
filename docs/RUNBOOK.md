@@ -130,6 +130,9 @@ sudo docker compose exec cowrie /cowrie/cowrie-env/bin/python3 -c "import urllib
 
 - The raw Cowrie log is the evidence; the platform database (0600) keeps attacker-typed passwords inside raw events;
   every API, dashboard and report view redacts them (F-18). Do not copy the database off the VM.
-- Reports: `reports/generated/<report_id>.stix.json|.pdf`, one per closed session, never regenerated.
+- Reports: `reports/generated/<report_id>.stix.json|.pdf`, one per closed session (Phase 17, D-365 to D-372). `reports.status` is
+  `pending` (waiting for the Safety Guard, at most 300 s after the close), `ready` (never rewritten) or `failed` (the
+  exception category is in `error`; retried up to five times). `GET /api/v1/reports?status=pending|failed|all` lists them.
+  The PDF embeds its fonts from `ai_core/reports/fonts/`; `scripts/phase17/lab_checks.py` checks a report against the database.
 - Retention: keep logs, databases and reports for the evaluation period; delete them with the VM snapshot at the end.
 - Phase 10 TEST data rule (D-150) still applies to every test run.

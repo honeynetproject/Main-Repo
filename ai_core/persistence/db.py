@@ -10,6 +10,11 @@ Schema version 3 (Phase 15 v2, D-278) adds three tables and changes nothing else
 ``init_schema`` copies it to ``<file>.bak-schema<old>-<UTC>`` (0600, SQLite backup API); a database already at
 version 3 is never copied again, so the migration is idempotent.
 
+Schema version 4 (Phase 17, D-366) changes one table and adds nothing else: ``reports`` gains ``status`` (``pending``,
+``ready`` or ``failed``; a row written before version 4 had its files, so it is ``ready``), ``error`` (the exception
+category of a failed attempt), ``attempts`` and ``generated_at`` (the time the files were written), by
+``ALTER TABLE ... ADD COLUMN`` only. A pending or failed row has empty path and hash columns (they stay NOT NULL).
+
 The database file holds attacker-typed passwords in ``events.raw_event`` (Cowrie login events; the
 raw log stays the evidence source, D-040), so ``connect`` creates it, and tightens an existing file
 it owns, to mode 0600 (F-18). API projections redact credentials (``redact.py``).
@@ -22,7 +27,7 @@ import stat
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 DB_FILE_MODE = 0o600
 
 DDL = """
@@ -251,8 +256,10 @@ def now_iso() -> str:
 
 
 # Columns added after schema version 1, in order: (table, column, declaration).
-_MIGRATIONS_V2 = (("sessions", "last_activity_us", "INTEGER"), ("sessions", "commands_total", "INTEGER"),
-                  ("sessions", "incr_state", "TEXT"))
+_MIGRATIONS = (("sessions", "last_activity_us", "INTEGER"), ("sessions", "commands_total", "INTEGER"),
+               ("sessions", "incr_state", "TEXT"),
+               ("reports", "status", "TEXT NOT NULL DEFAULT 'ready'"), ("reports", "error", "TEXT"),
+               ("reports", "attempts", "INTEGER NOT NULL DEFAULT 0"), ("reports", "generated_at", "TEXT"))
 
 
 def _secure_file(path: str) -> None:
@@ -312,7 +319,7 @@ def init_schema(conn: sqlite3.Connection) -> None:
     if old is not None and old < SCHEMA_VERSION:
         backup_before_migration(conn, old)
     conn.executescript(DDL)
-    for table, column, decl in _MIGRATIONS_V2:
+    for table, column, decl in _MIGRATIONS:
         have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
         if column not in have:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")

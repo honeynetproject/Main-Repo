@@ -265,7 +265,7 @@ class Handler(BaseHTTPRequestHandler):
                 "decisions": self._decisions(conn, sid),
                 "containment": contained.get(sid),
                 "report": next(iter(_rows(conn, "SELECT report_id, created_at, content_sha256 FROM reports "
-                                                "WHERE session_id=?", (sid,))), None)})
+                                                "WHERE session_id=? AND status='ready'", (sid,))), None)})
             return self._send(200, detail)
         if route == ["predictions"]:
             sid = q.get("session_id")
@@ -296,8 +296,14 @@ class Handler(BaseHTTPRequestHandler):
         if route == ["containments"]:
             return self._send(200, {"items": list(ctx.contained().values())})
         if route == ["reports"]:
-            rows = _rows(conn, "SELECT report_id, session_id, content_sha256, stix_sha256, pdf_sha256, created_at "
-                               "FROM reports ORDER BY created_at DESC LIMIT ?", (self._limit(q),))
+            # D-369: the default lists ready reports with the Phase 16 shape; ?status=pending|failed|all adds the lifecycle columns
+            want = q.get("status", "ready")
+            if want not in ("ready", "pending", "failed", "all"):
+                raise ValueError("status")
+            cols = "report_id, session_id, content_sha256, stix_sha256, pdf_sha256, created_at" + (
+                "" if want == "ready" else ", status, error, attempts, generated_at")
+            rows = _rows(conn, f"SELECT {cols} FROM reports" + ("" if want == "all" else " WHERE status=?")
+                         + " ORDER BY created_at DESC LIMIT ?", (() if want == "all" else (want,)) + (self._limit(q),))
             return self._send(200, {"items": rows})
         if len(route) == 3 and route[0] == "reports" and route[2] == "download":
             rid, fmt = route[1], q.get("format")
@@ -306,6 +312,8 @@ class Handler(BaseHTTPRequestHandler):
             row = conn.execute("SELECT * FROM reports WHERE report_id=?", (rid,)).fetchone()
             if row is None:
                 return self._send(404, {"error": "not_found"})
+            if row["status"] != "ready":
+                return self._send(404, {"error": "report_not_ready", "status": row["status"]})
             path = ctx.report_dir / Path(row["pdf_path" if fmt == "pdf" else "stix_path"]).name
             if not path.is_file():
                 return self._send(404, {"error": "file_missing"})

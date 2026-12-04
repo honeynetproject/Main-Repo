@@ -32,6 +32,7 @@ import re
 import signal
 import sqlite3
 import threading
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -220,6 +221,25 @@ def build(settings: Settings, svc: ServiceSettings, conn: sqlite3.Connection, *,
     return follower, pipeline, reports, api_ctx
 
 
+def make_tick(pipeline, reports, every_s: float = 5.0, now=time.monotonic):
+    """The follower's idle tick (Phase 17, D-369): the controller results, and, every ``every_s`` seconds while a closed
+    session has no finished report, the finalization and report sweeps. Without it a session held for the Safety Guard
+    (R-09: the grace period after its close) would wait for the next Cowrie event, which may never come."""
+    last = [None]
+
+    def tick() -> None:
+        if pipeline is not None:
+            pipeline.tick()
+        if reports is None or (last[0] is not None and now() - last[0] < every_s):
+            return
+        last[0] = now()
+        if reports.has_unfinished():
+            if pipeline is not None:
+                pipeline.sweep_closed()
+            reports.sweep()
+    return tick
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="AI Core service: ingestion, live pipeline, reports and read API")
     ap.add_argument("--once", action="store_true", help="ingest what is complete, run the hooks, exit (no API)")
@@ -251,7 +271,7 @@ def main(argv=None) -> int:
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
     try:
-        follower.run(stop, settings.poll_interval_s, on_tick=pipeline.tick if pipeline is not None else None)
+        follower.run(stop, settings.poll_interval_s, on_tick=make_tick(pipeline, reports))
     finally:
         srv.shutdown()
         if pipeline is not None:

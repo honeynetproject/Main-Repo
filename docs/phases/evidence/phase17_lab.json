@@ -1,0 +1,17 @@
+{
+ "live_checks": "pending (OT-27 to OT-29; scripts/phase17/lab_checks.py fills runs and owner_confirmations)",
+ "offline_checks": {
+  "AC17-2_official_validator": "pending",
+  "AC17-2_project_check": "pass",
+  "AC17-3_pdf_opens_in_poppler_fonts_embedded_contents_match": "pass",
+  "AC17-4_t14_stix_pdf_database_agree": "pass",
+  "AC17-5_lifecycle_and_idempotent_retry": "pass",
+  "AC17-6_block_and_disconnect_shown_separately": "pass",
+  "AC17-7_api_downloads": "pass",
+  "AC17-8_regression_v2": "pass"
+ },
+ "offline_checks_basis": "synthetic test world [SIM], run by Claude in the VM; none of these is a lab observation",
+ "owner_confirmations": {},
+ "runs": {},
+ "schema": "cdp-phase17-lab-v1"
+}

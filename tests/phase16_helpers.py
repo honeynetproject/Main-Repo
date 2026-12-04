@@ -163,7 +163,7 @@ def seed(tmp: Path) -> ApiContext:
     (reports / f"{rid}.stix.json").write_text(json.dumps({"type": "bundle", "id": "bundle--mock", "objects": []}))
     (reports / f"{rid}.pdf").write_bytes(b"%PDF-1.4\n% mock report [SIM]\n%%EOF\n")
     conn = connect(tmp / "platform.sqlite3")
-    conn.execute("INSERT INTO reports VALUES (?,?,?,?,?,?,?,?)", (rid, A, "aa" * 32, f"{rid}.stix.json", f"{rid}.pdf", "bb" * 32, "cc" * 32, ts(60)))
+    conn.execute("INSERT INTO reports(report_id, session_id, content_sha256, stix_path, pdf_path, stix_sha256, pdf_sha256, created_at) VALUES (?,?,?,?,?,?,?,?)", (rid, A, "aa" * 32, f"{rid}.stix.json", f"{rid}.pdf", "bb" * 32, "cc" * 32, ts(60)))
     conn.commit()
     conn.close()
 

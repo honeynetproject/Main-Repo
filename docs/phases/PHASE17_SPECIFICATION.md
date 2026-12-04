@@ -3,9 +3,11 @@
 **Project:** Autonomous Cyber Deception Platform Using Reinforcement Learning for Adaptive Honeynet Orchestration
 **Phase:** 17
 **Branch:** a new branch from the approved project head
-**Status:** Specification only, written 2026-11-20. Report generation already exists (audit remediation `c509b03`,
+**Status:** IMPLEMENTED 2026-12-04 [IMPL] on branch `phase17-reports` (authorized by the owner, D-365); live checks pending, verdict BLOCKED: see `PHASE17_REPORT.md`. Original status: specification only, written 2026-11-20. Report generation already exists (audit remediation `c509b03`,
 D-180). Completing it requires explicit authorization. `ai_core/reports/` is inside the D-150 controlled paths, so
 any change there needs a dated re-base decision after the commit.
+
+> **Revision 2026-12-04 (D-365 to D-372).** The owner authorized Phase 17 on 2026-12-04; the text below is the contract it was built to. Deviations and open items are listed in `PHASE17_REPORT.md`. `ai_core/reports/` is not in the D-227 controlled set, so no re-base decision was needed (the older sentence in the status above predates D-227).
 
 > **Revision 2026-11-21 (reconstruction, D-211–D-232). Specification only: implementing Phase 17, changing `ai_core/reports/` or executing its tasks is NOT authorized until the owner says so (D-212).** Reports must now also document the adaptive deception applied to the session: the profile timeline, the agent's decisions with their mode and versions, and the `cdp.deception.*` events the deceptions produced. They must keep observed facts, deception artefacts and agent inference apart. Decoy and lure contents are project-made fakes and must never be reported as attacker data or as indicators.
 
