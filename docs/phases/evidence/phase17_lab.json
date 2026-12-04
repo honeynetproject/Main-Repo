@@ -2,11 +2,12 @@
  "live_checks": "pending (OT-27 to OT-29; scripts/phase17/lab_checks.py fills runs and owner_confirmations)",
  "official_validator": {
   "package": "stix2-validator 3.3.2",
-  "run_on": "three synthetic [SIM] sample bundles, run by Claude with the owner-installed environment; the owner rerun (OT-27 steps 2 and 4) and the live bundles (after OT-29) are pending",
+  "run_on": "three synthetic [SIM] sample bundles: run by Claude, then rerun by the owner on commit 3315395 (OT-27 run 2: all three pass, exit 0); the live bundles (after OT-29) are pending",
   "stix_version": "2.1"
  },
  "offline_checks": {
   "AC17-2_official_validator": "pass",
+  "AC17-2_owner_rerun_samples": "pass",
   "AC17-2_project_check": "pass",
   "AC17-3_pdf_opens_in_poppler_fonts_embedded_contents_match": "pass",
   "AC17-4_t14_stix_pdf_database_agree": "pass",

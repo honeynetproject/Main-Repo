@@ -6,7 +6,7 @@ Labels: **[IMPL]** implemented and unit-tested, **[SIM]** synthetic or simulator
 
 ## 1. Verdict
 
-**BLOCKED.** The code, the tests and the owner's guides are done. The acceptance criteria that need a live Kali session (AC17-1 and the live halves of AC17-2 to AC17-7) wait for OT-28 and OT-29. The official STIX validator is installed (the owner ran the download in OT-27) and passes the synthetic samples. I installed nothing, downloaded nothing, rebuilt nothing and ran nothing in Docker.
+**BLOCKED.** The code, the tests and the owner's guides are done. The acceptance criteria that need a live Kali session (AC17-1 and the live halves of AC17-2 to AC17-7) wait for OT-28 and OT-29. The official STIX validator is installed (the owner ran the download in OT-27) and passes the synthetic samples, in the owner's own rerun too. I installed nothing, downloaded nothing, rebuilt nothing and ran nothing in Docker.
 
 ## 2. What was built [IMPL]
 
@@ -52,7 +52,7 @@ The fonts (`ai_core/reports/fonts/`, about 1 MB, copied unmodified from the owne
 | AC | Status | Basis |
 |---|---|---|
 | AC17-1 a closed live session produces both files with the dashboard closed | **Not shown live** | Mechanism tested [IMPL]: lifecycle, R-09 hold and release, idle tick. Live proof is OT-29 steps a to c. |
-| AC17-2 STIX passes the official validator and the project check | **Met on synthetic data** [SIM]: both pass on the three sample bundles (normal, failed block, verified) after the D-373 fix; the project check rejects broken bundles (indicator, dangling reference, wrong observable id, missing property, null or empty value) | The owner's rerun of OT-27 and the live bundles (after OT-29) are pending. |
+| AC17-2 STIX passes the official validator and the project check | **Met on synthetic data** [SIM]: both pass on the three sample bundles (normal, failed block, verified) after the D-373 fix; the project check rejects broken bundles (indicator, dangling reference, wrong observable id, missing property, null or empty value) | The owner's rerun (OT-27 run 2, commit `3315395`) passed all three. The live bundles (after OT-29) are pending. |
 | AC17-3 the PDF opens in a standard parser and has every playbook step 5 section, including limitations | **Met on synthetic data** [IMPL]; live pending | `pdfinfo`, `pdffonts` (all four fonts embedded, subset), `pdftotext -layout` and `pdftoppm` (colour and gray) on generated reports; the contents list matches the headings and their pages. |
 | AC17-4 files match the database and each other (T14) | **Met on synthetic data**; live pending | Tests compare STIX, PDF and rows for session, times, containment; `lab_checks.py` repeats it live. |
 | AC17-5 status recorded; retries idempotent | **Met** [IMPL] | `pending`, `ready`, `failed`, attempts, a `ready` report never rewritten, a retry writes identical bytes. |
@@ -106,11 +106,12 @@ No Phase 13A or 13B file, pinned v1 file, evidence file of an earlier phase, fix
 - **Reports written before this build** keep their old files and become `ready` rows; they are never rewritten.
 - **IPv6 sources** are not put into the STIX observables (the lab is IPv4).
 - **`has_unfinished`** makes the tick sweep every 5 s while a closed session has no finished report; a session whose processing keeps raising would log an error each time (the existing per-batch behaviour, now also on ticks).
+- **Process slip (my error, 2026-12-04).** To check that the tests that read the docs still passed after the D-374 edit, I built a file list by grepping for `DECISIONS.md` and ran it by name. It included three files of the D-150 exclusion list (`tests/unit/test_sealed_test.py`, `tests/unit/test_ai_adjudicate_sealed.py`, `tests/integration/test_prefix_gt_finalize_real.py`) and `tests/unit/test_phase10_gt_model_eval.py`, one of whose tests the D-150 form deselects. The data-boundary plugin was loaded and refused the opens it caught: the part of the output I kept showed two (`data/annotations/phase10_prefix_ground_truth/ANNOTATION_GUIDELINES_v1.1.md` and `manifest.json`) and one failed test (`test_sealed_test.py::test_guideline_pin_is_v1_1`, `PermissionError`). I kept only the tail, so I cannot give the blocked-open count. The readers that bypass the hook (numpy, torch, pyarrow) are not installed in `.venv`, where it ran. No Phase 10 TEST content was printed or used, and I did not rerun those files. The owner's rule is never to run tests that read that data, and this broke it; the same slip was recorded on 2026-12-01. The check was redone on seven files, each confirmed absent from `regression_exclusions.txt`: 168 passed, blocked opens 0, full output saved. The full regression (`regression_v2.py`) was not affected: it uses the exclusion list.
 - **`ponytail` ultra note:** the one part I would still question is Figure 2's running-total line: it is a derived value no database row holds, so it carries no number label.
 
 ## 10. Owner tasks (guides in `OWNER_TASKS.md`, every named script exists)
 
-1. **OT-27** — the validator is installed (done by the owner, 2026-12-04). Left: the owner's rerun of steps 2 and 4 on the samples, for the record; the first run skipped step 2 and so validated nothing. Independent of the others.
+1. **OT-27** — done (2026-12-04): the owner installed the validator and, on a rerun after the D-373 fix, all three samples passed the project check and the official validator (the first run skipped step 2 and validated nothing). The same command will be pointed at the live bundles after OT-29.
 2. **OT-28** — back up the database, check out `phase17-reports` in the main checkout, rebuild only ai-core. **Decide first:** it replaces the build that runs today (the main checkout is on `mc-agent-v2`, the agent v2 of OT-20). Going back is one `git switch --detach` and one rebuild.
 3. **OT-29** — a normal and a contained live Kali session with the dashboard stopped, `lab_checks.py`, PDFs opened on screen and in print preview, downloads through the dashboard, `finish`.
 
