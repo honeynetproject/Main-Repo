@@ -197,7 +197,7 @@ services:
         ipv4_address: 172.29.0.30
 
   dashboard:
-    # D-181: Streamlit, read-only client of the AI Core API, management NIC only (D-008).
+    # D-181, D-356: Flask, read-only client of the AI Core API, management NIC only (D-008).
     build:
       context: .
       dockerfile: dashboard/Dockerfile
@@ -220,7 +220,6 @@ services:
     environment:
       AI_CORE_API_URL: http://ai-core:8000
       AI_CORE_API_TOKEN: ${AI_CORE_API_TOKEN:-}
-      HOME: /tmp
     networks:
       - management_plane
 

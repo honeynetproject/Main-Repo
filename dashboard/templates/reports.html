@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block controls %}{% if ids %}{{ picker(ids, report.report_id if report else none, "report", "Report") }}{% endif %}{% endblock %}
+{% block live %}
+{{ keynum("Reports", count) }}
+{% if note %}{{ notice(note) }}{% endif %}
+{{ table(rows, mono=["Report", "Session", "Content SHA-256"], empty="No report generated yet.") }}
+{% if report %}
+{{ facts([("Report", report.report_id, true), ("Session", report.session_id, true), ("Content SHA-256", report.content_sha256, true), ("STIX SHA-256", report.stix_sha256, true), ("PDF SHA-256", report.pdf_sha256, true)]) }}
+<p class="actions"><a class="btn" href="{{ url_for('download', rid=report.report_id, kind='stix') }}">Download STIX 2.1 bundle</a>
+<a class="btn primary" href="{{ url_for('download', rid=report.report_id, kind='pdf') }}">Download PDF report</a></p>
+{% endif %}
+{% endblock %}

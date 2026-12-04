@@ -1,4 +1,4 @@
-# Phase 16 Specification — Streamlit Dashboard
+# Phase 16 Specification — Dashboard (Flask since 2026-12-02; Streamlit before)
 
 **Project:** Autonomous Cyber Deception Platform Using Reinforcement Learning for Adaptive Honeynet Orchestration
 **Phase:** 16
@@ -9,6 +9,8 @@ Phases 16–20 (see `audit/CDP_FULL_PROJECT_AUDIT_PHASES_0-20.md` §11–12). Th
 decision.
 
 > **Revision 2026-11-21 (reconstruction, D-211–D-232). Specification only: implementing Phase 16, changing `dashboard/` or executing its tasks is NOT authorized until the owner says so (D-212).** The proposal to remove Phases 16–20 is not adopted (D-232). The dashboard now has to show the learning agent at work: its observations, permitted actions, decisions, reward components, learning curve and the deception effects it caused. Reward components are now computed live (Phase 12 v2 / 15 v2), which resolves §4.3. Everything below is updated accordingly.
+
+> **Revision 2026-12-02 (D-350 to D-360).** The owner authorized Phase 16 (D-350) and replaced Streamlit with Flask (D-356). Read this specification with these substitutions: "Streamlit 1.66.1" is Flask 3.1.3 served by waitress 3.0.2; `st.fragment(run_every=…)` is `static/live.js` fetching each page's `/<page>/live` fragment every 2 to 5 s (default 3 s); the "AppTest for every page" is the Flask test client, which runs in the dedicated test venv and in CI's `dashboard` job, and skips with a reason in both project venvs; the dedicated Streamlit environment of §5 is `~/.cache/cdp-dashboard-venv` with Flask, waitress and pytest (D-352, D-356); downloads are `GET /reports/<id>/download/<pdf|stix>`, streamed through the server so the token never reaches the browser (D-359, D-360). Light, Dark and System themes: D-357. Everything else in §1 to §9 stands, including the read-only rule, the management-NIC bind, port 8501 and the acceptance criteria.
 
 ---
 

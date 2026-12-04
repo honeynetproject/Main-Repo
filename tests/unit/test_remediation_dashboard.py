@@ -9,7 +9,8 @@ import pytest
 from ai_core.api.server import ApiContext, make_server
 from ai_core.normalizer.follower import LogFollower
 from ai_core.persistence import connect, init_schema
-from dashboard.api_client import AiCoreClient, ApiError, decision_rows
+from dashboard.api_client import AiCoreClient, ApiError
+from dashboard.format import decision_rows
 from tests.conftest import line, make_event
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -76,19 +77,16 @@ def test_api_opens_the_database_read_only(api, tmp_path):
 
 
 def test_decision_rows_never_show_accepted_as_applied():
-    rows = decision_rows([{"selected_action": 1, "table_action": 1, "status": "accepted", "mode": "act"},
-                          {"selected_action": 0, "table_action": 1, "status": "not_submitted", "mode": "act"}])
-    assert [r["controller"] for r in rows] == ["accepted", "not_submitted"]
-    assert [r["masked"] for r in rows] == [False, True]
+    # Phase 16 (D-350): the rows moved to dashboard.format and keep the same rule with the adaptive decision keys.
+    rows = decision_rows([{"selected_action": 1, "status": "accepted", "mode": "act-learn", "executed_action": None},
+                          {"selected_action": 0, "status": "not_submitted", "mode": "shadow", "executed_action": 0}])
+    assert [r["Controller"] for r in rows] == ["Accepted, not yet confirmed applied", "Not submitted"]
 
 
-def test_streamlit_app_renders_against_the_api(api, monkeypatch):
-    pytest.importorskip("streamlit", reason="streamlit is installed only in the dashboard image (D-181)")
-    from streamlit.testing.v1 import AppTest
+def test_flask_app_renders_against_the_api(api):
+    # Phase 16 (D-356): replaces the Streamlit AppTest (the app is Flask now); it needs Flask, so both project venvs skip it.
+    pytest.importorskip("flask", reason="Flask is installed only in the dashboard image and the dedicated test venv (D-356)")
+    from dashboard.app import create_app
     url, _ = api
-    monkeypatch.setenv("AI_CORE_API_URL", url)
-    at = AppTest.from_file(str(ROOT / "dashboard/app.py"), default_timeout=30).run()
-    assert not at.exception, at.exception
-    labels = {m.label: m.value for m in at.metric}
-    assert labels["Classifier"] == "rule_fallback" and labels["Pipeline mode"] == "shadow"
-    assert any("rule fallback" in w.value for w in at.warning)
+    html = create_app(AiCoreClient(url, token="", mock=False)).test_client().get("/platform-health").get_data(as_text=True)
+    assert "rule_fallback" in html and "shadow" in html and "23-rule fallback" in html and "[LAB]" in html

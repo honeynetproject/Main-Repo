@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block controls %}{% if ids %}{{ picker(ids, sid) }}{% endif %}{% endblock %}
+{% block live %}
+{{ keynum("Applied profile changes", applied) }}
+{% if note %}{{ notice(note) }}{% endif %}
+<h3>Per executed action (closed transitions)</h3>
+{{ table(effects, empty="No closed transition yet (they exist only in act-learn).") }}
+<h3>cdp.deception events of the selected session</h3>
+{{ table(session_events, empty="No cdp.deception event in this session.") }}
+<h3>cdp.deception events of the {{ sample }} newest sessions</h3>
+{{ table(sample_events, empty="No cdp.deception event in these sessions.") }}
+{% endblock %}

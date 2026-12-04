@@ -36,7 +36,7 @@ RL is a functional live component. It is **not** an offline framework for compar
 ## Authorization and process (D-212)
 
 - **Phases 5–15:** may be modified, rewritten, replaced, reorganized or deleted when the objective needs it: code, specs, reports, tests, configuration and outdated decisions. Superseded work is documented, never silently erased.
-- **Phases 16–20** (dashboard, reports, vertical slice, comparative evaluation, handover): **Markdown specs only.** Do not implement them, edit their source (`dashboard/`, `ai_core/reports/`) or execute their tasks until the owner explicitly authorizes it.
+- **Phase 16** (dashboard): authorized by the owner on 2026-12-02 (D-350), implemented in Flask (D-356), READY [LAB] (D-361, D-363); it may be changed like Phases 5–15. **Phases 17–20** (reports, vertical slice, comparative evaluation, handover): **Markdown specs only.** Do not implement them, edit their source (`ai_core/reports/`) or execute their tasks until the owner explicitly authorizes it.
 - **Historical integrity:** never edit Phase 13A/13B evidence, pre-registrations (the 13A one is pinned by SHA-256 in its G3 approval record), reports or acceptance outcomes. 13A is NOT READY (D-209). 13B was closed NOT READY at its headroom gate (D-214).
 - **Every owner task** (sudo, Docker, firewall, Kali, human sessions, approvals, downloads, credentials) gets a guide covering: why, what, where, exact commands, expected output, how to verify, and what to send back. Finish all independent work first.
 - Each phase still requires:
@@ -61,9 +61,10 @@ RL is a functional live component. It is **not** an offline framework for compar
 | 13C | Simulator side done [SIM]; acceptance plan approved (D-321); BLOCKED on the live runs (session 6) | Persona lab `cdp-personas-v2`, live runner, simulator `cdp-adaptive-sim-v1` (extension core for every deception answer), fidelity tooling, T0 (state and reward frozen, D-318/D-319), T1 pre-training and one held-out evaluation, candidate bundle (`scripts/phase13c/`, D-310–D-320; branch `phase13c-persona-lab`). The acceptance plan `PHASE13C_ACCEPTANCE_PLAN.md` awaits OT-14 |
 | 14 | READY [IMPL] [LAB] (D-296): R-09, R-11, R-13 fixed (D-290–D-292); L14-1–L14-8 pass (OT-10 run 3 plus the L14-7 redo, D-294); the controller's `session_contained` refusal accepted on tests (D-295); A-02 resolved (OT-06) | Independent Safety Guard and firewall executor; prerequisite for live act-learn runs. Lab steps run through `scripts/phase14/lab_checks.py`; never use `nc -U` on the executor socket (AppArmor) |
 | 15 v2 | READY [IMPL] [LAB] (OT-11, D-289); mechanics only, no learning claim | Live adaptive loop in the orchestrator (modes off/shadow/act-frozen/act-learn; RB-2 path removed), bounded worker queue, schema 3, agent read endpoints, request IDs, eviction, OpenAPI parity, action-request 2.0 (D-275–D-288; branch `phase15-v2-live-loop`) |
-| 16–20 | Specs only | Dashboard, reports, vertical slice, pre-registered comparative evaluation, handover. Not authorized for implementation |
+| 16 | READY [IMPL] [LAB] (D-361, D-363) | Flask dashboard (D-356): ten read-only pages over the AI Core read API, Light/Dark/System themes, live refresh, PDF and STIX downloads through the API; mock mode `DASHBOARD_MOCK=1`; `docs/phases/PHASE16_REPORT.md` |
+| 17–20 | Specs only | Reports, vertical slice, pre-registered comparative evaluation, handover. Not authorized for implementation |
 
-Implementation order: 13 v2 ∥ 11 v2 ∥ 12 v2 → 15 v2 → 13C → owner live steps (rebuild Cowrie, Phase 14 verification, shadow → act-frozen → act-learn) → Phases 16–20 when authorized.
+Implementation order: 13 v2 ∥ 11 v2 ∥ 12 v2 → 15 v2 → 13C → owner live steps (rebuild Cowrie, Phase 14 verification, shadow → act-frozen → act-learn) → Phase 16 (done) → Phases 17–20 when authorized.
 
 Implemented history (still in the code until replaced):
 - Phase 11 v1: `ai_core/observations/`, `ai_core/rl/`, D-095–D-110.

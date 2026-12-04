@@ -42,6 +42,12 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-17 | Open the updated playbook in Word and check its layout | NOW |
 | OT-18 | Review, commit, merge and push Phase 11 v2 (adaptive agent) | NOW |
 | OT-19 | Phase 13C live campaign: mode switches, egress captures, Kali probes (acceptance plan steps 1–4) | DONE 2026-11-24: stages A–D, probes 0–10, final-evaluation switches, back to shadow, image IDs recorded (PHASE13C_REPORT §13) |
+| OT-21 | Phase 16: build and start the Flask dashboard, open it from the management side (AC16-5, AC16-6 part 1) | Done (build, start, bind, health reported 2026-12-04; Claude checked pages and refresh) |
+| OT-22 | Phase 16: compare the dashboard with the database for one live Kali session (AC16-2) | Done: RESULT: PASS |
+| OT-23 | Phase 16: download a STIX and a PDF report through the dashboard (AC16-4) | Done: both SHA-256 match |
+| OT-24 | Phase 16: confirm from Kali that port 8501 is unreachable (AC16-6) | Done: refused from Kali |
+| OT-25 | Phase 16: capture screenshots in Light and Dark mode for Phase 20 | Done 2026-12-04: the owner approved the Light and Dark colours; no folder needed (D-364) |
+| OT-26 | Phase 16: rebuild the dashboard with the live-data fixes (D-362) and check three lines | Done 2026-12-04: healthy, all three lines as expected (D-363) |
 
 ---
 
@@ -825,3 +831,173 @@ Claude finishes every independent step first and continues with whatever depends
    - your go-ahead for each VM run Claude names.
 
    Claude reads every other file itself.
+
+---
+
+## OT-21 — Phase 16: build and start the Flask dashboard, open it from the management side
+
+*(The Streamlit download approval of the earlier Phase 16 plan is void: the owner replaced Streamlit with Flask, D-356. Nothing needs approving here.)*
+
+1. **Why:** the dashboard image has never run in the lab, and it is now a Flask image (D-356). Until it runs, Phase 16's live acceptance criteria AC16-2 to AC16-6 cannot be checked and the verdict stays BLOCKED.
+2. **What:** build only the dashboard image, start only the dashboard service, check that it listens on the management address only, and look at all ten pages in both themes. This **replaces the dashboard container that runs on `10.77.20.10:8501` today** (the older image); `ai-core` and every other service stay as they are.
+3. **Where:** the Ubuntu VM, repository root `~/projects/Main-Repo`, and a browser on the management side (the analyst VM `10.77.20.20`, or a browser on the VM console).
+   - **Prerequisites:** OT-03 (`.env` has `AI_CORE_API_TOKEN` and `DASHBOARD_BIND_IP=10.77.20.10`) and the stack from OT-11 running (`ai-core` up).
+   - **Commit:** Claude names the Phase 16 commit in chat. Until you merge it (Claude never merges), run everything from its worktree `W` below. The worktree has no `.env` of its own, so `DC` points compose at the one in `~/projects/Main-Repo`; the compose project name is fixed (`autonomous-deception`), so the new dashboard container replaces the old one in the same network.
+4. **Commands:**
+   - **a. Set up the shell and check the commit:**
+     ```bash
+     W=~/projects/Main-Repo/.claude/worktrees/phase16-dashboard-c267df
+     cd $W
+     DC="sudo docker compose --env-file $HOME/projects/Main-Repo/.env --profile application"
+     git log -1 --oneline
+     git status --short --untracked-files=no
+     ```
+   - **b. Build and start only the dashboard** (no other service is rebuilt or restarted; do not use `deploy/build.sh`, it rebuilds everything):
+     ```bash
+     $DC build dashboard
+     $DC up -d --no-deps dashboard
+     $DC ps dashboard
+     ```
+   - **c. Check the bind and the health check:**
+     ```bash
+     ss -ltn | grep ':8501'
+     curl -s http://10.77.20.10:8501/healthz
+     ```
+   - **d. Look at it.** Open `http://10.77.20.10:8501` in the browser on the management side. Then:
+     - click each of the ten pages in the left menu (Platform Health, Live Sessions, Session Detail, ML Intent Results, RL Decisions, RL Agent, Deception Effects, Containment, Reports, Experiment Metrics);
+     - press **Light**, **Dark** and **System** under Appearance, reload the page each time: the choice must stay;
+     - watch **Updated hh:mm:ss UTC** at the top right of a page: it must change every 2 to 5 seconds without you doing anything.
+5. **Expected:**
+   - `git log` shows the commit Claude named; `git status` prints nothing.
+   - `build` ends with `Image ... Built`; `ps` shows the `dashboard` service `Up` and, after about 10 to 40 seconds, `(healthy)`.
+   - `ss` shows `10.77.20.10:8501` and **no** `0.0.0.0:8501` or `*:8501`; `curl` prints `{"status":"ok"}`.
+   - Every page opens. The label **[LAB]** is next to each title (never [SIM]). If AI Core is down, a page shows a boxed failure notice that starts with `AI Core API:`; that is the dashboard working, not a dashboard fault.
+6. **Verify:**
+   ```bash
+   $DC ps dashboard
+   $DC logs --tail 5 dashboard
+   ```
+   `ps` says `healthy`; the log shows `Serving on http://0.0.0.0:8501` (that is inside the container; the published port is bound to `10.77.20.10` only).
+7. **Send back:** the `git log -1 --oneline` line, the `ps` line, the `ss` line, the `curl` output, and one line saying yes or no to each of the three checks in step d (pages open, theme stays after reload, time changes by itself). Do not send screenshots yet (OT-25).
+
+---
+
+## OT-22 — Phase 16: compare the dashboard with the database for one live Kali session
+
+1. **Why:** AC16-2 asks that the sessions and classifier results the dashboard shows match the database for at least one live Kali session. The helper compares what the dashboard container reads and formats with the database rows, read-only.
+2. **What:** run one short Kali session, find its ID, export what the dashboard shows for it, and compare that with the database.
+3. **Where:** Kali (`10.77.10.20`) for the session; the Ubuntu VM, repository root, for the rest.
+   - **Prerequisite:** OT-21 done. The helper is `dashboard/tools/compare_session.py` (it is inside the dashboard image, and in the repository). Use the same shell as OT-21 (`W`, `DC`); in a new terminal run its step a first.
+4. **Commands:**
+   - **a. Kali session** (type the lines yourself; never paste credentials into the chat). Use a test credential from `data/cowrie/etc/userdb.txt`:
+     ```bash
+     ssh -p 2222 <user>@10.77.10.10
+     ```
+     Then type, a few seconds apart, and finish with `exit`:
+     ```
+     uname -a
+     cat /etc/passwd
+     ls -la /root
+     cat /root/.aws/credentials
+     exit
+     ```
+   - **b. Find the session ID.** Wait about 20 seconds. In the dashboard open **Live Sessions**; the newest row with source `10.77.10.20` is yours. Click its ID: the address bar then ends with `?session=` and 12 characters. Put them into a variable (copy only those 12 characters):
+     ```bash
+     ID=<the 12 characters>
+     ```
+   - **c. Export what the dashboard shows** (runs inside the dashboard container; the token never leaves it):
+     ```bash
+     $DC exec -T dashboard python /app/dashboard/tools/compare_session.py export --session "$ID" < /dev/null > /tmp/p16-export.json
+     wc -c /tmp/p16-export.json
+     ```
+   - **d. Compare with the database** (read-only):
+     ```bash
+     python3 dashboard/tools/compare_session.py check --session "$ID" --export /tmp/p16-export.json --db ~/projects/Main-Repo/data/app/db/platform.sqlite3
+     ```
+5. **Expected:**
+   - `wc` prints a few hundred bytes, not 0.
+   - `check` prints eight lines that start with `PASS` (source address, store status, command count, commands shown, classifier results, decisions, and two for the sessions-table row) and then `RESULT: PASS`.
+   - If the session had no decision yet (for example `ORCHESTRATOR_MODE=off`), the decisions line still passes with two empty lists.
+6. **Verify:** the exit status of the last command: `echo $?` prints `0`. Any `FAIL` line names what differs (dashboard value against database value); it prints counts and identifiers, never command text.
+7. **Send back:** the whole output of step d and the output of `echo $?`. On a FAIL, also say whether the session was still open when you ran step c.
+
+---
+
+## OT-23 — Phase 16: download a STIX and a PDF report through the dashboard
+
+1. **Why:** AC16-4 asks that both report formats download through the API only. The dashboard streams the files from AI Core; it makes no report itself.
+2. **What:** download both files of one report in the browser and check them against the hashes the Reports page shows.
+3. **Where:** the browser on the management side for the downloads; the Ubuntu VM terminal (or wherever the files landed) for the checks.
+   - **Prerequisite:** OT-21 done, and at least one report listed on the **Reports** page. Reports are created by AI Core when a session is finalized, if `REPORTS_ENABLED` is not `0` (the default is on). If the list is empty, finish one Kali session as in OT-22 and wait a minute.
+4. **Commands:**
+   - **a. Download:** open **Reports**, pick a report in the selector, and click **Download STIX 2.1 bundle** and **Download PDF report**. Note the report ID shown under the selector.
+   - **b. Check the files** (replace the folder if your browser saves elsewhere):
+     ```bash
+     cd ~/Downloads
+     file <REPORT_ID>.pdf
+     python3 -m json.tool <REPORT_ID>.stix.json | head -3
+     python3 -m json.tool <REPORT_ID>.stix.json | grep -m1 '"type": "bundle"'
+     sha256sum <REPORT_ID>.pdf <REPORT_ID>.stix.json
+     ```
+5. **Expected:**
+   - `file` says `PDF document`. `json.tool` prints a JSON object whose first keys are `"id": "bundle--…"` and `"objects": [` (the file keeps its keys in alphabetical order, so the top-level `"type": "bundle"` comes last; the `grep` finds it). *Correction after OT-23 run 1: the first version of this guide said the output starts with `"type": "bundle"`; it does not.*
+   - The two `sha256sum` values equal the **PDF SHA-256** and **STIX SHA-256** rows on the Reports page.
+6. **Verify:** compare the hashes by eye, first 16 characters are enough, then say yes or no.
+7. **Send back:** the `file` line, the `json.tool` and `grep` output, the two hash lines, and yes or no for the hash match. Do not send the report files.
+
+---
+
+## OT-24 — Phase 16: confirm from Kali that port 8501 is unreachable
+
+1. **Why:** AC16-6 and T15: the dashboard must be reachable only from the management network. This is the check from the attacker side.
+2. **What:** from Kali, try the dashboard's port on both VM addresses and on the dashboard's own management address.
+3. **Where:** Kali (`10.77.10.20`) terminal. The VM's honeypot-facing address is `10.77.10.10`, its management address `10.77.20.10`.
+   - **Prerequisite:** OT-21 done and the dashboard `healthy`.
+4. **Commands:** on Kali:
+   ```bash
+   curl -sS --max-time 5 http://10.77.10.10:8501/healthz; echo "exit $?"
+   curl -sS --max-time 5 http://10.77.20.10:8501/healthz; echo "exit $?"
+   nc -zv -w 5 10.77.10.10 8501; echo "exit $?"
+   ```
+5. **Expected:** every command fails: `curl` prints `Connection refused` or `timed out` and `exit` is not `0` (7 or 28); `nc` prints a failure and a non-zero exit. No `{"status":"ok"}` appears.
+6. **Verify:** on the VM, the published port is still only on the management address: `ss -ltn | grep ':8501'` prints `10.77.20.10:8501` only.
+7. **Send back:** the six lines from Kali (three commands, three exit lines) and the `ss` line from the VM. If any command printed `{"status":"ok"}`, stop the dashboard with `$DC stop dashboard` (the `DC` variable of OT-21) and send the output.
+
+---
+
+## OT-25 — Phase 16: capture screenshots in Light and Dark mode
+
+1. **Why:** Phase 20 needs screenshots of the finished dashboard, labelled with their evidence type. The live dashboard shows **[LAB]**, so these are [LAB] screenshots.
+2. **What:** take one screenshot of each of these views in **Light** and again in **Dark**: Platform Health, Live Sessions, Session Detail (the session of OT-22), RL Decisions, RL Agent, Deception Effects, Containment, Reports. Name them `<page>-<light|dark>.png`.
+3. **Where:** a browser on the management side, window at least 1280 pixels wide, at `http://10.77.20.10:8501`.
+   - **Prerequisite:** OT-21 and OT-22 done, so there is a session with decisions to show.
+4. **Commands:** none. For each page: choose the theme under **Appearance** (left menu, bottom), wait for the **Updated** time to change once, and take a full-window screenshot. Keep the **[LAB]** label next to the title in every picture.
+5. **Expected:** both themes look complete (not an inversion of each other); the burgundy accent appears only on the one large number, the selected menu item, the pressed theme button and the **Download PDF report** button; every table is readable without scrolling sideways at 1280 pixels or more, or scrolls inside its own box.
+6. **Verify:** open two of the files and check that **[LAB]** is visible and that no session ID in the pictures is one you would not want in the thesis.
+7. **Send back:** tell Claude where the 16 files are (a folder under `reports/`, which is git-ignored, is fine). Claude lists them in the Phase 16 report; the files are not committed.
+
+---
+
+## OT-26 — Phase 16: rebuild the dashboard with the live-data fixes and check three lines
+
+1. **Why:** looking at the deployed pages with real data, Claude found three display defects that the mock data could not show (D-362): the controller policy was printed as a raw dictionary, four counts were capped by their request limits without saying so, and one label read "None". They are fixed in the commit after `fade76e`; the container you started in OT-21 still runs the older image.
+2. **What:** rebuild and restart only the dashboard, then run three `curl` lines and read the health state.
+3. **Where:** the Ubuntu VM, the same shell as OT-21 (if it is a new terminal, run OT-21 step a first). **Prerequisite:** Claude has told you the fix commit; `git log -1 --oneline` must show it.
+4. **Commands:**
+   ```bash
+   cd $W
+   git log -1 --oneline
+   $DC build dashboard
+   $DC up -d --no-deps dashboard
+   ```
+   Wait 40 seconds, then:
+   ```bash
+   $DC ps dashboard
+   curl -s http://10.77.20.10:8501/rl-agent/live | grep -o 'cdp-permitted-actions-v1, valid, sha256 [0-9a-f]*\.\.\.'
+   curl -s http://10.77.20.10:8501/live-sessions/live | grep -o 'Counts and rows cover the newest 200 sessions of [0-9,]*'
+   curl -s http://10.77.20.10:8501/rl-agent/live | grep -c "{&#39;"
+   ```
+5. **Expected:** `ps` ends with `(healthy)`. The first `curl` prints one line (the policy version, `valid`, and the first 12 characters of its SHA-256). The second prints one line with the number of sessions in the database. The third prints `0`.
+6. **Verify:** open **RL Agent** and **Live Sessions** in the browser: the policy reads as one short line, and a boxed notice names the cap under the big number on Live Sessions (and on Reports, ML Intent Results and Deception Effects when their lists are that long).
+7. **Send back:** the `git log` line, the `ps` line (it should say healthy; this also closes the health state that OT-21 left unreported) and the three `curl` outputs.
+

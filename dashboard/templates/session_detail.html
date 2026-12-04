@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block controls %}{% if ids %}{{ picker(ids, sid) }}{% endif %}{% endblock %}
+{% block live %}
+{% if not sid %}{{ notice("No sessions recorded yet.") }}{% else %}
+{{ keynum("Commands", keynum_value) }}
+{{ facts(facts_list) }}
+<h3>Containment</h3>
+{{ table(containment, mono=["Session", "Source"], empty="Not contained.") }}
+<h3>Classification</h3>
+{{ table(predictions, mono=["Session"], empty="Not classified yet. Short sessions wait for the checkpoint (15 commands by default).") }}
+{{ notice(harmless_note) }}
+<h3>Agent decisions</h3>
+{{ table(decisions, empty="No agent decision recorded for this session.") }}
+<h3>Reward components of closed transitions</h3>
+{{ table(components, empty="No closed transition yet. Shadow and frozen sessions have no reward.") }}
+{% if report %}{{ notice("A report exists for this session (" ~ report.report_id ~ "). Download it on the Reports page.") }}{% endif %}
+<h3>Commands (attacker input, emulated shell)</h3>
+<pre class="code"><code>{{ commands }}</code></pre>
+{% endif %}
+{% endblock %}

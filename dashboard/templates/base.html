@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page %}{{ page.title }} - {% endif %}CDP dashboard</title>
+<script src="{{ url_for('static', filename='theme.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('tokens_css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="side">
+<p class="brand">Autonomous Cyber Deception</p>
+<nav aria-label="Pages">
+{% for section in sections %}<p class="nav-h">{{ section }}</p>
+<ul>{% for p in all_pages if p.section == section %}<li><a href="{{ url_for(p.slug) }}"{% if page and page.slug == p.slug %} aria-current="page"{% endif %}>{{ p.title }}</a></li>{% endfor %}</ul>
+{% endfor %}</nav>
+<div class="theme" role="group" aria-label="Appearance">
+<p class="nav-h">Appearance</p>
+<button type="button" data-theme-choice="system" aria-pressed="true">System</button><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+</div>
+{{ notice("Read-only view of AI Core [" ~ evidence ~ "]. No action, block or disconnect can be started here.") }}
+</aside>
+<main id="main" class="main">
+{% block main %}{% if page %}
+<header class="head"><h1>{{ page.title }}</h1><span class="evidence">[{{ evidence }}]</span><span class="updated">Updated <time data-updated>{{ rendered_at }} UTC</time></span></header>
+{% if mock %}{{ notice("Mock data [SIM]: recorded from a seeded test API. Nothing on this page is read from AI Core.") }}{% endif %}
+{% if page.intro %}<p class="intro">{{ page.intro }}</p>{% endif %}
+{% block controls %}{% endblock %}
+<div class="live" data-live data-src="{{ url_for(page.slug + '-live') }}" data-interval="{{ refresh }}">{{ live_html }}</div>
+{% endif %}{% endblock %}
+</main>
+</div>
+<script src="{{ url_for('static', filename='live.js') }}" defer></script>
+</body>
+</html>
