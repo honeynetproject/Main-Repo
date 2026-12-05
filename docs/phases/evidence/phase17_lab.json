@@ -35,7 +35,14 @@
    "claude_render": "all 13 pages of both live reports rendered with pdftoppm and looked at in colour; page 6 of the normal report also in grayscale; two cosmetic defects found, fixed in the commit after e024046 and not yet deployed",
    "contained": "opened 7ce71c7a-0729-5a0b-8abd-f5dcfa0f8446.pdf (5 pages), screen and print preview, Block status and Disconnect status as separate rows",
    "normal": "the owner's text names 0010ce1b-94a8-577d-b370-36088d5f285b.pdf (1 page), which is a report written on 2026-11-24 for session a0efcc0cdc7c, before Phase 17; the Phase 17 report of the normal session (d01e1340-4332-5f56-99d1-2c62fce15e1e.pdf, 8 pages) was not named",
-   "open_item": "owner to open d01e1340-4332-5f56-99d1-2c62fce15e1e.pdf on screen and in print preview (OT-29b)"
+   "open_item": "closed by OT-29b on 2026-12-05",
+   "ot29b_2026-12-05": {
+    "anything_clipped_or_confusing": false,
+    "file": "d01e1340-4332-5f56-99d1-2c62fce15e1e.pdf",
+    "note": "the owner's one-line reply to OT-29b, which names only this file; it does not echo the pdfinfo output. The two known cosmetic flaws were not mentioned",
+    "print_preview_fine": true,
+    "readable_on_screen": true
+   }
   },
   "phase14_helper_l14_3": {
    "drop_counter": 42,
@@ -43,6 +50,7 @@
    "kali_blocked_in_cdp_blocked": true,
    "kali_timed_out": true,
    "most_likely_cause": "the Kali trigger was run before the helper's prompt, so the helper's mark already included the record and it waited for a second one; owner to confirm",
+   "owner_confirmation_of_cause": "not given (the question was asked on 2026-12-05 and not answered in the OT-29b reply); the cause stays an inference",
    "phase14_evidence_file": "restored with git checkout (step f); the OT-10 result stands",
    "printed": "FAIL: expected a verified enforce record, got None"
   }
@@ -60,7 +68,7 @@
   "note": "report written at the first start of the Phase 17 ai-core for a session that closed on 2026-12-02, with the dashboard running: a spot check of real data, not the AC17-1 proof",
   "session_id": "4ed4c66e7d43"
  },
- "live_checks": "run 2026-12-04 (OT-29) on ai-core build e024046, agent mode shadow, dashboard stopped during both sessions: L17-1 to L17-7 pass for a normal and a contained session [LAB]; one owner item is open, see lab_run_ot29_2026-12-04.owner_pdf_review",
+ "live_checks": "run 2026-12-04 (OT-29) on ai-core build e024046, agent mode shadow, dashboard stopped during both sessions: L17-1 to L17-7 pass for a normal and a contained session [LAB]; the owner's screen and print-preview look at both Phase 17 reports is recorded (OT-29b, 2026-12-05)",
  "official_validator": {
   "package": "stix2-validator 3.3.2",
   "run_on": "three synthetic [SIM] sample bundles (Claude, then the owner on commit 3315395: all pass, exit 0) and the two live [LAB] bundles of OT-29 (Claude, 2026-12-05, the owner-installed validator on copies of the files: project check pass, official pass, exit 0)",
