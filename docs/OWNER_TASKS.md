@@ -50,7 +50,8 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-26 | Phase 16: rebuild the dashboard with the live-data fixes (D-362) and check three lines | Done 2026-12-04: healthy, all three lines as expected (D-363) |
 | OT-27 | Phase 17: approve the official STIX validator download and validate sample bundles (AC17-2) | Done 2026-12-04: the owner's redo on `3315395` passed all three samples (project and official), exit 0 (D-374) |
 | OT-28 | Phase 17: back up the database, check out `phase17-reports`, rebuild and start ai-core | Done 2026-12-04 on `1d0af98` (D-375); OT-29 step a picks up one later wording fix |
-| OT-29 | Phase 17: one normal and one contained live Kali session, reports with the dashboard stopped, open the PDFs on screen and in print preview (AC17-1, 3 to 7) | NOW (OT-28 is done) |
+| OT-29 | Phase 17: one normal and one contained live Kali session, reports with the dashboard stopped, open the PDFs on screen and in print preview (AC17-1, 3 to 7) | Run 2026-12-04 on `e024046`: both sessions pass L17-1 to L17-7, downloads match, `finish` printed `ALL LIVE CHECKS PASS` (D-376); one item open, OT-29b |
+| OT-29b | Phase 17: open the normal session's own 8-page report on screen and in print preview (the file named in the OT-29 reply was an older report) | NOW |
 
 ---
 
@@ -1157,7 +1158,7 @@ Claude finishes every independent step first and continues with whatever depends
      ```bash
      .venv/bin/python scripts/phase17/lab_checks.py check --session <the newest closed session id> --label normal --evidence
      ```
-   - **e. The contained session** (the Phase 14 steps; the Kali commands are the ones the helper prints, as in OT-10: the port-forward trigger, then the reconnect test, which must time out):
+   - **e. The contained session** (the Phase 14 steps; the Kali commands are the ones the helper prints, as in OT-10: the port-forward trigger, then the reconnect test, which must time out). **Run nothing on Kali until the helper has printed `On Kali, run the trigger`**: the helper takes its starting point just before that line, and a trigger run earlier makes it wait for a second record and print `FAIL ... got None`. That is the most likely reason for the `FAIL` of the 2026-12-04 run, where the guard had in fact acted and recorded a verified containment:
      ```bash
      sudo -v && .venv/bin/python scripts/phase14/lab_checks.py l14-3
      ```
@@ -1201,8 +1202,28 @@ Claude finishes every independent step first and continues with whatever depends
    - **c:** the dashboard container is `Exited`.
    - **d and e:** `list` shows the new session as `closed ... report: ready` within about 40 seconds of its end (a contained session can take up to 5 minutes if the guard is slow; `report: pending` means the report is waiting for the guard, not lost).
    - **`check`:** seven `PASS` lines (`L17-1` to `L17-7`), then the `Database against PDF` table with every line `ok`, and `recorded in docs/phases/evidence/phase17_lab.json`.
-   - **contained session:** the PDF's section 6 shows `Block status` and `Disconnect status` as two separate rows with the values the guard recorded; for a verified containment both read `verified`.
-   - **f:** `git status` prints nothing.
+   - **contained session:** the PDF's containment section (section 5 when the session has no agent decision, section 6 when it has) shows `Block status` and `Disconnect status` as two separate rows with the values the guard recorded; for a verified containment both read `verified`.
+   - **f:** `git status` prints one line, ` M docs/phases/evidence/phase17_lab.json` (the evidence the two `check` runs wrote); nothing about `phase14_lab.json`.
    - **i:** the two `sha256sum` values equal the PDF SHA-256 and STIX SHA-256 rows the Reports page shows; the last command prints `ALL LIVE CHECKS PASS`.
 6. **Verify:** the last command's `ALL LIVE CHECKS PASS`, and your own answer to the on-screen and print-preview questions in step g.
 7. **Send back:** both `check` outputs (the PDF path lines may stay), the `finish` line, the two hash lines, the mode you used, and for each PDF one line: readable on screen yes or no, print preview fine yes or no, and a description of anything clipped, overlapping or confusing. Do not send the PDFs unless Claude asks; they contain commands you typed.
+
+**Run notes (owner, 2026-12-04, build `e024046`, agent mode `shadow`; recorded as D-376).** Steps a to d, f (apart from the expected-output line corrected above), h and i matched. Both sessions passed `L17-1` to `L17-7` with the dashboard stopped, the reports were `ready` about 17 s after each session closed, the contained report showed `verified` for block and disconnect as two rows, the dashboard download hashes equalled the Reports page, and `finish` printed `ALL LIVE CHECKS PASS`. Two things differed: `l14-3` printed `FAIL: expected a verified enforce record, got None` although the guard store holds the final record and Kali was blocked (see step e), and the PDF named for the normal session in step g was an older one-page report of another session, which is why OT-29b exists. Claude then ran the official STIX validator on copies of both live bundles: both pass.
+
+## OT-29b — Phase 17: open the normal session's own report on screen and in print preview
+
+1. **Why:** the verdict of Phase 17 stays BLOCKED until a person has looked at both live reports. In OT-29 step g the file named for the normal session was `reports/generated/0010ce1b-94a8-577d-b370-36088d5f285b.pdf` (1 page), a report written on 2026-11-24 for another session, before Phase 17. The report Phase 17 wrote for the normal session is `d01e1340-4332-5f56-99d1-2c62fce15e1e.pdf` (8 pages). The `confirm` flags cannot tell which file was opened. The print preview is the one thing Claude cannot check (whether the ivory page tint prints as a near-white page).
+2. **What:** open that one file on screen, read it, and look at its print preview.
+3. **Where:** the Ubuntu VM, `~/projects/Main-Repo/reports/generated/`. **Prerequisite:** OT-29 done. Nothing else changes: no rebuild, no Kali, no sudo.
+4. **Commands:**
+   ```bash
+   cd ~/projects/Main-Repo/reports/generated
+   pdfinfo d01e1340-4332-5f56-99d1-2c62fce15e1e.pdf | grep -E "Title|Pages"
+   ```
+   ```bash
+   xdg-open d01e1340-4332-5f56-99d1-2c62fce15e1e.pdf
+   ```
+   In the viewer: read all 8 pages; then File > Print, choose black and white (or grayscale) if offered, and look at the preview of page 1, page 5 (a table page) and page 6 (the figure). Do not print.
+5. **Expected:** `Title:` reads `CDP session incident report 13f17d6b8367` and `Pages:` reads `8`. Page 1 is the title page with the contents list; pages 2 to 8 hold sections 1 to 7 (Incident Summary to Limitations). Page 6 shows the decisions table (six rows), a band reading "no profile change recorded" and a row of six hollow circles (the figure). Two cosmetic flaws are known and are in this file because it was written before they were fixed: `decision_id=None` in the last table of page 7, and the note under the controller-results table starting at the foot of page 6 and ending on page 7. The preview in black and white should show near-white pages with dark text.
+6. **Verify:** the title and page count above, and your own answers to the on-screen and print-preview questions.
+7. **Send back:** one line: readable on screen yes or no, print preview fine yes or no, and a description of anything clipped, overlapping or confusing other than the two known flaws. Claude records your answer in the evidence file and then decides the verdict.

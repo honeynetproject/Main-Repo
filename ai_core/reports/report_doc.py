@@ -79,6 +79,11 @@ def nr(v) -> str:
     return NR if v is None or v == "" else str(v)
 
 
+def pairs(d: dict, sep: str) -> str:
+    """key=value text for a stored detail map: a missing value is 'not recorded', never Python's 'None' or 'True'."""
+    return sep.join(f"{k}={'true' if v is True else 'false' if v is False else nr(v)}" for k, v in d.items())
+
+
 def f4(v) -> str:
     return NR if v is None else f"{v:.4f}"
 
@@ -302,7 +307,7 @@ def build(c: dict) -> pdf.Doc:
                        for n, d in enumerate(dec, 1)], [5, 25, 23, 23, 24], ["r", "l", "l", "l", "l"], lab, TEXT["decision_note"])
             doc.heading(2, "Observation behind each decision")
             doc.table("Agent state at each decision (the observation as recorded)", ["#", "State", "Observation features"],
-                      [(n, d["state_id"], ", ".join(f"{k}={v}" for k, v in d["features"].items()) or NR)
+                      [(n, d["state_id"], pairs(d["features"], ", ") or NR)
                        for n, d in enumerate(dec, 1)], [6, 10, 84], ["r", "r", "l"], lab)
         else:
             doc.para("No agent decision is recorded for this session.", lab)
@@ -311,7 +316,7 @@ def build(c: dict) -> pdf.Doc:
             doc.table("Deception events by type (deception artefact)", ["Event type", "Count"],
                       sorted(dc["counts"].items()), [70, 30], ["l", "r"], lab)
             doc.table("Deception events in order (deception artefact)", ["Time (UTC)", "Event", "Profile", "Details"],
-                      [(ts2(e["at"]), e["type"], nr(e["profile"]), "; ".join(f"{k}={v}" for k, v in e["details"].items()) or "none")
+                      [(ts2(e["at"]), e["type"], nr(e["profile"]), pairs(e["details"], "; ") or "none")
                        for e in dc["items"]], [19, 22, 14, 45], ["l", "l", "l", "l"], lab, TEXT["deception_note"])
         steps = [(n, d) for n, d in enumerate(dec, 1) if d["reward"] is not None]
         if steps:

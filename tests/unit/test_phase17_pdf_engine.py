@@ -115,6 +115,21 @@ def test_a_short_table_stays_on_one_page_and_a_long_one_may_split():
     assert "Table 1 (continued)" not in text
 
 
+def test_a_note_is_never_split_across_two_pages():
+    """Found in the first live report (OT-29): one line of a note stood at the foot of a page, the rest on the next."""
+    straddled = 0
+    for fillers in range(0, 45):
+        d = doc()
+        d.new_page()
+        for _ in range(fillers):
+            d.para("filler " * 9, "IMPL")
+        d.note("alpha " * 60 + "OMEGA")
+        pages = [i for i, ops in enumerate(d.pages) if any("Tj" in o and ("Note." in o or "OMEGA" in o) for o in ops)]
+        straddled += len(d.pages) > 1
+        assert len(set(pages)) == 1, (fillers, pages)
+    assert straddled                                                            # the loop did cross a page boundary
+
+
 def test_headings_with_nothing_after_them_move_to_the_next_page_with_their_block():
     d = doc()
     d.new_page()

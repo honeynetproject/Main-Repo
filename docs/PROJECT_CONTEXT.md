@@ -40,7 +40,7 @@ The objectives are to:
 8. Validate and execute every action through a separate controller that enforces a permitted-action policy; the agent never alters Cowrie directly (D-224).
 9. Enforce containment through an independent Safety Guard and a restricted Ubuntu-VM-only firewall executor that the agent cannot influence (D-225).
 10. Evaluate whether the agent learns useful deception decisions, in a calibrated simulator and against the real honeypot in the lab, keeping simulated and lab-verified results apart (D-226).
-11. Display platform activity and produce traceable STIX 2.1 and PDF reports (Phases 16–17: Phase 16 is READY; Phase 17 was authorized and implemented on 2026-12-04 and is BLOCKED on its live checks, D-365).
+11. Display platform activity and produce traceable STIX 2.1 and PDF reports (Phases 16–17: Phase 16 is READY; Phase 17 was authorized and implemented on 2026-12-04 and passed its live checks on 2026-12-04 [LAB] and is BLOCKED only on one owner item, OT-29b, D-365, D-376).
 
 ## 3. Scope
 

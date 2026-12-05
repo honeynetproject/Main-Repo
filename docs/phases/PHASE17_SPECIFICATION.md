@@ -3,7 +3,7 @@
 **Project:** Autonomous Cyber Deception Platform Using Reinforcement Learning for Adaptive Honeynet Orchestration
 **Phase:** 17
 **Branch:** a new branch from the approved project head
-**Status:** IMPLEMENTED 2026-12-04 [IMPL] on branch `phase17-reports` (authorized by the owner, D-365); live checks pending, verdict BLOCKED: see `PHASE17_REPORT.md`. Original status: specification only, written 2026-11-20. Report generation already exists (audit remediation `c509b03`,
+**Status:** IMPLEMENTED 2026-12-04 [IMPL] on branch `phase17-reports` (authorized by the owner, D-365); live checks passed [LAB] on 2026-12-04 (OT-29, D-376), verdict BLOCKED only on OT-29b: see `PHASE17_REPORT.md`. Original status: specification only, written 2026-11-20. Report generation already exists (audit remediation `c509b03`,
 D-180). Completing it requires explicit authorization. `ai_core/reports/` is inside the D-150 controlled paths, so
 any change there needs a dated re-base decision after the commit.
 

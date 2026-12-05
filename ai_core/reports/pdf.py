@@ -283,6 +283,7 @@ class Doc:
     def note(self, text: str) -> None:
         sz, lead = T.SIZES["small"], T.SIZES["small"] * T.LEADING["small"]
         lines = self.wrap("italic", sz, "Note. " + text, self.W)
+        self.ensure(len(lines) * lead)                                          # a note is never split across pages
         for ln in lines:
             self.ensure(lead)
             self._lines("italic", sz, lead, [ln], T.MARGIN_X, "muted")

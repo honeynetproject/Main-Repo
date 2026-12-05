@@ -1,4 +1,52 @@
 {
+ "lab_run_ot29_2026-12-04": {
+  "agent_mode": "shadow",
+  "build": "e024046 (main checkout detached at the phase17-reports tip; only ai-core rebuilt in step a)",
+  "contained": {
+   "fonts_embedded": true,
+   "guard_record": {
+    "block_status": "verified",
+    "disconnect_status": "verified",
+    "mode": "enforce",
+    "seq": 9,
+    "trigger": "T-PF",
+    "verified": true
+   },
+   "pdf_pages": 5,
+   "report_ready_without_dashboard": true,
+   "report_written_after_guard_final": true,
+   "seconds_from_guard_completion_to_generated": 16.4,
+   "session_id": "fa754257c97c"
+  },
+  "dashboard_download": {
+   "note": "owner-reported; one report downloaded",
+   "pdf_sha256_equals_reports_page": true,
+   "session_id": "fa754257c97c",
+   "stix_sha256_equals_reports_page": true
+  },
+  "normal": {
+   "fonts_embedded": true,
+   "pdf_pages": 8,
+   "report_ready_without_dashboard": true,
+   "seconds_from_close_to_generated": 17.5,
+   "session_id": "13f17d6b8367"
+  },
+  "owner_pdf_review": {
+   "claude_render": "all 13 pages of both live reports rendered with pdftoppm and looked at in colour; page 6 of the normal report also in grayscale; two cosmetic defects found, fixed in the commit after e024046 and not yet deployed",
+   "contained": "opened 7ce71c7a-0729-5a0b-8abd-f5dcfa0f8446.pdf (5 pages), screen and print preview, Block status and Disconnect status as separate rows",
+   "normal": "the owner's text names 0010ce1b-94a8-577d-b370-36088d5f285b.pdf (1 page), which is a report written on 2026-11-24 for session a0efcc0cdc7c, before Phase 17; the Phase 17 report of the normal session (d01e1340-4332-5f56-99d1-2c62fce15e1e.pdf, 8 pages) was not named",
+   "open_item": "owner to open d01e1340-4332-5f56-99d1-2c62fce15e1e.pdf on screen and in print preview (OT-29b)"
+  },
+  "phase14_helper_l14_3": {
+   "drop_counter": 42,
+   "guard_store": "the record exists and is final (seq 9, enforce, verified, verified), written 5 s after the trigger session began",
+   "kali_blocked_in_cdp_blocked": true,
+   "kali_timed_out": true,
+   "most_likely_cause": "the Kali trigger was run before the helper's prompt, so the helper's mark already included the record and it waited for a second one; owner to confirm",
+   "phase14_evidence_file": "restored with git checkout (step f); the OT-10 result stands",
+   "printed": "FAIL: expected a verified enforce record, got None"
+  }
+ },
  "lab_spot_check_2026-12-04": {
   "checks": {
    "L17-1": "pass",
@@ -12,10 +60,10 @@
   "note": "report written at the first start of the Phase 17 ai-core for a session that closed on 2026-12-02, with the dashboard running: a spot check of real data, not the AC17-1 proof",
   "session_id": "4ed4c66e7d43"
  },
- "live_checks": "pending (OT-27 to OT-29; scripts/phase17/lab_checks.py fills runs and owner_confirmations)",
+ "live_checks": "run 2026-12-04 (OT-29) on ai-core build e024046, agent mode shadow, dashboard stopped during both sessions: L17-1 to L17-7 pass for a normal and a contained session [LAB]; one owner item is open, see lab_run_ot29_2026-12-04.owner_pdf_review",
  "official_validator": {
   "package": "stix2-validator 3.3.2",
-  "run_on": "three synthetic [SIM] sample bundles: run by Claude, then rerun by the owner on commit 3315395 (OT-27 run 2: all three pass, exit 0); the live bundles (after OT-29) are pending",
+  "run_on": "three synthetic [SIM] sample bundles (Claude, then the owner on commit 3315395: all pass, exit 0) and the two live [LAB] bundles of OT-29 (Claude, 2026-12-05, the owner-installed validator on copies of the files: project check pass, official pass, exit 0)",
   "stix_version": "2.1"
  },
  "offline_checks": {
@@ -30,7 +78,38 @@
   "AC17-8_regression_v2": "pass"
  },
  "offline_checks_basis": "synthetic test world [SIM], run by Claude in the VM; none of these is a lab observation",
- "owner_confirmations": {},
- "runs": {},
+ "owner_confirmations": {
+  "dashboard_stopped": true,
+  "pdf_print_preview": true,
+  "pdf_screen": true
+ },
+ "runs": {
+  "contained": {
+   "checked_at": "2026-12-04T18:43:46Z",
+   "checks": {
+    "L17-1": "pass",
+    "L17-2": "pass",
+    "L17-3": "pass",
+    "L17-4": "pass",
+    "L17-5": "pass",
+    "L17-6": "pass",
+    "L17-7": "pass"
+   },
+   "session_id": "fa754257c97c"
+  },
+  "normal": {
+   "checked_at": "2026-12-04T18:11:40Z",
+   "checks": {
+    "L17-1": "pass",
+    "L17-2": "pass",
+    "L17-3": "pass",
+    "L17-4": "pass",
+    "L17-5": "pass",
+    "L17-6": "pass",
+    "L17-7": "pass"
+   },
+   "session_id": "13f17d6b8367"
+  }
+ },
  "schema": "cdp-phase17-lab-v1"
 }

@@ -221,6 +221,19 @@ def test_every_number_and_timestamp_in_the_pdf_is_traceable_to_the_database(worl
     assert c["session"]["command_count"] == n_cmd == c["commands_total"] and len(c["decisions"]) == n_dec
 
 
+def test_a_missing_detail_value_prints_not_recorded_never_a_python_literal(world):
+    """Found in the first live report (OT-29): a net_blocked event with no decision id printed 'decision_id=None'."""
+    conn, lookup, rd = world
+    assert report_doc.pairs({"decision_id": None, "ok": True, "off": False, "host": "h"}, "; ") == (
+        "decision_id=not recorded; ok=true; off=false; host=h")
+    c = service(conn, rd, lookup).content(H.A, at(3600), lookup(H.A))
+    c["deception"]["items"][0]["details"].update(decision_id=None, simulated=True)
+    c["decisions"][0]["features"]["last_reaction"] = None
+    text = " ".join(pdf.extract_text(report_doc.render(c)).split())
+    assert "decision_id=not recorded" in text and "simulated=true" in text and "last_reaction=not recorded" in text
+    assert not re.search(r"\b(None|True|False)\b", text.replace("None recorded:", ""))   # that phrase is fixed prose (Table 3)
+
+
 def test_nothing_is_invented_for_a_session_without_data(tmp_path):
     ev = [make_event("e0", "cowrie.session.connect", "2026-12-02T09:00:00.000000Z"),
           make_event("e0", "cowrie.session.closed", "2026-12-02T09:00:05.000000Z", duration=5)]
