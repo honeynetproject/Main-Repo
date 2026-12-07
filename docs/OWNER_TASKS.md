@@ -53,7 +53,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-28 | Phase 17: back up the database, check out `phase17-reports`, rebuild and start ai-core | Done 2026-12-04 on `1d0af98` (D-375); OT-29 step a picks up one later wording fix |
 | OT-29 | Phase 17: one normal and one contained live Kali session, reports with the dashboard stopped, open the PDFs on screen and in print preview (AC17-1, 3 to 7) | Run 2026-12-04 on `e024046`: both sessions pass L17-1 to L17-7, downloads match, `finish` printed `ALL LIVE CHECKS PASS` (D-376); one item open, OT-29b |
 | OT-29b | Phase 17: open the normal session's own 8-page report on screen and in print preview (the file named in the OT-29 reply was an older report) | Done 2026-12-05: readable, print preview fine, nothing clipped or confusing (D-377); Phase 17 READY |
-| OT-30 | Agent v2: commit your dashboard edits, rebuild ai-core from `integration-v2-reports` (schema 5) and check v2 shadow with the Phase 17 reports | NOW (D-345) |
+| OT-30 | Agent v2: commit your dashboard edits, rebuild ai-core from `integration-v2-reports` (schema 5) and check v2 shadow with the Phase 17 reports | DONE 2026-12-07: schema 5, pre-flight, L15-1 and L15-2 PASS, report ready; lab in v2 shadow (D-346) |
 
 ---
 
@@ -1509,7 +1509,9 @@ Claude finishes every independent step first and continues with whatever depends
 
 **Result (owner, 2026-12-05; recorded as D-377):** `OT-29b visual inspection completed. Readable on screen: yes. Print preview fine: yes. Anything clipped or confusing: no.` The reply names only `d01e1340-4332-5f56-99d1-2c62fce15e1e.pdf` and does not echo the `pdfinfo` lines. The question about step e (whether the Kali trigger was run before the helper's prompt) was not answered.
 
-## OT-30 — Agent v2: commit your dashboard edits, rebuild ai-core from `integration-v2-reports` and check v2 shadow with the Phase 17 reports (NOW)
+## OT-30 — Agent v2: commit your dashboard edits, rebuild ai-core from `integration-v2-reports` and check v2 shadow with the Phase 17 reports (DONE 2026-12-07)
+
+**Status: done (2026-12-07).** Every step matched. Results are in `PHASE11_V3_REPORT.md` (OT-30, D-346). Your checkout is detached on `2f719b3`, and your dashboard edits are on `owner-dashboard-20261207`.
 
 1. **Why:** the lab runs the Phase 17 build (OT-28), which does not contain agent v2. Every later agent-v2 stage (A/A,
    pilot, live arms, confirmation) needs an ai-core that has both. `integration-v2-reports` (D-345) is

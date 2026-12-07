@@ -492,6 +492,30 @@ Stage 4 evidence copies aside, back up, switch, rebuild only ai-core, then the s
 one shadow session and its Phase 17 report. Its git steps were tested on a throwaway worktree set up like the owner's
 checkout.
 
+### OT-30: the lab back on agent v2, on the integration build (2026-12-07) [LAB]
+
+The owner ran OT-30. Claude checked the results against the lab's own records (read-only).
+
+| Step | Result |
+|---|---|
+| a | Dashboard edits committed on the owner's branch `owner-dashboard-20261207` (`6e8a624`) |
+| b | The Stage 4 evidence copies set aside in `~/cdp-backup/stage4-evidence/`; the committed ones came back with the checkout |
+| c | Backup `platform.sqlite3.bak-v2int-20261207` |
+| d | Main checkout detached at `2f719b3` (`integration-v2-reports`), tracked files clean |
+| e | Only ai-core rebuilt (image `sha256:98a1780e…`; controller, guard and Cowrie images unchanged). ai-core's copy `…bak-schema4-20261207T161841165476Z`; database at **schema 5**, with all seven `adaptive_*` tables and 3381 reports, all `ready` |
+| f | Pre-flight `rebuild-shadow` PASS (6/6; `cdp-adaptive-agent-v2`, shadow, table `ec736076…`); **L15-1** health PASS; **L15-2** shadow PASS |
+
+**The shadow session** (Cowrie session `51c48909759b`):
+- 6 commands, 7 shadow decisions (an opening and six command decisions), none submitted;
+- the agent chose PROFILE_D in five states and No-op in two, as decisions only;
+- its Phase 17 report is `ready` after 1 attempt.
+
+No transition, snapshot or table write in shadow: `adaptive/v2/qtable.json` is still `ec736076…`.
+
+Evidence: `docs/phases/evidence/mc_v2_rebuild_lab.json` and
+`docs/phases/evidence/mc_v2_stage4/20261207T162200Z-preflight-rebuild-shadow.json` (D-346). The lab now runs agent v2
+in shadow on the integration build, with the Phase 17 reports.
+
 ## Not yet done (later stages, each needs its own go-ahead)
 
 - **5 to 7:** A/A, pilot, the pinned n addendum, the live arms and the confirmation.
@@ -500,5 +524,6 @@ checkout.
 
 Stages 1a, 1b, 1c, 2, 3 and 4 are complete: the implementation [IMPL], the simulator gate PASS for seed 8 [SIM], the
 validated bundle, and the Stage 4 lab verification PASS [LAB]. No live learning or evaluation has run, and nothing is
-claimed about live learning. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for Stage 5, which first needs an
-ai-core built from a branch containing `mc-agent-v2`, now `integration-v2-reports` (D-336, D-344, D-345).
+claimed about live learning. Phase 11 v3 is **BLOCKED**. Stage 5 needs an
+ai-core built from a branch containing `mc-agent-v2`. That build has been running since OT-30 (D-346). Phase 11 v3
+waits for the owner's go-ahead for Stage 5 (D-336).
