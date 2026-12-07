@@ -516,6 +516,45 @@ Evidence: `docs/phases/evidence/mc_v2_rebuild_lab.json` and
 `docs/phases/evidence/mc_v2_stage4/20261207T162200Z-preflight-rebuild-shadow.json` (D-346). The lab now runs agent v2
 in shadow on the integration build, with the Phase 17 reports.
 
+## Stage 5 preparation — A/A, pilot and the pinned n (2026-12-07, D-347)
+
+`scripts/adaptive_v2/stage5.py` implements Revision 3 §4.4–§4.5 and pre-registration §3 E1, E2 and E7.
+
+| Command | What it does |
+|---|---|
+| `switch` | The owner's arm switch: act-frozen on the pinned warm-start table with the arm's `ADAPTIVE_POLICY`, or shadow |
+| `aa` | Sigma_AA and the drift, with the arm order for the confirmation |
+| `pilot` | Sigma_d and its 90 % upper bound. The mean difference and the arm means go only to a sealed file, recorded by hash |
+| `n` | The pinned computation, written and pinned as addendum 3 before any confirmation seed is touched |
+| `safety` | The AC13C-6 checks for one run |
+| `addendum-stage5` | Pins the tool before the first run |
+
+**Checks of the tool:**
+- The n procedure reproduces the pre-registered reference table: 140, 320 and 800 sessions at paired SD 1, 2 and 3.2.
+- The standard-library chi-square quantile matches scipy to 1e-9.
+- 19 tests (`tests/unit/test_adaptive_stage5.py`) cover the bound, the table, the cap, the conjunction raise, the
+  resampling check, the drift rule, the pilot's sealing, the `.env` rewrite (other keys kept), the switch with a fake
+  host, the arm check and the pins.
+
+**The plan** (owner guide OT-31):
+
+| Run | Arm | Seeds |
+|---|---|---|
+| aa-1, then aa-2 at least 2 hours later | rule-v2 | held-out 5000–5099 |
+| pilot-candidate | agent | held-out 5200–5399 |
+| pilot-expert | rule-v2 | held-out 5200–5399 |
+
+The guard stays in `detect`. Claude runs the persona runs on the VM after the owner's go-ahead for each run. No
+ai-core rebuild is needed.
+
+**Regression** (`scripts/regression_v2.py`, D-150 form, 2026-12-07) passed:
+
+| Check | Result |
+|---|---|
+| D-227 byte-identity control | OK |
+| `.venv` | 2684 passed, 59 skipped, 0 failed, 0 errors, 0 blocked opens |
+| `.venv-ml` | 2802 passed, 5 skipped, 0 failed, 0 errors, 0 blocked opens |
+
 ## Not yet done (later stages, each needs its own go-ahead)
 
 - **5 to 7:** A/A, pilot, the pinned n addendum, the live arms and the confirmation.

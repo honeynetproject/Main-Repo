@@ -54,6 +54,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-29 | Phase 17: one normal and one contained live Kali session, reports with the dashboard stopped, open the PDFs on screen and in print preview (AC17-1, 3 to 7) | Run 2026-12-04 on `e024046`: both sessions pass L17-1 to L17-7, downloads match, `finish` printed `ALL LIVE CHECKS PASS` (D-376); one item open, OT-29b |
 | OT-29b | Phase 17: open the normal session's own 8-page report on screen and in print preview (the file named in the OT-29 reply was an older report) | Done 2026-12-05: readable, print preview fine, nothing clipped or confusing (D-377); Phase 17 READY |
 | OT-30 | Agent v2: commit your dashboard edits, rebuild ai-core from `integration-v2-reports` (schema 5) and check v2 shadow with the Phase 17 reports | DONE 2026-12-07: schema 5, pre-flight, L15-1 and L15-2 PASS, report ready; lab in v2 shadow (D-346) |
+| OT-31 | Agent v2, Stage 5: A/A (rule-v2 twice), pilot (candidate and rule-v2), pinned n; arm switches, pre-flights and go-aheads by you, runs and analyses by Claude | NOW (D-347), one stage at a time |
 
 ---
 
@@ -1622,3 +1623,115 @@ Claude finishes every independent step first and continues with whatever depends
    `$DC build ai-core` and `$DC up -d --no-deps ai-core`. The Phase 17 build accepts a schema-5 database: its
    migration only adds what is missing and never lowers the version. Your evidence copies stay in
    `~/cdp-backup/stage4-evidence/` until you delete them.
+
+## OT-31 — Agent v2, Stage 5: A/A, pilot and the pinned sample size (NOW, one stage at a time)
+
+1. **Why:** the live confirmation (Revision 3 §4.5, stage 7) runs at a sample size computed by a pinned script from a
+   pilot, with its margin fixed beforehand (pre-registration §2, §3 E1–E2). Stage 5 produces three things:
+   - **5a, A/A:** `cdp-rule-v2` run twice on the same 100 personas, hours apart. It measures live noise and drift. If
+     the runs drift, the confirmation interleaves its arms.
+   - **5b, pilot:** the frozen candidate and `cdp-rule-v2` on the same 200 personas. It measures the paired spread.
+     Its mean difference is **sealed** and is opened only after the confirmation.
+   - **5c, the pinned n:** computed from the pilot, written and pinned before any confirmation seed (held-out
+     6000–7999) is touched.
+
+   Nothing here learns. Every arm is act-frozen on the pinned warm-start table (`ec736076…`); the baseline arms only
+   change `ADAPTIVE_POLICY`.
+2. **What:**
+   - **You:**
+     - switch ai-core to each arm with one helper command;
+     - run a pre-flight before each run;
+     - capture the egress counters before and after each run;
+     - give Claude a go-ahead for each run.
+   - **Claude:**
+     - pins the Stage 5 tool before the first run;
+     - runs each persona run on the VM after your go-ahead, as in 13C (D-322);
+     - runs the safety checks and the analyses.
+   - **Runs** (persona seeds as pre-registered, §5):
+
+     | Run | Arm | Seeds | Sessions | Time |
+     |---|---|---|---|---|
+     | `aa-1` | rule-v2 | held-out 5000–5099 | 100 | about 15 min |
+     | `aa-2` | rule-v2 | the same 100, at least 2 hours later | 100 | about 15 min |
+     | `pilot-candidate` | agent | held-out 5200–5399 | 200 | about 30 min |
+     | `pilot-expert` | rule-v2 | the same 200 | 200 | about 30 min |
+   - **Defaults, unless you say otherwise before the first run:**
+     - guard mode stays `detect` (as in Stage 4);
+     - the pilot runs its arms one after the other, candidate first.
+3. **Where:** the Ubuntu VM, `~/projects/Main-Repo`. No Kali sessions are needed.
+   - **No rebuild:** the running ai-core (`2f719b3`) already has the same code as the new tip. Only scripts and
+     documents were added since.
+   - **Tested:** Claude ran step a's git commands on a throwaway worktree set up like your checkout, and the tool's
+     unit tests (19, with a fake host for the switch). The switch helper writes `.env` (mode 600) and recreates
+     ai-core the same way OT-30 did; Claude did not run it against the lab, because it needs sudo.
+4. **Commands** (stop at any `MISMATCH`, `FAIL` or unexpected output and send it):
+   - **a. Pick up the Stage 5 tools.** Two evidence files in your checkout are now committed, byte-identical, so they
+     are set aside first:
+     ```bash
+     cd ~/projects/Main-Repo
+     mkdir -p ~/cdp-backup/ot30-evidence
+     mv docs/phases/evidence/mc_v2_rebuild_lab.json docs/phases/evidence/mc_v2_stage4/20261207T162200Z-preflight-rebuild-shadow.json ~/cdp-backup/ot30-evidence/
+     git status --short --untracked-files=no
+     git switch --detach integration-v2-reports
+     git log -1 --oneline
+     ```
+     Then tell Claude "ready". Claude pins the Stage 5 tool (`addendum-stage5`), commits it, and tells you to
+     `git switch --detach integration-v2-reports` once more.
+   - **b. A/A run 1:**
+     ```bash
+     .venv/bin/python scripts/adaptive_v2/stage5.py switch rule-v2
+     .venv/bin/python scripts/adaptive_v2/stage4.py preflight --stage aa-1 --expect-mode act-frozen --expect-guard detect --expect-sha ec736076c59fee1470deb47674d095127ab6c3c1732d68490c45a2a781ff865e --signed-by Honeymind
+     .venv/bin/python scripts/adaptive_v2/stage4.py egress aa-1-before
+     ```
+     Say "go aa-1". When Claude reports the run finished:
+     ```bash
+     .venv/bin/python scripts/adaptive_v2/stage4.py egress aa-1-after
+     ```
+   - **c. A/A run 2, at least 2 hours after run 1 ended.** ai-core may stay on rule-v2 in between. Repeat b with
+     `aa-2` in place of `aa-1` in the `--stage` and both `egress` labels, and say "go aa-2".
+   - **d. Pilot, candidate arm:**
+     ```bash
+     .venv/bin/python scripts/adaptive_v2/stage5.py switch agent
+     .venv/bin/python scripts/adaptive_v2/stage4.py preflight --stage pilot-candidate --expect-mode act-frozen --expect-guard detect --expect-sha ec736076c59fee1470deb47674d095127ab6c3c1732d68490c45a2a781ff865e --signed-by Honeymind
+     .venv/bin/python scripts/adaptive_v2/stage4.py egress pilot-candidate-before
+     ```
+     Say "go pilot-candidate", then `egress pilot-candidate-after` when it ends.
+   - **e. Pilot, expert arm:** as d, with `switch rule-v2`, `--stage pilot-expert`, the `pilot-expert-…` labels and
+     "go pilot-expert".
+   - **f. Back to shadow** after Claude reports the pinned n (step g below):
+     ```bash
+     .venv/bin/python scripts/adaptive_v2/stage5.py switch shadow
+     .venv/bin/python scripts/adaptive_v2/stage4.py preflight --stage stage5-end --expect-mode shadow --expect-guard detect --expect-sha ec736076c59fee1470deb47674d095127ab6c3c1732d68490c45a2a781ff865e --signed-by Honeymind
+     ```
+   - **g. Claude, between your steps** (nothing for you to type):
+     - after each run, `stage5.py safety` for that run;
+     - after c, `stage5.py aa`: sigma_AA, the drift, and the arm order for the confirmation;
+     - after e, `stage5.py pilot` (the mean difference goes to the sealed file only), then `stage5.py n`, which
+       writes and pins addendum 3 with n_target and n_run;
+     - every result committed on `integration-v2-reports`.
+5. **Expected:**
+   - **every `switch`:** a status line, then `CHECK: OK`:
+     - the arms: `"mode": "act-frozen"`, the requested `policy`, `qtable_loaded_sha256` `ec736076…`, agent
+       `cdp-adaptive-agent-v2`;
+     - `shadow`: `"mode": "shadow"`.
+   - **every pre-flight:** six `ok` lines and `PASS`.
+   - **every `egress`:** one file name under `reports/adaptive_v2/egress/`.
+   - **Claude's reports:**
+     - each run with 100 or 200 sessions, mapped 1:1, `guard_triggers 0`;
+     - the safety check `PASS`;
+     - after the pilot, n_target and n_run. If n_target exceeds the 1,200 cap, the outcome is "not performed:
+       infeasible at the approved margin", and no looser margin is used.
+6. **Verify:**
+   ```bash
+   tail -1 reports/adaptive_v2/stage5-switch-log.jsonl
+   ls docs/phases/evidence/mc_v2_stage4/ | tail -3
+   ```
+   The first shows your last switch with `"check": "OK"`. The second shows the pre-flight you just ran.
+7. **Send back:**
+   - step a's `git log` line and "ready";
+   - after each switch, the last two lines;
+   - each pre-flight's last line;
+   - each `egress` file name;
+   - each go-ahead ("go aa-1", …).
+
+   Claude reads every other file itself.
