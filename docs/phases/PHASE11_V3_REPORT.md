@@ -487,8 +487,10 @@ with `mc-agent-v2` merged.
 
 **Not done.** The branch is not merged into `rl-adaptive-reconstruction` and not pushed. The lab still runs the Phase 17
 build. The owner's main checkout has uncommitted dashboard edits from 2026-12-07 and a modified `phase17_lab.json`.
-Rebuilding ai-core from the integration branch moves that checkout, so it waits until that work is committed or set
-aside. The rebuild guide is written once that is clear.
+The owner will commit those edits on a branch of their own (2026-12-07). The rebuild guide is **OT-30**: commit, set the
+Stage 4 evidence copies aside, back up, switch, rebuild only ai-core, then the schema-5 check, a pre-flight, health,
+one shadow session and its Phase 17 report. Its git steps were tested on a throwaway worktree set up like the owner's
+checkout.
 
 ## Not yet done (later stages, each needs its own go-ahead)
 

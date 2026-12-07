@@ -53,6 +53,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-28 | Phase 17: back up the database, check out `phase17-reports`, rebuild and start ai-core | Done 2026-12-04 on `1d0af98` (D-375); OT-29 step a picks up one later wording fix |
 | OT-29 | Phase 17: one normal and one contained live Kali session, reports with the dashboard stopped, open the PDFs on screen and in print preview (AC17-1, 3 to 7) | Run 2026-12-04 on `e024046`: both sessions pass L17-1 to L17-7, downloads match, `finish` printed `ALL LIVE CHECKS PASS` (D-376); one item open, OT-29b |
 | OT-29b | Phase 17: open the normal session's own 8-page report on screen and in print preview (the file named in the OT-29 reply was an older report) | Done 2026-12-05: readable, print preview fine, nothing clipped or confusing (D-377); Phase 17 READY |
+| OT-30 | Agent v2: commit your dashboard edits, rebuild ai-core from `integration-v2-reports` (schema 5) and check v2 shadow with the Phase 17 reports | NOW (D-345) |
 
 ---
 
@@ -1507,3 +1508,115 @@ Claude finishes every independent step first and continues with whatever depends
 7. **Send back:** one line: readable on screen yes or no, print preview fine yes or no, and a description of anything clipped, overlapping or confusing other than the two known flaws. Claude records your answer in the evidence file and then decides the verdict.
 
 **Result (owner, 2026-12-05; recorded as D-377):** `OT-29b visual inspection completed. Readable on screen: yes. Print preview fine: yes. Anything clipped or confusing: no.` The reply names only `d01e1340-4332-5f56-99d1-2c62fce15e1e.pdf` and does not echo the `pdfinfo` lines. The question about step e (whether the Kali trigger was run before the helper's prompt) was not answered.
+
+## OT-30 — Agent v2: commit your dashboard edits, rebuild ai-core from `integration-v2-reports` and check v2 shadow with the Phase 17 reports (NOW)
+
+1. **Why:** the lab runs the Phase 17 build (OT-28), which does not contain agent v2. Every later agent-v2 stage (A/A,
+   pilot, live arms, confirmation) needs an ai-core that has both. `integration-v2-reports` (D-345) is
+   `phase17-reports` with `mc-agent-v2` merged: schema 5, both test suites green. This rebuild returns the lab to agent
+   v2 in **shadow** on the untrained warm-start table, using the `.env` lines that are still there from OT-20. The
+   Phase 17 reports keep working.
+2. **What:**
+   - commit today's dashboard edits on a branch of your own;
+   - set aside the Stage 4 evidence copies (identical to the committed ones);
+   - stop ai-core and back up the database;
+   - check out the integration branch;
+   - rebuild only ai-core and check the migration to schema 5;
+   - run one pre-flight, one Kali session in shadow, and a check that its Phase 17 report was written.
+
+   Nothing trains a table, nothing switches to an act mode, and the dashboard, controller, guard and Cowrie images are
+   not rebuilt.
+3. **Where:** the Ubuntu VM, `~/projects/Main-Repo`, and Kali for one session.
+   - **Tested:** Claude ran steps a, b and d on a throwaway worktree set up like your checkout: detached at `e024046`,
+     the same six modified files, the two untracked fonts and the Stage 4 evidence copies. Step d's switch succeeds and
+     the way back works. The Docker steps follow OT-28, which you ran on 2026-12-04; they were not run by Claude (they
+     need sudo).
+   - **Database:** at the start, ai-core migrates the database from schema 4 to 5. It changes nothing but the version
+     label (D-345), and ai-core copies the database first (`…bak-schema4-<UTC>`). Your own copy in step c is the
+     reference. The copy is made with SQLite's backup, as in OT-28, because of the `-wal` file.
+4. **Commands** (stop at the first unexpected output and send it):
+   - **a. Commit your dashboard edits on your own branch.** Add the two font files only if they belong to these edits:
+     ```bash
+     cd ~/projects/Main-Repo
+     git status --short | grep -v '^??' 
+     git switch -c owner-dashboard-20261207
+     git add dashboard/static/dashboard.css dashboard/templates/_macros.html dashboard/templates/base.html dashboard/templates/reports.html dashboard/templates/sessions.html docs/phases/evidence/phase17_lab.json
+     git add dashboard/static/fonts/SourceSerif4-Italic-VariableFont_opsz,wght.ttf dashboard/static/fonts/SourceSerif4-Variable.ttf
+     git commit -m "Owner: dashboard edits of 2026-12-07 and phase17_lab.json as in the working tree"
+     git log -1 --oneline
+     ```
+   - **b. Set the Stage 4 evidence copies aside.** They are byte-identical to the ones committed on the integration
+     branch, which brings them back in step d:
+     ```bash
+     mkdir -p ~/cdp-backup/stage4-evidence
+     mv docs/phases/evidence/mc_v2_stage4 docs/phases/evidence/mc_v2_stage4_lab.json ~/cdp-backup/stage4-evidence/
+     ```
+   - **c. Stop ai-core and copy the database** (as OT-28 b):
+     ```bash
+     DC="sudo docker compose --profile application"
+     $DC stop ai-core
+     (umask 077; python3 -c "import sqlite3,sys; s=sqlite3.connect('file:data/app/db/platform.sqlite3?mode=ro', uri=True); d=sqlite3.connect(sys.argv[1]); s.backup(d); d.close(); s.close()" data/app/db/platform.sqlite3.bak-v2int-$(date +%Y%m%d))
+     python3 -c "import sqlite3,sys; c=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro', uri=True); print('integrity', c.execute('pragma integrity_check').fetchone()[0]); print('schema', c.execute(\"select value from meta where key='schema_version'\").fetchone()[0])" data/app/db/platform.sqlite3.bak-v2int-$(date +%Y%m%d)
+     ```
+   - **d. Check out the integration branch:**
+     ```bash
+     git status --short --untracked-files=no
+     git switch --detach integration-v2-reports
+     git log -1 --oneline
+     ls docs/phases/evidence/mc_v2_stage4 | wc -l
+     grep -E '^(ORCHESTRATOR_MODE|ADAPTIVE_[A-Z_]*)=' .env
+     ```
+   - **e. Rebuild and start only ai-core, then check the migration:**
+     ```bash
+     $DC build ai-core
+     $DC up -d --no-deps ai-core
+     sleep 40
+     $DC ps ai-core
+     $DC logs --tail 12 ai-core
+     python3 -c "import sqlite3; c=sqlite3.connect('file:data/app/db/platform.sqlite3?mode=ro', uri=True); print('schema', c.execute(\"select value from meta where key='schema_version'\").fetchone()[0]); print(c.execute('select status, count(*) from reports group by 1').fetchall())"
+     ls data/app/db | grep bak-schema4
+     ```
+   - **f. Pre-flight, health and one shadow session:**
+     ```bash
+     .venv/bin/python scripts/adaptive_v2/stage4.py preflight --stage rebuild-shadow --expect-mode shadow --expect-guard detect --expect-sha ec736076c59fee1470deb47674d095127ab6c3c1732d68490c45a2a781ff865e --signed-by Honeymind
+     .venv/bin/python scripts/phase15v2/lab_checks.py health --evidence docs/phases/evidence/mc_v2_rebuild_lab.json
+     ```
+     Run the Kali session of OT-20 (log in, the six lines, `exit`), wait 30 seconds, then:
+     ```bash
+     .venv/bin/python scripts/phase15v2/lab_checks.py shadow --last-session --evidence docs/phases/evidence/mc_v2_rebuild_lab.json
+     python3 -c "import sqlite3; c=sqlite3.connect('file:data/app/db/platform.sqlite3?mode=ro', uri=True); s=c.execute('select session_id from adaptive_decisions order by decided_at desc limit 1').fetchone()[0]; print(s, c.execute('select status, attempts from reports where session_id=?', (s,)).fetchall())"
+     sha256sum data/app/state/adaptive/v2/qtable.json
+     ```
+5. **Expected:**
+   - **a:** the `git status` lists the six modified files. The commit prints one line on `owner-dashboard-20261207`.
+   - **c:** `integrity ok`, `schema 4`.
+   - **d:** `git status` prints nothing, `git log` shows `b389d08 Merge mc-agent-v2 …`, `ls` prints `12`, and the
+     `.env` lines are `ORCHESTRATOR_MODE=shadow`, `ADAPTIVE_AGENT=v2`, `ADAPTIVE_QTABLE=/app/state/adaptive/v2/qtable.json`
+     and `ADAPTIVE_CONFIG=/app/state/adaptive/v2/config.json`.
+   - **e:**
+     - `build` ends with `Built` and `ps` shows ai-core `Up`;
+     - the log shows `adaptive_agent v2 recovery {… 'mode_changed': 0}` and
+       `ai-core service started mode=shadow requested=shadow policy=agent reports=True`, and no `Traceback`;
+     - then `schema 5`, every report `ready`, and one `platform.sqlite3.bak-schema4-<UTC>` file.
+   - **f:**
+     - the pre-flight prints six `ok` lines and `PASS`, with the agent `cdp-adaptive-agent-v2` in shadow on
+       `ec736076…`;
+     - `health` and `shadow` end with `PASS`;
+     - the last session's report is `ready`;
+     - `sha256sum` prints `ec736076…`: shadow never writes the table.
+6. **Verify:**
+   ```bash
+   ls docs/phases/evidence/mc_v2_stage4/ | tail -1
+   python3 -c "import json; d=json.load(open('docs/phases/evidence/mc_v2_rebuild_lab.json')); [print(k, v['pass']) for k, v in sorted(d['checks'].items())]"
+   ```
+   The first command shows the `rebuild-shadow` pre-flight. The second prints L15-1 and L15-2 as `True`.
+7. **Send back:**
+   - the outputs of steps a, c, d and e;
+   - the last line of every helper run (the whole output of any `FAIL`);
+   - the Kali transcript and the report line;
+   - the verify output.
+
+   **Way back to the Phase 17 build:** run `git switch owner-dashboard-20261207` (your edits come back), then
+   `$DC build ai-core` and `$DC up -d --no-deps ai-core`. The Phase 17 build accepts a schema-5 database: its
+   migration only adds what is missing and never lowers the version. Your evidence copies stay in
+   `~/cdp-backup/stage4-evidence/` until you delete them.
