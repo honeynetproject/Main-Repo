@@ -21,6 +21,12 @@
    "path": "docs/phases/evidence/mc_v2_addendum2_candidate.json",
    "sha256": "e1cfe36b5faaa4bc1152707ed568ca7afbc2196b6b6bc0c5aab0eccf02d0fc0a",
    "pinned_at": "2026-11-26T19:00:24.566846+00:00"
+  },
+  {
+   "role": "stage5",
+   "path": "docs/phases/evidence/mc_v2_addendum_stage5.json",
+   "sha256": "271a06bea13f733d8df7e45367501a422577cfa4cbe59ccfcef96ba411d992cc",
+   "pinned_at": "2026-12-07T17:03:41.024944+00:00"
   }
  ]
 }
