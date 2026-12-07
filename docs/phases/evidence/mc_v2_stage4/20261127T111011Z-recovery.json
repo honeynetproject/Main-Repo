@@ -1,0 +1,32 @@
+{
+ "at": "2026-11-27T11:10:11.305634+00:00",
+ "facts": {
+  "decisions": 3,
+  "episode": {
+   "journal_seq": 3,
+   "reason": null,
+   "status": "applied",
+   "steps": 3,
+   "terminal_reason": "session_closed"
+  },
+  "in_table": 1,
+  "journal": [
+   "COMMITTED"
+  ],
+  "restart_between_decisions": 0,
+  "session_id": "90e3c2cd5066",
+  "snapshot_left": false,
+  "steps": [
+   0,
+   1,
+   2
+  ],
+  "transitions": 3
+ },
+ "label": "[LAB]",
+ "pass": false,
+ "reasons": [
+  "no ai-core start checkpoint between the session's first and last decision: restart ai-core during the session"
+ ],
+ "step": "recovery"
+}

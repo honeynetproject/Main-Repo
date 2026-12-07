@@ -15,6 +15,10 @@ Environment (validated; invalid values fall back to a safe default with a logged
 * ``ADAPTIVE_QTABLE`` (default ``$STATE_DIR/adaptive/qtable.json``), ``ADAPTIVE_QTABLE_SHA256`` (the act-frozen pin)
   and ``ADAPTIVE_CONFIG`` (a ``cdp-adaptive-config-v1`` file; default: the code's provisional values). act-frozen
   without its pinned table, an unusable configuration or table, or a writer lock held elsewhere run as shadow;
+* ``ADAPTIVE_AGENT`` v1 | v2 (default v1). v2 (D-342) runs the Monte-Carlo agent ``cdp-adaptive-agent-v2``: its
+  table is a ``cdp-adaptive-qtable-v2`` file, ``ADAPTIVE_CONFIG`` is a ``cdp-adaptive-config-v2`` file, act-learn
+  applies each finished episode once through the update journal, and start-up first reconciles the journal and
+  restores the open sessions' snapshots; a journal conflict found at start runs as shadow;
 * ``CHECKPOINT_FIRST_COMMANDS`` (15): the D-072 classification cadence, for labels only (D-222);
 * ``CONTROLLER_URL`` (e.g. ``http://controller:9000``) and ``CONTROLLER_API_TOKEN``;
 * ``REPORTS_ENABLED`` (1), ``REPORT_DIR`` (``reports/generated``);
@@ -38,8 +42,10 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 
 from ai_core.adaptive import config as adaptive_config
-from ai_core.adaptive import store
+from ai_core.adaptive import config_mc, store
 from ai_core.adaptive.agent import AdaptiveAgent
+from ai_core.adaptive.agent_mc import AdaptiveAgentMC
+from ai_core.adaptive.journal_mc import TableState
 from ai_core.adaptive.baselines import POLICIES, BaselinePolicy
 from ai_core.api.server import ApiContext, serve_in_thread
 from ai_core.config import Settings
@@ -48,6 +54,7 @@ from ai_core.orchestrator.checkpoint import DEFAULT_FIRST_COMMANDS, CheckpointPo
 from ai_core.orchestrator.controller_client import ControllerClient
 from ai_core.orchestrator.pipeline import (ACT_MODES, MODE_FROZEN, MODE_LEARN, MODE_OFF, MODE_SHADOW, MODES,
                                            LivePipeline, default_router_factory)
+from ai_core.orchestrator.pipeline_mc import LivePipelineMC
 from ai_core.persistence import connect, init_schema
 from ai_core.reports.service import ReportService
 
@@ -71,6 +78,7 @@ class ServiceSettings:
     api_token: Optional[str] = None
     api_token_required: bool = True          # re-audit R-07 (D-191): fail closed
     guard_db_path: Optional[Path] = None
+    agent_version: str = "v1"
     warnings: Tuple[str, ...] = field(default=())
 
     @classmethod
@@ -94,6 +102,10 @@ class ServiceSettings:
         if policy != "agent" and mode != MODE_FROZEN:
             w.append(f"ADAPTIVE_POLICY_{policy}_needs_act-frozen")
             policy = "agent"
+        agent_version = (env.get("ADAPTIVE_AGENT") or "v1").strip().lower()
+        if agent_version not in ("v1", "v2"):
+            w.append("ADAPTIVE_AGENT_invalid")
+            agent_version = "v1"
         pin = (env.get("ADAPTIVE_QTABLE_SHA256") or "").strip().lower() or None
         if pin is not None and not re.fullmatch(r"[0-9a-f]{64}", pin):
             w.append("ADAPTIVE_QTABLE_SHA256_invalid")
@@ -125,7 +137,7 @@ class ServiceSettings:
                    api_token_required=env.get("AI_CORE_API_ALLOW_NO_TOKEN", "").strip().lower()
                    not in ("1", "true", "yes"),
                    guard_db_path=Path(env["GUARD_DB_PATH"]) if env.get("GUARD_DB_PATH") else None,
-                   warnings=tuple(w))
+                   agent_version=agent_version, warnings=tuple(w))
 
 
 def open_agent(svc: ServiceSettings):
@@ -163,6 +175,66 @@ def open_agent(svc: ServiceSettings):
     return mode, config, agent, path, lock, errors
 
 
+def open_agent_mc(svc: ServiceSettings):
+    """Agent v2: ``(mode, config, table, lock, errors)`` with the same fail-safe rules as ``open_agent``; a shadow
+    fallback gets a table without a path, so nothing is written."""
+    errors, mode = [], svc.mode
+    try:
+        config = config_mc.load(svc.adaptive_config)
+    except adaptive_config.ConfigError as e:
+        errors.append(f"ADAPTIVE_CONFIG_unusable: {e}")
+        config, mode = config_mc.AdaptiveConfigMC(), MODE_SHADOW
+    path = svc.qtable_path
+
+    def shadow(lock, why):
+        return MODE_SHADOW, config, TableState(AdaptiveAgentMC(config.agent), None), lock, errors + why
+    try:
+        lock = store.WriterLock(path.parent)
+    except (store.StoreError, OSError) as e:
+        return shadow(None, [f"adaptive_writer_lock: {e}"])
+    if mode == MODE_FROZEN and svc.qtable_sha256 is None:
+        return shadow(lock, ["act-frozen needs ADAPTIVE_QTABLE_SHA256 (the pinned table)"])
+    if errors:
+        return shadow(lock, [])
+    try:
+        if path.is_file():
+            table = TableState.load(path, expected_config_sha256=config.agent.sha256() if mode == MODE_LEARN else None,
+                                    expected_file_sha256=svc.qtable_sha256 if mode == MODE_FROZEN else None)
+        elif mode == MODE_FROZEN:
+            raise store.StoreError(f"{path} does not exist")
+        else:
+            table = TableState(AdaptiveAgentMC(config.agent), path)
+            table.save()
+    except (store.StoreError, OSError) as e:
+        return shadow(lock, [f"ADAPTIVE_QTABLE_unusable: {e}"])
+    return mode, config, table, lock, errors              # only act-learn ever writes the table
+
+
+def _build_pipeline_mc(conn, svc: ServiceSettings, controller, router_factory, api_ctx):
+    mode, config, table, lock, errors = open_agent_mc(svc)
+    for e in errors:
+        log.error("adaptive_agent v2 %s; running as %s", e, mode)
+    baseline = svc.policy != "agent" and mode == MODE_FROZEN
+
+    def make(m, t):
+        return LivePipelineMC(conn, router_factory=router_factory, table=t, mode=m,
+                              policy=BaselinePolicy(svc.policy, config.agent.seed) if baseline and m == MODE_FROZEN
+                              else None, policy_name=svc.policy if baseline and m == MODE_FROZEN else "agent",
+                              controller=controller, config=config, lock=lock,
+                              checkpoint=CheckpointPolicy(svc.first_commands), containment_lookup=api_ctx.containment_of)
+    pipeline = make(mode, table)
+    recovered = pipeline.recover()
+    if pipeline.halted is not None:
+        log.error("adaptive_agent v2 %s at start; running as shadow until the owner rolls back", pipeline.halted)
+        pipeline.abandon()
+        pipeline = make(MODE_SHADOW, TableState(table.agent, None, table.applied, table.journal_seq))
+        pipeline.recover()
+    elif pipeline.mode == MODE_LEARN:
+        pipeline.save_checkpoint("start")
+    log.info("adaptive_agent v2 recovery %s", recovered)
+    return pipeline
+
+
 def build(settings: Settings, svc: ServiceSettings, conn: sqlite3.Connection, *, router_factory=default_router_factory,
           controller=None):
     """Wire the components (only the controller worker thread starts). Returns (follower, pipeline, reports, api)."""
@@ -171,7 +243,9 @@ def build(settings: Settings, svc: ServiceSettings, conn: sqlite3.Connection, *,
     api_ctx = ApiContext(settings.database_path, report_dir=svc.report_dir, guard_db_path=svc.guard_db_path,
                          token=svc.api_token, require_token=svc.api_token_required)
     pipeline = None
-    if svc.mode != MODE_OFF:
+    if svc.mode != MODE_OFF and svc.agent_version == "v2":
+        pipeline = _build_pipeline_mc(conn, svc, controller, router_factory, api_ctx)
+    elif svc.mode != MODE_OFF:
         mode, config, agent, table, lock, errors = open_agent(svc)
         for e in errors:
             log.error("adaptive_agent %s; running as %s", e, mode)

@@ -528,7 +528,7 @@ def test_the_v4_migration_is_additive_backs_up_once_and_keeps_old_reports_ready(
     cols = {r[1] for r in conn.execute("PRAGMA table_info(reports)")}
     assert {"status", "error", "attempts", "generated_at"} <= cols
     assert tuple(conn.execute("SELECT status, error, attempts, generated_at, pdf_path FROM reports").fetchone()) == ("ready", None, 0, None, "a.pdf")
-    assert conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()[0] == "4"
+    assert conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()[0] == str(DB.SCHEMA_VERSION)
     init_schema(conn)
     assert len(list(tmp_path.glob("platform.sqlite3.bak-*"))) == 1
 

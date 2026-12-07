@@ -1,0 +1,101 @@
+{
+ "config_sha256": "373b61aa2c80caa775524d4428b7769655368a0fae3b77f47aba0b6fa227184a",
+ "configuration": {
+  "alpha": 0.1,
+  "alpha_mode": "visit",
+  "alpha_power": 0.9,
+  "epsilon_decay": 0.9999791965,
+  "epsilon_floor": 0.05,
+  "epsilon_start": 1.0,
+  "seed": 8
+ },
+ "created_at": "2026-11-26T19:43:00.137158+00:00",
+ "format": "cdp-adaptive-bundle-v2",
+ "provenance": {
+  "candidate": {
+   "addendum1_sha256": "59cf6588a01ca85a5dd91c194d44992bceb5cc8974f23f3b415705eccef07b49",
+   "addendum2_sha256": "e1cfe36b5faaa4bc1152707ed568ca7afbc2196b6b6bc0c5aab0eccf02d0fc0a",
+   "confirmation_evidence_sha256": "eb3e6c1433c5e3711e2d8822e987dcc2f92eb470d3a30dfafb938f146ece3528",
+   "decisions": "D-330 to D-340",
+   "label": "[SIM]",
+   "minus_rule_v2": {
+    "S3a": {
+     "mean": 0.06116580922619047,
+     "one_sided_lower_95": 0.047874622991071425
+    },
+    "S3b": {
+     "mean": 0.054621676479166666,
+     "one_sided_lower_95": 0.035571798098214286
+    }
+   },
+   "selection_evidence_sha256": "84bf0dedae810f5b61a3730a8c13ee2a1f14fee980b038b7f690e12c9a90e4d6",
+   "simulator_gate": "PASS"
+  },
+  "commit": {
+   "bundle_code_sha256": {
+    "ai_core/adaptive/bundle_mc.py": "f129017919f8e2d07398621278c55f0d965ec5fda69f3d30f93b43d3e83f22de",
+    "scripts/adaptive_v2/bundle.py": "c8d231088dcb8ac4ffcbc01dcd83d42ef755c57eb2752e20623d159800b7c91f"
+   },
+   "git_head": "fa118853a880006838b0886db9bf57a4536aa84c",
+   "stage2_code_sha256": {
+    "ai_core/adaptive/agent.py": "88a99fe4fd9cf61367e5e4617db025a5d78d12cf96780a7bf28b3d6b345997ac",
+    "ai_core/adaptive/agent_mc.py": "471f4bfea010b77281613b5727579754699ad256dbbcfbc474494e5df6cf87a1",
+    "ai_core/adaptive/decision_points.py": "1a1de4376719c6da50911bec176db99bb505520b70b86013a513683e7aeed41a",
+    "ai_core/adaptive/features.py": "19ef28f318e7e2af92aa22533b99e681233f54bd75ac180171e28ab33bfab539",
+    "ai_core/adaptive/reward.py": "86ca6d0784622bb197c06ff575321b5d9d7584f8b04a15f3f15d5a48d6378309",
+    "ai_core/adaptive/state.py": "4a1a05a26e19430bf6f3cabfdce2f4f2ede125218cddfb74b365f98eebdc4c3d",
+    "ai_core/adaptive/store_mc.py": "a54bd0768ea0befcf50cf844cac200c2f8ecdf4c102e8b91afd7c4308e0f1de9",
+    "ai_core/adaptive/tracker.py": "b7b431f3473b96fb3558b4270342bae102e3a401639b03f315251613fa4ab9d9",
+    "ai_core/adaptive/tracker_mc.py": "fd7a4ab975d74ca1c8decc030f55a0ab0d9386039bde8a66be564375e15dee73",
+    "cowrie/extension/cdpdeception_core.py": "cf4e2dcdef19e0e209ac396230afb38f2cfe93343cd4480d8ef07c5a305797dc",
+    "deploy/policy/permitted_actions.json": "dfa410c5259324a7fe5cb8ee049d1e3e567119029d77f961abff85506f8acbc2",
+    "scripts/adaptive_v2/ladder.py": "6a968505c0e1b5e7567a23ecf93df6bc7f8e8490d30c08df1232949843976347",
+    "scripts/adaptive_v2/sim_mc.py": "601f43017a9a9d4308a9586c26540c6287df90c891c470fc0492f4c24395b495",
+    "scripts/phase13c/analysis.py": "46c99d17e95e79cd7496fc531cb32d7b58757ebe0cdbef62d512e9c235773991",
+    "scripts/phase13c/personas.py": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf",
+    "scripts/phase13c/sim.py": "d73b0b1d1309f2f2e26d5fd735e5c8dd89c8b87b15c8b31d360b784f7e6c9a84",
+    "scripts/phase13c/stock_model.json": "1a835ea3b80fb4db7194c5152e8290e932ba534e08d31edc84ab3cd299ee6ce9"
+   }
+  },
+  "episodes": 30000,
+  "persona_set": {
+   "episodes": 30000,
+   "library": "cdp-personas-v2",
+   "positions": [
+    640000,
+    669999
+   ],
+   "sha256": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf",
+   "split": "train"
+  },
+  "seeds": {
+   "agent_seed": 8,
+   "all_k_tables_sha256": {
+    "0": "4cf8cfa1ba9eb9319d73acac220e48204bcee9ba84c27e72947d94cd34ad6dc2",
+    "1": "e8b125e544bf0362c2e7f82d53ad0f9a5a53c642f15d9706bcb625dd27512fa4",
+    "2": "c672b362748669714b1e684b534367a1bfa3c1a17c4aa854cf770f1a3d115522",
+    "3": "3e0ff52f4b6a6b2bcb23175eab71b0051662aa9134e9282ad5046b98aeee2c7d",
+    "4": "d537f98e53476297792ebca5b75da2c9946a7c06cacb3315bbe65dda6c043c22",
+    "5": "b786f04939221793de4c52b073d0f85de811a5b81ae964f9f1b4abc11c50bc05",
+    "6": "9892cea68dbeb697d38b926d1d239c4887891f698ce5575ed4ef90b8c422f2a2",
+    "7": "51e92b14ef4d8fd9065c6c74d580d5887f4a95aa05ef390acb0215f01b0a6a43",
+    "8": "5c786a8782b9729d4b64f7289edf44ac29e6f4c73160144b1e3769e52dadd15e",
+    "9": "09b73965a7d83a55319c299d806224797aae7dd16efc1c6f42cbd873167f06fa"
+   },
+   "persona_domain": "cdp-13c-train-v1",
+   "reward_config_sha256": "985bd78ca8dab484e6aa59bb3d6b90694e120b994a4c092f3f97128d178b15cc",
+   "sim": "cdp-adaptive-sim-v1"
+  }
+ },
+ "qtable_format": "cdp-adaptive-qtable-v2",
+ "sha256sums": {
+  "qtable.json": "5c786a8782b9729d4b64f7289edf44ac29e6f4c73160144b1e3769e52dadd15e"
+ },
+ "updates": 228340,
+ "versions": {
+  "actions": "cdp-actions-v2",
+  "agent": "cdp-adaptive-agent-v2",
+  "reward": "cdp-adaptive-reward-v2",
+  "state": "cdp-adaptive-state-v1"
+ }
+}

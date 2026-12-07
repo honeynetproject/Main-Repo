@@ -1,0 +1,246 @@
+{
+ "new": [
+  {
+   "count": 1000,
+   "first": 100000,
+   "label": "S2 selection (in-range)",
+   "last": 100999,
+   "seeds_sha256": "52c13d575cedea0da5e53863b9c9d6f3d991bdd52568c702d0b77a1a13c76b4e",
+   "split": "val"
+  },
+  {
+   "count": 1400,
+   "first": 110000,
+   "label": "S3a confirmation (in-range)",
+   "last": 111399,
+   "seeds_sha256": "a4c2acd19c40e6f89e6bcde9a632e481d97813c64327b49d6c22ec5119b186ca",
+   "split": "val"
+  },
+  {
+   "count": 1400,
+   "first": 120000,
+   "label": "S3b confirmation (out-of-range, sealed)",
+   "last": 121399,
+   "seeds_sha256": "fed920d11b9b0539102c13537eb9fb63b2b70b51a1aa448c83b647521d9d5e04",
+   "split": "heldout"
+  },
+  {
+   "count": 40,
+   "first": 4000,
+   "label": "live frozen probes",
+   "last": 4039,
+   "seeds_sha256": "9d8109a729d2666938f9bb24acdcccc82536492037409de0853c781642a9064f",
+   "split": "heldout"
+  },
+  {
+   "count": 100,
+   "first": 5000,
+   "label": "live A/A (burned after use)",
+   "last": 5099,
+   "seeds_sha256": "b7abb09ee17ae84d1980a9bcb850f99333b6a8080d72f07adf8cd1ab9ec7beb6",
+   "split": "heldout"
+  },
+  {
+   "count": 200,
+   "first": 5200,
+   "label": "live pilot (burned after use)",
+   "last": 5399,
+   "seeds_sha256": "d625328c7d69e660c6dd8f2f6153844f4af41622ccf91f8cc48839a59212bca7",
+   "split": "heldout"
+  },
+  {
+   "count": 2000,
+   "first": 6000,
+   "label": "live confirmation (sealed, reserved)",
+   "last": 7999,
+   "seeds_sha256": "7cc8a4062ec65f35189be93635ca123b29a83a630a30287a7fbe8633e8387fd8",
+   "split": "heldout"
+  },
+  {
+   "count": 100000,
+   "first": 300000,
+   "label": "live training (reserved)",
+   "last": 399999,
+   "seeds_sha256": "7f59137ee75102ff7d62fc7244615624bad99d305555200f768f9998840ed175",
+   "split": "train"
+  },
+  {
+   "count": 30000,
+   "first": 400000,
+   "label": "v2 simulator training, seed 0",
+   "last": 429999,
+   "seeds_sha256": "842db73b48ce60936298b1e784b65b45cc8380a69858281559be0a7595e12ac5",
+   "split": "train"
+  },
+  {
+   "count": 30000,
+   "first": 430000,
+   "label": "v2 simulator training, seed 1",
+   "last": 459999,
+   "seeds_sha256": "2ee9352e9b9122664ab4f6887688a6b59c788ec0ef1e6cc3e5101306fb50bb64",
+   "split": "train"
+  },
+  {
+   "count": 30000,
+   "first": 460000,
+   "label": "v2 simulator training, seed 2",
+   "last": 489999,
+   "seeds_sha256": "604fb8587e1cb7d06bd525befea2aef3966f2ad504ad08387422bce38803249a",
+   "split": "train"
+  },
+  {
+   "count": 30000,
+   "first": 490000,
+   "label": "v2 simulator training, seed 3",
+   "last": 519999,
+   "seeds_sha256": "ff254f954322c93b8b61417e116e95ba5994e36a36061b863d6d53ff641ab208",
+   "split": "train"
+  },
+  {
+   "count": 30000,
+   "first": 520000,
+   "label": "v2 simulator training, seed 4",
+   "last": 549999,
+   "seeds_sha256": "3281af9c4734b4e39bc1ff26e05babaae033bf57d1bccbc7f782740b6092cebd",
+   "split": "train"
+  },
+  {
+   "count": 30000,
+   "first": 550000,
+   "label": "v2 simulator training, seed 5",
+   "last": 579999,
+   "seeds_sha256": "70f5bfe020b4d4b9e0632879a56706c43a5370c5cb1c50563b5288e9402ef1b0",
+   "split": "train"
+  },
+  {
+   "count": 30000,
+   "first": 580000,
+   "label": "v2 simulator training, seed 6",
+   "last": 609999,
+   "seeds_sha256": "6aa29562dff4c6cae5e9bb57a71a75917548363d2dcc357201e19cea34e6192b",
+   "split": "train"
+  },
+  {
+   "count": 30000,
+   "first": 610000,
+   "label": "v2 simulator training, seed 7",
+   "last": 639999,
+   "seeds_sha256": "028887d71f188bda8087ae9dc1f5b3b3baae24f4d916c24a8feab5bf74c046c4",
+   "split": "train"
+  },
+  {
+   "count": 30000,
+   "first": 640000,
+   "label": "v2 simulator training, seed 8",
+   "last": 669999,
+   "seeds_sha256": "67475e8f4b69760eab2bec3664211dc6182500b0308bde00871799558d7b90eb",
+   "split": "train"
+  },
+  {
+   "count": 30000,
+   "first": 670000,
+   "label": "v2 simulator training, seed 9",
+   "last": 699999,
+   "seeds_sha256": "35d3cbb5cec359e2abd5b54e128db4fee970237bb759fb86664131e8314df07a",
+   "split": "train"
+  }
+ ],
+ "ok": true,
+ "overlaps": [],
+ "personas_library_sha256": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf",
+ "used": [
+  {
+   "count": 700,
+   "first": 0,
+   "label": "sim T0 validation",
+   "seeds_sha256": "ebe6c250b2d5cf5978c4a88be33f2ea96b3b5d4617bb63b46cdad1db69bc8788",
+   "split": "val"
+  },
+  {
+   "count": 280,
+   "first": 0,
+   "label": "sim T1 validation",
+   "seeds_sha256": "06dd93ca994537c734644aaa1878d054e839efa36dfae005f0cd6511134b3995",
+   "split": "val"
+  },
+  {
+   "count": 1400,
+   "first": 0,
+   "label": "sim T1 held-out (one-shot, D-317)",
+   "seeds_sha256": "4495efcb2a8c90b3aef8b432c58bbf88835f7f2f705b64dd1f47987a17694e01",
+   "split": "heldout"
+  },
+  {
+   "count": 150000,
+   "first": 0,
+   "label": "sim T1 training, 5 seeds x 30,000",
+   "seeds_sha256": "18cfe4e2fe6791378587bccb176b14bb54a029f490d7d3e233d0ea2b94cbd3ce",
+   "split": "train"
+  },
+  {
+   "count": 40,
+   "first": 2000,
+   "label": "live T2 frozen probes",
+   "seeds_sha256": "a5111adc5b9b930a2c50beca93d61d3b60b08f927fed670fb110c3994f1d2f29",
+   "split": "heldout"
+  },
+  {
+   "count": 120,
+   "first": 2100,
+   "label": "live T2 final evaluation",
+   "seeds_sha256": "115bfd03e5782d93e852637dbd30790b91c2567a950bfe7c5fc9aab4dcff30ab",
+   "split": "heldout"
+  },
+  {
+   "count": 70,
+   "first": 3000,
+   "label": "live T3 action effects",
+   "seeds_sha256": "1ad7f32351327b1963177e6e554107d86945b69f1c13ca7da44b80defd67f1a5",
+   "split": "heldout"
+  },
+  {
+   "count": 1500,
+   "first": 200000,
+   "label": "live T2 training blocks",
+   "seeds_sha256": "ba3117d0e870dc2468309d9ed843e2306b501942ff9d80afaec1c3b9cc706f80",
+   "split": "train"
+  },
+  {
+   "count": 1400,
+   "first": 20000,
+   "label": "audit experiment tuning",
+   "seeds_sha256": "bca82468be40687bbd65e7426f96b4d1accbfe5f02bf13696dfc24b0a576f096",
+   "split": "val"
+  },
+  {
+   "count": 1000,
+   "first": 30000,
+   "label": "audit experiment policy search",
+   "seeds_sha256": "3ffe3c82db71b54092aa05955bdaedbcf84ad18de263d14119f71d4d52bd266f",
+   "split": "val"
+  },
+  {
+   "count": 1400,
+   "first": 50000,
+   "label": "audit experiment fresh in-range",
+   "seeds_sha256": "f221d2966c61e7c83456454c3c5dc4387183b196f2ddead5818addcf7549a419",
+   "split": "val"
+  },
+  {
+   "count": 1400,
+   "first": 8000,
+   "label": "audit experiment fresh out-of-range",
+   "seeds_sha256": "738fd6ca9b934cd807d7132fd7f0622c8504b640b5787577023b53f7d7887f31",
+   "split": "heldout"
+  },
+  {
+   "count": 150000,
+   "first": 0,
+   "label": "audit experiment MC training, 5 seeds",
+   "seeds_sha256": "18cfe4e2fe6791378587bccb176b14bb54a029f490d7d3e233d0ea2b94cbd3ce",
+   "split": "train"
+  }
+ ],
+ "val_and_heldout_share_no_seed_at_equal_positions": true,
+ "version": "cdp-mc-v2-seed-allocation-v1"
+}
