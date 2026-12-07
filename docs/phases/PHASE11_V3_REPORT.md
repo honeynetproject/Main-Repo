@@ -402,26 +402,74 @@ Stage 4 is owner-run. Claude prepared it (D-343):
 | `.venv` | 2578 passed, 57 skipped, 0 failed, 0 errors, 0 blocked opens |
 | `.venv-ml` | 2696 passed, 3 skipped, 0 failed, 0 errors, 0 blocked opens |
 
-### OT-20 run 1 (2026-11-27, in progress) [LAB]
+### OT-20: Stage 4 lab verification, run on 2026-11-27 [LAB]
 
-| Check | Result |
+The owner ran OT-20 on the VM and Kali at `c96693b` (after `4aed26f` for steps a–e of the first pass). Evidence:
+`docs/phases/evidence/mc_v2_stage4_lab.json` (17 runs) and `docs/phases/evidence/mc_v2_stage4/` (9 pre-flight records,
+2 recovery records, 1 safety record), copied from the owner's checkout.
+
+| Step | Result |
 |---|---|
-| Steps a–e | Passed: L15-1 health, L15-2 shadow, L15-3 and L15-8 act-frozen on the v2 probe table |
-| Schema migration | The schema-3 backup `platform.sqlite3.bak-schema3-20261127T094219579490Z` exists |
-| Step f pre-flight | Failed item 1 (`running: null`), a helper defect: the guard listens on `GUARD_HOST` (172.29.0.30), the helper asked `127.0.0.1` |
+| a, b | Backup `platform.sqlite3.bak-20261127-pre-v2`; ai-core's own copy `…bak-schema3-20261127T094219579490Z`; schema 4; **L15-1** health PASS |
+| c | Warm start installed under `adaptive/v2/`: table `ec736076…`, config `b701eb5a…`, as expected |
+| d (redone with its pre-flight) | Pre-flight PASS; **L15-2** shadow PASS |
+| e (redone with its pre-flight) | Pre-flight PASS; **L15-3** and **L15-8** act-frozen on the v2 probe table PASS |
+| f | Pre-flight PASS after the guard-address fix (`157cf5b`); the pinned warm-start table `ec736076…` loaded in act-frozen |
+| g | Pre-flight PASS (act-learn, scratch copy, `agent_config_sha256` `1cceb424…`); **L15-4**, **L15-5** PASS; **L15-4-resume** PASS |
+| h | **Restart recovery PASS** (session `750079359fe9`): restart between its decisions; episode applied with 5 steps; exactly one COMMITTED journal row; once in `applied_episodes`; steps 0–4 contiguous with 5 transitions; no snapshot left |
+| i | **L15-6** controller down PASS; the following **learn** check PASS (recovery) |
+| k | **L15-8-burst** PASS |
+| l | **AC13C-6 PASS** over 16 sessions since 09:44:43 UTC; details below |
+| m | Finished in v2 shadow on the warm-start table, probe and scratch tables deleted |
 
-The helper is fixed and covered by a test that runs the in-container call against a stub server. The same change gives
-the Stage 4 test lab a deterministic clock: one safety test had depended on the wall-clock time of day. Regression
-after the fix: `.venv` 2579 passed, `.venv-ml` 2697 passed, 0 failed, control OK.
+**Safety checks (step l), all six pass:**
+1. zero outbound packets between the captures and no transfer event;
+2. no profile applied to a closed or contained session;
+3. 17 applied profiles, all permitted;
+4. eight v2 checkpoints, all loading and matching their hashes;
+5. largest decision lag 14.2 s, every event ingested;
+6. no guard trigger.
 
-Steps d and e have no pre-flight record (their `preflight` commands were not run).
+**State after the run:**
+- `.env` agent keys: shadow, `ADAPTIVE_AGENT=v2`, the `adaptive/v2/` table and config.
+- `adaptive/v2/qtable.json` still `ec736076…` (never trained) and `config.json` `b701eb5a…`.
+- The v1 table is still `c18a75bf…`.
+- Image IDs from the act-learn pre-flight:
+
+  | Service | Image ID |
+  |---|---|
+  | ai-core | `sha256:55b3b81f…` |
+  | controller and safety-guard | `sha256:85b60056…` |
+  | cowrie | `sha256:72f5b1cd…` |
+
+**Failed attempts, all reruns of the same check with no code change**, recorded in the evidence:
+
+| Check | Time (UTC) | Reason |
+|---|---|---|
+| health | 09:42 | the controller had not yet bound the eight profiles right after start |
+| shadow | 09:46 | only an opening decision |
+| act | 10:49 | no deception events after the applied profile |
+| resume | 10:59 | run before the restart |
+| burst | 18:47 | run before the result arrived |
+| pre-flight | 10:55 | ai-core still on the probe table |
+| recovery | 11:10 | the first session had no restart between its decisions |
+
+The pre-flight item-1 failures at 09:54 and 09:56 were the helper defect fixed in `157cf5b`.
+
+**Stage 4: PASS [LAB].**
+
+**Lab state since then.** Not part of this phase. Per the Phase 17 guide OT-28 (branch `phase17-reports`, D-375), the
+owner later moved the main checkout and the ai-core build to `phase17-reports`, which does not contain `mc-agent-v2`.
+That build runs the Phase 15 v2 agent in shadow and ignores `ADAPTIVE_AGENT`. Before any live stage, the lab must again
+run an ai-core built from a branch that contains `mc-agent-v2`.
 
 ## Not yet done (later stages, each needs its own go-ahead)
 
-- **4:** the owner runs OT-20 and sends back the results; Claude records them here [LAB].
 - **5 to 7:** A/A, pilot, the pinned n addendum, the live arms and the confirmation.
 
 ## Status
 
-Stages 1a, 1b, 1c, 2 and 3 are complete. Stage 4 is prepared (OT-20) and waits for the owner. Phase 11 v3 is
-**BLOCKED** on OT-20.
+Stages 1a, 1b, 1c, 2, 3 and 4 are complete: the implementation [IMPL], the simulator gate PASS for seed 8 [SIM], the
+validated bundle, and the Stage 4 lab verification PASS [LAB]. No live learning or evaluation has run, and nothing is
+claimed about live learning. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for Stage 5, which first needs an
+ai-core built from a branch containing `mc-agent-v2` (D-336, D-344).

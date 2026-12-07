@@ -42,7 +42,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-17 | Open the updated playbook in Word and check its layout | NOW |
 | OT-18 | Review, commit, merge and push Phase 11 v2 (adaptive agent) | NOW |
 | OT-19 | Phase 13C live campaign: mode switches, egress captures, Kali probes (acceptance plan steps 1–4) | DONE 2026-11-24: stages A–D, probes 0–10, final-evaluation switches, back to shadow, image IDs recorded (PHASE13C_REPORT §13) |
-| OT-20 | Agent v2, Stage 4: rebuild ai-core from `mc-agent-v2`, install the warm start, switch to `ADAPTIVE_AGENT=v2` and verify it in the lab (pre-flight, L15 checks, restart recovery, AC13C-6) | NOW (D-343); nothing live depends on it yet |
+| OT-20 | Agent v2, Stage 4: rebuild ai-core from `mc-agent-v2`, install the warm start, switch to `ADAPTIVE_AGENT=v2` and verify it in the lab (pre-flight, L15 checks, restart recovery, AC13C-6) | DONE 2026-11-27: every check PASS, d and e redone with their pre-flight, finished in v2 shadow (D-344; PHASE11_V3_REPORT, OT-20) |
 
 ---
 
@@ -827,9 +827,9 @@ Claude finishes every independent step first and continues with whatever depends
 
    Claude reads every other file itself.
 
-## OT-20 — Agent v2, Stage 4: rebuild ai-core, install the warm start, switch to v2 and verify it in the lab (NOW)
+## OT-20 — Agent v2, Stage 4: rebuild ai-core, install the warm start, switch to v2 and verify it in the lab (DONE 2026-11-27)
 
-**Run 1 (2026-11-27, in progress):**
+**Status: done (2026-11-27).** Every check passed. Results are in `PHASE11_V3_REPORT.md` (OT-20, D-344). The record of run 1:
 - Steps a to e passed: L15-1 health, L15-2 shadow, L15-3 and L15-8 act-frozen with the probe table. The schema-3
   backup and the migration to 4 are in place.
 - At step f, `preflight` failed item 1 with `running: null`. This was a defect in the helper, not in the guard: the
