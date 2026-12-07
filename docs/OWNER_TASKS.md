@@ -1590,7 +1590,7 @@ Claude finishes every independent step first and continues with whatever depends
 5. **Expected:**
    - **a:** the `git status` lists the six modified files. The commit prints one line on `owner-dashboard-20261207`.
    - **c:** `integrity ok`, `schema 4`.
-   - **d:** `git status` prints nothing, `git log` shows `b389d08 Merge mc-agent-v2 …`, `ls` prints `12`, and the
+   - **d:** `git status` prints nothing, `git log` shows the tip of `integration-v2-reports` that Claude names in chat (the guide's own commit, `OT-30: …`, or later), `ls` prints `12`, and the
      `.env` lines are `ORCHESTRATOR_MODE=shadow`, `ADAPTIVE_AGENT=v2`, `ADAPTIVE_QTABLE=/app/state/adaptive/v2/qtable.json`
      and `ADAPTIVE_CONFIG=/app/state/adaptive/v2/config.json`.
    - **e:**
