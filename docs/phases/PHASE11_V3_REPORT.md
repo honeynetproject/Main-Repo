@@ -608,6 +608,34 @@ summaries, switch log), both copied from the owner's checkout.
 
 **Stage 5: PASS [LAB].**
 
+## Stage 7 preparation — the live confirmation (2026-12-10, D-349)
+
+`scripts/adaptive_v2/stage7.py` is pinned (as addendum "stage7") before any confirmation seed is touched.
+
+**`confirm`** runs once and writes its marker first:
+- three gated tests on the two-sided 90 % paired bootstrap interval, with strict boundaries;
+- the outcome as their intersection (ACCEPT, REJECT or INCONCLUSIVE);
+- superiority over rule-v2, reported only;
+- per-family tables, means, action use and provenance;
+- wrong-arm sessions excluded before pairing.
+
+**`unseal`** opens the sealed pilot file, only after `confirm`.
+
+**Order of the arms:** agent, rule-v2, random, static-a, one after the other. Each arm is 140 sessions on held-out
+6000–6139, with its own switch, pre-flight, egress captures and safety check (owner guide OT-32). The optional v1
+reference arm of Revision 3 §12 is not planned.
+
+**Tests:** `tests/unit/test_adaptive_stage7.py` (16) covers the decision rules at their boundaries, the intersection,
+synthetic ACCEPT and REJECT cases, the exclusions, the pinned positions, the one-shot marker and the unsealing order.
+
+**Regression** (`scripts/regression_v2.py`, D-150 form, 2026-12-10) passed:
+
+| Check | Result |
+|---|---|
+| D-227 byte-identity control | OK |
+| `.venv` | 2700 passed, 59 skipped, 0 failed, 0 errors, 0 blocked opens |
+| `.venv-ml` | 2818 passed, 5 skipped, 0 failed, 0 errors, 0 blocked opens |
+
 ## Not yet done (later stages, each needs its own go-ahead)
 
 - **6:** the live act-learn arms (frozen versus learning from the same warm start, with frozen probes; reported, not gated).

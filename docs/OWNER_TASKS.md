@@ -55,6 +55,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-29b | Phase 17: open the normal session's own 8-page report on screen and in print preview (the file named in the OT-29 reply was an older report) | Done 2026-12-05: readable, print preview fine, nothing clipped or confusing (D-377); Phase 17 READY |
 | OT-30 | Agent v2: commit your dashboard edits, rebuild ai-core from `integration-v2-reports` (schema 5) and check v2 shadow with the Phase 17 reports | DONE 2026-12-07: schema 5, pre-flight, L15-1 and L15-2 PASS, report ready; lab in v2 shadow (D-346) |
 | OT-31 | Agent v2, Stage 5: A/A (rule-v2 twice), pilot (candidate and rule-v2), pinned n; arm switches, pre-flights and go-aheads by you, runs and analyses by Claude | DONE 2026-12-10: four runs clean, A/A no drift, pilot σ_UB 0.931, n_run 140 pinned, back to shadow (D-348) |
+| OT-32 | Agent v2, Stage 7: the live confirmation, four arms of 140 sessions on held-out 6000–6139 (candidate, rule-v2, random, static-a), analysed once | NOW (D-349), one arm at a time |
 
 ---
 
@@ -1737,3 +1738,77 @@ Claude finishes every independent step first and continues with whatever depends
    - each go-ahead ("go aa-1", …).
 
    Claude reads every other file itself.
+
+## OT-32 — Agent v2, Stage 7: the live confirmation, run once (NOW, one arm at a time)
+
+1. **Why:** this is the platform claim of Revision 3. Is the frozen agent-v2 candidate not worse than `cdp-rule-v2` by
+   more than 0.3 per session, and better than Random and Static-A? The answer is ACCEPT, REJECT or INCONCLUSIVE.
+   - The design is fixed by addendum 3 (D-348): **140 sessions per arm** on held-out positions **6000–6139**, which no
+     run has touched. The arms run one after the other, because the A/A found no drift.
+   - The analysis is pinned before the first session and runs **once**.
+   - The pilot's sealed mean difference is opened only afterwards.
+2. **What:** four arms, in this order, each act-frozen on the pinned warm-start table `ec736076…`:
+   1. `agent` (the candidate);
+   2. `rule-v2`;
+   3. `random`;
+   4. `static-a`.
+
+   For each arm you do the switch, a pre-flight and the egress captures, and give a go-ahead. Claude runs the 140
+   persona sessions (about 45 minutes) and the safety check. After the fourth arm, Claude runs the frozen analysis
+   once, then opens the sealed pilot file, and you switch back to shadow. Nothing learns. No Kali sessions are needed.
+3. **Where:** the Ubuntu VM, `~/projects/Main-Repo`.
+   - No rebuild is needed: no image code has changed.
+   - **Tested:** Claude ran step a's git commands on a throwaway worktree set up like your checkout (`f40d1bf` with the
+     Stage 5 evidence copies), and 16 unit tests of the analysis. The arm switch is the Stage 5 one you used four
+     times.
+4. **Commands** (stop at any `MISMATCH`, `FAIL` or unexpected output and send it):
+   - **a. Set the Stage 5 evidence copies aside** (all byte-identical to the committed ones) **and pick up the Stage 7
+     tool:**
+     ```bash
+     cd ~/projects/Main-Repo
+     mkdir -p ~/cdp-backup/stage5-evidence/mc_v2_stage4
+     git ls-files --others --exclude-standard docs/phases/evidence/mc_v2_stage4 | xargs -I{} mv {} ~/cdp-backup/stage5-evidence/mc_v2_stage4/
+     mv docs/phases/evidence/mc_v2_aa.json docs/phases/evidence/mc_v2_pilot.json docs/phases/evidence/mc_v2_stage5 ~/cdp-backup/stage5-evidence/
+     git status --short --untracked-files=no
+     git switch --detach integration-v2-reports
+     git log -1 --oneline
+     ```
+     Then say "ready". Claude pins the Stage 7 tool (`addendum-stage7`), commits it, and tells you to
+     `git switch --detach integration-v2-reports` once more.
+   - **b. One arm** (`<arm>` is `agent`, then `rule-v2`, then `random`, then `static-a`):
+     ```bash
+     .venv/bin/python scripts/adaptive_v2/stage5.py switch <arm>
+     .venv/bin/python scripts/adaptive_v2/stage4.py preflight --stage confirm-<arm> --expect-mode act-frozen --expect-guard detect --expect-sha ec736076c59fee1470deb47674d095127ab6c3c1732d68490c45a2a781ff865e --signed-by Honeymind
+     .venv/bin/python scripts/adaptive_v2/stage4.py egress confirm-<arm>-before
+     ```
+     Say "go confirm-<arm>". When Claude reports the arm finished:
+     ```bash
+     .venv/bin/python scripts/adaptive_v2/stage4.py egress confirm-<arm>-after
+     ```
+     If the VM reboots between arms, redo the arm's three commands before its go-ahead.
+   - **c. After the fourth arm and Claude's analysis, back to shadow:**
+     ```bash
+     .venv/bin/python scripts/adaptive_v2/stage5.py switch shadow
+     .venv/bin/python scripts/adaptive_v2/stage4.py preflight --stage stage7-end --expect-mode shadow --expect-guard detect --expect-sha ec736076c59fee1470deb47674d095127ab6c3c1732d68490c45a2a781ff865e --signed-by Honeymind
+     ```
+   - **d. Claude, between your steps:**
+     - after each arm, `stage5.py safety` for it, with your two captures;
+     - after the fourth, `stage7.py confirm`, which runs once and writes its marker first;
+     - then `stage7.py unseal`;
+     - everything committed on `integration-v2-reports`.
+5. **Expected:**
+   - every `switch`: `CHECK: OK` (act-frozen, the arm as `policy`, table `ec736076…`);
+   - every pre-flight: six `ok` lines and `PASS`;
+   - every `egress`: a file name;
+   - each arm: 140 of 140 sessions, mapped 1:1, no guard triggers, safety `PASS`.
+
+   The outcome is whatever the data say. ACCEPT, REJECT and INCONCLUSIVE are all reported as they are. There is no
+   rerun, no extension and no looser margin (Revision 3 §4.3).
+6. **Verify:**
+   ```bash
+   tail -1 reports/adaptive_v2/stage5-switch-log.jsonl
+   ls docs/phases/evidence/mc_v2_stage4/ | tail -2
+   ```
+7. **Send back:**
+   - step a's `git log` line and "ready";
+   - for each arm: the switch's last line, the pre-flight's last line, the two egress file names and the go-ahead.
