@@ -555,9 +555,63 @@ ai-core rebuild is needed.
 | `.venv` | 2684 passed, 59 skipped, 0 failed, 0 errors, 0 blocked opens |
 | `.venv-ml` | 2802 passed, 5 skipped, 0 failed, 0 errors, 0 blocked opens |
 
+## Stage 5 — A/A, pilot and the pinned n (2026-12-07 to 2026-12-10) [LAB]
+
+The owner ran OT-31. Before every run they did the arm switch (`CHECK: OK`), a six-item pre-flight (PASS) and the
+egress captures. Claude ran each persona run on the VM after the owner's go-ahead. The Stage 5 tool was pinned as
+addendum "stage5" (`f40d1bf`) before the first run.
+
+| Run | Arm | Seeds | Sessions | Largest ingestion lag | Safety (AC13C-6) |
+|---|---|---|---|---|---|
+| aa-1 (2026-12-07, 20:06–20:39) | rule-v2 | held-out 5000–5099 | 100/100, mapped 1:1 | 1.9 s | PASS, 0 outbound packets |
+| aa-2 (2026-12-10, 17:38–18:11) | rule-v2 | the same 100 | 100/100, mapped 1:1 | 1.9 s | PASS, 0 outbound packets |
+| pilot-candidate (2026-12-10) | agent | held-out 5200–5399 | 200/200, mapped 1:1 | 2.6 s | PASS, 0 outbound packets |
+| pilot-expert (2026-12-10) | rule-v2 | the same 200 | 200/200, mapped 1:1 | 2.3 s | PASS, 0 outbound packets |
+
+**Arm checks.** Every session of every run ran act-frozen as its arm on the pinned table `ec736076…`. Every replay was
+aligned with ai-core's recorded decisions, and there were no guard triggers.
+
+**Re-checks.**
+- The VM rebooted on 2026-12-08, so the aa-2 switch, pre-flight and before-capture were redone on 2026-12-10, just
+  before the run.
+- aa-2 was held until the two-hour gap after aa-1 had passed. Claude's first message about it gave a wrong earliest
+  time (an arithmetic slip, corrected before any run).
+
+**5a, A/A** (`mc_v2_aa.json`): 100 pairs, the same rule three days apart.
+- σ_AA = **0.443**.
+- Drift −0.035, 95 % interval [−0.123, +0.048]. Under the drift rule (more than 0.1, or an interval excluding 0) there
+  is **no drift**, so the confirmation runs its arms **sequentially**.
+
+**5b, pilot** (`mc_v2_pilot.json`): 200 pairs, the candidate against rule-v2.
+- σ_d = **0.871**; 90 % upper bound σ_UB = **0.931** (lower-tail χ² of 199 degrees of freedom = 173.90).
+- The mean difference and both arm means are only in the sealed, git-ignored, owner-only file
+  `reports/adaptive_v2/sealed/pilot_sealed.json` (SHA-256 `93ee0bb2…`, recorded in the evidence). Nobody has read it.
+  It is opened after the confirmatory analysis.
+
+**5c, the pinned n** (`mc_v2_addendum3_n.json`, pinned as role "n", `e17a551`), computed from σ_UB alone:
+
+| Comparison | n per arm |
+|---|---|
+| Non-inferiority against rule-v2 (margin 0.3) | 59.6 |
+| Superiority over Random | 55.6 |
+| Superiority over Static-A | 13.3 |
+
+- All three are under the floor, so **n_target = 120** and **n_run = 140** per arm (the 10 % loss allowance).
+- Conjunction power 0.948; the resampling check gives 0.951 (reported only).
+- Feasible under the 1,200 cap. The confirmation positions are held-out **6000–6139**, untouched.
+
+At the measured pace (about 32 minutes per 100 sessions), the four confirmation arms take about 3 hours.
+
+**State.** ai-core is back in v2 shadow (pre-flight `stage5-end` PASS), and the warm-start table is still `ec736076…`.
+Evidence: `docs/phases/evidence/mc_v2_stage4/` (pre-flights) and `docs/phases/evidence/mc_v2_stage5/` (safety, run
+summaries, switch log), both copied from the owner's checkout.
+
+**Stage 5: PASS [LAB].**
+
 ## Not yet done (later stages, each needs its own go-ahead)
 
-- **5 to 7:** A/A, pilot, the pinned n addendum, the live arms and the confirmation.
+- **6:** the live act-learn arms (frozen versus learning from the same warm start, with frozen probes; reported, not gated).
+- **7:** the confirmation, once: four arms of 140 sessions on held-out 6000–6139, sequential, then the frozen analysis and the opening of the sealed pilot file.
 
 ## Status
 

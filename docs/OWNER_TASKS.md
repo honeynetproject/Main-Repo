@@ -54,7 +54,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-29 | Phase 17: one normal and one contained live Kali session, reports with the dashboard stopped, open the PDFs on screen and in print preview (AC17-1, 3 to 7) | Run 2026-12-04 on `e024046`: both sessions pass L17-1 to L17-7, downloads match, `finish` printed `ALL LIVE CHECKS PASS` (D-376); one item open, OT-29b |
 | OT-29b | Phase 17: open the normal session's own 8-page report on screen and in print preview (the file named in the OT-29 reply was an older report) | Done 2026-12-05: readable, print preview fine, nothing clipped or confusing (D-377); Phase 17 READY |
 | OT-30 | Agent v2: commit your dashboard edits, rebuild ai-core from `integration-v2-reports` (schema 5) and check v2 shadow with the Phase 17 reports | DONE 2026-12-07: schema 5, pre-flight, L15-1 and L15-2 PASS, report ready; lab in v2 shadow (D-346) |
-| OT-31 | Agent v2, Stage 5: A/A (rule-v2 twice), pilot (candidate and rule-v2), pinned n; arm switches, pre-flights and go-aheads by you, runs and analyses by Claude | NOW (D-347), one stage at a time |
+| OT-31 | Agent v2, Stage 5: A/A (rule-v2 twice), pilot (candidate and rule-v2), pinned n; arm switches, pre-flights and go-aheads by you, runs and analyses by Claude | DONE 2026-12-10: four runs clean, A/A no drift, pilot σ_UB 0.931, n_run 140 pinned, back to shadow (D-348) |
 
 ---
 
@@ -1624,7 +1624,9 @@ Claude finishes every independent step first and continues with whatever depends
    migration only adds what is missing and never lowers the version. Your evidence copies stay in
    `~/cdp-backup/stage4-evidence/` until you delete them.
 
-## OT-31 — Agent v2, Stage 5: A/A, pilot and the pinned sample size (NOW, one stage at a time)
+## OT-31 — Agent v2, Stage 5: A/A, pilot and the pinned sample size (DONE 2026-12-10)
+
+**Status: done (2026-12-10).** Every run and check passed. Results are in `PHASE11_V3_REPORT.md` (Stage 5, D-348).
 
 1. **Why:** the live confirmation (Revision 3 §4.5, stage 7) runs at a sample size computed by a pinned script from a
    pilot, with its margin fixed beforehand (pre-registration §2, §3 E1–E2). Stage 5 produces three things:
