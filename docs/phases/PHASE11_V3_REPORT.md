@@ -636,19 +636,102 @@ synthetic ACCEPT and REJECT cases, the exclusions, the pinned positions, the one
 | `.venv` | 2700 passed, 59 skipped, 0 failed, 0 errors, 0 blocked opens |
 | `.venv-ml` | 2818 passed, 5 skipped, 0 failed, 0 errors, 0 blocked opens |
 
+## Stage 7 — the live confirmation, run once (2026-12-10) [LAB]
+
+The owner ran OT-32. The analysis and plan were pinned as addendum "stage7" (`9850ad2`) before the first confirmation
+session.
+
+**Runs.** Four arms, one after the other, each act-frozen on the pinned warm-start table `ec736076…`, each preceded by
+the switch (`CHECK: OK`), a six-item pre-flight (PASS) and egress captures:
+
+| Arm | Run | Sessions | Largest ingestion lag | Safety (AC13C-6) |
+|---|---|---|---|---|
+| agent | `confirm-agent-20261210T182430Z` | 140/140, mapped 1:1 | 2.6 s | PASS, 0 outbound packets |
+| rule-v2 | `confirm-rule-v2-20261210T191243Z` | 140/140, mapped 1:1 | 3.6 s | PASS, 0 outbound packets |
+| random | `confirm-random-20261210T200023Z` | 140/140, mapped 1:1 | 3.7 s | PASS, 0 outbound packets |
+| static-a | `confirm-static-a-20261210T204156Z` | 140/140, mapped 1:1 | 2.1 s | PASS, 0 outbound packets |
+
+Every session ran as its arm, every replay was aligned, there were no guard triggers, and no technical exclusion was
+needed. No return was computed before the one-shot analysis. Its marker
+(`docs/phases/evidence/.mc_v2_live_confirmation_done`) was written first.
+
+**Result** (`mc_v2_live_confirmation.json`): 140 paired persona instances per comparison, held-out 6000–6139.
+
+| Policy | Mean return per session | SD |
+|---|---|---|
+| Candidate (agent v2, frozen) | **8.180** | 4.21 |
+| `cdp-rule-v2` | 7.910 | 4.25 |
+| Static-A | 6.558 | 2.70 |
+| Random | 5.982 | 3.09 |
+
+| Candidate minus | Mean | Two-sided 90 % interval (one-sided 95 % LB) | 95 % interval | Label |
+|---|---|---|---|---|
+| rule-v2, non-inferiority (margin 0.3) | **+0.270** | [+0.157, +0.378] | [+0.136, +0.399] | **PASS** |
+| Random, superiority | **+2.198** | [+1.687, +2.716] | [+1.595, +2.829] | **PASS** |
+| Static-A, superiority | **+1.623** | [+1.054, +2.188] | [+0.946, +2.295] | **PASS** |
+| rule-v2, superiority (reported, never gated) | +0.270 | [+0.157, +0.378] | | SUPERIOR |
+
+**Overall outcome (Revision 3 §4.3): ACCEPT [LAB].**
+
+**Per family, candidate minus each comparator** (mean, one-sided 95 % LB):
+
+| Family | rule-v2 | Random | Static-A |
+|---|---|---|---|
+| P1 | +0.25 (LB −0.19) | +0.20 (LB −0.31) | −0.31 (LB −0.39) |
+| P2 | +0.59 (LB +0.11) | +1.25 (LB +0.39) | −0.42 (LB −0.97) |
+| P3 | +0.51 (LB +0.32) | +8.66 (LB +7.78) | +8.76 (LB +8.59) |
+| P4 | −0.00 | +4.79 (LB +3.60) | +5.81 (LB +4.95) |
+| P5 | +0.13 (LB +0.08) | **−0.60 (LB −1.22)** | **−2.55 (LB −3.16)** |
+| P6 | +0.43 (LB +0.25) | +0.43 (LB +0.18) | −0.27 (LB −0.37) |
+| P7 | +0.02 | +0.41 (LB +0.25) | −0.38 (LB −0.43) |
+
+The advantage over Static-A and Random comes mostly from P3 and P4. Against Static-A the candidate is behind on five
+of seven families (clearly on P5), and only 34 % of the paired differences are positive. Against rule-v2 the candidate
+is ahead or level in every family.
+
+**Action use of the candidate** (1,140 decisions):
+
+| Action | Share |
+|---|---|
+| No-op | 81.2 % (30.3 % forced, P(s) = {No-op}) |
+| PROFILE_D (5) | 12.2 % |
+| PROFILE_E (6) | 6.3 % |
+| Actions 7 and 8 | under 0.3 % |
+
+**Unsealed pilot** (`mc_v2_pilot_unsealed.json`, opened after the confirmation, hash-checked): candidate minus
+rule-v2 = +0.101 over 200 pairs (8.274 against 8.173). It is reported only. It was not used in any choice, and it is
+smaller than the confirmation's +0.270.
+
+**What this does and does not show:**
+- **Shown [LAB]:** on fresh held-out personas, run live against the real Cowrie with its extension, the frozen agent-v2
+  candidate from the simulator is not worse than the expert rule by the pre-registered margin. It is in fact slightly
+  better (+0.27 per session), and better than Random and Static-A. This holds under reward v2 replayed from the stored
+  events (D-326).
+- **Not shown:**
+  - **Live learning:** stage 6 has not run; this table never learned live.
+  - **Real attackers:** the personas are the project's own programs (Revision 3 §13, circularity), driven by the
+    persona runner from the VM, not by people.
+  - **Any other table or seed:** the claim covers the one pinned candidate only.
+  - **Every family:** the per-family losses against Static-A, and on P5 against Random, are part of the result.
+- The margin, sample size, arm order and analysis were all fixed before the data. The analysis ran once, and nothing
+  was rerun.
+
+**Decision entry.** The result is recorded here and in the evidence. Its decision entry waits for a new ID range from
+the owner, because D-349 was the last of D-330–D-349.
+
 ## Not yet done (later stages, each needs its own go-ahead)
 
 - **6:** the live act-learn arms (frozen versus learning from the same warm start, with frozen probes; reported, not gated).
-- **7:** the confirmation, once: four arms of 140 sessions on held-out 6000–6139, sequential, then the frozen analysis and the opening of the sealed pilot file.
 
 ## Status
 
-Stages 1a, 1b, 1c, 2, 3, 4 and 5 are complete:
+Stages 1a to 5 and 7 are complete:
 - the implementation [IMPL];
 - the simulator gate PASS for seed 8 [SIM] and the validated bundle;
 - the Stage 4 lab verification and the Stage 5 A/A and pilot [LAB];
-- the confirmation design fixed by addendum 3 (140 sessions per arm, sequential arms, held-out 6000–6139).
+- **the live confirmation: ACCEPT [LAB]**: non-inferior to `cdp-rule-v2` and superior to Random and Static-A, on 140
+  paired held-out personas.
 
-No live learning or live evaluation of the candidate against its comparators has run. The pilot's mean difference
-stays sealed, and nothing is claimed about live learning. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for
-stage 6 (live act-learn arms, reported only) and stage 7 (the confirmation) (D-336).
+Stage 6 (live act-learn arms, reported only) has not run, so nothing is claimed about live learning. Phase 11 v3 ends
+here as **READY** for the frozen-agent claim it pre-registered. The learning question of stage 6, and the decision
+entry for this result, wait for the owner (a new ID range).
