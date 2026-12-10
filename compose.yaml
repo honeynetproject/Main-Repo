@@ -99,6 +99,8 @@ services:
       ADAPTIVE_QTABLE: ${ADAPTIVE_QTABLE:-/app/state/adaptive/qtable.json}
       ADAPTIVE_QTABLE_SHA256: ${ADAPTIVE_QTABLE_SHA256:-}
       ADAPTIVE_CONFIG: ${ADAPTIVE_CONFIG:-}
+      # Agent v2 (D-342): v1 (default) | v2, the Monte-Carlo agent with the update journal.
+      ADAPTIVE_AGENT: ${ADAPTIVE_AGENT:-v1}
       FOLLOW_POLL_INTERVAL_S: ${FOLLOW_POLL_INTERVAL_S:-0.25}
       CONTROLLER_URL: http://controller:9000
       CONTROLLER_API_TOKEN: ${CONTROLLER_API_TOKEN:-}

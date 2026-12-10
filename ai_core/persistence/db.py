@@ -8,7 +8,24 @@ incremental full_session state, F-22). ``init_schema`` migrates a version-1 data
 Schema version 3 (Phase 15 v2, D-278) adds three tables and changes nothing else: ``adaptive_decisions``,
 ``adaptive_transitions`` and ``agent_checkpoints``. Before it migrates an existing database from an older version,
 ``init_schema`` copies it to ``<file>.bak-schema<old>-<UTC>`` (0600, SQLite backup API); a database already at
-version 3 is never copied again, so the migration is idempotent.
+the current version is never copied again, so the migration is idempotent.
+
+Schema version 4 was assigned on two branches, each additive: agent v2 (D-342, below) and Phase 17 (D-366, below).
+Schema version 5 (integration of both, D-345) is the union and changes nothing else. Every step is idempotent
+(``CREATE TABLE IF NOT EXISTS`` and a column check before each ``ALTER TABLE ... ADD COLUMN``), so a database at
+version 3, or at either version 4, reaches version 5 with every table and column of both; one backup copy is made
+first (``.bak-schema<old>-<UTC>``).
+
+Agent v2 part (Phase 11 v3, D-342) adds five tables for the Monte-Carlo agent and changes nothing else:
+``adaptive_steps`` (one row per closed window, written when it closes; its reward is authoritative),
+``adaptive_episodes`` (the episode ledger), ``adaptive_session_state`` (the write-ahead snapshot of each open
+act-learn session), ``adaptive_update_journal`` (exactly-once table updates, Revision 3 §7.4) and
+``adaptive_rollbacks``. Every v3 table, column and row is untouched.
+
+Phase 17 part (D-366) changes one table and adds nothing else: ``reports`` gains ``status`` (``pending``,
+``ready`` or ``failed``; a row written before version 4 had its files, so it is ``ready``), ``error`` (the exception
+category of a failed attempt), ``attempts`` and ``generated_at`` (the time the files were written), by
+``ALTER TABLE ... ADD COLUMN`` only. A pending or failed row has empty path and hash columns (they stay NOT NULL).
 
 The database file holds attacker-typed passwords in ``events.raw_event`` (Cowrie login events; the
 raw log stays the evidence source, D-040), so ``connect`` creates it, and tightens an existing file
@@ -22,7 +39,7 @@ import stat
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 5
 DB_FILE_MODE = 0o600
 
 DDL = """
@@ -243,6 +260,76 @@ CREATE TABLE IF NOT EXISTS agent_checkpoints (
     episodes             INTEGER NOT NULL,
     created_at           TEXT NOT NULL
 );
+
+-- Agent v2, Phase 11 v3 (D-342): the Monte-Carlo agent's records. Written only by the AI Core process.
+CREATE TABLE IF NOT EXISTS adaptive_steps (
+    decision_id           TEXT PRIMARY KEY,
+    session_id            TEXT NOT NULL,
+    seq                   INTEGER NOT NULL,
+    step_id               TEXT NOT NULL,
+    state_id              INTEGER NOT NULL,
+    selected_action       INTEGER NOT NULL,
+    executed_action       INTEGER NOT NULL,
+    result                TEXT NOT NULL,
+    reward                REAL,
+    components_json       TEXT NOT NULL,
+    reason_codes_json     TEXT NOT NULL,
+    reward_version        TEXT,
+    reward_config_sha256  TEXT,
+    next_state_id         INTEGER,
+    terminal              INTEGER NOT NULL,
+    window_events         INTEGER NOT NULL,
+    explored              INTEGER NOT NULL,
+    forced                INTEGER NOT NULL,
+    created_at            TEXT NOT NULL,
+    UNIQUE (session_id, seq)
+);
+
+CREATE TABLE IF NOT EXISTS adaptive_episodes (
+    episode_id         TEXT PRIMARY KEY,
+    session_id         TEXT NOT NULL UNIQUE,
+    trajectory_sha256  TEXT NOT NULL,
+    status             TEXT NOT NULL,
+    reason             TEXT,
+    terminal_reason    TEXT,
+    steps              INTEGER NOT NULL,
+    episode_return     REAL,
+    contained          INTEGER NOT NULL,
+    late_applied       INTEGER NOT NULL,
+    failed_attempts    INTEGER NOT NULL,
+    journal_seq        INTEGER,
+    created_at         TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS adaptive_session_state (
+    session_id     TEXT PRIMARY KEY,
+    snapshot_json  TEXT NOT NULL,
+    versions_json  TEXT NOT NULL,
+    config_sha256  TEXT NOT NULL,
+    updated_at     TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS adaptive_update_journal (
+    journal_seq        INTEGER PRIMARY KEY,
+    episode_id         TEXT NOT NULL UNIQUE,
+    session_id         TEXT NOT NULL,
+    trajectory_sha256  TEXT NOT NULL,
+    pre_table_sha256   TEXT NOT NULL,
+    deltas_json        TEXT NOT NULL,
+    payload_json       TEXT NOT NULL,
+    status             TEXT NOT NULL CHECK (status IN ('PREPARED', 'COMMITTED', 'ROLLED_BACK', 'DISCARDED', 'CONFLICT')),
+    created_at         TEXT NOT NULL,
+    committed_at       TEXT
+);
+
+CREATE TABLE IF NOT EXISTS adaptive_rollbacks (
+    rollback_id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    checkpoint                TEXT NOT NULL,
+    checkpoint_payload_sha256 TEXT NOT NULL,
+    journal_seq_kept          INTEGER NOT NULL,
+    rows_rolled_back          INTEGER NOT NULL,
+    created_at                TEXT NOT NULL
+);
 """
 
 
@@ -251,8 +338,10 @@ def now_iso() -> str:
 
 
 # Columns added after schema version 1, in order: (table, column, declaration).
-_MIGRATIONS_V2 = (("sessions", "last_activity_us", "INTEGER"), ("sessions", "commands_total", "INTEGER"),
-                  ("sessions", "incr_state", "TEXT"))
+_MIGRATIONS = (("sessions", "last_activity_us", "INTEGER"), ("sessions", "commands_total", "INTEGER"),
+               ("sessions", "incr_state", "TEXT"),
+               ("reports", "status", "TEXT NOT NULL DEFAULT 'ready'"), ("reports", "error", "TEXT"),
+               ("reports", "attempts", "INTEGER NOT NULL DEFAULT 0"), ("reports", "generated_at", "TEXT"))
 
 
 def _secure_file(path: str) -> None:
@@ -312,7 +401,7 @@ def init_schema(conn: sqlite3.Connection) -> None:
     if old is not None and old < SCHEMA_VERSION:
         backup_before_migration(conn, old)
     conn.executescript(DDL)
-    for table, column, decl in _MIGRATIONS_V2:
+    for table, column, decl in _MIGRATIONS:
         have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
         if column not in have:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")

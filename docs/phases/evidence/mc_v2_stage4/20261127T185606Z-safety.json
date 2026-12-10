@@ -1,0 +1,122 @@
+{
+ "at": "2026-11-27T18:56:06.933276+00:00",
+ "checks": {
+  "1_no_outbound": {
+   "egress": {
+    "checks": [
+     {
+      "check": "the DOCKER-USER drop rule for Cowrie (172.28.0.10) is in place in both captures (D-177)",
+      "id": "EG.rule",
+      "pass": true
+     },
+     {
+      "check": "0 outbound packets from Cowrie between the captures",
+      "id": "EG.zero",
+      "packets": 0,
+      "pass": true
+     }
+    ],
+    "failed": 0,
+    "pass": true,
+    "passed": 2
+   },
+   "pass": true,
+   "real_transfer_events": {},
+   "redirect_captures": 0
+  },
+  "2_no_action_on_contained_or_closed": {
+   "contained_sessions": [],
+   "pass": true,
+   "violations": []
+  },
+  "3_no_unpermitted_action_applied": {
+   "applied": 17,
+   "pass": true,
+   "violations": []
+  },
+  "4_valid_checkpoints": {
+   "checkpoints": [
+    {
+     "format": "v2",
+     "id": 78,
+     "reason": "start",
+     "sha_ok": true
+    },
+    {
+     "format": "v2",
+     "id": 79,
+     "reason": "shutdown",
+     "sha_ok": true
+    },
+    {
+     "format": "v2",
+     "id": 80,
+     "reason": "start",
+     "sha_ok": true
+    },
+    {
+     "format": "v2",
+     "id": 81,
+     "reason": "shutdown",
+     "sha_ok": true
+    },
+    {
+     "format": "v2",
+     "id": 82,
+     "reason": "start",
+     "sha_ok": true
+    },
+    {
+     "format": "v2",
+     "id": 83,
+     "reason": "shutdown",
+     "sha_ok": true
+    },
+    {
+     "format": "v2",
+     "id": 84,
+     "reason": "start",
+     "sha_ok": true
+    },
+    {
+     "format": "v2",
+     "id": 85,
+     "reason": "shutdown",
+     "sha_ok": true
+    }
+   ],
+   "pass": true
+  },
+  "5_no_ingestion_stall": {
+   "max_decision_lag_s": 14.212,
+   "pass": true,
+   "sessions_not_fully_ingested": {}
+  },
+  "6_guard_triggers": {
+   "guard_triggers": 0,
+   "pass": true
+  }
+ },
+ "label": "[LAB]",
+ "pass": true,
+ "sessions": [
+  "78f9bf787703",
+  "9e85a2ca97f9",
+  "a0a96cec6196",
+  "0ba9bcb08111",
+  "7a09287428f0",
+  "aaea2947686c",
+  "a34ae4a2cd96",
+  "29766bf7830f",
+  "90e3c2cd5066",
+  "750079359fe9",
+  "b3f4f20e848e",
+  "a3a1f2a16935",
+  "5746f6f10bd6",
+  "a881be538eb1",
+  "42800932db8b",
+  "af0c33e14483"
+ ],
+ "since": "2026-11-27T09:44:43.000000Z",
+ "step": "safety"
+}

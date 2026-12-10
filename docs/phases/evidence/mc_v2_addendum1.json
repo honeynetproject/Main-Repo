@@ -1,0 +1,97 @@
+{
+ "agent_config_sha256": {
+  "0": "98803aedbf97d8aa5833026e4278740ae9b92531e51c46973dc558be0c8c9340",
+  "1": "64acf7aa5f7f508046f4dfa631320698cd9e8a278a93bc0d30bf5ce2c8388567",
+  "2": "f84bd1bf0748d315d065294a1002d4be1ace17a6c654fe05b21280c6b7348ac7",
+  "3": "cc1c1377a21d7f0f22f2e915ea4c1ab2326844f4a994e4a98b25e4e81eb4c0d1",
+  "4": "b9cfa8049e277bae5dff063cd63a5cfd12b430e44af4c739e5519a02bef73df8",
+  "5": "deead1c1f8c40ecd224ab7d933a13b4ebbd3e6c5e06db8d30192c3de3a98bfb8",
+  "6": "a1b2c6a5a6bcc69143bc1080d848576c1771e40dcb678f54526c01514b2b5949",
+  "7": "c0279f14e0facdae8b202cfb68fe99ebb95cf9b714527ca07a41bcf1967853df",
+  "8": "373b61aa2c80caa775524d4428b7769655368a0fae3b77f47aba0b6fa227184a",
+  "9": "30eea9a38e7f0d0ecfe72a897d5cbce8d5aadb1dfd523b6d5910f3eae41352a3"
+ },
+ "code_sha256": {
+  "ai_core/adaptive/agent.py": "88a99fe4fd9cf61367e5e4617db025a5d78d12cf96780a7bf28b3d6b345997ac",
+  "ai_core/adaptive/agent_mc.py": "471f4bfea010b77281613b5727579754699ad256dbbcfbc474494e5df6cf87a1",
+  "ai_core/adaptive/decision_points.py": "1a1de4376719c6da50911bec176db99bb505520b70b86013a513683e7aeed41a",
+  "ai_core/adaptive/features.py": "19ef28f318e7e2af92aa22533b99e681233f54bd75ac180171e28ab33bfab539",
+  "ai_core/adaptive/reward.py": "86ca6d0784622bb197c06ff575321b5d9d7584f8b04a15f3f15d5a48d6378309",
+  "ai_core/adaptive/state.py": "4a1a05a26e19430bf6f3cabfdce2f4f2ede125218cddfb74b365f98eebdc4c3d",
+  "ai_core/adaptive/store_mc.py": "a54bd0768ea0befcf50cf844cac200c2f8ecdf4c102e8b91afd7c4308e0f1de9",
+  "ai_core/adaptive/tracker.py": "b7b431f3473b96fb3558b4270342bae102e3a401639b03f315251613fa4ab9d9",
+  "ai_core/adaptive/tracker_mc.py": "fd7a4ab975d74ca1c8decc030f55a0ab0d9386039bde8a66be564375e15dee73",
+  "cowrie/extension/cdpdeception_core.py": "cf4e2dcdef19e0e209ac396230afb38f2cfe93343cd4480d8ef07c5a305797dc",
+  "deploy/policy/permitted_actions.json": "dfa410c5259324a7fe5cb8ee049d1e3e567119029d77f961abff85506f8acbc2",
+  "scripts/adaptive_v2/ladder.py": "6a968505c0e1b5e7567a23ecf93df6bc7f8e8490d30c08df1232949843976347",
+  "scripts/adaptive_v2/sim_mc.py": "601f43017a9a9d4308a9586c26540c6287df90c891c470fc0492f4c24395b495",
+  "scripts/phase13c/analysis.py": "46c99d17e95e79cd7496fc531cb32d7b58757ebe0cdbef62d512e9c235773991",
+  "scripts/phase13c/personas.py": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf",
+  "scripts/phase13c/sim.py": "d73b0b1d1309f2f2e26d5fd735e5c8dd89c8b87b15c8b31d360b784f7e6c9a84",
+  "scripts/phase13c/stock_model.json": "1a835ea3b80fb4db7194c5152e8290e932ba534e08d31edc84ab3cd299ee6ce9"
+ },
+ "confirmation_marker": "docs/phases/evidence/.mc_v2_confirmation_done",
+ "curve_set_note": "val 0-279 is the T1 curve set (already used); curves are reporting only and never select",
+ "ladder": "cdp-mc-v2-ladder-v1",
+ "personas_sha256": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf",
+ "plan": {
+  "agent_seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "alpha_power": 0.9,
+  "baselines_confirm": [
+   "rule-v2",
+   "random",
+   "static-a"
+  ],
+  "baselines_selection": [
+   "rule-v2"
+  ],
+  "confirm_sets": {
+   "S3a": [
+    "val",
+    110000,
+    1400
+   ],
+   "S3b": [
+    "heldout",
+    120000,
+    1400
+   ]
+  },
+  "curve_set": [
+   "val",
+   0,
+   280
+  ],
+  "delta_sim": 0.05,
+  "episodes": 30000,
+  "epsilon_floor": 0.05,
+  "epsilon_reaches_floor_at_share": 0.6,
+  "epsilon_start": 1.0,
+  "eval_every": 1500,
+  "selection_set": [
+   "val",
+   100000,
+   1000
+  ],
+  "train_start": 400000,
+  "train_stride": 30000,
+  "updates_per_episode_estimate": 8.0
+ },
+ "pre_registration_section": "6 (stage 2)",
+ "reward_config_sha256": "985bd78ca8dab484e6aa59bb3d6b90694e120b994a4c092f3f97128d178b15cc",
+ "sim_version": "cdp-adaptive-sim-v1",
+ "v1_reference_bundle": "artifacts/rl/cdp-adaptive-bundle-v1-20261122-46792148dfd5",
+ "version": "cdp-mc-v2-addendum1",
+ "written_at": "2026-11-26T18:48:22.163019+00:00"
+}

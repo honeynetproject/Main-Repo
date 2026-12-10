@@ -1,0 +1,32 @@
+{
+ "at": "2026-11-27T11:13:15.490765+00:00",
+ "facts": {
+  "decisions": 5,
+  "episode": {
+   "journal_seq": 4,
+   "reason": null,
+   "status": "applied",
+   "steps": 5,
+   "terminal_reason": "session_closed"
+  },
+  "in_table": 1,
+  "journal": [
+   "COMMITTED"
+  ],
+  "restart_between_decisions": 1,
+  "session_id": "750079359fe9",
+  "snapshot_left": false,
+  "steps": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "transitions": 5
+ },
+ "label": "[LAB]",
+ "pass": true,
+ "reasons": [],
+ "step": "recovery"
+}

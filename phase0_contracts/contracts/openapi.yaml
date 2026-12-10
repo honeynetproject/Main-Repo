@@ -175,7 +175,9 @@ paths:
         '200': {description: 'episodes (newest first) with reward totals and component sums; totals'}
   /api/v1/reports:
     get:
-      summary: List generated reports
+      summary: List generated reports (ready ones unless a status is asked for)
+      parameters:
+        - {in: query, name: status, required: false, schema: {type: string, enum: [ready, pending, failed, all], default: ready}}
       responses:
         '200':
           description: Report list
@@ -201,7 +203,7 @@ paths:
           schema: {type: string, enum: [pdf, stix]}
       responses:
         '200': {description: Report file}
-        '404': {$ref: '#/components/responses/NotFound'}
+        '404': {description: 'not found, or the report is not ready yet (error report_not_ready with its status)'}
   /api/v1/actions:
     get:
       summary: Controller endpoint — recent final results from the durable store
@@ -497,10 +499,13 @@ components:
         requested_at: {type: string, format: date-time}
     ReportSummary:
       type: object
-      required: [report_id, session_id, status]
+      required: [report_id, session_id]
       properties:
         report_id: {type: string}
         session_id: {type: string}
-        status: {type: string, enum: [pending, ready, failed]}
+        status: {type: string, enum: [pending, ready, failed], description: 'present when the status query parameter is given (D-369); with error, attempts and generated_at'}
+        error: {type: string, nullable: true}
+        attempts: {type: integer}
+        generated_at: {type: string, nullable: true}
         stix_available: {type: boolean}
         pdf_available: {type: boolean}

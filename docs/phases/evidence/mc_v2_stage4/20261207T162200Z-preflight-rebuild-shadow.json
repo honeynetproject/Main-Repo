@@ -1,0 +1,124 @@
+{
+ "at": "2026-12-07T16:22:00.921918+00:00",
+ "checks": {
+  "1_guard_mode": {
+   "env": "detect",
+   "expected": "detect",
+   "pass": true,
+   "running": "detect"
+  },
+  "2_executor": {
+   "blocked": [],
+   "health": {
+    "missing": [],
+    "ok": true,
+    "rule_present": true
+   },
+   "pass": true
+  },
+  "3_egress_rule": {
+   "capture": "reports/adaptive_v2/egress/20261207T162155Z-preflight-rebuild-shadow.txt",
+   "cowrie_drop_rules": [
+    "0        0 DROP       all  --  *      *       172.28.0.10         !172.28.0.0/24        ctstate NEW /* cdp-cowrie-egress */"
+   ],
+   "pass": true
+  },
+  "4_policy_and_triggers": {
+   "guard_triggers_sha256": "d3d756102ea05b3ef20c037e3e913b087bba7b5c057923338c7032b0f3a6a349",
+   "pass": true,
+   "permitted_actions_sha256": "dfa410c5259324a7fe5cb8ee049d1e3e567119029d77f961abff85506f8acbc2"
+  },
+  "5_images": {
+   "images": {
+    "ai-core": "sha256:98a1780e36db29b821a487c6329269a9f4437b960645bc07419d4084fce10bfb",
+    "controller": "sha256:85b6005660c7f01239833539a272fbdf74d196478d4d1cb8471ea4a776144dae",
+    "cowrie": "sha256:72f5b1cd22b0e6699f7b28e0a8c7f4a0600f6c52d138985c70f087be9012fb2d",
+    "safety-guard": "sha256:85b6005660c7f01239833539a272fbdf74d196478d4d1cb8471ea4a776144dae"
+   },
+   "pass": true
+  },
+  "6_agent": {
+   "expected_mode": "shadow",
+   "expected_sha256": "ec736076c59fee1470deb47674d095127ab6c3c1732d68490c45a2a781ff865e",
+   "pass": true,
+   "status": {
+    "agent_config_sha256": "1cceb424daa5c79b368f4cbc803d5e4592a0d6f5293972b6b7da33158fe65ee3",
+    "agent_version": "v2",
+    "config_sha256": "3dd28f4978b58c9ed58bb2ffe8e401ecd52b2fe148dc8f574f7d04367115163c",
+    "controller_health_ok": true,
+    "journal_seq": 0,
+    "learning": false,
+    "learning_halted": null,
+    "mode": "shadow",
+    "policy": "agent",
+    "qtable_loaded_sha256": "ec736076c59fee1470deb47674d095127ab6c3c1732d68490c45a2a781ff865e",
+    "qtable_path": "/app/state/adaptive/v2/qtable.json",
+    "updates": 0,
+    "versions": {
+     "actions": "cdp-actions-v2",
+     "agent": "cdp-adaptive-agent-v2",
+     "reward": "cdp-adaptive-reward-v2",
+     "state": "cdp-adaptive-state-v1"
+    }
+   }
+  }
+ },
+ "facts": {
+  "agent": {
+   "agent_config_sha256": "1cceb424daa5c79b368f4cbc803d5e4592a0d6f5293972b6b7da33158fe65ee3",
+   "agent_version": "v2",
+   "config_sha256": "3dd28f4978b58c9ed58bb2ffe8e401ecd52b2fe148dc8f574f7d04367115163c",
+   "controller_health_ok": true,
+   "journal_seq": 0,
+   "learning": false,
+   "learning_halted": null,
+   "mode": "shadow",
+   "policy": "agent",
+   "qtable_loaded_sha256": "ec736076c59fee1470deb47674d095127ab6c3c1732d68490c45a2a781ff865e",
+   "qtable_path": "/app/state/adaptive/v2/qtable.json",
+   "updates": 0,
+   "versions": {
+    "actions": "cdp-actions-v2",
+    "agent": "cdp-adaptive-agent-v2",
+    "reward": "cdp-adaptive-reward-v2",
+    "state": "cdp-adaptive-state-v1"
+   }
+  },
+  "blocked": [],
+  "egress_file": "reports/adaptive_v2/egress/20261207T162155Z-preflight-rebuild-shadow.txt",
+  "env": {
+   "ADAPTIVE_AGENT": "v2",
+   "ADAPTIVE_CONFIG": "/app/state/adaptive/v2/config.json",
+   "ADAPTIVE_POLICY": null,
+   "ADAPTIVE_QTABLE": "/app/state/adaptive/v2/qtable.json",
+   "ADAPTIVE_QTABLE_SHA256": null,
+   "GUARD_MODE": "detect",
+   "ORCHESTRATOR_MODE": "shadow"
+  },
+  "executor_health": {
+   "blocked": 0,
+   "missing": [],
+   "ok": true,
+   "persisted": 0,
+   "rule_present": true
+  },
+  "guard_health": {
+   "counters": {},
+   "mode": "detect",
+   "status": "ok"
+  },
+  "images": {
+   "ai-core": "sha256:98a1780e36db29b821a487c6329269a9f4437b960645bc07419d4084fce10bfb",
+   "controller": "sha256:85b6005660c7f01239833539a272fbdf74d196478d4d1cb8471ea4a776144dae",
+   "cowrie": "sha256:72f5b1cd22b0e6699f7b28e0a8c7f4a0600f6c52d138985c70f087be9012fb2d",
+   "safety-guard": "sha256:85b6005660c7f01239833539a272fbdf74d196478d4d1cb8471ea4a776144dae"
+  },
+  "policy_sha256": "dfa410c5259324a7fe5cb8ee049d1e3e567119029d77f961abff85506f8acbc2",
+  "triggers_sha256": "d3d756102ea05b3ef20c037e3e913b087bba7b5c057923338c7032b0f3a6a349"
+ },
+ "label": "[LAB]",
+ "pass": true,
+ "signed_by": "Honeymind",
+ "stage": "rebuild-shadow",
+ "step": "preflight"
+}

@@ -1,0 +1,98 @@
+{
+ "code_sha256": {
+  "ai_core/adaptive/features.py": "19ef28f318e7e2af92aa22533b99e681233f54bd75ac180171e28ab33bfab539",
+  "ai_core/adaptive/reward.py": "86ca6d0784622bb197c06ff575321b5d9d7584f8b04a15f3f15d5a48d6378309",
+  "ai_core/adaptive/tracker.py": "b7b431f3473b96fb3558b4270342bae102e3a401639b03f315251613fa4ab9d9",
+  "scripts/adaptive_v2/stage4.py": "0d696d5a4bb074bb516f35bb420869d86d2cb61bc4756253e64f72f4a9e034fc",
+  "scripts/adaptive_v2/stage5.py": "cca3db995898f98cef78db75a16d205c64c75c0dda6764cfbb2cd133a848836a",
+  "scripts/phase13c/analysis.py": "46c99d17e95e79cd7496fc531cb32d7b58757ebe0cdbef62d512e9c235773991",
+  "scripts/phase13c/live.py": "dcdbbdf5164e7bc82d5239c6089c7e077c6bd918202f3a12b5e3f63814c9e609",
+  "scripts/phase13c/persona_runner.py": "3b67acdf1847befd1c80ae55690b468d137e115ec234c0c4b2d7c6aff6a65f03",
+  "scripts/phase13c/personas.py": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf"
+ },
+ "plan": {
+  "aa_policy": "rule-v2",
+  "aa_set": [
+   "heldout",
+   5000,
+   100
+  ],
+  "alpha_one_sided": 0.05,
+  "block": 20,
+  "cap_per_arm": 1200,
+  "concurrency": 4,
+  "confirmation_reserve": [
+   "heldout",
+   6000,
+   2000
+  ],
+  "conjunction_power": "product of the three normal-approximation powers (the statistics taken as independent: conservative for a conjunction of positively correlated tests)",
+  "delta_live": 0.3,
+  "drift_interval": "two-sided 95 % paired bootstrap, 10,000 resamples",
+  "drift_threshold": 0.1,
+  "min_n": 120,
+  "mu1_non_inferiority": 0.0,
+  "pair_loss_q": 0.1,
+  "pilot_arms": [
+   "agent",
+   "rule-v2"
+  ],
+  "pilot_set": [
+   "heldout",
+   5200,
+   200
+  ],
+  "planning": {
+   "random": {
+    "effect": 0.84,
+    "sd": 2.52
+   },
+   "static-a": {
+    "effect": 1.07,
+    "sd": 1.57
+   }
+  },
+  "power": 0.8,
+  "resampling_check": "2,000 seeded resamples of the centred pilot differences at n_target; reported, changes nothing (Revision 3 \u00a74.5)",
+  "sigma_ub_level": 0.9,
+  "warm_start_sha256": "ec736076c59fee1470deb47674d095127ab6c3c1732d68490c45a2a781ff865e"
+ },
+ "pre_registration_section": "6 (stages 4 to 7: 5c)",
+ "runs": {
+  "aa-1": {
+   "policy": "rule-v2",
+   "set": [
+    "heldout",
+    5000,
+    100
+   ]
+  },
+  "aa-2": {
+   "policy": "rule-v2",
+   "set": [
+    "heldout",
+    5000,
+    100
+   ]
+  },
+  "pilot-candidate": {
+   "policy": "agent",
+   "set": [
+    "heldout",
+    5200,
+    200
+   ]
+  },
+  "pilot-expert": {
+   "policy": "rule-v2",
+   "set": [
+    "heldout",
+    5200,
+    200
+   ]
+  }
+ },
+ "tool": "cdp-mc-v2-stage5-v1",
+ "version": "cdp-mc-v2-addendum-stage5",
+ "written_at": "2026-12-07T17:03:41.022945+00:00"
+}

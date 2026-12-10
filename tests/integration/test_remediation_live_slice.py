@@ -3,7 +3,7 @@
 Cowrie JSONL -> LogFollower -> LivePipeline v2 (classification at the D-072 cadence for labels -> the adaptive agent's
 tracker: opening decision, state, P(s) from the controller's health) -> bounded worker queue -> controller service v2
 over HTTP (202, then the final result) -> RLController -> CowrieHttpAdapter -> a fake Cowrie extension over HTTP. Then
-the session closes: classify at close, finalize, STIX 2.1 + PDF report (Phase 17 code, unchanged), and the AI Core
+the session closes: classify at close, finalize, STIX 2.1 + PDF report (Phase 17, D-365 to D-368), and the AI Core
 read API serves the lifecycle.
 
 Phase 15 v2 adaptations (each listed in PHASE15_V2_REPORT.md): the RB-2 policy and the D-174 gate are gone, so the
@@ -120,15 +120,16 @@ def test_live_slice_decides_applies_reports_and_serves(lab):
     second = dict(conn.execute("SELECT * FROM adaptive_decisions ORDER BY rowid DESC").fetchone())
     assert json.loads(second["features_json"])["profile_family"] == "SAFE"            # the confirmed profile
 
-    # the session closes: classify at close, finalize, report (Phase 17 code, unchanged)
+    # the session closes: classify at close, finalize, report (Phase 17: lifecycle, observed-data-only STIX, embedded-font PDF)
     write(log, [make_event(session=SID, eventid="cowrie.session.closed", ts="2026-11-19T10:01:00.000000Z",
                            duration_ms=61000)])
     follower.replay()
     assert conn.execute("SELECT trigger FROM predictions ORDER BY rowid DESC").fetchone()[0] == "close"
     assert conn.execute("SELECT COUNT(*) FROM session_finalization").fetchone()[0] == 1
     rep = dict(conn.execute("SELECT * FROM reports").fetchone())
+    assert rep["status"] == "ready" and rep["error"] is None and rep["generated_at"]          # Phase 17 lifecycle
     bundle = json.loads((lab["tmp"] / "reports" / rep["stix_path"]).read_text())
-    assert stix.validate_bundle(bundle) == []
+    assert stix.validate_bundle(bundle) == [] and not [o for o in bundle["objects"] if o["type"] == "indicator"]   # D-368
     text = pdf.extract_text((lab["tmp"] / "reports" / rep["pdf_path"]).read_bytes())
     assert "10.77.10.20" in text and "10.77.10.20" in json.dumps(bundle)                # T14: same facts in both
 

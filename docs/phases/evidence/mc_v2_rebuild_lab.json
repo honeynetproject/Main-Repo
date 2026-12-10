@@ -1,0 +1,351 @@
+{
+  "checks": {
+    "L15-1": {
+      "at": "2026-12-07T16:22:03.280465+00:00",
+      "check": "health",
+      "pass": true,
+      "reasons": []
+    },
+    "L15-2": {
+      "at": "2026-12-07T16:29:33.799125+00:00",
+      "check": "shadow",
+      "pass": true,
+      "reasons": []
+    }
+  },
+  "format": "cdp-phase15v2-lab-v1",
+  "runs": [
+    {
+      "at": "2026-12-07T16:22:03.280465+00:00",
+      "check": "health",
+      "commit": "2f719b3dec4f",
+      "facts": {
+        "agent": {
+          "config_sha256": "3dd28f4978b58c9ed58bb2ffe8e401ecd52b2fe148dc8f574f7d04367115163c",
+          "controller_health_ok": true,
+          "mode": "shadow",
+          "policy": "agent",
+          "qtable_loaded_sha256": "ec736076c59fee1470deb47674d095127ab6c3c1732d68490c45a2a781ff865e",
+          "qtable_path": "/app/state/adaptive/v2/qtable.json",
+          "versions": {
+            "actions": "cdp-actions-v2",
+            "agent": "cdp-adaptive-agent-v2",
+            "reward": "cdp-adaptive-reward-v2",
+            "state": "cdp-adaptive-state-v1"
+          }
+        },
+        "ai_core_with_token": 200,
+        "ai_core_without_token": 401,
+        "controller": {
+          "binding_version": "cdp-profile-bindings-v2",
+          "bound_action_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "controller_version": "cdp-controller-v2",
+          "policy_valid": true,
+          "registry_version": "cdp-actions-v2",
+          "supported_profiles": [
+            "PROFILE_A",
+            "PROFILE_B",
+            "PROFILE_C",
+            "PROFILE_D",
+            "PROFILE_E",
+            "PROFILE_F",
+            "PROFILE_G",
+            "SAFE_BASELINE"
+          ],
+          "switch_limit": {
+            "min_commands_between_changes": 2,
+            "min_seconds_between_changes": 5.0
+          }
+        },
+        "controller_with_token": 200,
+        "controller_without_token": 401,
+        "guard_without_token": 401,
+        "services": {
+          "ai-core": "running",
+          "controller": "running",
+          "cowrie": "running",
+          "dashboard": "running",
+          "safety-guard": "running"
+        }
+      },
+      "ids": [
+        "L15-1"
+      ],
+      "pass": true,
+      "reasons": []
+    },
+    {
+      "at": "2026-12-07T16:29:33.799125+00:00",
+      "check": "shadow",
+      "commit": "2f719b3dec4f",
+      "facts": {
+        "agent_mode": "shadow",
+        "commands": 6,
+        "decisions": [
+          {
+            "decision_id": "eac52a8a-2427-494e-a74c-ea29d732c4a0",
+            "kind": "opening",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-12-07T16:27:16.272213Z",
+              "decide_ms": 2.8,
+              "decided_at": "2026-12-07T16:27:16.274984Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null,
+              "ingest_ms": 937.2
+            },
+            "mode": "shadow",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 5,
+            "state_id": 0,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "d80abe3a-eb5e-449d-bd15-790006ef7e6a",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-12-07T16:27:39.254118Z",
+              "decide_ms": 2.1,
+              "decided_at": "2026-12-07T16:27:39.256215Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null,
+              "ingest_ms": 918.9
+            },
+            "mode": "shadow",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 5,
+            "state_id": 20,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "07fa3a68-3473-4b5a-8b26-7f04cc1eb3bd",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-12-07T16:27:50.352703Z",
+              "decide_ms": 2.0,
+              "decided_at": "2026-12-07T16:27:50.354726Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null,
+              "ingest_ms": 1002.8
+            },
+            "mode": "shadow",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 5,
+            "state_id": 20,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "2b8194d2-4db7-449d-a857-d4422a9abe69",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-12-07T16:28:11.311460Z",
+              "decide_ms": 2.1,
+              "decided_at": "2026-12-07T16:28:11.313545Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null,
+              "ingest_ms": 1057.6
+            },
+            "mode": "shadow",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 140,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "60a4991d-a2f1-4c71-b9b8-e8f5e63f063b",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-12-07T16:28:21.082511Z",
+              "decide_ms": 2.7,
+              "decided_at": "2026-12-07T16:28:21.085188Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null,
+              "ingest_ms": 932.5
+            },
+            "mode": "shadow",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 0,
+            "state_id": 160,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "bc841d2f-36eb-49ef-915b-32dd3b1d5364",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-12-07T16:28:31.154786Z",
+              "decide_ms": 2.2,
+              "decided_at": "2026-12-07T16:28:31.156959Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null,
+              "ingest_ms": 960.1
+            },
+            "mode": "shadow",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 5,
+            "state_id": 321,
+            "submitted": 0,
+            "target_profile": null
+          },
+          {
+            "decision_id": "ef9d75db-17f6-4af7-879b-d1b88a579cef",
+            "kind": "command",
+            "latency": {
+              "applied_at": null,
+              "apply_ms": null,
+              "committed_at": "2026-12-07T16:28:35.438725Z",
+              "decide_ms": 3.2,
+              "decided_at": "2026-12-07T16:28:35.441878Z",
+              "effect_event_at": null,
+              "effect_to_command_ms": null,
+              "first_command_at": null,
+              "ingest_ms": 902.1
+            },
+            "mode": "shadow",
+            "permitted": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "profile_applied": null,
+            "readback_profile": null,
+            "result": null,
+            "result_code": null,
+            "selected": 5,
+            "state_id": 321,
+            "submitted": 0,
+            "target_profile": null
+          }
+        ],
+        "session": {
+          "closure_reason": "cowrie.session.closed",
+          "command_count": 6,
+          "status": "closed"
+        },
+        "session_id": "51c48909759b",
+        "table_unchanged": true,
+        "transitions": 0,
+        "updates": 0
+      },
+      "ids": [
+        "L15-2"
+      ],
+      "pass": true,
+      "reasons": []
+    }
+  ]
+}

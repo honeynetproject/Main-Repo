@@ -1,0 +1,55 @@
+{
+  "args": {
+    "cmd": "run",
+    "concurrency": 4,
+    "cowrie_log": "/home/honeymind/projects/Main-Repo/data/cowrie/var/log/cowrie/cowrie.json",
+    "env_file": null,
+    "guard_db": "/home/honeymind/projects/Main-Repo/data/app/state/safety_guard/guard.sqlite3",
+    "host": "10.77.10.10",
+    "lag_db": "data/app/db/platform.sqlite3",
+    "lag_interval": 5.0,
+    "out": "reports/adaptive_v2/pilot-expert-20261210T165000Z",
+    "plan": null,
+    "port": 2222,
+    "rate": 20,
+    "sessions": 200,
+    "set": "heldout",
+    "src_ip": "10.77.10.10",
+    "start": 5200,
+    "userdb": "/home/honeymind/projects/Main-Repo/data/cowrie/etc/userdb.txt"
+  },
+  "code_sha256": {
+    "persona_runner.py": "3b67acdf1847befd1c80ae55690b468d137e115ec234c0c4b2d7c6aff6a65f03",
+    "personas.py": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf"
+  },
+  "deception_events": 984,
+  "errors": [],
+  "families": {
+    "P1": 40,
+    "P2": 20,
+    "P3": 30,
+    "P4": 30,
+    "P5": 30,
+    "P6": 30,
+    "P7": 20
+  },
+  "guard_triggers": 0,
+  "ingest_lag": {
+    "db": "data/app/db/platform.sqlite3",
+    "interval_s": 5.0,
+    "max_pending_age_s": 2.338,
+    "samples": 701,
+    "unreadable": 0
+  },
+  "label": "[LAB]",
+  "library": "cdp-personas-v2",
+  "library_sha256": "ee61598ca5de748f68cb6704140a9f8ccfd38c29d5dc8366ff6de237805482cf",
+  "mapped": 200,
+  "mapping_one_to_one": true,
+  "max_connections_per_minute": 5,
+  "rate_limit_per_minute": 20,
+  "runner": "cdp-persona-runner-v1",
+  "sessions": 200,
+  "sessions_ok": 200,
+  "written_at": "2026-12-10T17:49:38.720876Z"
+}
