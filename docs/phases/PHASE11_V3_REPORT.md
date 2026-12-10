@@ -737,4 +737,6 @@ Stage 6 (live act-learn arms, reported only) has not run, so nothing is claimed 
 here as **READY** for the frozen-agent claim it pre-registered. The result is decision D-380. The learning question of stage 6 waits for
 the owner's go-ahead.
 
+**Main line.** Merged into `rl-adaptive-reconstruction` as `b8789fe` on 2026-12-11 (D-381). Regression on the merged tree passed, and it is not pushed.
+
 **Verdict: READY**
