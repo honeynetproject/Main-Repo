@@ -722,7 +722,7 @@ smaller than the confirmation's +0.270.
 
 ## Not yet done (later stages, each needs its own go-ahead)
 
-- **6:** the live act-learn arms (frozen versus learning from the same warm start, with frozen probes; reported, not gated).
+- **6:** not run. The owner decided (2026-12-11, D-382) that the agent is deployed frozen and live learning is not pursued.
 
 ## Status
 
@@ -733,9 +733,8 @@ Stages 1a to 5 and 7 are complete:
 - **the live confirmation: ACCEPT [LAB]**: non-inferior to `cdp-rule-v2` and superior to Random and Static-A, on 140
   paired held-out personas.
 
-Stage 6 (live act-learn arms, reported only) has not run, so nothing is claimed about live learning. Phase 11 v3 ends
-here as **READY** for the frozen-agent claim it pre-registered. The result is decision D-380. The learning question of stage 6 waits for
-the owner's go-ahead.
+Stage 6 (live act-learn arms, reported only) is not run: the agent is deployed frozen (owner, D-382). Nothing is claimed about live learning. Phase 11 v3 ends
+here as **READY** for the frozen-agent claim it pre-registered. The result is decision D-380. Stage 6 is not pursued (D-382).
 
 **Main line.** Merged into `rl-adaptive-reconstruction` as `b8789fe` on 2026-12-11 (D-381). Regression on the merged tree passed, and it is not pushed.
 
