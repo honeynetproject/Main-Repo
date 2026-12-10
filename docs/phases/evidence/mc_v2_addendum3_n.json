@@ -1,0 +1,75 @@
+{
+ "aa_evidence_sha256": "e9ec64a02e0fc519f25bfb1502cdf5dfd653746f501bb352457e0fbcd33ca6bd",
+ "computation": {
+  "confirmation_positions": [
+   "heldout",
+   6000,
+   140
+  ],
+  "conjunction_power_at_n_target": 0.9484950495085843,
+  "feasible": true,
+  "hours_estimate_four_arms_at_25_s": 3.9,
+  "n_per_comparison": {
+   "non_inferiority_vs_rule_v2": 59.575,
+   "superiority_vs_random": 55.643,
+   "superiority_vs_static_a": 13.311
+  },
+  "n_run": 140,
+  "n_target": 120,
+  "outcome": "confirmation may proceed at the pinned n",
+  "raised_for_conjunction_steps": 0,
+  "resampling_power_at_n_target": 0.9505
+ },
+ "pilot_evidence_sha256": "1f1a15b5645d10ea131015a7738ebcc4af925076538e608cd008945f0d7ffada",
+ "plan": {
+  "aa_policy": "rule-v2",
+  "aa_set": [
+   "heldout",
+   5000,
+   100
+  ],
+  "alpha_one_sided": 0.05,
+  "block": 20,
+  "cap_per_arm": 1200,
+  "concurrency": 4,
+  "confirmation_reserve": [
+   "heldout",
+   6000,
+   2000
+  ],
+  "conjunction_power": "product of the three normal-approximation powers (the statistics taken as independent: conservative for a conjunction of positively correlated tests)",
+  "delta_live": 0.3,
+  "drift_interval": "two-sided 95 % paired bootstrap, 10,000 resamples",
+  "drift_threshold": 0.1,
+  "min_n": 120,
+  "mu1_non_inferiority": 0.0,
+  "pair_loss_q": 0.1,
+  "pilot_arms": [
+   "agent",
+   "rule-v2"
+  ],
+  "pilot_set": [
+   "heldout",
+   5200,
+   200
+  ],
+  "planning": {
+   "random": {
+    "effect": 0.84,
+    "sd": 2.52
+   },
+   "static-a": {
+    "effect": 1.07,
+    "sd": 1.57
+   }
+  },
+  "power": 0.8,
+  "resampling_check": "2,000 seeded resamples of the centred pilot differences at n_target; reported, changes nothing (Revision 3 \u00a74.5)",
+  "sigma_ub_level": 0.9,
+  "warm_start_sha256": "ec736076c59fee1470deb47674d095127ab6c3c1732d68490c45a2a781ff865e"
+ },
+ "pre_registration": "\u00a73 E1, E2; Revision 3 \u00a74.4-\u00a74.5 (5c)",
+ "sigma_ub_90": 0.9312552312387244,
+ "version": "cdp-mc-v2-addendum3-n",
+ "written_at": "2026-12-10T17:50:36.773920+00:00"
+}

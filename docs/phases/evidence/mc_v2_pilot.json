@@ -1,0 +1,36 @@
+{
+ "chi2_lower_10": 173.89952613733618,
+ "evidence_label": "[LAB]",
+ "pairs": 200,
+ "runs": {
+  "candidate": {
+   "dir": "reports/adaptive_v2/pilot-candidate-20261210T152439Z",
+   "episodes": 200,
+   "misaligned": 0,
+   "not_ok": 0,
+   "records": 200,
+   "unmapped": 0,
+   "wrong_arm": 0
+  },
+  "expert": {
+   "dir": "reports/adaptive_v2/pilot-expert-20261210T165000Z",
+   "episodes": 200,
+   "misaligned": 0,
+   "not_ok": 0,
+   "records": 200,
+   "unmapped": 0,
+   "wrong_arm": 0
+  }
+ },
+ "sealed": "the mean difference and both arm means are in the sealed file only (Revision 3 \u00a74.2.1)",
+ "sealed_file_sha256": "93ee0bb2573a810d59df84ca71ad1077eb5d62a13b95797d2dcf5d4ef79212a5",
+ "set": [
+  "heldout",
+  5200,
+  200
+ ],
+ "sigma_d": 0.8705453226881081,
+ "sigma_ub_90": 0.9312552312387244,
+ "stage": "5b pilot",
+ "valid": true
+}

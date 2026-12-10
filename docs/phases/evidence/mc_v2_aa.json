@@ -1,0 +1,44 @@
+{
+ "confirmation_arm_order": "sequential",
+ "drift": {
+  "ci95": [
+   -0.12306486991666671,
+   0.04753785587499998
+  ],
+  "mean": -0.03508304608333341,
+  "n": 100
+ },
+ "drift_found": false,
+ "drift_rule": "|mean| > 0.1 or the 95 % interval excludes 0",
+ "evidence_label": "[LAB]",
+ "pairs": 100,
+ "policy": "rule-v2",
+ "runs": [
+  {
+   "dir": "reports/adaptive_v2/aa-1-20261207T170639Z",
+   "episodes": 100,
+   "misaligned": 0,
+   "not_ok": 0,
+   "records": 100,
+   "unmapped": 0,
+   "wrong_arm": 0
+  },
+  {
+   "dir": "reports/adaptive_v2/aa-2-20261210T143830Z",
+   "episodes": 100,
+   "misaligned": 0,
+   "not_ok": 0,
+   "records": 100,
+   "unmapped": 0,
+   "wrong_arm": 0
+  }
+ ],
+ "set": [
+  "heldout",
+  5000,
+  100
+ ],
+ "sigma_aa": 0.4428832288514147,
+ "stage": "5a A/A",
+ "valid": true
+}
