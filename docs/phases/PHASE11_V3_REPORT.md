@@ -716,6 +716,8 @@ smaller than the confirmation's +0.270.
 - The margin, sample size, arm order and analysis were all fixed before the data. The analysis ran once, and nothing
   was rerun.
 
+**After the runs.** ai-core is back in v2 shadow (switch `CHECK: OK`, pre-flight `stage7-end` PASS), and the warm-start table is still `ec736076…`.
+
 **Decision entry.** The result is recorded here and in the evidence. Its decision entry waits for a new ID range from
 the owner, because D-349 was the last of D-330–D-349.
 
