@@ -1,0 +1,46 @@
+{
+ "code_sha256": {
+  "ai_core/adaptive/reward.py": "86ca6d0784622bb197c06ff575321b5d9d7584f8b04a15f3f15d5a48d6378309",
+  "ai_core/adaptive/tracker.py": "b7b431f3473b96fb3558b4270342bae102e3a401639b03f315251613fa4ab9d9",
+  "scripts/adaptive_v2/stage5.py": "cca3db995898f98cef78db75a16d205c64c75c0dda6764cfbb2cd133a848836a",
+  "scripts/adaptive_v2/stage7.py": "c2717e47c38a67d0476d700c63c26e144a7ff9051a593938f706ddebcbd6acc0",
+  "scripts/phase13c/analysis.py": "46c99d17e95e79cd7496fc531cb32d7b58757ebe0cdbef62d512e9c235773991",
+  "scripts/phase13c/live.py": "dcdbbdf5164e7bc82d5239c6089c7e077c6bd918202f3a12b5e3f63814c9e609",
+  "scripts/phase13c/persona_runner.py": "3b67acdf1847befd1c80ae55690b468d137e115ec234c0c4b2d7c6aff6a65f03"
+ },
+ "plan": {
+  "arm_order_rule": "sequential (A/A: no drift, D-348)",
+  "arms_in_order": [
+   "agent",
+   "rule-v2",
+   "random",
+   "static-a"
+  ],
+  "concurrency": 4,
+  "delta_live": 0.3,
+  "gated": [
+   "non_inferiority_vs_rule_v2",
+   "superiority_vs_random",
+   "superiority_vs_static_a"
+  ],
+  "interval": "two-sided 90 % paired bootstrap, 10,000 resamples; its lower end is the one-sided 95 % bound",
+  "n_target": 120,
+  "pairing": "per comparison, persona instances present, aligned and of the right arm in both arms (E1)",
+  "reported": [
+   "superiority_vs_rule_v2",
+   "per_family",
+   "action_use"
+  ],
+  "set": [
+   "heldout",
+   6000,
+   140
+  ],
+  "set_from": "addendum 3 confirmation_positions",
+  "warm_start_sha256": "ec736076c59fee1470deb47674d095127ab6c3c1732d68490c45a2a781ff865e"
+ },
+ "pre_registration_section": "6 (stage 7)",
+ "tool": "cdp-mc-v2-stage7-v1",
+ "version": "cdp-mc-v2-addendum-stage7",
+ "written_at": "2026-12-10T18:21:54.489521+00:00"
+}
