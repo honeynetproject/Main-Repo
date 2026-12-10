@@ -615,8 +615,12 @@ summaries, switch log), both copied from the owner's checkout.
 
 ## Status
 
-Stages 1a, 1b, 1c, 2, 3 and 4 are complete: the implementation [IMPL], the simulator gate PASS for seed 8 [SIM], the
-validated bundle, and the Stage 4 lab verification PASS [LAB]. No live learning or evaluation has run, and nothing is
-claimed about live learning. Phase 11 v3 is **BLOCKED**. Stage 5 needs an
-ai-core built from a branch containing `mc-agent-v2`. That build has been running since OT-30 (D-346). Phase 11 v3
-waits for the owner's go-ahead for Stage 5 (D-336).
+Stages 1a, 1b, 1c, 2, 3, 4 and 5 are complete:
+- the implementation [IMPL];
+- the simulator gate PASS for seed 8 [SIM] and the validated bundle;
+- the Stage 4 lab verification and the Stage 5 A/A and pilot [LAB];
+- the confirmation design fixed by addendum 3 (140 sessions per arm, sequential arms, held-out 6000–6139).
+
+No live learning or live evaluation of the candidate against its comparators has run. The pilot's mean difference
+stays sealed, and nothing is claimed about live learning. Phase 11 v3 is **BLOCKED** on the owner's go-ahead for
+stage 6 (live act-learn arms, reported only) and stage 7 (the confirmation) (D-336).
