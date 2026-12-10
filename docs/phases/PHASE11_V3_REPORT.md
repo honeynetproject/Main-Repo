@@ -718,8 +718,7 @@ smaller than the confirmation's +0.270.
 
 **After the runs.** ai-core is back in v2 shadow (switch `CHECK: OK`, pre-flight `stage7-end` PASS), and the warm-start table is still `ec736076…`.
 
-**Decision entry.** The result is recorded here and in the evidence. Its decision entry waits for a new ID range from
-the owner, because D-349 was the last of D-330–D-349.
+**Decision entry.** D-380 (range D-380 to D-399, assigned by the owner on 2026-12-11).
 
 ## Not yet done (later stages, each needs its own go-ahead)
 
@@ -735,7 +734,7 @@ Stages 1a to 5 and 7 are complete:
   paired held-out personas.
 
 Stage 6 (live act-learn arms, reported only) has not run, so nothing is claimed about live learning. Phase 11 v3 ends
-here as **READY** for the frozen-agent claim it pre-registered. The learning question of stage 6, and the decision
-entry for this result, wait for the owner (a new ID range).
+here as **READY** for the frozen-agent claim it pre-registered. The result is decision D-380. The learning question of stage 6 waits for
+the owner's go-ahead.
 
 **Verdict: READY**
