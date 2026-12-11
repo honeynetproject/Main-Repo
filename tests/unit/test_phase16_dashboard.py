@@ -126,9 +126,23 @@ def test_accepted_is_never_shown_as_applied():
     rows = fmt.decision_rows([{"selected_action": 3, "status": "accepted", "executed_action": None, "submitted": 1, "mode": "act-learn"},
                               {"selected_action": 3, "status": "applied", "executed_action": 3, "mode": "act-learn", "reward": 1.5},
                               {"selected_action": 3, "status": "not_submitted", "executed_action": 0, "mode": "shadow"}])
-    assert [r["Controller"] for r in rows] == ["Accepted, not yet confirmed applied", "Applied (read-back confirmed)", "Not submitted"]
-    assert rows[0]["Executed"] == "pending (no final result yet)" and rows[2]["Executed"] == "0 NO_OP"
+    assert [r["Controller"] for r in rows] == ["Accepted, not yet confirmed applied", "Applied (read-back confirmed)",
+                                               "Not submitted: " + fmt.SHADOW_NOT_SENT]
+    assert rows[0]["Executed"] == "pending (no final result yet)" and rows[2]["Executed"] == "0 NO_OP (shadow: not sent)"
     assert "applied" not in rows[0]["Controller"].replace("not yet confirmed applied", "").lower()
+
+
+def test_only_a_shadow_choice_of_a_real_action_says_it_was_never_sent():
+    """2026-12-11: the owner read a shadow row as 'the controller ignored the agent'. No-op is never sent in any mode,
+    and an act-mode decision is never labelled shadow."""
+    rows = fmt.decision_rows([{"selected_action": 0, "status": "not_submitted", "executed_action": 0, "mode": "shadow"},
+                              {"selected_action": 0, "status": "not_submitted", "executed_action": 0, "mode": "act-frozen"},
+                              {"selected_action": 5, "status": "applied", "executed_action": 5, "mode": "act-frozen"},
+                              {"selected_action": 5, "status": "not_submitted", "executed_action": 0, "mode": "shadow"}])
+    assert [r["Controller"] for r in rows[:3]] == ["Not submitted", "Not submitted", "Applied (read-back confirmed)"]
+    assert [r["Executed"] for r in rows[:3]] == ["0 NO_OP", "0 NO_OP", "5 PROFILE_D_DECOY_RICH"]
+    assert "never sends it" in rows[3]["Controller"] and rows[3]["Controller"].startswith("Not submitted")
+    assert "shadow" not in rows[2]["Controller"]
 
 
 def test_reward_text_per_mode():

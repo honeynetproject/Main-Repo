@@ -1,7 +1,8 @@
 """Row and text formatting for the dashboard. Standard library only, so both project venvs can test it.
 
 Every rule that decides what an analyst reads lives here: ``accepted`` is never shown as ``applied`` (D-031), a failed
-block is a failure, reward components come from the closed transition, shadow decisions have no reward.
+block is a failure, reward components come from the closed transition, shadow decisions have no reward and say that
+they were never sent (a shadow choice is recorded only, D-215; it is not a controller failure).
 """
 from __future__ import annotations
 
@@ -144,10 +145,25 @@ def label_counts(predictions: list) -> list:
 
 
 # ---- agent decisions, transitions and reward ---------------------------------------------------------------
+SHADOW_NOT_SENT = "shadow mode records the choice and never sends it to the controller"
+
+
+def shadow_not_sent(d: dict) -> bool:
+    """A shadow decision that chose a real action: by design it was never sent (D-215). Without saying so, the row reads
+    "selected PROFILE_X, executed No-op, not submitted", which looks like a controller that ignored the agent."""
+    return d.get("mode") == "shadow" and d.get("status") == "not_submitted" and d.get("selected_action") not in (None, 0)
+
+
 def executed_text(d: dict) -> str:
     if d.get("executed_action") is None:
         return "pending (no final result yet)"
-    return action_label(d["executed_action"])
+    text = action_label(d["executed_action"])
+    return f"{text} (shadow: not sent)" if shadow_not_sent(d) else text
+
+
+def controller_text(d: dict) -> str:
+    text = status_text(d.get("status"))
+    return f"{text}: {SHADOW_NOT_SENT}" if shadow_not_sent(d) else text
 
 
 def reward_text(d: dict) -> str:
@@ -174,7 +190,7 @@ def decision_rows(decisions: list) -> list:
                      "Permitted": " ".join(map(str, d.get("permitted") or [])) or "none",
                      "Selected": action_label(d.get("selected_action")), "Executed": executed_text(d),
                      "Epsilon": f"{d.get('epsilon', 0):.2f}", "Choice": "explored" if d.get("explored") else "greedy",
-                     "Controller": status_text(d.get("status")), "Result code": d.get("result_code") or "",
+                     "Controller": controller_text(d), "Result code": d.get("result_code") or "",
                      "Reward": reward_text(d), "Decided to applied": lat["Decided to applied"],
                      "Decided to effect event": lat["Decided to effect event"]})
     return rows
