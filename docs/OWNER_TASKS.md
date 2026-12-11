@@ -56,8 +56,8 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-30 | Agent v2: commit your dashboard edits, rebuild ai-core from `integration-v2-reports` (schema 5) and check v2 shadow with the Phase 17 reports | DONE 2026-12-07: schema 5, pre-flight, L15-1 and L15-2 PASS, report ready; lab in v2 shadow (D-346) |
 | OT-31 | Agent v2, Stage 5: A/A (rule-v2 twice), pilot (candidate and rule-v2), pinned n; arm switches, pre-flights and go-aheads by you, runs and analyses by Claude | DONE 2026-12-10: four runs clean, A/A no drift, pilot σ_UB 0.931, n_run 140 pinned, back to shadow (D-348) |
 | OT-32 | Agent v2, Stage 7: the live confirmation, four arms of 140 sessions on held-out 6000–6139 (candidate, rule-v2, random, static-a), analysed once | NOW (D-349), one arm at a time |
-| OT-33 | Dashboard and report redesign: rebuild the dashboard (and, for the new PDF report, ai-core) and look at it (D-400 to D-403) | CORRECTED 2026-12-11: run 1's step b started ai-core from the worktree (see OT-34); rerun with the corrected steps |
-| OT-34 | Bring ai-core back onto the real data folders after OT-33 run 1, and load the dashboard fixes | NOW |
+| OT-33 | Dashboard and report redesign: rebuild the dashboard (and, for the new PDF report, ai-core) and look at it (D-400 to D-403) | Steps a and b DONE 2026-12-11 (run 2, driven by Claude on the owner's order, owner typed the sudo password): built from `rl-adaptive-reconstruction` `a38289f`, started from the main checkout; ai-core `Up` (shadow, rule fallback as before, no Traceback), dashboard `Up (healthy)`, both `curl` checks as expected, live code identical to `a38289f`. **Step c (your look) OPEN** |
+| OT-34 | Bring ai-core back onto the real data folders after OT-33 run 1, and load the dashboard fixes | DONE 2026-12-11 (checked by Claude from the running containers: ai-core on the real folders, the two dashboard fixes live, the worktree folders gone) |
 
 ---
 
@@ -1866,7 +1866,7 @@ Claude finishes every independent step first and continues with whatever depends
 6. **Verify:** `$DC logs --tail 5 dashboard` shows `Serving on http://0.0.0.0:8501`; if you did b, `$DC logs --tail 20 ai-core` shows no `Traceback`.
 7. **Send back:** the `git log` line, the `ps` line(s), the two `curl` outputs, and in your own words what is now clear and what is still hard (a screen, a word, a chart). No screenshots needed unless you want to point at something.
 
-   **Way back** (if you want the old screens or the old report again): run the `build` lines from `~/projects/Main-Repo/.claude/worktrees/integration-p11v2-ready` instead of `$W` (with the same `DC`; that worktree holds `rl-adaptive-reconstruction` without the redesign), then the `up -d --no-deps` lines from `~/projects/Main-Repo` as above.
+   **Way back** (if you want the old screens or the old report again): since 2026-12-11 `rl-adaptive-reconstruction` contains the redesign (`a38289f`), so build from the commit before it, `de3a153`, in a throwaway worktree: `git -C ~/projects/Main-Repo worktree add --detach ~/cdp-old-dashboard de3a153`, run the `build` lines from `~/cdp-old-dashboard` instead of `$W` (with the same `DC`), then the `up -d --no-deps` lines from `~/projects/Main-Repo` as above, and finally `git -C ~/projects/Main-Repo worktree remove ~/cdp-old-dashboard`.
 
 ---
 
