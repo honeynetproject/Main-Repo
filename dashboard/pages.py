@@ -112,12 +112,14 @@ def session(x: Ctx, args, sid: str = "", **_) -> dict:
     start = fmt.parse_time(d.get("started_at"))
     end = fmt.parse_time(d.get("ended_at") or d.get("last_activity_at"))
     rel = lambda v: None if (start is None or fmt.parse_time(v) is None) else (fmt.parse_time(v) - start).total_seconds()  # noqa: E731
-    cmd_times = [rel(e["timestamp_utc"]) for e in events if e.get("source_event_type") == "cowrie.command.input"]
-    profiles = [(rel(e["timestamp_utc"]), fmt.plain(fmt.PROFILE_TEXT, (e.get("raw_event") or {}).get("profile")))
+    commands = [(rel(e["timestamp_utc"]), (e.get("raw_event") or {}).get("input", ""))
+                for e in events if e.get("source_event_type") == "cowrie.command.input"]
+    band = lambda code: (fmt.plain(fmt.PROFILE_TEXT, code), code != "PROFILE_A")   # noqa: E731  PROFILE_A = stock Cowrie
+    profiles = [(rel(e["timestamp_utc"]), *band((e.get("raw_event") or {}).get("profile")))
                 for e in events if e.get("source_event_type") == "cdp.deception.profile_applied"]
     first = next((e for e in events if e.get("source_event_type") == "cdp.deception.profile_applied"), None)
     if first and (first.get("raw_event") or {}).get("previous_profile"):
-        profiles.insert(0, (0.0, fmt.plain(fmt.PROFILE_TEXT, first["raw_event"]["previous_profile"])))
+        profiles.insert(0, (0.0, *band(first["raw_event"]["previous_profile"])))
     containment = d.get("containment")
     deceptions = [e for e in events if (e.get("source_event_type") or "").startswith("cdp.deception.")]
     return {
@@ -130,10 +132,12 @@ def session(x: Ctx, args, sid: str = "", **_) -> dict:
                       ("Agent decisions", str(len(decisions))),
                       ("Deception changes", str(sum(1 for x_ in decisions if x_.get("status") == "applied" and x_.get("selected_action"))))],
         "tl": {"start": 0.0, "end": None if start is None or end is None else (end - start).total_seconds(),
-                     "commands": [t for t in cmd_times if t is not None],
-                     "decisions": [(rel(x_.get("decided_at")), x_.get("status") == "applied") for x_ in decisions if rel(x_.get("decided_at")) is not None],
-                     "profiles": [(t, n) for t, n in profiles if t is not None],
-                     "contained_at": rel(containment.get("created_at")) if containment else None},
+                     "commands": [(t, text) for t, text in commands if t is not None],
+                     "decisions": fmt.decision_marks(decisions, rel),
+                     "profiles": [p for p in profiles if p[0] is not None],
+                     "contained_at": rel(containment.get("created_at")) if containment else None,
+                     "start_clock": f"{fmt.when_text(d.get('started_at'))} UTC",
+                     "observing": bool(decisions) and all(x_.get("mode") == "shadow" for x_ in decisions)},
         "story": [{**i, "time": fmt.time_text(i["at"])} for i in fmt.session_story(events, decisions)],
         "labels": labels, "harmless": "Harmless" in labels, "fallback": method == "rule_fallback",
         "containment": containment and {"block": fmt.BLOCK_TEXT.get(containment.get("block_status"), containment.get("block_status")),

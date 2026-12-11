@@ -68,34 +68,137 @@ def columns(rows: list, evidence: str, title: str) -> str:
     return "".join(out) + "</svg>"
 
 
-def session_timeline(start, end, commands: list, decisions: list, profiles: list, contained_at, evidence: str) -> str:
-    """One session on a time axis: deception profile bands, command ticks, decision dots (filled = applied, hollow = not)
-    and a containment line. Times are seconds from the start; ``profiles`` is [(seconds, name)]."""
-    span = (end - start) if end and start is not None and end > start else None
-    if span is None:
+TICK_STEPS = (5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400)
+
+
+def elapsed_text(s: float) -> str:
+    """An axis label: whole units only, never more than two digits per unit (``0``, ``30 s``, ``4 min``, ``1 h 30 min``)."""
+    s = int(round(s))
+    if s == 0:
+        return "0"
+    if s >= 86400 and s % 86400 == 0:
+        return f"{s // 86400} d"
+    if s >= 3600:
+        return f"{s // 3600} h" + (f" {s % 3600 // 60} min" if s % 3600 else "")
+    if s >= 60:
+        return f"{s // 60} min" + (f" {s % 60} s" if s % 60 else "")
+    return f"{s} s"
+
+
+def time_ticks(span: float, most: int = 6) -> list:
+    """Round elapsed times for the axis: the smallest step from ``TICK_STEPS`` that gives at most ``most`` intervals."""
+    step = next((t for t in TICK_STEPS if span / t <= most), TICK_STEPS[-1])
+    return [i * step for i in range(int(span // step) + 1)]
+
+
+def _runs(decisions: list) -> list:
+    """Consecutive decisions with the same mark and the same choice, as (first index, count)."""
+    runs: list = []
+    for i, d in enumerate(decisions):
+        if runs and (decisions[runs[-1][0]]["kind"], decisions[runs[-1][0]]["label"]) == (d["kind"], d["label"]):
+            runs[-1][1] += 1
+        else:
+            runs.append([i, 1])
+    return runs
+
+
+def session_timeline(span, commands: list, decisions: list, profiles: list, contained_at, evidence: str,
+                     start_clock: str = "", observing: bool = False) -> str:
+    """One session as three lanes on one time axis (seconds since the start):
+
+    * Honeypot: the profile in force, by name; a deception profile is drawn in the accent, the default in a neutral tone.
+      ``profiles`` is [(seconds, name, is_deception)]; empty means no profile change was recorded.
+    * Attacker commands: one tick per command; ``commands`` is [(seconds, command text)], the text only in the tooltip.
+    * Agent decisions: ``decisions`` is [{"t", "kind", "label", "tip"}] with kind ``on`` (changed the honeypot, filled),
+      ``off`` (a change chosen but not applied, hollow) or ``noop`` (no change, a small neutral dot). Runs of the same
+      mark and choice get one label: above the marks, else below them when that row is taken, flipped to the left of
+      the mark at the right edge, and left out (the tooltip still has it) only when both rows are taken.
+    * ``observing``: every decision was made in shadow mode, so the hollow mark means "not sent".
+
+    A legend is drawn under the axis, and every mark has a tooltip (an SVG title: no script, so the page keeps its CSP)."""
+    if not span or span <= 0:
         return ""
-    w, h, pl, pr = 700, 150, 8, 8
-    x = lambda s: pl + (w - pl - pr) * max(0.0, min(1.0, s / span))          # noqa: E731
-    out = [f'<svg class="cdp-chart" viewBox="0 0 {w} {h}" role="img" aria-label="Session timeline [{evidence}]">',
-           f'<text class="tag" x="{pl}" y="14">Session timeline [{evidence}]</text>',
-           f'<text class="tick" x="{pl}" y="34">Deception</text>']
-    bands = profiles or [(0.0, None)]
-    for i, (s0, name) in enumerate(bands):
-        x0, x1 = x(s0), x(bands[i + 1][0]) if i + 1 < len(bands) else x(span)
-        out.append(f'<rect class="band{" alt" if i % 2 else ""}" x="{x0:.1f}" y="40" width="{max(x1 - x0, 1):.1f}" height="20"/>')
-        if name and x1 - x0 > 70:
-            out.append(f'<text class="tick" x="{x0 + 5:.1f}" y="54">{escape(name)}</text>')
+    w, lab_w, pr = 720, 132, 14
+    pl, plot = lab_w, w - lab_w - pr
+    x = lambda s: pl + plot * max(0.0, min(1.0, s / span))          # noqa: E731
+    y_hp, y_cmd, y_dec, y_axis = 34, 82, 124, 158
+    out = [f'<svg class="cdp-chart timeline" viewBox="0 0 {w} 222" role="img" '
+           f'aria-label="Session timeline [{evidence}]: honeypot profile, attacker commands and agent decisions over time">',
+           f'<text class="tag" x="10" y="18">Session timeline [{evidence}]</text>']
+    # lane 1: the honeypot's profile
+    out.append(f'<text class="lane" x="10" y="{y_hp + 15}">Honeypot</text>')
     if not profiles:
-        out.append(f'<text class="tick" x="{w / 2:.1f}" y="54" text-anchor="middle">unchanged</text>')
-    out.append(f'<text class="tick" x="{pl}" y="80">Commands</text>')
-    for s in commands:
-        out.append(f'<line class="cmd" x1="{x(s):.1f}" y1="86" x2="{x(s):.1f}" y2="98"/>')
-    out.append(f'<text class="tick" x="{pl}" y="116">Agent</text>')
-    for s, applied in decisions:
-        out.append(f'<circle class="{"dec-on" if applied else "dec-off"}" cx="{x(s):.1f}" cy="124" r="4"/>')
+        out.append(f'<rect class="band" x="{pl}" y="{y_hp}" width="{plot}" height="22" rx="4"/>'
+                   f'<text class="band-text" x="{pl + plot / 2:.1f}" y="{y_hp + 15}" text-anchor="middle">'
+                   f'Default Cowrie the whole time (no profile change recorded)</text>')
+    for i, (s0, name, deception) in enumerate(profiles):
+        x0 = x(s0)
+        x1 = x(profiles[i + 1][0]) if i + 1 < len(profiles) else x(span)
+        width = max(x1 - x0 - (2 if i + 1 < len(profiles) else 0), 1)          # a 2px gap between segments
+        cls = "band deception" if deception else "band"
+        out.append(f'<g><title>{escape(name or "profile not recorded")}</title>'
+                   f'<rect class="{cls}" x="{x0:.1f}" y="{y_hp}" width="{width:.1f}" height="22" rx="4"/>')
+        if name and width > len(name) * 6.5 + 10:
+            out.append(f'<text class="band-text{" on" if deception else ""}" x="{x0 + 6:.1f}" y="{y_hp + 15}">{escape(name)}</text>')
+        out.append("</g>")
+    # lane 2: attacker commands
+    out.append(f'<text class="lane" x="10" y="{y_cmd + 4}">Attacker commands</text>'
+               f'<text class="lane-sub" x="10" y="{y_cmd + 18}">{len(commands)} typed</text>')
+    for s, text in commands:
+        cx = x(s)
+        out.append(f'<g><title>{escape(elapsed_text(s))}: {escape(text or "")}</title>'
+                   f'<rect class="hit" x="{cx - 4:.1f}" y="{y_cmd - 12}" width="8" height="24"/>'
+                   f'<line class="cmd" x1="{cx:.1f}" y1="{y_cmd - 8}" x2="{cx:.1f}" y2="{y_cmd + 8}"/></g>')
+    # lane 3: agent decisions, labels first so the marks sit on top
+    out.append(f'<text class="lane" x="10" y="{y_dec + 4}">Agent decisions</text>'
+               f'<text class="lane-sub" x="10" y="{y_dec + 18}">{len(decisions)} made</text>')
+    rows = {y_dec - 12: -1.0, y_dec + 19: -1.0}          # label row (baseline y) -> right end of its last label
+    for first, n in _runs(decisions):
+        d = decisions[first]
+        if d["kind"] == "noop":
+            continue
+        text = d["label"] + (f" ×{n}" if n > 1 else "")
+        tw, cx = len(text) * 6.5, x(d["t"])
+        flip = cx - 4 + tw >= w - 4                                    # right edge: end the label at the mark
+        lx = cx + 4 - tw if flip else cx - 4                           # estimated left end, for collisions only
+        row = next((ry for ry, end in rows.items() if lx > end + 8), None)
+        if row is not None:
+            anchor = f'x="{cx + 4:.1f}" text-anchor="end"' if flip else f'x="{lx:.1f}"'
+            out.append(f'<text class="dec-label" {anchor} y="{row}">{escape(text)}</text>')
+            rows[row] = cx + 4 if flip else lx + tw
+    for d in decisions:
+        cx = x(d["t"])
+        mark = (f'<circle class="dec-noop" cx="{cx:.1f}" cy="{y_dec}" r="2.5"/>' if d["kind"] == "noop" else
+                f'<circle class="{"dec-on" if d["kind"] == "on" else "dec-off"}" cx="{cx:.1f}" cy="{y_dec}" r="5.5"/>')
+        out.append(f'<g><title>{escape(d["tip"])}</title>'
+                   f'<rect class="hit" x="{cx - 7:.1f}" y="{y_dec - 9}" width="14" height="18"/>{mark}</g>')
     if contained_at is not None:
         cx = x(contained_at)
-        out.append(f'<line class="contain" x1="{cx:.1f}" y1="36" x2="{cx:.1f}" y2="132"/>'
-                   f'<text class="tick key" x="{cx + 4:.1f}" y="144">contained</text>')
-    out.append(f'<line class="axis" x1="{pl}" y1="134" x2="{w - pr}" y2="134"/>')
+        out.append(f'<line class="contain" x1="{cx:.1f}" y1="{y_hp - 4}" x2="{cx:.1f}" y2="{y_axis}"/>'
+                   f'<text class="key" x="{cx + 4:.1f}" y="{y_hp - 6}">contained</text>')
+    # the time axis
+    out.append(f'<line class="axis" x1="{pl}" y1="{y_axis}" x2="{w - pr}" y2="{y_axis}"/>')
+    ticks = time_ticks(span)
+    for t in ticks:
+        tx = x(t)
+        anchor = "start" if t == 0 else "middle"
+        out.append(f'<line class="axis" x1="{tx:.1f}" y1="{y_axis}" x2="{tx:.1f}" y2="{y_axis + 4}"/>'
+                   f'<text class="tick" x="{tx:.1f}" y="{y_axis + 16}" text-anchor="{anchor}">{elapsed_text(t)}</text>')
+    out.append(f'<text class="lane-sub" x="10" y="{y_axis + 16}">Time since start</text>')
+    if start_clock:
+        out.append(f'<text class="lane-sub" x="10" y="{y_axis + 30}">(started {escape(start_clock)})</text>')
+    # legend
+    ly, lx = 210, 10.0
+    items = [("on", "Changed the honeypot"),
+             ("off", "Chose a change, not sent (observing only)" if observing else "Chose a change that was not applied"),
+             ("noop", "Chose no change"), ("cmd", "Command")]
+    for kind, text in items:
+        if kind == "cmd":
+            out.append(f'<line class="cmd" x1="{lx + 4:.1f}" y1="{ly - 9}" x2="{lx + 4:.1f}" y2="{ly + 3}"/>')
+        elif kind == "noop":
+            out.append(f'<circle class="dec-noop" cx="{lx + 4:.1f}" cy="{ly - 3}" r="2.5"/>')
+        else:
+            out.append(f'<circle class="dec-{kind}" cx="{lx + 4:.1f}" cy="{ly - 3}" r="5"/>')
+        out.append(f'<text class="legend" x="{lx + 14:.1f}" y="{ly + 1}">{text}</text>')
+        lx += 14 + len(text) * 6.2 + 22
     return "".join(out) + "</svg>"

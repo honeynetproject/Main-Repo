@@ -272,6 +272,34 @@ def test_identical_decisions_in_a_row_collapse_into_one_line():
     assert runs[1]["applied"] and not runs[0]["failed"]
 
 
+def test_the_session_timeline_names_the_profile_has_a_time_axis_and_three_kinds_of_decision_mark():
+    """2026-12-11: the owner could not read the old timeline ('unchanged', unlabelled dots, no time scale)."""
+    from dashboard import charts
+    dec = [{"t": 0.0, "kind": "off", "label": "Decoy files", "tip": "Decision 1: Decoy files, not sent"},
+           {"t": 9.0, "kind": "off", "label": "Decoy files", "tip": "Decision 2: Decoy files, not sent"},
+           {"t": 90.0, "kind": "noop", "label": "No change", "tip": "Decision 3: No change, not sent"},
+           {"t": 553.0, "kind": "on", "label": "Controlled friction", "tip": "Decision 4: Controlled friction, applied"}]
+    svg = charts.session_timeline(560.0, [(5.0, "uname -a <x>")], dec, [], None, "LAB", "Dec 11, 6:13 UTC", observing=True)
+    assert "Session timeline [LAB]" in svg and "Default Cowrie the whole time (no profile change recorded)" in svg
+    assert svg.count('class="dec-off"') == 3 and 'class="dec-noop"' in svg and svg.count('class="dec-on"') == 2  # + legend
+    assert "Decoy files ×2" in svg and 'text-anchor="end"' in svg            # one label per run; flipped at the right edge
+    assert "uname -a &lt;x&gt;" in svg and "<x>" not in svg                  # attacker text only escaped, in a tooltip
+    assert ">0<" in svg and ">2 min<" in svg and ">8 min<" in svg and "(started Dec 11, 6:13 UTC)" in svg
+    assert "Chose a change, not sent (observing only)" in svg
+    acting = charts.session_timeline(60.0, [], dec[:1], [(0.0, "Default Cowrie", False), (20.0, "Decoy files", True)],
+                                     None, "LAB")
+    assert "Chose a change that was not applied" in acting and 'class="band deception"' in acting and "no profile change" not in acting
+
+
+def test_axis_labels_are_round_and_never_longer_than_two_digits_per_unit():
+    from dashboard import charts
+    assert charts.time_ticks(559) == [0, 120, 240, 360, 480] and charts.time_ticks(173) == [0, 30, 60, 90, 120, 150]
+    assert [charts.elapsed_text(t) for t in (0, 30, 90, 120, 5400, 86400)] == ["0", "30 s", "1 min 30 s", "2 min",
+                                                                               "1 h 30 min", "1 d"]
+    for span in (7, 59, 61, 600, 3599, 7300, 90000, 400000):
+        assert all(len(n) <= 2 for t in charts.time_ticks(span) for n in re.findall(r"\d+", charts.elapsed_text(t)))
+
+
 def test_the_timeline_says_why_a_shadow_choice_was_not_sent():
     """2026-12-11: 'Decoy files, not sent' read as a controller that ignored the agent. Only a shadow choice of a real
     action gets the reason; No-op and act-mode lines keep their text."""

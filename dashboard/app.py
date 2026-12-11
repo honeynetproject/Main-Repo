@@ -34,8 +34,9 @@ def create_app(client: Optional[AiCoreClient] = None) -> Flask:
     env.globals.update(evidence=evidence, mock=x.client.mock, refresh=refresh, nav=pages.NAV, state_kind=fmt.state_kind,
                        chart=lambda series, title: Markup(charts.line_chart(series, evidence, title)),
                        columns=lambda rows, title: Markup(charts.columns(rows, evidence, title)),
-                       timeline=lambda t: Markup(charts.session_timeline(t["start"], t["end"], t["commands"], t["decisions"],
-                                                                         t["profiles"], t["contained_at"], evidence)),
+                       timeline=lambda t: Markup(charts.session_timeline(t["end"] - t["start"], t["commands"], t["decisions"],
+                                                                         t["profiles"], t["contained_at"], evidence,
+                                                                         t.get("start_clock", ""), t.get("observing", False))),
                        bars=lambda rows, label, value: Markup(charts.bars(rows, label, value)))
     app.context_processor(lambda: {"rendered_at": datetime.now(timezone.utc).strftime("%H:%M:%S")})
     macros = env.get_template("_macros.html").module

@@ -7,7 +7,7 @@
 {{ keynum("Commands typed", commands_n) }}
 <dl class="status-list compact">{% for label, value in facts_row %}<div class="status-item"><dt>{{ label }}</dt><dd><strong>{{ value }}</strong></dd></div>{% endfor %}</dl>
 </div>
-{% if tl.end %}{{ timeline(tl) }}<p class="fine">Top: the deception profile in force. Middle: one mark per command. Bottom: agent decisions, filled when applied, hollow when not.</p>{% endif %}
+{% if tl.end %}{{ timeline(tl) }}<p class="fine">Point at a mark to see the command, or the decision and what happened to it. The full list is under "What happened".</p>{% endif %}
 <div class="grid-story">
 <section><h2>What happened</h2>
 {% if story %}<ol class="story">{% for i in story %}<li class="story-{{ i.kind }}{% if i.failed %} is-failed{% endif %}"><time>{{ i.time }}</time>{{ story_icon(i.kind) }}<span>{% if i.kind == "command" %}<code>{{ i.text }}</code>{% else %}{{ i.text }}{% endif %}</span></li>{% endfor %}</ol>

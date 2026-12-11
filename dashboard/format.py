@@ -381,6 +381,23 @@ def decision_runs(decisions: list) -> list:
     return runs
 
 
+def decision_marks(decisions: list, rel) -> list:
+    """The agent lane of the session timeline: ``on`` changed the honeypot (applied), ``noop`` chose no change, ``off``
+    chose a change that was not applied (not sent, refused, failed, expired or still waiting). ``rel`` turns a stored
+    time into seconds since the session start (None when unknown)."""
+    out = []
+    for n, d in enumerate(decisions, 1):
+        t = rel(d.get("decided_at"))
+        if t is None:
+            continue
+        action = d.get("selected_action")
+        kind = "noop" if not action else "on" if d.get("status") == "applied" else "off"
+        result = plain(RESULT_TEXT, d.get("status")) + (f" ({SHADOW_RUN_TEXT})" if shadow_not_sent(d) else "")
+        out.append({"t": t, "kind": kind, "label": plain(ACTION_TEXT, action),
+                    "tip": f"Decision {n}, {time_text(d.get('decided_at'))} UTC: {plain(ACTION_TEXT, action)}, {result}"})
+    return out
+
+
 def session_story(events: list, decisions: list) -> list:
     """One time-ordered list: commands, deception events, logins and the close, with decision runs placed at their start."""
     items = []

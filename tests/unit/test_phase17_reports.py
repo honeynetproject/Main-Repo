@@ -248,6 +248,33 @@ def test_nothing_is_invented_for_a_session_without_data(tmp_path):
     assert "Destination port not recorded" in text
 
 
+@pytest.mark.parametrize("sid", [H.A, H.C, H.E])
+def test_the_timeline_figure_has_named_lanes_a_round_time_axis_and_a_legend(world, sid):
+    """2026-12-11: the owner found the old figure unreadable (no lane names, numbered dots, no time scale)."""
+    conn, lookup, rd = world
+    s = service(conn, rd, lookup)
+    assert s.generate(sid) is not None
+    text = text_of(rd, sid)
+    c = s.content(sid, at(3600), lookup(sid))
+    if not c["decisions"]:
+        assert "The session over time" not in text
+        return
+    assert "Figure" in text and "The session over time: honeypot profile, attacker commands and agent decisions" in text
+    for words in ("Honeypot", "Attacker commands", "Agent decisions", "Time since start", "Changed the honeypot",
+                  "Chose no change", "Command"):
+        assert words in text, words
+    profile_events = [e for e in c["deception"]["items"] if e["type"] == "profile_applied"]
+    assert ("Default Cowrie the whole time" in text) == (not profile_events)
+    assert "number = decision number" not in text and "time axis proportional" not in text      # the old figure's furniture
+
+
+def test_pdf_axis_labels_use_the_dashboard_rule():
+    from dashboard import charts
+    for span in (7, 59, 61, 173, 559, 3599, 7300, 90000):
+        assert report_doc.time_ticks(span) == charts.time_ticks(span)
+        assert [report_doc.elapsed_text(t) for t in report_doc.time_ticks(span)] == [charts.elapsed_text(t) for t in charts.time_ticks(span)]
+
+
 @pytest.mark.parametrize("sid", [H.A, H.C])
 def test_every_datum_carries_one_label_and_simulator_text_carries_sim(world, sid):
     conn, lookup, _ = world

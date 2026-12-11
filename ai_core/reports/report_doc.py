@@ -149,43 +149,126 @@ def timeline_painter(c: dict, number_of_table: int):
 
     events = [e for e in c["deception"]["items"] if e["type"] == "profile_applied"]
     rec = c["containment"]
+    observing = bool(decisions) and all(d.get("mode") == "shadow" for d in decisions)
+
+    def kind(d) -> str:
+        """on = changed the honeypot (applied); noop = chose no change; off = chose a change that was not applied."""
+        return "noop" if not d["selected_action"] else "on" if d["result_status"] == "applied" else "off"
+
+    def mark(cv, px, y, k, r=4.4):
+        if k == "noop":
+            cv.dot(px, y, 1.9, "chart_3")
+        elif k == "on":
+            cv.dot(px, y, r + 1.2, "page")
+            cv.dot(px, y, r, "accent")
+        else:
+            cv.dot(px, y, r, "text")
+            cv.dot(px, y, r - 1.4, "page")
 
     def paint(cv: pdf.Canvas):
-        w = cv.w
-        cv.text(0, 10, "Active deception profile (from profile events)", T.SIZES["furniture"], "strong", "muted")
-        cv.rect(0, 16, w, 30, stroke="chart_3", lw=T.RULES["hair"])
-        marks = [(0.0, PROFILE_WORDS.get(events[0]["details"].get("previous_profile")))] if events else []
-        marks += [(x(e["at"], w), PROFILE_WORDS.get(e["profile"], e["profile"])) for e in events if x(e["at"], w) is not None]
+        fs, lab_w = T.SIZES["furniture"], 96.0
+        plot = cv.w - lab_w
+        px_ = lambda v: None if x(v, plot) is None else lab_w + x(v, plot)          # noqa: E731
+        y_hp, y_cmd, y_dec, y_axis = 4.0, 44.0, 84.0, 112.0
+        # lane 1: the honeypot's profile; a deception profile in the accent, stock Cowrie (PROFILE_A) neutral
+        cv.text(0, y_hp + 13, "Honeypot", fs, "strong")
         if not events:
-            cv.rect(0, 16, w, 30, fill="chart_fill", stroke="chart_2", lw=T.RULES["hair"])
-        for i, (x0, name) in enumerate(marks):
-            x1 = marks[i + 1][0] if i + 1 < len(marks) else w
-            cv.rect(x0, 16, x1 - x0, 30, fill="chart_fill" if i % 2 == 0 else "rule", stroke="chart_2", lw=T.RULES["hair"])
-            label = nr(name)
-            if cv.width(label, T.SIZES["furniture"]) + 6 < x1 - x0:
-                cv.text(x0 + 4, 35, label, T.SIZES["furniture"])
-        if not events:
-            cv.text(w / 2, 35, "no profile change recorded", T.SIZES["furniture"], "italic", "muted", "middle")
-        cv.text(0, 68, "Agent decisions (number = decision number in the appendix; filled = applied, hollow = not applied or unconfirmed)",
-                T.SIZES["furniture"], "strong", "muted")
-        for n, d in enumerate(decisions, 1):
-            px = x(d["decided_at"], w)
-            if px is None:
-                continue
-            cv.dot(px, 90, 4.2, "chart_1")
-            if d["result_status"] != "applied":
-                cv.dot(px, 90, 2.4, "page")
-            cv.text(px, 82, str(n), T.SIZES["furniture"], "text", "text", "middle")
-        if rec and x(rec.get("created_at"), w) is not None:
-            px = x(rec["created_at"], w)
-            cv.line(px, 12, px, 108, "accent", 1.6)
-            cv.text(px + (-4 if px > w * 0.7 else 4), 106, "containment record", T.SIZES["furniture"], "strong", "accent",
-                    "end" if px > w * 0.7 else "start")
-        cv.line(0, 114, w, 114, "text", T.RULES["fine"])
-        cv.text(0, 128, nr(s["started_at"]), T.SIZES["furniture"], "text", "muted")
-        cv.text(w, 128, nr(s["ended_at"] or s["last_activity_at"]), T.SIZES["furniture"], "text", "muted", "end")
-        cv.text(w / 2, 128, "time axis proportional", T.SIZES["furniture"], "italic", "muted", "middle")
+            cv.rect(lab_w, y_hp, plot, 18, fill="chart_fill")
+            cv.text(lab_w + plot / 2, y_hp + 12.5, "Default Cowrie the whole time (no profile change recorded)", fs,
+                    "italic", "text", "middle")
+        segs = [(lab_w, events[0]["details"].get("previous_profile"))] if events else []
+        segs += [(px_(e["at"]), e["profile"]) for e in events if px_(e["at"]) is not None]
+        for i, (x0, code) in enumerate(segs):
+            x1 = segs[i + 1][0] - 1.5 if i + 1 < len(segs) else cv.w          # a small gap between segments
+            deception = code not in (None, "PROFILE_A")
+            cv.rect(x0, y_hp, max(x1 - x0, 0.8), 18, fill="accent" if deception else "chart_fill")
+            label = PROFILE_WORDS.get(code, nr(code))
+            if cv.width(label, fs, "strong") + 8 < x1 - x0:
+                cv.text(x0 + 4, y_hp + 12.5, label, fs, "strong", "page" if deception else "text")
+        # lane 2: attacker commands
+        cv.text(0, y_cmd + 3, "Attacker commands", fs, "strong")
+        for cm in c["commands"]:
+            px = px_(cm["at"])
+            if px is not None:
+                cv.line(px, y_cmd - 7, px, y_cmd + 7, "chart_1", 1.1)
+        # lane 3: agent decisions, a label per run of the same mark and choice
+        cv.text(0, y_dec + 3, "Agent decisions", fs, "strong")
+        times = "×" if cv.doc.fonts["strong"].has("×") else "x"
+        rows = {y_dec - 9.0: -1.0, y_dec + 15.0: -1.0}
+        i = 0
+        while i < len(decisions):
+            j = i
+            while j + 1 < len(decisions) and (kind(decisions[j + 1]), decisions[j + 1]["selected_action"]) == \
+                    (kind(decisions[i]), decisions[i]["selected_action"]):
+                j += 1
+            d, n = decisions[i], j - i + 1
+            px = px_(d["decided_at"])
+            if kind(d) != "noop" and px is not None:
+                text = ACTION_WORDS.get(d["selected_action"], str(d["selected_action"])) + (f" {times}{n}" if 1 < n < 100 else "")
+                tw = cv.width(text, fs, "strong")
+                flip = px - 3 + tw > cv.w
+                lx = px + 3 - tw if flip else px - 3
+                row = next((ry for ry, end in rows.items() if lx > end + 6), None)
+                if row is not None:
+                    cv.text(px + 3 if flip else lx, row, text, fs, "strong", "text", "end" if flip else "start")
+                    rows[row] = px + 3 if flip else lx + tw
+            i = j + 1
+        for d in decisions:
+            px = px_(d["decided_at"])
+            if px is not None:
+                mark(cv, px, y_dec, kind(d))
+        if rec and px_(rec.get("created_at")) is not None:
+            px = px_(rec["created_at"])
+            cv.line(px, y_hp - 2, px, y_axis, "accent", 1.6)
+            cv.text(px + (-4 if px > cv.w * 0.7 else 4), y_axis - 3, "containment record", fs, "strong", "accent",
+                    "end" if px > cv.w * 0.7 else "start")
+        # the time axis: round elapsed times, then the stored start and end
+        cv.line(lab_w, y_axis, cv.w, y_axis, "text", T.RULES["fine"])
+        cv.text(0, y_axis + 11, "Time since start", fs, "text", "muted")
+        for t in time_ticks(span):
+            tx = lab_w + plot * t / span
+            cv.line(tx, y_axis, tx, y_axis + 3, "text", T.RULES["fine"])
+            cv.text(tx, y_axis + 12, elapsed_text(t), fs, "text", "muted", "start" if t == 0 else "middle")
+        cv.text(lab_w, y_axis + 25, f"Started {nr(s['started_at'])}, last activity {nr(s['ended_at'] or s['last_activity_at'])}",
+                fs, "text", "muted")
+        # legend
+        lx, ly = 0.0, y_axis + 44
+        items = [("on", "Changed the honeypot"),
+                 ("off", "Chose a change, not sent (observing only)" if observing else "Chose a change that was not applied"),
+                 ("noop", "Chose no change"), ("cmd", "Command")]
+        for k, text in items:
+            if lx and lx + 12 + cv.width(text, fs) > cv.w:            # wrap rather than run past the margin
+                lx, ly = 0.0, ly + 14
+            if k == "cmd":
+                cv.line(lx + 4, ly - 6, lx + 4, ly + 4, "chart_1", 1.1)
+            else:
+                mark(cv, lx + 4, ly - 1, k, 4.0)
+            cv.text(lx + 12, ly + 2, text, fs, "text")
+            lx += 12 + cv.width(text, fs) + 16
     return paint
+
+
+TICK_STEPS = (5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400)
+
+
+def elapsed_text(s: float) -> str:
+    """An axis label in whole units, at most two digits per unit, so the traceability rule never sees a computed long
+    number (the same rule as the dashboard's ``dashboard/charts.py``, which ai_core may not import)."""
+    s = int(round(s))
+    if s == 0:
+        return "0"
+    if s >= 86400 and s % 86400 == 0:
+        return f"{s // 86400} d"
+    if s >= 3600:
+        return f"{s // 3600} h" + (f" {s % 3600 // 60} min" if s % 3600 else "")
+    if s >= 60:
+        return f"{s // 60} min" + (f" {s % 60} s" if s % 60 else "")
+    return f"{s} s"
+
+
+def time_ticks(span: float, most: int = 6) -> list:
+    step = next((t for t in TICK_STEPS if span / t <= most), TICK_STEPS[-1])
+    return [i * step for i in range(int(span // step) + 1)]
 
 
 def reward_painter(rows: List[tuple]):
@@ -340,9 +423,10 @@ def build(c: dict) -> pdf.Doc:
                   [(r[0], hms(dec[int(r[0].split(" ")[0]) - 1]["decided_at"]), r[1], r[2]) for r in merged],
                   [16, 18, 36, 30], ["l", "l", "l", "l"], lab, TEXT["decision_note"])
         if paint:
-            doc.figure("Deception profile and agent decisions over the session", 138, paint, lab,
-                       "Profile segments come from the extension's profile events, labelled where the name fits; the "
-                       "containment mark is the Safety Guard record, if any. Numbers are the decision numbers of the appendix.")
+            doc.figure("The session over time: honeypot profile, attacker commands and agent decisions", 178, paint, lab,
+                       "Honeypot profiles come from the extension's profile events, named where the name fits. Runs of the "
+                       "same decision carry one label; the table above lists every run. A containment mark, if any, is "
+                       "the Safety Guard record.")
     else:
         doc.para("No agent decision is recorded for this session.", lab)
     if dc["total"]:
