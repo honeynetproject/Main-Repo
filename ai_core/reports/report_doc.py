@@ -153,7 +153,7 @@ def timeline_painter(c: dict, number_of_table: int):
 
     def kind(d) -> str:
         """on = changed the honeypot (applied); noop = chose no change; off = chose a change that was not applied."""
-        return "noop" if not d["selected_action"] else "on" if d["result_status"] == "applied" else "off"
+        return "noop" if not d.get("selected_action") else "on" if d.get("result_status") == "applied" else "off"
 
     def mark(cv, px, y, k, r=4.4):
         if k == "noop":
@@ -187,7 +187,7 @@ def timeline_painter(c: dict, number_of_table: int):
                 cv.text(x0 + 4, y_hp + 12.5, label, fs, "strong", "page" if deception else "text")
         # lane 2: attacker commands
         cv.text(0, y_cmd + 3, "Attacker commands", fs, "strong")
-        for cm in c["commands"]:
+        for cm in c.get("commands") or []:
             px = px_(cm["at"])
             if px is not None:
                 cv.line(px, y_cmd - 7, px, y_cmd + 7, "chart_1", 1.1)
@@ -198,8 +198,8 @@ def timeline_painter(c: dict, number_of_table: int):
         i = 0
         while i < len(decisions):
             j = i
-            while j + 1 < len(decisions) and (kind(decisions[j + 1]), decisions[j + 1]["selected_action"]) == \
-                    (kind(decisions[i]), decisions[i]["selected_action"]):
+            while j + 1 < len(decisions) and (kind(decisions[j + 1]), decisions[j + 1].get("selected_action")) == \
+                    (kind(decisions[i]), decisions[i].get("selected_action")):
                 j += 1
             d, n = decisions[i], j - i + 1
             px = px_(d["decided_at"])
