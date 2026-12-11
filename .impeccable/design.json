@@ -1,754 +1,800 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T11:25:36+00:00",
+  "generatedAt": "2026-12-11T14:22:43+00:00",
   "title": "Design System: Autonomous Cyber Deception Dashboard",
   "extensions": {
     "colorMeta": {
-      "blood-red": {
-        "role": "primary",
-        "displayName": "Blood Red",
-        "canonical": "#8C0B0B",
-        "tonalRamp": [
-          "#200000",
-          "#4A0000",
-          "#7C0000",
-          "#A12720",
-          "#C74C41",
-          "#E67B6E",
-          "#F5B5AC",
-          "#FDE9E6"
-        ],
-        "cssVar": "--accent",
-        "mode": "light"
-      },
-      "on-blood-red": {
-        "role": "primary",
-        "displayName": "On Blood Red",
-        "canonical": "#FFFFFF",
-        "tonalRamp": [
-          "#0B0B0B",
-          "#222222",
-          "#3D3D3D",
-          "#5B5B5B",
-          "#7A7A7A",
-          "#9E9E9E",
-          "#C7C7C7",
-          "#EEEEEE"
-        ],
-        "cssVar": "--on-accent",
-        "mode": "light"
-      },
-      "blood-mark": {
-        "role": "primary",
-        "displayName": "Blood Mark",
-        "canonical": "#8C0B0B",
-        "tonalRamp": [
-          "#200000",
-          "#4A0000",
-          "#7C0000",
-          "#A12720",
-          "#C74C41",
-          "#E67B6E",
-          "#F5B5AC",
-          "#FDE9E6"
-        ],
-        "cssVar": "--blood",
-        "mode": "light"
-      },
-      "on-blood-mark": {
-        "role": "primary",
-        "displayName": "On Blood Mark",
-        "canonical": "#FFFFFF",
-        "tonalRamp": [
-          "#0B0B0B",
-          "#222222",
-          "#3D3D3D",
-          "#5B5B5B",
-          "#7A7A7A",
-          "#9E9E9E",
-          "#C7C7C7",
-          "#EEEEEE"
-        ],
-        "cssVar": "--on-blood",
-        "mode": "light"
-      },
-      "warm-paper": {
+      "page-tint": {
         "role": "neutral",
-        "displayName": "Warm Paper",
+        "displayName": "Warm Page Tint",
         "canonical": "#F3EEEE",
         "tonalRamp": [
-          "#0C0B0B",
-          "#232121",
-          "#403C3C",
-          "#5E5A5A",
-          "#7D7979",
-          "#A19D9D",
-          "#C9C7C7",
-          "#EFEEEE"
-        ],
-        "cssVar": "--bg",
-        "mode": "light"
+          "#2A2222",
+          "#473838",
+          "#664D4D",
+          "#8C6464",
+          "#A88A8A",
+          "#C1AFAF",
+          "#DAD2D2",
+          "#F3F1F1"
+        ]
       },
-      "paper-surface": {
+      "surface-white": {
         "role": "neutral",
-        "displayName": "Paper Surface",
-        "canonical": "#FFFAFA",
+        "displayName": "Surface White",
+        "canonical": "#FFFFFF",
         "tonalRamp": [
-          "#0C0B0B",
-          "#232121",
-          "#403C3C",
-          "#5E5A5A",
-          "#7D7979",
-          "#A19D9D",
-          "#C9C7C7",
-          "#EFEEEE"
-        ],
-        "cssVar": "--surface",
-        "mode": "light"
+          "#262626",
+          "#404040",
+          "#595959",
+          "#787878",
+          "#999999",
+          "#B8B8B8",
+          "#D6D6D6",
+          "#F2F2F2"
+        ]
+      },
+      "sidebar-white": {
+        "role": "neutral",
+        "displayName": "Sidebar White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#787878",
+          "#999999",
+          "#B8B8B8",
+          "#D6D6D6",
+          "#F2F2F2"
+        ]
       },
       "ink": {
         "role": "neutral",
-        "displayName": "Ink",
+        "displayName": "Umber Ink",
         "canonical": "#1C1211",
         "tonalRamp": [
-          "#0E0A0A",
-          "#27201F",
-          "#463A39",
-          "#645756",
-          "#847775",
-          "#A79B9A",
-          "#CCC5C5",
-          "#F0EEEE"
-        ],
-        "cssVar": "--text",
-        "mode": "light"
+          "#2C2221",
+          "#4B3735",
+          "#6B4B47",
+          "#94615C",
+          "#AF8783",
+          "#C4ADAB",
+          "#DCD1D0",
+          "#F4F1F1"
+        ]
       },
-      "chart-ink": {
+      "muted-umber": {
         "role": "neutral",
-        "displayName": "Chart Ink",
-        "canonical": "#3B2E2C",
+        "displayName": "Muted Umber",
+        "canonical": "#554A47",
         "tonalRamp": [
-          "#0E0A09",
-          "#281F1E",
-          "#473937",
-          "#655755",
-          "#867674",
-          "#A89B99",
-          "#CDC5C4",
-          "#F0EEED"
-        ],
-        "cssVar": "--chart-1",
-        "mode": "light"
+          "#282524",
+          "#443D3C",
+          "#605553",
+          "#82726D",
+          "#A19491",
+          "#BCB5B3",
+          "#D8D5D4",
+          "#F3F2F2"
+        ]
       },
-      "chart-umber": {
+      "accent-red": {
+        "role": "primary",
+        "displayName": "Blood Red (text and marks)",
+        "canonical": "#8C0B0B",
+        "tonalRamp": [
+          "#391313",
+          "#661A1A",
+          "#981B1B",
+          "#DB1515",
+          "#E64C4C",
+          "#E48B8B",
+          "#EBC2C2",
+          "#F7EDED"
+        ]
+      },
+      "on-accent": {
         "role": "neutral",
-        "displayName": "Chart Umber",
-        "canonical": "#6C5F5C",
+        "displayName": "On Accent",
+        "canonical": "#FFFFFF",
         "tonalRamp": [
-          "#0E0A09",
-          "#27201E",
-          "#463A37",
-          "#645755",
-          "#847774",
-          "#A79B99",
-          "#CDC5C4",
-          "#F0EEED"
-        ],
-        "cssVar": "--chart-2",
-        "mode": "light"
+          "#262626",
+          "#404040",
+          "#595959",
+          "#787878",
+          "#999999",
+          "#B8B8B8",
+          "#D6D6D6",
+          "#F2F2F2"
+        ]
       },
-      "chart-ash": {
+      "blood-red": {
+        "role": "primary",
+        "displayName": "Blood Red (fills)",
+        "canonical": "#8C0B0B",
+        "tonalRamp": [
+          "#391313",
+          "#661A1A",
+          "#981B1B",
+          "#DB1515",
+          "#E64C4C",
+          "#E48B8B",
+          "#EBC2C2",
+          "#F7EDED"
+        ]
+      },
+      "on-blood": {
         "role": "neutral",
-        "displayName": "Chart Ash",
-        "canonical": "#918480",
+        "displayName": "On Blood",
+        "canonical": "#FFFFFF",
         "tonalRamp": [
-          "#0E0A09",
-          "#27201E",
-          "#453A37",
-          "#645854",
-          "#847773",
-          "#A79C98",
-          "#CCC6C4",
-          "#F0EEED"
-        ],
-        "cssVar": "--chart-3",
-        "mode": "light"
-      },
-      "shell": {
-        "role": "neutral",
-        "displayName": "Shell",
-        "canonical": "#1C1211",
-        "tonalRamp": [
-          "#0E0A0A",
-          "#27201F",
-          "#463A39",
-          "#645756",
-          "#847775",
-          "#A79B9A",
-          "#CCC5C5",
-          "#F0EEEE"
-        ],
-        "cssVar": "--shell",
-        "mode": "light"
-      },
-      "on-shell": {
-        "role": "neutral",
-        "displayName": "On Shell",
-        "canonical": "#F3EBE8",
-        "tonalRamp": [
-          "#0D0B0A",
-          "#25211F",
-          "#423C39",
-          "#605957",
-          "#807976",
-          "#A39D9A",
-          "#CAC6C5",
-          "#EFEEEE"
-        ],
-        "cssVar": "--on-shell",
-        "mode": "light"
-      },
-      "shell-mark": {
-        "role": "secondary",
-        "displayName": "Shell Mark",
-        "canonical": "#EB4545",
-        "tonalRamp": [
-          "#250000",
-          "#530000",
-          "#8A0000",
-          "#B10011",
-          "#D83136",
-          "#F66D66",
-          "#FFAFA8",
-          "#FFE8E5"
-        ],
-        "cssVar": "--shell-mark",
-        "mode": "light"
+          "#262626",
+          "#404040",
+          "#595959",
+          "#787878",
+          "#999999",
+          "#B8B8B8",
+          "#D6D6D6",
+          "#F2F2F2"
+        ]
       },
       "alert-tint": {
         "role": "neutral",
         "displayName": "Alert Tint",
         "canonical": "#F7E7E4",
         "tonalRamp": [
-          "#0E0A09",
-          "#271F1E",
-          "#463A37",
-          "#655755",
-          "#857774",
-          "#A89B99",
-          "#CDC5C4",
-          "#F0EEED"
-        ],
-        "cssVar": "--tint",
-        "mode": "light"
+          "#321E1A",
+          "#582F28",
+          "#813E32",
+          "#B74D39",
+          "#CA7868",
+          "#D4A49B",
+          "#E3CDC9",
+          "#F5F0EF"
+        ]
       },
-      "blood-red-dark": {
-        "role": "primary",
-        "displayName": "Blood Red (dark mode)",
-        "canonical": "#EB4545",
+      "ok-green": {
+        "role": "secondary",
+        "displayName": "Healthy Green",
+        "canonical": "#1E7A4C",
         "tonalRamp": [
-          "#250000",
-          "#530000",
-          "#8A0000",
-          "#B10011",
-          "#D83136",
-          "#F66D66",
-          "#FFAFA8",
-          "#FFE8E5"
-        ],
-        "cssVar": "--accent",
-        "mode": "dark"
+          "#193426",
+          "#255B40",
+          "#2D8659",
+          "#32BE78",
+          "#63CF99",
+          "#98D7B8",
+          "#C8E5D6",
+          "#EFF6F2"
+        ]
       },
-      "on-blood-red-dark": {
-        "role": "primary",
-        "displayName": "On Blood Red (dark mode)",
+      "ok-tint": {
+        "role": "secondary",
+        "displayName": "Healthy Tint",
+        "canonical": "#E5F3EB",
+        "tonalRamp": [
+          "#1E2E25",
+          "#2F503D",
+          "#3E7455",
+          "#4DA272",
+          "#78BA94",
+          "#A4CBB5",
+          "#CDDFD5",
+          "#F0F4F2"
+        ]
+      },
+      "warn-amber": {
+        "role": "secondary",
+        "displayName": "Degraded Amber",
+        "canonical": "#8A5300",
+        "tonalRamp": [
+          "#3C2B10",
+          "#6C4913",
+          "#A26810",
+          "#EB8F04",
+          "#F3AB3F",
+          "#ECC283",
+          "#EEDBBE",
+          "#F8F3EC"
+        ]
+      },
+      "warn-tint": {
+        "role": "secondary",
+        "displayName": "Degraded Tint",
+        "canonical": "#FBEFD8",
+        "tonalRamp": [
+          "#382C14",
+          "#644B1B",
+          "#956C1E",
+          "#D6951A",
+          "#E2B050",
+          "#E2C58D",
+          "#EADCC3",
+          "#F7F4ED"
+        ]
+      },
+      "chart-ink": {
+        "role": "neutral",
+        "displayName": "Chart Ink",
+        "canonical": "#3B2E2C",
+        "tonalRamp": [
+          "#292423",
+          "#463B39",
+          "#64514F",
+          "#896C67",
+          "#A68F8C",
+          "#BFB2B0",
+          "#DAD4D3",
+          "#F3F2F1"
+        ]
+      },
+      "chart-umber": {
+        "role": "neutral",
+        "displayName": "Chart Umber",
+        "canonical": "#6C5F5C",
+        "tonalRamp": [
+          "#282524",
+          "#433E3C",
+          "#5F5653",
+          "#81726F",
+          "#A09592",
+          "#BCB5B3",
+          "#D8D5D4",
+          "#F3F2F2"
+        ]
+      },
+      "chart-ash": {
+        "role": "neutral",
+        "displayName": "Chart Ash",
+        "canonical": "#918480",
+        "tonalRamp": [
+          "#282525",
+          "#433E3D",
+          "#5E5654",
+          "#807370",
+          "#9F9693",
+          "#BBB6B4",
+          "#D8D5D4",
+          "#F3F2F2"
+        ]
+      },
+      "dark-page": {
+        "role": "neutral",
+        "displayName": "Dark Warm Page Tint",
         "canonical": "#120C0B",
         "tonalRamp": [
-          "#0D0A0A",
-          "#252020",
-          "#433B3A",
-          "#615957",
-          "#817877",
-          "#A49C9B",
-          "#CAC6C5",
-          "#EFEEEE"
-        ],
-        "cssVar": "--on-accent",
-        "mode": "dark"
+          "#2C2221",
+          "#4B3835",
+          "#6B4D48",
+          "#94645C",
+          "#AF8A83",
+          "#C4AFAB",
+          "#DCD2D0",
+          "#F4F1F1"
+        ]
       },
-      "blood-mark-dark": {
-        "role": "primary",
-        "displayName": "Blood Mark (dark mode)",
-        "canonical": "#CC1F1F",
-        "tonalRamp": [
-          "#250000",
-          "#530000",
-          "#8B0000",
-          "#B20000",
-          "#D9302C",
-          "#F76C60",
-          "#FFAFA4",
-          "#FFE8E4"
-        ],
-        "cssVar": "--blood",
-        "mode": "dark"
-      },
-      "on-blood-mark-dark": {
-        "role": "primary",
-        "displayName": "On Blood Mark (dark mode)",
-        "canonical": "#FFFFFF",
-        "tonalRamp": [
-          "#0B0B0B",
-          "#222222",
-          "#3D3D3D",
-          "#5B5B5B",
-          "#7A7A7A",
-          "#9E9E9E",
-          "#C7C7C7",
-          "#EEEEEE"
-        ],
-        "cssVar": "--on-blood",
-        "mode": "dark"
-      },
-      "night-ground": {
+      "dark-surface": {
         "role": "neutral",
-        "displayName": "Night Ground",
-        "canonical": "#120C0B",
-        "tonalRamp": [
-          "#0D0A0A",
-          "#252020",
-          "#433B3A",
-          "#615957",
-          "#817877",
-          "#A49C9B",
-          "#CAC6C5",
-          "#EFEEEE"
-        ],
-        "cssVar": "--bg",
-        "mode": "dark"
-      },
-      "night-surface": {
-        "role": "neutral",
-        "displayName": "Night Surface",
+        "displayName": "Dark Surface White",
         "canonical": "#1B1312",
         "tonalRamp": [
-          "#0D0A0A",
-          "#26201F",
-          "#443B39",
-          "#625857",
-          "#827776",
-          "#A59C9B",
-          "#CBC6C5",
-          "#F0EEEE"
-        ],
-        "cssVar": "--surface",
-        "mode": "dark"
+          "#2B2322",
+          "#493937",
+          "#684E4B",
+          "#8F6661",
+          "#AB8B87",
+          "#C2AFAD",
+          "#DBD2D1",
+          "#F3F1F1"
+        ]
       },
-      "night-text": {
+      "dark-sidebar": {
         "role": "neutral",
-        "displayName": "Night Text",
+        "displayName": "Dark Sidebar White",
+        "canonical": "#150F0E",
+        "tonalRamp": [
+          "#2B2322",
+          "#493937",
+          "#684F4B",
+          "#8F6761",
+          "#AB8C87",
+          "#C2B0AD",
+          "#DBD3D1",
+          "#F3F1F1"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark Umber Ink",
         "canonical": "#F2EAE7",
         "tonalRamp": [
-          "#0D0B0A",
-          "#25211F",
-          "#423C39",
-          "#605957",
-          "#807976",
-          "#A39D9A",
-          "#CAC6C5",
-          "#EFEEEE"
-        ],
-        "cssVar": "--text",
-        "mode": "dark"
+          "#2D2320",
+          "#4D3A32",
+          "#6F4F43",
+          "#9A6856",
+          "#B48D7E",
+          "#C7B0A8",
+          "#DDD3CF",
+          "#F4F1F1"
+        ]
       },
-      "chart-ink-dark": {
+      "dark-muted": {
         "role": "neutral",
-        "displayName": "Chart Ink (dark mode)",
-        "canonical": "#D2C6C3",
+        "displayName": "Dark Muted Umber",
+        "canonical": "#B5A9A5",
         "tonalRamp": [
-          "#0E0A09",
-          "#26201E",
-          "#443B38",
-          "#625856",
-          "#827875",
-          "#A69C9A",
-          "#CBC6C4",
-          "#F0EEED"
-        ],
-        "cssVar": "--chart-1",
-        "mode": "dark"
+          "#282524",
+          "#443E3B",
+          "#605652",
+          "#83726D",
+          "#A29590",
+          "#BDB5B2",
+          "#D9D5D4",
+          "#F3F2F2"
+        ]
       },
-      "chart-umber-dark": {
-        "role": "neutral",
-        "displayName": "Chart Umber (dark mode)",
-        "canonical": "#998C89",
+      "dark-accent-red": {
+        "role": "primary",
+        "displayName": "Dark Signal Red (text and marks)",
+        "canonical": "#E05252",
         "tonalRamp": [
-          "#0E0A09",
-          "#27201E",
-          "#453A38",
-          "#645855",
-          "#847774",
-          "#A79C99",
-          "#CCC6C4",
-          "#F0EEED"
-        ],
-        "cssVar": "--chart-2",
-        "mode": "dark"
+          "#361717",
+          "#5F2121",
+          "#8C2626",
+          "#C82727",
+          "#D75B5B",
+          "#DC9393",
+          "#E7C5C5",
+          "#F6EEEE"
+        ]
       },
-      "chart-ash-dark": {
+      "dark-on-accent": {
         "role": "neutral",
-        "displayName": "Chart Ash (dark mode)",
-        "canonical": "#706461",
+        "displayName": "Dark On Accent",
+        "canonical": "#120C0B",
         "tonalRamp": [
-          "#0E0A09",
-          "#27201E",
-          "#453A38",
-          "#635855",
-          "#847774",
-          "#A79C99",
-          "#CCC6C4",
-          "#F0EEED"
-        ],
-        "cssVar": "--chart-3",
-        "mode": "dark"
+          "#2C2221",
+          "#4B3835",
+          "#6B4D48",
+          "#94645C",
+          "#AF8A83",
+          "#C4AFAB",
+          "#DCD2D0",
+          "#F4F1F1"
+        ]
       },
-      "shell-dark": {
-        "role": "neutral",
-        "displayName": "Shell (dark mode)",
-        "canonical": "#0A0605",
+      "dark-blood-red": {
+        "role": "primary",
+        "displayName": "Dark Blood Red (fills)",
+        "canonical": "#B02727",
         "tonalRamp": [
-          "#0D0B0A",
-          "#25211F",
-          "#423C3A",
-          "#605957",
-          "#7F7976",
-          "#A39D9B",
-          "#CAC6C5",
-          "#EFEEEE"
-        ],
-        "cssVar": "--shell",
-        "mode": "dark"
+          "#341818",
+          "#5C2323",
+          "#882B2B",
+          "#C12E2E",
+          "#D26060",
+          "#D99696",
+          "#E6C7C7",
+          "#F6EFEF"
+        ]
       },
-      "alert-tint-dark": {
+      "dark-on-blood": {
         "role": "neutral",
-        "displayName": "Alert Tint (dark mode)",
+        "displayName": "Dark On Blood",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#787878",
+          "#999999",
+          "#B8B8B8",
+          "#D6D6D6",
+          "#F2F2F2"
+        ]
+      },
+      "dark-alert-tint": {
+        "role": "neutral",
+        "displayName": "Dark Alert Tint",
         "canonical": "#241210",
         "tonalRamp": [
-          "#100908",
-          "#2B1E1C",
-          "#4C3734",
-          "#6B5552",
-          "#8C7471",
-          "#AE9996",
-          "#D1C4C2",
-          "#F1EDED"
-        ],
-        "cssVar": "--tint",
-        "mode": "dark"
-      }
-    },
-    "derivedColors": [
-      {
-        "name": "hairline",
-        "cssVar": "--border",
-        "value": "color-mix(in srgb, var(--text) 8%, transparent)",
-        "purpose": "Panel borders, row and list dividers, bar tracks (BORDER_ALPHA = 0.08 in dashboard/tokens.py)."
+          "#2F1F1E",
+          "#51322F",
+          "#75433D",
+          "#A4544B",
+          "#BC7D76",
+          "#CCA7A3",
+          "#DFCFCD",
+          "#F5F0F0"
+        ]
       },
-      {
-        "name": "on-shell-soft",
-        "cssVar": "--on-shell-soft",
-        "value": "color-mix(in srgb, var(--on-shell) 74%, transparent)",
-        "purpose": "Inactive tabs and top-bar meta."
+      "dark-ok-green": {
+        "role": "secondary",
+        "displayName": "Dark Healthy Green",
+        "canonical": "#5DC48D",
+        "tonalRamp": [
+          "#1C3126",
+          "#2B553E",
+          "#377B57",
+          "#42AE74",
+          "#6FC396",
+          "#9FD0B6",
+          "#CBE1D5",
+          "#F0F5F2"
+        ]
+      },
+      "dark-ok-tint": {
+        "role": "secondary",
+        "displayName": "Dark Healthy Tint",
+        "canonical": "#132A1E",
+        "tonalRamp": [
+          "#1E2F26",
+          "#2F513F",
+          "#3E7558",
+          "#4CA376",
+          "#77BB98",
+          "#A4CBB7",
+          "#CDDFD6",
+          "#F0F4F2"
+        ]
+      },
+      "dark-warn-amber": {
+        "role": "secondary",
+        "displayName": "Dark Degraded Amber",
+        "canonical": "#E3B04B",
+        "tonalRamp": [
+          "#362C16",
+          "#604A1F",
+          "#8F6B24",
+          "#CC9423",
+          "#DBAF57",
+          "#DEC491",
+          "#E8DCC5",
+          "#F7F4EE"
+        ]
+      },
+      "dark-warn-tint": {
+        "role": "secondary",
+        "displayName": "Dark Degraded Tint",
+        "canonical": "#2D2210",
+        "tonalRamp": [
+          "#31291C",
+          "#55452B",
+          "#7C6236",
+          "#AF8541",
+          "#C4A36E",
+          "#D1BE9F",
+          "#E2D9CB",
+          "#F5F3EF"
+        ]
+      },
+      "dark-chart-ink": {
+        "role": "neutral",
+        "displayName": "Dark Chart Ink",
+        "canonical": "#D2C6C3",
+        "tonalRamp": [
+          "#292423",
+          "#463C39",
+          "#64534F",
+          "#886E67",
+          "#A6918C",
+          "#BFB3B0",
+          "#DAD4D3",
+          "#F3F2F1"
+        ]
+      },
+      "dark-chart-umber": {
+        "role": "neutral",
+        "displayName": "Dark Chart Umber",
+        "canonical": "#998C89",
+        "tonalRamp": [
+          "#282525",
+          "#433E3D",
+          "#5F5654",
+          "#80736F",
+          "#A09592",
+          "#BBB5B4",
+          "#D8D5D4",
+          "#F3F2F2"
+        ]
+      },
+      "dark-chart-ash": {
+        "role": "neutral",
+        "displayName": "Dark Chart Ash",
+        "canonical": "#706461",
+        "tonalRamp": [
+          "#282525",
+          "#433E3D",
+          "#5F5654",
+          "#807370",
+          "#9F9593",
+          "#BBB5B4",
+          "#D8D5D4",
+          "#F3F2F2"
+        ]
       }
-    ],
-    "themes": {
-      "source": "dashboard/tokens.py css() served as /tokens.css",
-      "modes": [
-        "light",
-        "dark",
-        "system"
-      ],
-      "selector": "data-theme on <html>; system follows prefers-color-scheme"
-    },
-    "contrastFloors": {
-      "text_on_ground_and_surface": 7,
-      "accent_on_ground_and_surface": 4.5,
-      "blood_mark_on_surface": "3 (graphics floor; not asserted by a test at time of writing)",
-      "on_accent_on_accent": 4.5,
-      "chart_marks_on_surface": 3,
-      "surface_vs_ground": "between 1.0 and 1.3",
-      "test": "tests/unit/test_phase16_dashboard.py"
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Page titles (h1); 2rem under 40rem."
+        "purpose": "Page titles (h1) only; 2rem under 40rem."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "The sidebar wordmark; 1.15rem in the top bar, 1.05rem on phones."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Panel and section headings (h2)."
+        "purpose": "Card and panel headings (h2)."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Sub-section headings (h3)."
+        "purpose": "Sub-sections (h3); button labels share the weight at 0.94rem."
       },
-      "state": {
-        "displayName": "Station state",
-        "purpose": "A station's state word on the Signal Line; sign-row values."
-      },
-      "figure": {
-        "displayName": "Key figure",
-        "purpose": "Key numbers above a 0.85rem 600 label."
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The session summary paragraph, max 70ch."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Running text, tabular figures on."
+        "purpose": "All running text; tabular figures on."
+      },
+      "table": {
+        "displayName": "Table",
+        "purpose": "Table cells and fact lists."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Table headers and definition terms; sentence case."
+        "purpose": "Table header cells, in muted."
+      },
+      "badge": {
+        "displayName": "Badge",
+        "purpose": "Status words in pills (0.78rem in session status pills)."
       },
       "mono": {
         "displayName": "Mono",
-        "purpose": "IDs, hashes, IPs, commands only."
+        "purpose": "IPs, IDs, hashes, commands."
       }
     },
     "shadows": [
       {
+        "name": "rest-sm",
+        "value": "0 1px 2px color-mix(in srgb, var(--text) 6%, transparent)",
+        "purpose": "Buttons, notices, selected filter, pressed states."
+      },
+      {
         "name": "rest",
-        "value": "0 1px 2px color-mix(in srgb, var(--text) 7%, transparent), 0 14px 32px -22px color-mix(in srgb, var(--text) 30%, transparent)",
-        "purpose": "Panels, the Signal Line card, filters, technical-details fold."
+        "value": "0 1px 2px color-mix(in srgb, var(--text) 6%, transparent), 0 6px 16px -10px color-mix(in srgb, var(--text) 22%, transparent)",
+        "purpose": "Cards, panels, status cards, fact rows, technical details."
       },
       {
         "name": "lift",
-        "value": "0 2px 4px color-mix(in srgb, var(--text) 8%, transparent), 0 18px 36px -20px color-mix(in srgb, var(--text) 36%, transparent)",
-        "purpose": "Hovered buttons only."
+        "value": "0 2px 4px color-mix(in srgb, var(--text) 7%, transparent), 0 16px 32px -16px color-mix(in srgb, var(--text) 32%, transparent)",
+        "purpose": "Hovered status cards and buttons."
+      },
+      {
+        "name": "blood-glow",
+        "value": "0 10px 24px -10px color-mix(in srgb, var(--blood) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--on-blood) 18%, transparent)",
+        "purpose": "Hovered primary button."
+      },
+      {
+        "name": "thumb",
+        "value": "0 2px 6px -1px color-mix(in srgb, var(--blood) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--on-blood) 22%, transparent)",
+        "purpose": "Theme switch thumb."
+      },
+      {
+        "name": "inset-track",
+        "value": "inset 0 1px 2px color-mix(in srgb, var(--text) 10%, transparent)",
+        "purpose": "Theme switch track."
       }
     ],
     "motion": [
       {
         "name": "ease",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Every transition (ease-out)."
+        "purpose": "Default ease-out for colour, lift, sweep and fades; no overshoot."
+      },
+      {
+        "name": "snap",
+        "value": "cubic-bezier(0.2, 0.9, 0.25, 1)",
+        "purpose": "Quicker settle for thumbs, icons and chevrons; no overshoot."
+      },
+      {
+        "name": "hover-fast",
+        "value": "150-180ms",
+        "purpose": "Row and nav hover grounds, filter press."
+      },
+      {
+        "name": "lift",
+        "value": "180-220ms",
+        "purpose": "Button 1px and status card 2px lift."
       },
       {
         "name": "press",
-        "value": "120ms",
-        "purpose": "Theme button press (scale 0.94)."
+        "value": "80ms, scale 0.97",
+        "purpose": "Button active state (theme buttons scale 0.9, filters 0.96)."
       },
       {
-        "name": "button",
-        "value": "150ms",
-        "purpose": "Button lift (1px) and press (0.98); table row hover."
+        "name": "thumb-slide",
+        "value": "380ms snap",
+        "purpose": "Theme switch thumb."
       },
       {
-        "name": "state",
-        "value": "180ms",
-        "purpose": "Colour and background changes: tabs, filters, chevron nudge."
+        "name": "icon-gesture",
+        "value": "450-600ms snap",
+        "purpose": "Sun rotation 45deg, moon tilt -18deg, star scale-in, screen line draw."
       },
       {
-        "name": "settle",
-        "value": "200ms",
-        "purpose": "Station rings, details chevron, row-link underline."
+        "name": "primary-sweep",
+        "value": "700ms ease",
+        "purpose": "Light sweep across the primary button."
       },
       {
-        "name": "reduced",
-        "value": "0.01ms",
-        "purpose": "prefers-reduced-motion: every transition rests; button lift removed."
+        "name": "theme-fade",
+        "value": "300ms ease",
+        "purpose": "Background and colour change on theme switch."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms, no transforms",
+        "purpose": "Everything rests under prefers-reduced-motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "wide",
-        "value": "72rem",
-        "purpose": "Below: spans collapse to 12, Safety Guard to its own row, story side panel unsticks."
-      },
-      {
-        "name": "medium",
-        "value": "60rem",
-        "purpose": "Below: top bar wraps, tabs scroll on their own row."
-      },
-      {
         "name": "phone",
-        "value": "40rem",
-        "purpose": "Below: vertical Signal Line, stacked labelled tables, scrolling charts with an edge fade, static top bar."
+        "value": "40rem"
+      },
+      {
+        "name": "top-bar",
+        "value": "56rem"
+      },
+      {
+        "name": "single-column",
+        "value": "64rem"
+      },
+      {
+        "name": "stat-wrap",
+        "value": "80rem"
+      },
+      {
+        "name": "split-stack",
+        "value": "88rem"
       }
-    ],
-    "signalLine": {
-      "ring": "1.75rem",
-      "track": "0.375rem",
-      "noFlowTrack": "0.25rem dashed chart-3 (0.6rem dash, 0.45rem gap)",
-      "kinds": {
-        "live": "accent ring, surface centre",
-        "degraded": "half accent, half chart-3, rotated 45deg",
-        "idle": "chart-3 ring",
-        "off": "chart-3 ring and fill",
-        "alert": "accent ring, accent centre with on-accent pip; state word in accent"
-      },
-      "flow": {
-        "on": "solid accent segment from the previous station",
-        "off": "dashed chart-3 segment (nothing flows, e.g. agent to controller in shadow mode)"
-      },
-      "separate": "Safety Guard behind a 1px dashed divider, no incoming segment",
-      "source": "dashboard/pages.py stations(); dashboard/templates/overview.html"
-    }
+    ]
   },
   "components": [
     {
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one platform action on a screen, e.g. Download PDF.",
-      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\">Download PDF</a>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 1.15rem;border:1px solid var(--text, #1C1211);border-radius:8px;font-family:\"Source Serif 4\", Georgia, serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:transform .15s cubic-bezier(0.16, 1, 0.3, 1),box-shadow .15s cubic-bezier(0.16, 1, 0.3, 1),background-color .15s cubic-bezier(0.16, 1, 0.3, 1);text-decoration:none;} .ds-btn-primary{background:var(--accent, #8C0B0B);border-color:var(--accent, #8C0B0B);color:var(--on-accent, #FFFFFF);} .ds-btn-primary:hover{transform:translateY(-1px);box-shadow:0 2px 4px color-mix(in srgb, var(--text, #1C1211) 8%, transparent), 0 18px 36px -20px color-mix(in srgb, var(--text, #1C1211) 36%, transparent);background:color-mix(in srgb, var(--accent, #8C0B0B) 88%, var(--text, #1C1211));} .ds-btn-primary:active{transform:translateY(0) scale(0.98);box-shadow:none;} .ds-btn-primary:focus-visible{outline:2px solid var(--accent, #8C0B0B);outline-offset:3px;} @media (prefers-reduced-motion: reduce){.ds-btn-primary{transition:none} .ds-btn-primary:hover{transform:none}}"
+      "description": "Blood fill with on-blood label; a light sweep crosses it on hover. One per panel (Download PDF).",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span>Download PDF</span></button>",
+      "css": ".ds-btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-radius: 8px; background: var(--surface); color: var(--text); font-family: var(--font-text, 'Source Serif 4', Georgia, serif); font-size: 0.94rem; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn svg { width: 1rem; height: 1rem; transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1); } .ds-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 4px color-mix(in srgb, var(--text) 7%, transparent), 0 16px 32px -16px color-mix(in srgb, var(--text) 32%, transparent); } .ds-btn:hover svg { transform: translateY(2px); } .ds-btn:active { transform: translateY(0) scale(0.97); transition-duration: 0.08s; } .ds-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-btn-primary { background: var(--blood); border-color: var(--blood); color: var(--on-blood); box-shadow: 0 1px 2px color-mix(in srgb, var(--blood) 30%, transparent), inset 0 1px 0 color-mix(in srgb, var(--on-blood) 18%, transparent); } .ds-btn-primary::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--on-blood) 28%, transparent) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--blood) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--on-blood) 18%, transparent); } .ds-btn-primary:hover::before { transform: translateX(120%); }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Ink-outlined companion action, e.g. Download STIX 2.1.",
-      "html": "<a class=\"ds-btn2\" href=\"#\">Download STIX 2.1</a>",
-      "css": ".ds-btn2{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:0 1.15rem;border:1px solid var(--text, #1C1211);border-radius:8px;font-family:\"Source Serif 4\", Georgia, serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:transform .15s cubic-bezier(0.16, 1, 0.3, 1),box-shadow .15s cubic-bezier(0.16, 1, 0.3, 1),background-color .15s cubic-bezier(0.16, 1, 0.3, 1);background:transparent;color:var(--text, #1C1211);text-decoration:none;} .ds-btn2:hover{transform:translateY(-1px);box-shadow:0 2px 4px color-mix(in srgb, var(--text, #1C1211) 8%, transparent), 0 18px 36px -20px color-mix(in srgb, var(--text, #1C1211) 36%, transparent);background:var(--bg, #F3EEEE);} .ds-btn2:active{transform:translateY(0) scale(0.98);box-shadow:none;} .ds-btn2:focus-visible{outline:2px solid var(--accent, #8C0B0B);outline-offset:3px;}"
+      "description": "Surface button with a hairline-plus border; a muted disc grows from the centre on hover.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span>Download STIX 2.1</span></button>",
+      "css": ".ds-btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid color-mix(in srgb, var(--text) 18%, transparent); border-radius: 8px; background: var(--surface); color: var(--text); font-family: var(--font-text, 'Source Serif 4', Georgia, serif); font-size: 0.94rem; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn svg { width: 1rem; height: 1rem; transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1); } .ds-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 4px color-mix(in srgb, var(--text) 7%, transparent), 0 16px 32px -16px color-mix(in srgb, var(--text) 32%, transparent); } .ds-btn:hover svg { transform: translateY(2px); } .ds-btn:active { transform: translateY(0) scale(0.97); transition-duration: 0.08s; } .ds-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-btn-secondary::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(circle at center, color-mix(in srgb, var(--text) 5%, transparent) 0 60%, transparent 61%); transform: scale(0); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-secondary:hover { border-color: color-mix(in srgb, var(--text) 32%, transparent); } .ds-btn-secondary:hover::before { transform: scale(2.2); }"
     },
     {
-      "name": "Top Bar",
+      "name": "Status Badges",
+      "kind": "chip",
+      "refersTo": "badge-ok",
+      "description": "Status is always a pill with a dot and a word.",
+      "html": "<span class=\"ds-badge ds-ok\">Running</span> <span class=\"ds-badge ds-warn\">Degraded</span> <span class=\"ds-badge ds-crit\">Needs attention</span> <span class=\"ds-badge ds-neutral\">Idle</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 0.35rem; height: 1.45rem; padding: 0 0.55rem; border-radius: 999px; font-family: var(--font-text, 'Source Serif 4', Georgia, serif); font-size: 0.75rem; font-weight: 700; white-space: nowrap; } .ds-badge::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; } .ds-ok { background: var(--ok-tint); color: var(--ok); } .ds-warn { background: var(--warn-tint); color: var(--warn); } .ds-crit { background: var(--blood); color: var(--on-blood); } .ds-neutral { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--muted); }"
+    },
+    {
+      "name": "Status Card",
+      "kind": "card",
+      "refersTo": "stat-card",
+      "description": "A linked status card: label and badge, a bold value, a muted fact; lifts 2px on hover and shows an arrow.",
+      "html": "<a class=\"ds-stat\" href=\"#\"><span class=\"ds-stat-top\"><span class=\"ds-stat-label\">Classifier</span><span class=\"ds-badge ds-warn\">Degraded</span></span><span class=\"ds-stat-value\">Rules only</span><span class=\"ds-stat-fact\">Fewer labels and no probabilities.</span><svg class=\"ds-stat-arrow\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M5 11l6-6M6 5h5v5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>",
+      "css": ".ds-stat { position: relative; display: flex; flex-direction: column; gap: 0.35rem; width: 14rem; padding: 1rem 1.1rem 1.05rem; background: var(--surface); color: var(--text); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: 10px; text-decoration: none; font-family: var(--font-text, 'Source Serif 4', Georgia, serif); box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent), 0 6px 16px -10px color-mix(in srgb, var(--text) 22%, transparent); transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1); } .ds-stat:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--text) 18%, transparent); box-shadow: 0 2px 4px color-mix(in srgb, var(--text) 7%, transparent), 0 16px 32px -16px color-mix(in srgb, var(--text) 32%, transparent); } .ds-stat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-stat-top { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; } .ds-stat-label { font-size: 0.88rem; font-weight: 600; color: var(--muted); } .ds-stat-value { font-size: 1rem; font-weight: 700; } .ds-stat-fact { font-size: 0.86rem; color: var(--muted); } .ds-stat-arrow { position: absolute; top: 1.05rem; right: 0.85rem; width: 0.9rem; height: 0.9rem; color: var(--muted); opacity: 0; transform: translate(-3px, 3px); transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.2, 0.9, 0.25, 1); } .ds-stat:hover .ds-stat-arrow { opacity: 1; transform: none; } .ds-badge { display: inline-flex; align-items: center; gap: 0.35rem; height: 1.45rem; padding: 0 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; } .ds-badge::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; } .ds-warn { background: var(--warn-tint); color: var(--warn); }"
+    },
+    {
+      "name": "Sidebar Navigation",
       "kind": "nav",
-      "refersTo": "topbar",
-      "description": "The ink shell: display-face brand, four tabs, evidence tag, theme switch.",
-      "html": "<header class=\"ds-bar\"><span class=\"ds-brand\">Autonomous Cyber Deception</span><nav><a class=\"ds-tab\" aria-current=\"page\" href=\"#\"><span>Overview</span></a><a class=\"ds-tab\" href=\"#\"><span>Sessions</span></a><a class=\"ds-tab\" href=\"#\"><span>Agent</span></a></nav><span class=\"ds-ev\">LAB</span></header>",
-      "css": ".ds-bar{display:flex;align-items:center;gap:2rem;min-height:4.25rem;padding:0 1.5rem;background:var(--shell, #1C1211);color:var(--on-shell, #F3EBE8);font-family:\"Source Serif 4\", Georgia, serif;} .ds-brand{font-family:\"Salt Black Combat\", Georgia, serif;font-size:1.55rem;line-height:1;} .ds-bar nav{display:flex;gap:.25rem;} .ds-tab{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 .85rem;border-radius:8px;color:color-mix(in srgb, var(--on-shell, #F3EBE8) 74%, transparent);text-decoration:none;transition:background-color .18s cubic-bezier(0.16, 1, 0.3, 1),color .18s cubic-bezier(0.16, 1, 0.3, 1);} .ds-tab:hover{background:color-mix(in srgb, var(--on-shell, #F3EBE8) 9%, transparent);color:var(--on-shell, #F3EBE8);} .ds-tab[aria-current=page]{color:var(--on-shell, #F3EBE8);font-weight:700;} .ds-tab[aria-current=page] span{text-decoration:underline;text-decoration-color:var(--shell-mark, #EB4545);text-decoration-thickness:2px;text-underline-offset:.55em;} .ds-tab:focus-visible{outline:2px solid var(--shell-mark, #EB4545);outline-offset:3px;} .ds-ev{margin-left:auto;border:1px solid color-mix(in srgb, var(--on-shell, #F3EBE8) 45%, transparent);border-radius:4px;padding:.05rem .45rem;font-size:.72rem;font-weight:700;letter-spacing:.12em;}"
+      "refersTo": "nav-link-current",
+      "description": "Icon rows; the current screen is accent on a 10% accent tint; hover nudges the icon.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link\" aria-current=\"page\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12h4l2-6 4 12 2-6h6\"/></svg>Overview</a><a class=\"ds-nav-link\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3 2\"/></svg>Sessions</a></nav>",
+      "css": ".ds-nav { display: flex; flex-direction: column; gap: 0.15rem; width: 14rem; padding: 0.85rem; background: var(--sidebar); } .ds-nav-link { display: flex; align-items: center; gap: 0.7rem; min-height: 2.6rem; padding: 0 0.7rem; border-radius: 8px; color: var(--muted); font-family: var(--font-text, 'Source Serif 4', Georgia, serif); font-weight: 500; text-decoration: none; transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), color 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-nav-link svg { width: 1.1rem; height: 1.1rem; transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.25, 1); } .ds-nav-link:hover { background: color-mix(in srgb, var(--text) 5%, transparent); color: var(--text); } .ds-nav-link:hover svg { transform: translateX(2px); } .ds-nav-link[aria-current='page'] { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); font-weight: 700; } .ds-nav-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }"
     },
     {
-      "name": "Segmented Filter",
-      "kind": "chip",
-      "refersTo": "filter-segment",
-      "description": "One segmented control for the sessions status filter.",
-      "html": "<nav class=\"ds-seg\"><a href=\"#\" aria-current=\"true\">All</a><a href=\"#\">Active</a><a href=\"#\">Contained</a></nav>",
-      "css": ".ds-seg{display:inline-flex;gap:2px;padding:3px;background:var(--surface, #FFFAFA);border:1px solid color-mix(in srgb, var(--text, #1C1211) 8%, transparent);border-radius:10px;box-shadow:0 1px 2px color-mix(in srgb, var(--text, #1C1211) 7%, transparent), 0 14px 32px -22px color-mix(in srgb, var(--text, #1C1211) 30%, transparent);font-family:\"Source Serif 4\", Georgia, serif;} .ds-seg a{display:inline-flex;align-items:center;min-height:2.5rem;padding:0 1rem;border-radius:7px;color:var(--text, #1C1211);text-decoration:none;font-size:.95rem;transition:background-color .18s cubic-bezier(0.16, 1, 0.3, 1);} .ds-seg a:hover{background:var(--bg, #F3EEEE);} .ds-seg a[aria-current=true]{background:var(--text, #1C1211);color:var(--bg, #F3EEEE);font-weight:700;} .ds-seg a:focus-visible{outline:2px solid var(--accent, #8C0B0B);outline-offset:3px;}"
-    },
-    {
-      "name": "Panel",
-      "kind": "card",
-      "refersTo": "panel",
-      "description": "Surface on a hairline and the rest shadow; display-face heading with guide words.",
-      "html": "<section class=\"ds-panel\"><div class=\"ds-ph\"><h2>Latest sessions</h2><p>Dec 1, 10:32 to 10:39 UTC</p></div><p>Eight newest sessions.</p></section>",
-      "css": ".ds-panel{background:var(--surface, #FFFAFA);color:var(--text, #1C1211);border:1px solid color-mix(in srgb, var(--text, #1C1211) 8%, transparent);border-radius:12px;padding:1.35rem 1.5rem 1.4rem;box-shadow:0 1px 2px color-mix(in srgb, var(--text, #1C1211) 7%, transparent), 0 14px 32px -22px color-mix(in srgb, var(--text, #1C1211) 30%, transparent);font-family:\"Source Serif 4\", Georgia, serif;} .ds-ph{display:flex;justify-content:space-between;align-items:baseline;gap:1.25rem;margin-bottom:.85rem;} .ds-ph h2{margin:0;font-family:\"Salt Black Combat\", Georgia, serif;font-weight:400;font-size:1.65rem;line-height:1.1;} .ds-ph p{margin:0;font-size:.88rem;font-weight:600;}"
-    },
-    {
-      "name": "Signal Line",
+      "name": "Theme Switch",
       "kind": "custom",
-      "refersTo": "signal-line",
-      "description": "Signature: station rings on a thick track; dashed where nothing flows; Safety Guard separate.",
-      "html": "<ol class=\"ds-line\"><li class=\"ds-st\"><i></i><b>Honeypot</b><strong>Recording</strong></li><li class=\"ds-st on\"><i></i><b>Classifier</b><strong>Model</strong></li><li class=\"ds-st on\"><i></i><b>Agent</b><strong>Shadow</strong></li><li class=\"ds-st off idle\"><i></i><b>Controller</b><strong>Not sent</strong></li><li class=\"ds-st sep alert\"><i></i><b>Safety Guard</b><strong>2 contained</strong></li></ol>",
-      "css": ".ds-line{--r:1.75rem;--t:.375rem;display:grid;grid-template-columns:repeat(4,1fr) .95fr;margin:0;padding:1.75rem;list-style:none;background:var(--surface, #FFFAFA);border:1px solid color-mix(in srgb, var(--text, #1C1211) 8%, transparent);border-radius:12px;box-shadow:0 1px 2px color-mix(in srgb, var(--text, #1C1211) 7%, transparent), 0 14px 32px -22px color-mix(in srgb, var(--text, #1C1211) 30%, transparent);font-family:\"Source Serif 4\", Georgia, serif;color:var(--text, #1C1211);} .ds-st{position:relative;padding:calc(var(--r) + 1rem) 1.5rem 0 0;display:grid;} .ds-st i{position:absolute;top:0;left:0;z-index:1;width:var(--r);height:var(--r);box-sizing:border-box;border-radius:50%;border:var(--t) solid var(--blood, #8C0B0B);background:var(--surface, #FFFAFA);transition:border-color .2s cubic-bezier(0.16, 1, 0.3, 1),background-color .2s cubic-bezier(0.16, 1, 0.3, 1);} .ds-st b{font-weight:600;font-size:.95rem;} .ds-st strong{font-size:1.15rem;} .ds-st.on::before,.ds-st.off::before{content:'';position:absolute;top:calc((var(--r) - var(--t))/2);left:calc(-100% + var(--r));width:calc(100% - var(--r));height:var(--t);background:var(--blood, #8C0B0B);} .ds-st.off::before{height:.25rem;top:calc((var(--r) - .25rem)/2);background:repeating-linear-gradient(90deg,var(--chart-3, #918480) 0 .6rem,transparent .6rem 1.05rem);} .ds-st.idle i{border-color:var(--chart-3, #918480);} .ds-st.sep{padding-left:1.75rem;border-left:1px dashed color-mix(in srgb, var(--text, #1C1211) 28%, transparent);} .ds-st.sep i{left:1.75rem;} .ds-st.alert i{background:radial-gradient(circle,var(--on-blood, #FFFFFF) 0 28%,var(--blood, #8C0B0B) 30%);} .ds-st.alert strong{color:var(--accent, #8C0B0B);}"
+      "refersTo": "button-primary",
+      "description": "Signature: a three-way track whose blood thumb slides; the sun turns, the moon tilts and gains a star, the screen line draws in.",
+      "html": "<div class=\"ds-theme\"><span class=\"ds-thumb\"></span><button aria-pressed=\"true\" data-c=\"system\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"13\" rx=\"2\"/><path class=\"ds-glow\" d=\"M7 13.5l3-3 2.5 2 4.5-4.5\"/><path d=\"M8 21h8M12 17v4\"/></svg></button><button aria-pressed=\"false\" data-c=\"light\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><g class=\"ds-rays\"><path d=\"M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42\"/></g></svg></button><button aria-pressed=\"false\" data-c=\"dark\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z\"/><path class=\"ds-star\" d=\"M17.5 3.5v2.4M16.3 4.7h2.4\"/></svg></button></div>",
+      "css": ".ds-theme { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: 12rem; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--text) 7%, transparent); box-shadow: inset 0 1px 2px color-mix(in srgb, var(--text) 10%, transparent); } .ds-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 999px; background: var(--blood); box-shadow: 0 2px 6px -1px color-mix(in srgb, var(--blood) 55%, transparent); transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1); } .ds-theme:has([data-c='light']:hover) .ds-thumb { transform: translateX(100%); } .ds-theme:has([data-c='dark']:hover) .ds-thumb { transform: translateX(200%); } .ds-theme button { position: relative; z-index: 1; height: 2.4rem; display: grid; place-items: center; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; transition: color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.15s cubic-bezier(0.16, 1, 0.3, 1); } .ds-theme button[aria-pressed='true'] { color: var(--on-blood); } .ds-theme button:active { transform: scale(0.9); } .ds-theme button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .ds-theme svg { width: 1.15rem; height: 1.15rem; overflow: visible; transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1); } .ds-rays { transform-origin: 12px 12px; transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1); } [data-c='light']:hover .ds-rays { transform: rotate(45deg); } [data-c='dark']:hover svg { transform: rotate(-18deg); } .ds-star { opacity: 0; transform-origin: 17.5px 4.7px; transform: scale(0.4); transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1); } [data-c='dark']:hover .ds-star { opacity: 1; transform: scale(1); } .ds-glow { stroke-dasharray: 14; stroke-dashoffset: 0; }"
     },
     {
-      "name": "Status Dot",
-      "kind": "chip",
-      "refersTo": "status",
-      "description": "Session status: closed (ash), active (ink halo), contained (blood red), timed out (hollow).",
-      "html": "<span class=\"ds-s\">Closed</span> <span class=\"ds-s act\">Active</span> <span class=\"ds-s con\">Contained</span> <span class=\"ds-s to\">Timed out</span>",
-      "css": ".ds-s{display:inline-flex;align-items:center;gap:.45rem;font-family:\"Source Serif 4\", Georgia, serif;font-weight:600;color:var(--text, #1C1211);margin-right:1rem;} .ds-s::before{content:'';width:.55rem;height:.55rem;border-radius:50%;background:var(--chart-3, #918480);box-sizing:border-box;} .ds-s.act::before{background:var(--text, #1C1211);box-shadow:0 0 0 3px color-mix(in srgb, var(--text, #1C1211) 16%, transparent);} .ds-s.con{color:var(--accent, #8C0B0B);} .ds-s.con::before{background:var(--blood, #8C0B0B);} .ds-s.to::before{background:transparent;border:2px solid var(--chart-3, #918480);}"
-    },
-    {
-      "name": "Alert Notice",
-      "kind": "card",
-      "refersTo": "notice-alert",
-      "description": "A failure the platform must surface, on the tint with a blood-red border.",
-      "html": "<p class=\"ds-note\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>Blocking the source failed. The disconnect is a separate result.</p>",
-      "css": ".ds-note{display:flex;gap:.65rem;align-items:flex-start;margin:0;padding:.85rem 1.1rem;background:var(--tint, #F7E7E4);color:var(--text, #1C1211);border:1px solid color-mix(in srgb, var(--accent, #8C0B0B) 45%, transparent);border-radius:12px;font-family:\"Source Serif 4\", Georgia, serif;font-weight:600;} .ds-note svg{flex:none;margin-top:.2rem;color:var(--accent, #8C0B0B);}"
-    },
-    {
-      "name": "Intent Label",
-      "kind": "chip",
-      "refersTo": "label-pill",
-      "description": "Ink-outlined pill for an attacker intent label; never coloured.",
-      "html": "<ul class=\"ds-labels\"><li>Discovery</li><li>Execution</li><li>Harmless</li></ul>",
-      "css": ".ds-labels{display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:0;list-style:none;font-family:\"Source Serif 4\", Georgia, serif;} .ds-labels li{padding:.15rem .65rem;border:1px solid var(--text, #1C1211);border-radius:999px;color:var(--text, #1C1211);font-size:.9rem;font-weight:600;}"
-    },
-    {
-      "name": "Data Table",
+      "name": "Sessions Table",
       "kind": "custom",
-      "refersTo": "table-header",
-      "description": "2px ink header rule, hairline rows, right-aligned tabular figures, mono IDs, whole-row link.",
-      "html": "<table class=\"ds-t\"><thead><tr><th>Started (UTC)</th><th>Source</th><th class=\"n\">Commands</th></tr></thead><tbody><tr><td><a href=\"#\">Dec 1, 10:39</a></td><td class=\"m\">10.77.10.20</td><td class=\"n\">3</td></tr><tr><td><a href=\"#\">Dec 1, 10:38</a></td><td class=\"m\">10.77.10.20</td><td class=\"n\">2</td></tr></tbody></table>",
-      "css": ".ds-t{width:100%;border-collapse:collapse;font-family:\"Source Serif 4\", Georgia, serif;font-size:.93rem;font-variant-numeric:tabular-nums;color:var(--text, #1C1211);} .ds-t th,.ds-t td{padding:.65rem .75rem;text-align:left;} .ds-t th{font-size:.84rem;font-weight:700;border-bottom:2px solid var(--text, #1C1211);} .ds-t td{border-bottom:1px solid color-mix(in srgb, var(--text, #1C1211) 8%, transparent);} .ds-t tr:last-child td{border-bottom:0;} .ds-t tbody tr{transition:background-color .15s cubic-bezier(0.16, 1, 0.3, 1);} .ds-t tbody tr:hover{background:color-mix(in srgb, var(--text, #1C1211) 4%, transparent);} .ds-t a{color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:transparent;transition:text-decoration-color .2s cubic-bezier(0.16, 1, 0.3, 1);} .ds-t tr:hover a{text-decoration-color:currentColor;} .ds-t .n{text-align:right;} .ds-t .m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.83rem;}"
+      "refersTo": "card",
+      "description": "Stripe-style: tinted header row, hairline rules, right-aligned numbers, status pills, whole-row link.",
+      "html": "<div class=\"ds-card\"><table class=\"ds-table\"><thead><tr><th>Started (UTC)</th><th>Source</th><th class=\"n\">Commands</th><th>Status</th></tr></thead><tbody><tr><td><a href=\"#\">Dec 1, 10:39</a></td><td class=\"m\">10.77.10.20</td><td class=\"n\">3</td><td><span class=\"ds-pill ds-act\">Active</span></td></tr><tr><td><a href=\"#\">Dec 1, 10:38</a></td><td class=\"m\">10.77.10.20</td><td class=\"n\">12</td><td><span class=\"ds-pill ds-con\">Contained</span></td></tr></tbody></table></div>",
+      "css": ".ds-card { background: var(--surface); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius: 10px; padding: 1rem 0; box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent), 0 6px 16px -10px color-mix(in srgb, var(--text) 22%, transparent); font-family: var(--font-text, 'Source Serif 4', Georgia, serif); color: var(--text); font-variant-numeric: tabular-nums; } .ds-table { width: 100%; border-collapse: collapse; font-size: 0.93rem; } .ds-table th, .ds-table td { padding: 0.7rem 0.75rem; text-align: left; } .ds-table th:first-child, .ds-table td:first-child { padding-left: 1.3rem; } .ds-table thead th { font-size: 0.8rem; font-weight: 700; color: var(--muted); background: color-mix(in srgb, var(--text) 3%, transparent); border-block: 1px solid color-mix(in srgb, var(--text) 10%, transparent); } .ds-table td { border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent); } .ds-table tr:last-child td { border-bottom: 0; } .ds-table tbody tr:hover { background: color-mix(in srgb, var(--text) 5%, transparent); } .ds-table a { color: inherit; font-weight: 700; text-decoration: underline 1.5px transparent; transition: text-decoration-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-table tr:hover a { color: var(--accent); text-decoration-color: currentColor; } .ds-table .n { text-align: right; } .ds-table .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.83rem; } .ds-pill { display: inline-flex; align-items: center; gap: 0.35rem; height: 1.45rem; padding: 0 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; } .ds-pill::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; } .ds-act { background: var(--ok-tint); color: var(--ok); } .ds-con { background: var(--blood); color: var(--on-blood); }"
+    },
+    {
+      "name": "Event Row",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Sentry-style breadcrumb: time, a tinted icon chip, the event; decisions amber, deceptions accent.",
+      "html": "<ol class=\"ds-story\"><li><time>10:39:02</time><svg class=\"ds-chip\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 4l3.5 4L3 12M8.5 12H13\"/></svg><code>uname -a</code></li><li class=\"dec\"><time>10:39:03</time><svg class=\"ds-chip\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"10\" height=\"8\" rx=\"2\"/><path d=\"M8 2.5V5M6 9h.01M10 9h.01\"/></svg><span>The agent chose a fake file system.</span></li><li class=\"dcp\"><time>10:39:04</time><svg class=\"ds-chip\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M1.8 8S4 4 8 4s6.2 4 6.2 4S12 12 8 12 1.8 8 1.8 8Z\"/><circle cx=\"8\" cy=\"8\" r=\"1.6\"/></svg><span>Deception applied.</span></li></ol>",
+      "css": ".ds-story { margin: 0; padding: 0; list-style: none; background: var(--surface); color: var(--text); font-family: var(--font-text, 'Source Serif 4', Georgia, serif); border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent); } .ds-story li { display: grid; grid-template-columns: 5.4rem 1.6rem minmax(0, 1fr); gap: 0.6rem; align-items: baseline; padding: 0.55rem 1.3rem; border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent); transition: background-color 0.15s cubic-bezier(0.16, 1, 0.3, 1); } .ds-story li:hover { background: color-mix(in srgb, var(--text) 5%, transparent); } .ds-story time { font-size: 0.84rem; color: var(--muted); } .ds-chip { align-self: center; padding: 3px; width: 22px; height: 22px; border-radius: 6px; background: color-mix(in srgb, var(--text) 7%, transparent); } .ds-story code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem; } .ds-story .dec span, .ds-story .dcp span { font-style: italic; } .ds-story .dec .ds-chip { background: var(--warn-tint); color: var(--warn); } .ds-story .dcp .ds-chip { background: var(--tint); color: var(--accent); }"
     }
   ],
   "narrative": {
-    "northStar": "The Signal Line",
-    "overview": "The dashboard reads like Swiss transit information signage set in the owner's faces. The platform is one signed line, honeypot to classifier to agent to controller, every station showing its recorded state, with the Safety Guard as a separate watch station on the same sign. The visitor reads the line first and knows whether the agent acts or only observes and whether anything was contained; the rest of each screen is a disciplined 12-column board of tables, figures and short facts. It deliberately refuses the category's grid of equal status cards.\n\nThe material is warm paper (or warm night) with a red-brown undertone, an ink top bar as the shell, strong 2px ink rules under page heads and table heads, and panels that sit one tonal step above the ground on a hairline and a soft shadow. Colour is nearly absent: text is one solid ink in each mode and hierarchy comes from size, weight and the display face. One blood red carries all the meaning colour has, and only for the platform's live path and what the platform did.\n\nDensity is monitoring-grade but projector-legible: tabular figures, right-aligned numbers, plain words first with the codes folded under \"Technical details\". Light, dark and system modes are all first-class.",
+    "northStar": "The Category Standard, Played Straight",
+    "overview": "A clean monitoring dashboard the way the best in the category ship it, held to Stripe and Sentry craft. A sidebar on the left, a header with the page title and the update time, a row of linked status cards, charts and a sessions table on a twelve-column grid. Every control is familiar; the finish is in the details: hairline borders, soft offset shadows, tabular figures, right-aligned numbers, status pills that always say a word, and controls that move with intent.\n\nThe page is a slightly warm tinted ground; content sits on white (or near-black) cards one tonal step above it. Red is the brand and the critical state and nothing else. Green and amber exist only for healthy and degraded status. The owner-pinned faces give the standard its one voice of its own: Source Serif 4 carries everything, and Salt Black Combat, a blackletter, crowns only the page title and the wordmark.\n\nDensity is set for daily monitoring on a laptop and for reading at a glance on a projector: one screen answers one question. This system replaced the earlier \"Signal Line\" world (kept in git history at a5eb4e1); none of its devices carry over.",
     "keyCharacteristics": [
-      "One blood-red accent, reserved for the live path and the platform's own actions; the attacker's record stays in ink.",
-      "An ink top bar shell with a brighter blood-red mark for the current tab and focus.",
-      "The Signal Line: station rings on a thick track, dashed where nothing flows, vertical on phones.",
-      "One 12-column grid; panels on a hairline border with a soft offset shadow, 12px corners.",
-      "Display face (Salt Black Combat) for page and section titles only; Source Serif 4 for everything else; tabular figures throughout.",
-      "Motion is short (120-200 ms) and eases out; everything rests under reduced motion."
+      "Sidebar shell (15.5rem) with wordmark, icon navigation, evidence tag and a three-way theme switch; a top bar below 56rem.",
+      "White or near-black cards on a tinted page, 1px hairlines at 10% of the text colour, soft offset shadows, 10px corners.",
+      "Red split into two roles: accent for text and marks, blood for fills that carry text.",
+      "Status is a pill with a dot and a word; colour is never the only signal.",
+      "Stripe-style tables and Sentry-style event rows.",
+      "Creative but calm motion: lift, press, sweep and icon movement on ease-out curves without overshoot; all of it rests under reduced motion."
     ],
     "rules": [
       {
-        "name": "The Who-Did-It Rule",
-        "body": "Blood red (text or mark) marks only what the platform did or its live path: a deception applied, a block, a containment, a failure to notice. What the attacker did (sessions, commands, intent labels, activity columns) stays in ink and the chart greys. If a red mark describes the attacker, it is wrong.",
+        "name": "The Two Reds Rule",
+        "body": "Red text and red marks use accent; red grounds that carry text use blood with on-blood. Never put red text in the dark-mode blood (#B02727); never fill a button with the dark-mode accent.",
         "section": "colors"
       },
       {
-        "name": "The One Ink Rule",
-        "body": "Text is one solid colour in each mode. Hierarchy comes from size, weight and the display face, never from grey text.",
+        "name": "The Red Means Something Rule",
+        "body": "Red is the brand, the current place, the key datum or the critical state. It never decorates a neutral surface, and other series in a chart stay in chart inks.",
         "section": "colors"
       },
       {
-        "name": "The Single Source Rule",
-        "body": "`dashboard/tokens.py` is the only file that writes a colour; stylesheets, templates and SVG charts read `var(--…)` only.",
+        "name": "The Status Has a Word Rule",
+        "body": "Green, amber, red and grey status always appear as a pill with a dot and a word (Running, Degraded, Needs attention, Idle, Off, Active, Contained, Timed out). Colour alone never carries meaning.",
         "section": "colors"
       },
       {
-        "name": "The Tested Contrast Rule",
-        "body": "Body text holds 7:1 on ground and surface, accent text and the primary button label 4.5:1, chart marks 3:1 on the surface (asserted in `tests/unit/test_phase16_dashboard.py`). The blood mark is held to the graphics floor (3:1 on the surface; dark measures 3.29:1). A new colour lands only with its contrast test.",
+        "name": "The Hairline Rule",
+        "body": "Borders are the text colour mixed at 10% over whatever is beneath; header rows tint at 3%, hovers at 5%, quiet grounds (pills, tracks, filters) at 7%. No border is written as a fixed grey.",
         "section": "colors"
       },
       {
-        "name": "The Text-Red, Mark-Red Rule",
-        "body": "Red that is read (words, icons, button fills with labels) uses `--accent`; red that is drawn (rings, tracks, bands, series, dots) uses `--blood`. Never set text in `--blood`.",
-        "section": "colors"
-      },
-      {
-        "name": "The Display-For-Titles Rule",
-        "body": "Salt Black Combat sets `h1`, `h2` and the brand name only. Figures, states, labels and tables are Source Serif.",
+        "name": "The Blackletter Stays on Top Rule",
+        "body": "Salt Black Combat sets the page title and the wordmark and nothing else: never a card heading, a number, a button or a label.",
         "section": "typography"
       },
       {
-        "name": "The Tabular Figures Rule",
-        "body": "`font-variant-numeric: tabular-nums` is on for the whole body; numeric columns align right.",
+        "name": "The Tabular Rule",
+        "body": "`font-variant-numeric: tabular-nums` is on for the whole page; numeric table columns are right-aligned, headers included.",
         "section": "typography"
       },
       {
-        "name": "The One Grid Rule",
-        "body": "Every block spans columns of the same 12-column grid with the same 1.5rem gap. No ad-hoc widths, no second gutter.",
-        "section": "layout"
-      },
-      {
-        "name": "The One Step Rule",
-        "body": "Depth is one surface step lighter than the page, a hairline and the rest shadow. No nested cards, no hard offset shadows, no glows.",
+        "name": "The Soft Lift Rule",
+        "body": "Shadows are soft, offset downward and tinted from the text colour. A linked card lifts 2px and a button 1px on hover; pressing returns them to rest. No hard offset shadows, no glows on neutral elements. Print drops every shadow.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do keep blood red for the live path and for what the platform did (deception applied, block, containment, failed block); draw the attacker's record in ink and the chart greys.",
-      "Do write every colour in `dashboard/tokens.py` for both LIGHT and DARK and read it through `var(--…)`; add its contrast assertion (text 7:1, accent and button label 4.5:1, chart marks 3:1).",
-      "Do place every block on the one 12-column grid with the 1.5rem gap.",
-      "Do put a 2px ink rule under page heads and table heads, and right-align tabular figures.",
-      "Do use the hairline border plus the rest shadow for every panel, at 12px corners.",
-      "Do keep transitions within 120-200 ms ease-out, and let everything rest under reduced motion.",
-      "Do give phones the vertical line, stacked labelled tables, and scrolling charts with an edge fade."
+      "Do write every colour once in `dashboard/tokens.py` (light and dark) and read it through `var(--…)` everywhere else, charts included.",
+      "Do use accent for red text and marks and blood with on-blood for red fills; keep the dark pair at #E05252 and #B02727.",
+      "Do put every status in a pill with a dot and a word.",
+      "Do hold the tested floors: ink 7:1 on page, surface and sidebar; muted 4.5:1 on surface; accent 4.5:1 on surface and page; on-accent and on-blood 4.5:1; badge words 4.5:1 on their tints; chart marks 3:1 on surface.",
+      "Do draw borders as 1px hairlines of the text colour at 10% and depth with the soft offset shadows; lift only what links or acts.",
+      "Do right-align numeric columns and keep tabular figures.",
+      "Do keep motion between 150 and 700ms (an 80ms press is the one shorter step) on the ease-out curves (cubic-bezier(0.16, 1, 0.3, 1) and cubic-bezier(0.2, 0.9, 0.25, 1)), without overshoot, and let everything rest under reduced motion.",
+      "Do keep 2.75rem touch targets and a visible 2px accent focus outline."
     ],
     "donts": [
-      "Don't colour intent labels, attacker commands or session activity in blood red.",
-      "Don't use grey text for hierarchy; text is one solid colour per mode.",
-      "Don't lay status out as a grid of equal status cards; the platform's state belongs on the Signal Line.",
-      "Don't set figures, states, labels or tables in Salt Black Combat.",
-      "Don't use hard offset shadows, nested cards or glows.",
-      "Don't add a second accent hue, or use the shell mark outside the ink top bar."
+      "Don't use Salt Black Combat below the page title and the wordmark.",
+      "Don't use green or amber for anything but healthy and degraded status.",
+      "Don't set red text in the dark-mode blood, or fill a control with the dark-mode accent.",
+      "Don't use hard offset shadows, glows on neutral surfaces, or springy, overshooting easing.",
+      "Don't write a hex value or a fixed grey border in the stylesheet, a template or a chart.",
+      "Don't bring back the Signal Line devices; this system replaced them."
     ]
   }
 }

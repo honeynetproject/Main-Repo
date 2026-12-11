@@ -1,318 +1,357 @@
 ---
 name: Autonomous Cyber Deception Dashboard
-description: The read-only lab view of the platform, drawn as one signed line from honeypot to controller.
+description: The read-only lab view of the platform, drawn as the category standard at Stripe and Sentry craft.
 colors:
-  blood-red: "#8C0B0B"
-  on-blood-red: "#FFFFFF"
-  blood-mark: "#8C0B0B"
-  on-blood-mark: "#FFFFFF"
-  warm-paper: "#F3EEEE"
-  paper-surface: "#FFFAFA"
+  page-tint: "#F3EEEE"
+  surface-white: "#FFFFFF"
+  sidebar-white: "#FFFFFF"
   ink: "#1C1211"
+  muted-umber: "#554A47"
+  accent-red: "#8C0B0B"
+  on-accent: "#FFFFFF"
+  blood-red: "#8C0B0B"
+  on-blood: "#FFFFFF"
+  alert-tint: "#F7E7E4"
+  ok-green: "#1E7A4C"
+  ok-tint: "#E5F3EB"
+  warn-amber: "#8A5300"
+  warn-tint: "#FBEFD8"
   chart-ink: "#3B2E2C"
   chart-umber: "#6C5F5C"
   chart-ash: "#918480"
-  shell: "#1C1211"
-  on-shell: "#F3EBE8"
-  shell-mark: "#EB4545"
-  alert-tint: "#F7E7E4"
-  blood-red-dark: "#EB4545"
-  on-blood-red-dark: "#120C0B"
-  blood-mark-dark: "#CC1F1F"
-  on-blood-mark-dark: "#FFFFFF"
-  night-ground: "#120C0B"
-  night-surface: "#1B1312"
-  night-text: "#F2EAE7"
-  chart-ink-dark: "#D2C6C3"
-  chart-umber-dark: "#998C89"
-  chart-ash-dark: "#706461"
-  shell-dark: "#0A0605"
-  alert-tint-dark: "#241210"
+  dark-page: "#120C0B"
+  dark-surface: "#1B1312"
+  dark-sidebar: "#150F0E"
+  dark-ink: "#F2EAE7"
+  dark-muted: "#B5A9A5"
+  dark-accent-red: "#E05252"
+  dark-on-accent: "#120C0B"
+  dark-blood-red: "#B02727"
+  dark-on-blood: "#FFFFFF"
+  dark-alert-tint: "#241210"
+  dark-ok-green: "#5DC48D"
+  dark-ok-tint: "#132A1E"
+  dark-warn-amber: "#E3B04B"
+  dark-warn-tint: "#2D2210"
+  dark-chart-ink: "#D2C6C3"
+  dark-chart-umber: "#998C89"
+  dark-chart-ash: "#706461"
 typography:
   display:
     fontFamily: "Salt Black Combat, Georgia, serif"
-    fontSize: "3rem"
+    fontSize: "2.6rem"
     fontWeight: 400
-    lineHeight: 1
-    letterSpacing: "0"
-  headline:
+    lineHeight: 1.05
+  wordmark:
     fontFamily: "Salt Black Combat, Georgia, serif"
-    fontSize: "1.65rem"
+    fontSize: "1.45rem"
     fontWeight: 400
-    lineHeight: 1.1
-    letterSpacing: "0"
-  title:
+    lineHeight: 1.05
+  headline:
     fontFamily: "Source Serif 4, Georgia, serif"
-    fontSize: "1.02rem"
+    fontSize: "1.25rem"
     fontWeight: 700
     lineHeight: 1.3
-  state:
+  title:
+    fontFamily: "Source Serif 4, Georgia, serif"
+    fontSize: "0.98rem"
+    fontWeight: 700
+    lineHeight: 1.3
+  lead:
     fontFamily: "Source Serif 4, Georgia, serif"
     fontSize: "1.15rem"
-    fontWeight: 700
-    lineHeight: 1.25
-  figure:
-    fontFamily: "Source Serif 4, Georgia, serif"
-    fontSize: "1.65rem"
-    fontWeight: 700
-    lineHeight: 1
-    fontFeature: "tnum"
+    fontWeight: 400
+    lineHeight: 1.5
   body:
     fontFamily: "Source Serif 4, Georgia, serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.55
     fontFeature: "tnum"
+  table:
+    fontFamily: "Source Serif 4, Georgia, serif"
+    fontSize: "0.93rem"
+    fontWeight: 400
+    lineHeight: 1.55
+    fontFeature: "tnum"
   label:
     fontFamily: "Source Serif 4, Georgia, serif"
-    fontSize: "0.84rem"
+    fontSize: "0.8rem"
     fontWeight: 700
     lineHeight: 1.3
+  badge:
+    fontFamily: "Source Serif 4, Georgia, serif"
+    fontSize: "0.75rem"
+    fontWeight: 700
+    lineHeight: 1
   mono:
     fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
     fontSize: "0.83rem"
     fontWeight: 400
     letterSpacing: "0"
 rounded:
-  tag: "4px"
-  inner: "7px"
+  tag: "5px"
   control: "8px"
-  segmented: "10px"
-  panel: "12px"
+  card: "10px"
   pill: "999px"
 spacing:
-  gap: "1.5rem"
-  edge: "clamp(1rem, 4vw, 3rem)"
-  measure: "84rem"
-  panel-pad: "1.35rem 1.5rem 1.4rem"
-  target: "2.75rem"
+  hair: "1px"
+  tight: "0.35rem"
+  row: "0.7rem"
+  card-x: "1.3rem"
+  card-y: "1.15rem"
+  gap: "1.25rem"
+  edge: "clamp(1rem, 3.5vw, 2.5rem)"
+  touch: "2.75rem"
+  sidebar: "15.5rem"
+  measure: "82rem"
 components:
   button-primary:
     backgroundColor: "{colors.blood-red}"
-    textColor: "{colors.on-blood-red}"
+    textColor: "{colors.on-blood}"
+    typography: "{typography.title}"
     rounded: "{rounded.control}"
-    padding: "0 1.15rem"
+    padding: "0 1.1rem"
     height: "2.75rem"
   button-secondary:
-    backgroundColor: "transparent"
+    backgroundColor: "{colors.surface-white}"
     textColor: "{colors.ink}"
+    typography: "{typography.title}"
     rounded: "{rounded.control}"
-    padding: "0 1.15rem"
+    padding: "0 1.1rem"
     height: "2.75rem"
-  button-secondary-hover:
-    backgroundColor: "{colors.warm-paper}"
-    textColor: "{colors.ink}"
-  topbar:
-    backgroundColor: "{colors.shell}"
-    textColor: "{colors.on-shell}"
-    height: "4.25rem"
-  nav-link:
-    backgroundColor: "transparent"
-    textColor: "{colors.on-shell}"
+  button-ghost:
+    textColor: "{colors.muted-umber}"
     rounded: "{rounded.control}"
-    padding: "0 0.85rem"
+    padding: "0 0.85rem 0 0.65rem"
     height: "2.75rem"
-  panel:
-    backgroundColor: "{colors.paper-surface}"
+  card:
+    backgroundColor: "{colors.surface-white}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.panel}"
-    padding: "{spacing.panel-pad}"
-  notice-alert:
-    backgroundColor: "{colors.alert-tint}"
+    rounded: "{rounded.card}"
+    padding: "1.15rem 1.3rem 1.25rem"
+  stat-card:
+    backgroundColor: "{colors.surface-white}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.panel}"
-    padding: "0.85rem 1.1rem"
-  filter-segment:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.inner}"
-    padding: "0 1rem"
-    height: "2.5rem"
-  filter-segment-active:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.warm-paper}"
-  label-pill:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "1rem 1.1rem 1.05rem"
+  badge-ok:
+    backgroundColor: "{colors.ok-tint}"
+    textColor: "{colors.ok-green}"
+    typography: "{typography.badge}"
     rounded: "{rounded.pill}"
-    padding: "0.15rem 0.65rem"
-  table-header:
+    padding: "0 0.55rem"
+    height: "1.45rem"
+  badge-warn:
+    backgroundColor: "{colors.warn-tint}"
+    textColor: "{colors.warn-amber}"
+    typography: "{typography.badge}"
+    rounded: "{rounded.pill}"
+    padding: "0 0.55rem"
+    height: "1.45rem"
+  badge-crit:
+    backgroundColor: "{colors.blood-red}"
+    textColor: "{colors.on-blood}"
+    typography: "{typography.badge}"
+    rounded: "{rounded.pill}"
+    padding: "0 0.55rem"
+    height: "1.45rem"
+  badge-neutral:
+    textColor: "{colors.muted-umber}"
+    typography: "{typography.badge}"
+    rounded: "{rounded.pill}"
+    padding: "0 0.55rem"
+    height: "1.45rem"
+  nav-link:
+    textColor: "{colors.muted-umber}"
+    rounded: "{rounded.control}"
+    padding: "0 0.7rem"
+    height: "2.6rem"
+  nav-link-current:
+    textColor: "{colors.accent-red}"
+    rounded: "{rounded.control}"
+    padding: "0 0.7rem"
+    height: "2.6rem"
+  filter-current:
+    backgroundColor: "{colors.surface-white}"
     textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    padding: "0.65rem 0.75rem"
+    rounded: "7px"
+    padding: "0 0.95rem"
+    height: "2.4rem"
+  evidence-tag:
+    backgroundColor: "{colors.surface-white}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.tag}"
+    padding: "0 0.45rem"
+    height: "1.35rem"
 ---
 
 # Design System: Autonomous Cyber Deception Dashboard
 
 ## Overview
 
-**Creative North Star: "The Signal Line"**
+**Creative North Star: "The Category Standard, Played Straight"**
 
-The dashboard reads like Swiss transit information signage set in the owner's faces. The platform is one signed line, honeypot to classifier to agent to controller, every station showing its recorded state, with the Safety Guard as a separate watch station on the same sign. The visitor reads the line first and knows whether the agent acts or only observes and whether anything was contained; the rest of each screen is a disciplined 12-column board of tables, figures and short facts. It deliberately refuses the category's grid of equal status cards.
+A clean monitoring dashboard the way the best in the category ship it, held to Stripe and Sentry craft. A sidebar on the left, a header with the page title and the update time, a row of linked status cards, charts and a sessions table on a twelve-column grid. Every control is familiar; the finish is in the details: hairline borders, soft offset shadows, tabular figures, right-aligned numbers, status pills that always say a word, and controls that move with intent.
 
-The material is warm paper (or warm night) with a red-brown undertone, an ink top bar as the shell, strong 2px ink rules under page heads and table heads, and panels that sit one tonal step above the ground on a hairline and a soft shadow. Colour is nearly absent: text is one solid ink in each mode and hierarchy comes from size, weight and the display face. One blood red carries all the meaning colour has, and only for the platform's live path and what the platform did.
+The page is a slightly warm tinted ground; content sits on white (or near-black) cards one tonal step above it. Red is the brand and the critical state and nothing else. Green and amber exist only for healthy and degraded status. The owner-pinned faces give the standard its one voice of its own: Source Serif 4 carries everything, and Salt Black Combat, a blackletter, crowns only the page title and the wordmark.
 
-Density is monitoring-grade but projector-legible: tabular figures, right-aligned numbers, plain words first with the codes folded under "Technical details". Light, dark and system modes are all first-class.
+Density is set for daily monitoring on a laptop and for reading at a glance on a projector: one screen answers one question. This system replaced the earlier "Signal Line" world (kept in git history at a5eb4e1); none of its devices carry over.
 
 **Key Characteristics:**
-- One blood-red accent, reserved for the live path and the platform's own actions; the attacker's record stays in ink.
-- An ink top bar shell with a brighter blood-red mark for the current tab and focus.
-- The Signal Line: station rings on a thick track, dashed where nothing flows, vertical on phones.
-- One 12-column grid; panels on a hairline border with a soft offset shadow, 12px corners.
-- Display face (Salt Black Combat) for page and section titles only; Source Serif 4 for everything else; tabular figures throughout.
-- Motion is short (120-200 ms) and eases out; everything rests under reduced motion.
+- Sidebar shell (15.5rem) with wordmark, icon navigation, evidence tag and a three-way theme switch; a top bar below 56rem.
+- White or near-black cards on a tinted page, 1px hairlines at 10% of the text colour, soft offset shadows, 10px corners.
+- Red split into two roles: accent for text and marks, blood for fills that carry text.
+- Status is a pill with a dot and a word; colour is never the only signal.
+- Stripe-style tables and Sentry-style event rows.
+- Creative but calm motion: lift, press, sweep and icon movement on ease-out curves without overshoot; all of it rests under reduced motion.
 
 ## Colors
 
-A warm near-monochrome of ink on red-brown paper, with one blood red that means "the platform is doing this". Every colour is written once in `dashboard/tokens.py` (LIGHT and DARK sets) and reaches CSS only as custom properties (`--bg`, `--surface`, `--text`, `--accent`, `--on-accent`, `--blood`, `--on-blood`, `--chart-1..3`, `--shell`, `--on-shell`, `--shell-mark`, `--tint`, plus the derived `--border`).
+Warm neutrals with a single blood-red voice, plus green and amber held back for status words. Only `dashboard/tokens.py` writes a colour; every other file reads custom properties.
 
 ### Primary
-Blood red has two jobs, split into two tokens so dark mode can stay blood red in graphics while its text red stays legible. In light mode both are the same deep arterial red.
-- **Blood Red, text** (`--accent`; light: blood-red; dark: blood-red-dark): red that must be read as text or carries a label: the alert state word, "contained" status words, failure chips and icons, the platform key number, the primary button fill, focus outlines, selection and caret. Dark mode lifts it to a brighter red so it holds 4.5:1 on night surfaces.
-- **On Blood Red** (`--on-accent`; on-blood-red / on-blood-red-dark): the primary button label.
-- **Blood Mark, graphics** (`--blood`; light: blood-mark; dark: blood-mark-dark): the deeper red of marks that need only 3:1: the Signal Line's rings and live track, the contained status dot, the key chart series, deception bands and applied-decision marks on the session timeline, platform bar fills.
-- **On Blood Mark** (`--on-blood`; on-blood-mark / on-blood-mark-dark): text on a blood-mark fill (deception band labels) and the alert ring's centre pip.
+- **Accent Red** (light `accent-red`, dark `dark-accent-red`): red that is read as text or seen as a mark: the current nav item, "All sessions" links, row-link hover, failed events, the key chart series and activity columns, focus rings, the alert notice icon. Held at 4.5:1 on surface and page in both modes.
+- **Blood Red** (light `blood-red`, dark `dark-blood-red`): red as a filled ground that carries `on-blood` text: the primary button, the "Needs attention" badge, the "Contained" status pill, the theme switch thumb, deception bands in the session timeline, text selection. In light mode accent and blood are the same hex; in dark mode they split so fills stay deep and red text stays readable.
 
-### Secondary
-- **Shell Mark** (shell-mark): the brighter red used only inside the ink top bar: the current tab's underline and icon, the pressed theme button, focus outlines in the bar. Same value in both modes (4.7:1 or better on the shell); it equals dark mode's text red.
+### Secondary (status only)
+- **Healthy Green** (`ok-green` on `ok-tint`): "Running" and "Active" pills and the live update pulse.
+- **Degraded Amber** (`warn-amber` on `warn-tint`): "Degraded" and "Timed out" pills; the decision icon chip in the event list.
 
 ### Neutral
-- **Warm Paper** / **Night Ground** (warm-paper / night-ground): the page ground. Also the hover fill of a secondary button and a filter segment.
-- **Paper Surface** / **Night Surface** (paper-surface / night-surface): panels, the Signal Line card, notices, folded technical details. One step from the ground (contrast between 1.0 and 1.3, tested), never a box on a contrasting ground.
-- **Ink** / **Night Text** (ink / night-text): all text, the 2px head and table rules, secondary button borders, label pills, the active filter segment fill, the "active" status dot. One solid colour per mode.
-- **Hairline** (derived, not a primitive): the text colour at 8% (`BORDER_ALPHA = 0.08`) over the surface (`color-mix(in srgb, var(--text) 8%, transparent)`). Panel borders, table row dividers, list dividers, bar tracks.
-- **Chart Ink / Umber / Ash** (chart-ink, chart-umber, chart-ash and their -dark pairs): the attacker's record in charts (columns, command ticks, bar fills), the neutral comparison series (umber, dashed), axes, idle/off rings and the dashed no-flow segment (ash). Each holds 3:1 on the surface.
-- **Shell** / **On Shell** (shell, shell-dark, on-shell): the ink top bar and its text; inactive tabs and meta at `on-shell` 74%.
-- **Alert Tint** (alert-tint / alert-tint-dark): the fill of a failure notice and the stale-connection banner, bordered with blood red at 45%.
+- **Page Tint** (`page-tint` / `dark-page`): the page ground behind the cards; one tonal step (under 1.3:1) from the surface.
+- **Surface** (`surface-white` / `dark-surface`): cards, panels, tables, notices, the selected filter.
+- **Sidebar** (`sidebar-white` / `dark-sidebar`): the navigation column; white in light mode, one step darker than the surface in dark mode, separated from the page by a hairline.
+- **Ink** (`ink` / `dark-ink`): body text and headings, 7:1 or more on page, surface and sidebar.
+- **Muted Umber** (`muted-umber` / `dark-muted`): secondary text, table headers, nav at rest, chart labels; 4.5:1 or more on surface.
+- **Alert Tint** (`alert-tint` / `dark-alert-tint`): the ground of failure notices, the stale-data banner and the deception icon chip.
+- **Chart Inks** (`chart-ink`, `chart-umber`, `chart-ash` and dark twins): non-key chart series, bar fills, neutral dashed lines and no-op decision marks; each 3:1 or more on surface, each step at least 1.3:1 from the next.
 
 ### Named Rules
-**The Who-Did-It Rule.** Blood red (text or mark) marks only what the platform did or its live path: a deception applied, a block, a containment, a failure to notice. What the attacker did (sessions, commands, intent labels, activity columns) stays in ink and the chart greys. If a red mark describes the attacker, it is wrong.
+**The Two Reds Rule.** Red text and red marks use accent; red grounds that carry text use blood with on-blood. Never put red text in the dark-mode blood (#B02727); never fill a button with the dark-mode accent.
 
-**The One Ink Rule.** Text is one solid colour in each mode. Hierarchy comes from size, weight and the display face, never from grey text.
+**The Red Means Something Rule.** Red is the brand, the current place, the key datum or the critical state. It never decorates a neutral surface, and other series in a chart stay in chart inks.
 
-**The Single Source Rule.** `dashboard/tokens.py` is the only file that writes a colour; stylesheets, templates and SVG charts read `var(--…)` only.
+**The Status Has a Word Rule.** Green, amber, red and grey status always appear as a pill with a dot and a word (Running, Degraded, Needs attention, Idle, Off, Active, Contained, Timed out). Colour alone never carries meaning.
 
-**The Tested Contrast Rule.** Body text holds 7:1 on ground and surface, accent text and the primary button label 4.5:1, chart marks 3:1 on the surface (asserted in `tests/unit/test_phase16_dashboard.py`). The blood mark is held to the graphics floor (3:1 on the surface; dark measures 3.29:1). A new colour lands only with its contrast test.
-
-**The Text-Red, Mark-Red Rule.** Red that is read (words, icons, button fills with labels) uses `--accent`; red that is drawn (rings, tracks, bands, series, dots) uses `--blood`. Never set text in `--blood`.
+**The Hairline Rule.** Borders are the text colour mixed at 10% over whatever is beneath; header rows tint at 3%, hovers at 5%, quiet grounds (pills, tracks, filters) at 7%. No border is written as a fixed grey.
 
 ## Typography
 
 **Display Font:** Salt Black Combat (with Georgia, serif)
-**Body Font:** Source Serif 4, variable 200-900, roman and italic (with Georgia, serif)
-**Label/Mono Font:** system monospace stack (ui-monospace, SFMono-Regular, Menlo, Consolas) for IDs, hashes, IPs and commands only
+**Body Font:** Source Serif 4, variable 200 to 900, roman and italic (with Georgia, serif)
+**Label/Mono Font:** ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
 
-**Character:** A blackletter display voice over a sober, highly legible text serif. Both faces are the owner's binding choice and are served as local files. The display face is loud enough to carry a page title on a projector; everything that must be read carefully sits in Source Serif with tabular figures.
+**Character:** A sturdy, readable text serif does all the work of a monitoring tool, with tabular figures everywhere; a blackletter display face appears only at the very top, giving each screen a signature without touching the data.
 
 ### Hierarchy
-- **Display** (400, 3rem, line-height 1; 2rem under 40rem): page titles (`h1`) only, balanced wrap, above a 2px ink rule.
-- **Headline** (400, 1.65rem, 1.1): panel and section headings (`h2`) in the display face.
-- **Title** (700, 1.02rem, 1.3): sub-section headings (`h3`) in Source Serif.
-- **State** (700, 1.15rem, 1.25; 1.05rem on narrow screens): a station's state word on the Signal Line and sign-row values.
-- **Figure** (700, 1.65rem, line-height 1, tabular): key numbers, label beneath in 0.85rem 600.
-- **Body** (400, 1rem, 1.55, tabular figures on): running text; summaries at 1.2rem capped at 68ch, fine print 0.92rem capped at 72ch, station facts capped at 28ch.
-- **Label** (700, 0.84rem): table headers, definition terms, guide words (600, 0.88rem). Sentence case, no tracking.
-- **Mono** (400, 0.83rem): technical identifiers; never wraps inside tables, wraps anywhere elsewhere.
+- **Display** (400, 2.6rem, 1.05; 2rem under 40rem): page titles (h1) only, balanced wrap.
+- **Wordmark** (400, 1.45rem, 1.05; 1.15rem in the top bar, 1.05rem on phones): "Autonomous Cyber Deception" in the sidebar.
+- **Headline** (700, 1.25rem, 1.3): card and panel headings (h2).
+- **Title** (700, 0.98rem, 1.3): sub-sections (h3); button labels share the 700 weight at 0.94rem.
+- **Lead** (400, 1.15rem, 1.5, max 70ch): the one-paragraph session summary.
+- **Body** (400, 1rem, 1.55): everything else; prose blocks capped at 70 to 72ch, pretty wrap.
+- **Table** (400, 0.93rem): table cells and fact lists.
+- **Label** (700, 0.8rem, muted): table header cells; card sub-lines and fine print are 0.86 to 0.88rem in muted at regular weight.
+- **Badge** (700, 0.75rem; status pills 0.78rem): status words.
+- **Mono** (0.83rem in tables, 0.88rem in the event list): IPs, session IDs, hashes, commands.
 
 ### Named Rules
-**The Display-For-Titles Rule.** Salt Black Combat sets `h1`, `h2` and the brand name only. Figures, states, labels and tables are Source Serif.
+**The Blackletter Stays on Top Rule.** Salt Black Combat sets the page title and the wordmark and nothing else: never a card heading, a number, a button or a label.
 
-**The Tabular Figures Rule.** `font-variant-numeric: tabular-nums` is on for the whole body; numeric columns align right.
+**The Tabular Rule.** `font-variant-numeric: tabular-nums` is on for the whole page; numeric table columns are right-aligned, headers included.
 
 ## Layout
 
-One centred measure (84rem) with a fluid side edge (`clamp(1rem, 4vw, 3rem)`) and a single 24px gap (1.5rem) between every panel, row and column. Every screen sits on one 12-column grid: Overview pairs Latest sessions (8 columns) with a 4-column stack (Activity, What attackers were after); the guide uses 4/8 legend rows; Agent and Session use 7/5 and 6/6 splits. The session story uses a fluid column beside a 20rem sticky side panel (sticky at 5.5rem under the bar).
+A two-column shell: a sticky full-height sidebar (15.5rem) and a main column capped at 82rem, centred, with a fluid edge of clamp(1rem, 3.5vw, 2.5rem) and 1.75rem top padding. The page header is a wrapping flex row: title and subtitle left, controls (filters, back button) and the "Updated" time with a green pulse right.
 
-Page heads end on a 2px ink rule with 1.5rem below it; the Signal Line card runs full width directly under the title and any attention notices. Interactive targets are at least 2.75rem tall throughout.
+Content sits on a 12-column grid with a 1.25rem gap. Overview: attention notices, then five status cards in one row (auto-fit at 12.5rem minimum under 80rem), then Latest sessions spanning 8 columns beside Activity and What attackers were after stacked in 4. Session: a summary lead, a row of signed facts, a full-width timeline panel, then the event list beside a 20rem sticky "At a glance" side panel, then folded technical details. Guide: one sheet of ruled rows, heading in 4 columns and body in 8.
 
-Responsive behaviour:
-- **Below 72rem:** all spans collapse to 12 columns; the side stack becomes two columns; the Safety Guard station drops to its own full-width row under a dashed rule; the story side panel stops being sticky.
-- **Below 60rem:** the top bar wraps; the tabs take a full row and scroll horizontally.
-- **Below 40rem (phones):** the top bar is static and compact (tab icons hidden, update time hidden, tab row masked with a right-edge fade); the Signal Line turns vertical (rings in a column, the track drawn downward between stations, dashed where nothing flows); tables stack into labelled rows (the sessions table into a four-area card: when/status, source/duration/commands, intent); wide charts scroll inside a container with a 2rem right-edge fade (line chart min 32rem, timeline min 57.5rem); panels pad 1.1rem 1rem; definition lists go single-column.
-
-### Named Rules
-**The One Grid Rule.** Every block spans columns of the same 12-column grid with the same 1.5rem gap. No ad-hoc widths, no second gutter.
+Responsive steps: under 88rem the 8/4 split stacks and the 4-column stack lays its two cards side by side; under 64rem every span is full width and the side panel stops being sticky; under 56rem the sidebar becomes a top bar (wordmark and theme switch in one row, the nav as a horizontally scrolling tab row without icons); under 40rem cards pad 1rem, fact grids and stacks go single column, wide charts scroll horizontally behind a fade mask, and tables turn into labelled row cards (the sessions table into a three-line grid with the status at the top right). Touch targets are 2.75rem minimum.
 
 ## Elevation & Depth
 
-A hybrid of tonal layering and one soft shadow. Surfaces sit one tonal step above the ground, outlined by a hairline (text at 8%), with a soft offset shadow tinted from the text colour so it works in both modes. There is one resting level and one lifted level; nothing floats higher. The top bar separates from the page by its ink fill and a 1px on-shell line, not a shadow. Print drops all shadows.
+A lifted system with a soft hand: every container sits one step above the tinted page with a hairline and a soft offset shadow built from the text colour, so it works in both modes. Depth grows only in response to interaction on things that link or act.
 
 ### Shadow Vocabulary
-- **Rest** (`box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 7%, transparent), 0 14px 32px -22px color-mix(in srgb, var(--text) 30%, transparent)`): panels, the Signal Line card, the filter control, folded technical details.
-- **Lift** (`box-shadow: 0 2px 4px color-mix(in srgb, var(--text) 8%, transparent), 0 18px 36px -20px color-mix(in srgb, var(--text) 36%, transparent)`): a hovered button only.
+- **Rest small** (`0 1px 2px` text at 6%): buttons, notices, the selected filter, pressed states.
+- **Rest** (`0 1px 2px` text at 6%, plus `0 6px 16px -10px` text at 22%): cards, panels, status cards, signed fact rows, technical details.
+- **Lift** (`0 2px 4px` text at 7%, plus `0 16px 32px -16px` text at 32%): hovered status cards and buttons.
+- **Blood glow** (`0 10px 24px -10px` blood at 70% with a 1px inner highlight of on-blood at 18%): the hovered primary button; the theme thumb carries a smaller version.
+- **Inset track** (`inset 0 1px 2px` text at 10%): the theme switch track.
 
 ### Named Rules
-**The One Step Rule.** Depth is one surface step lighter than the page, a hairline and the rest shadow. No nested cards, no hard offset shadows, no glows.
+**The Soft Lift Rule.** Shadows are soft, offset downward and tinted from the text colour. A linked card lifts 2px and a button 1px on hover; pressing returns them to rest. No hard offset shadows, no glows on neutral elements. Print drops every shadow.
 
 ## Shapes
 
-Gently rounded, rectilinear signage. Panels, notices and the details fold use 12px corners; buttons, tabs and focus targets 8px; the segmented filter and theme switch an outer 10px with 7px inner segments; the evidence tag and focus ring 4px. Intent labels are full pills (999px) with a 1px ink outline. Station rings are perfect circles on a straight 6px track. Rules are structural: 2px ink under page heads, table heads, sign rows and the story list; 1px hairlines between rows. Chevrons are drawn from two 2px borders rotated 45 degrees, not glyphs; all icons are inline stroke SVG (1.5-1.7 stroke, round caps).
+Gently rounded rectangles throughout: cards, panels and notices at 10px, controls (buttons, nav items) at 8px, the filter track at 10px, the selected filter segment at 7px, the evidence tag at 5px, icon chips at 6px. Status badges, label chips, the theme track and its thumb are full pills (999px). Borders are always 1px hairlines. Tables are flush to their card edges (negative margins) so header tint and row rules run edge to edge. On the top-bar nav the items round only their top corners (8px 8px 0 0), reading as tabs.
 
 ## Components
 
 ### Buttons
-Two only, solid and confident.
-- **Shape:** gently rounded (8px), at least 2.75rem tall, padding 0 1.15rem, 0.95rem bold.
-- **Primary:** blood-red (text red) fill and border, on-blood-red label. Reserved for the one platform action on a screen (download the PDF report).
-- **Secondary:** transparent with a 1px ink border and ink label.
-- **Hover / Focus:** lifts 1px with the lift shadow; secondary fills with the ground, primary darkens toward ink (88% accent); press returns to 0 and scales to 0.98. Focus is a 2px blood-red outline offset 3px. 150 ms ease-out.
+Tactile and confident; they lift, press and shine.
+- **Shape:** 8px corners, 2.75rem minimum height, 0 1.1rem padding, 0.94rem bold label, an optional 1rem stroke icon.
+- **Primary:** blood fill, on-blood label, blood border, a 1px inner highlight. On hover a diagonal light sweep crosses the face (700ms) and a blood glow appears beneath.
+- **Secondary:** surface fill with a border of text at 18% and the small rest shadow. On hover a muted disc grows from the centre to fill the face, the border darkens to 32% and the shadow lifts.
+- **Ghost:** transparent, muted text; on hover it gains the surface, a hairline and ink text. Used for "All sessions" back links.
+- **Hover / Active:** hover lifts 1px; active returns to 0 and scales to 0.97 in 80ms. Icons move: a download arrow drops 2px, a back chevron slides 3px left.
+- **Focus:** 2px accent outline, 2px offset, on every focusable element.
 
-### Chips (status and labels)
-- **Status dot:** an inline 0.55rem dot before a bold status word. Closed: ash dot. Active: ink dot with a 3px ink halo at 16%. Contained: blood-mark dot and text-red word (the platform acted). Timed out: hollow ash ring.
-- **Failure chip:** blood-red bold word with a stroke icon, e.g. a block that failed.
-- **Intent labels:** ink-outlined pills, 0.9rem 600, sentence case; never coloured, because they describe the attacker.
+### Status badges and pills
+- **Style:** pill, 1.45rem tall, 0 0.55rem padding, 0.75rem bold word preceded by a 0.4rem dot in the current colour.
+- **Variants:** Running and Active in green on green tint; Degraded and Timed out in amber on amber tint; Needs attention and Contained as solid blood with on-blood; Idle, Off, Closed and unknown in muted on text-at-7%.
+- **Label chips** (session classification): pill, 1.6rem, 0.85rem bold ink on text-at-7%.
 
 ### Cards / Containers
-- **Corner Style:** 12px.
-- **Background:** paper surface (night surface in dark).
-- **Shadow Strategy:** the rest shadow (see Elevation & Depth).
-- **Border:** 1px hairline.
-- **Internal Padding:** 1.35rem 1.5rem 1.4rem (1.1rem 1rem on phones). The head row carries the display-face heading left and bold guide words (the time span) right, baseline-aligned.
+- **Corner Style:** 10px.
+- **Background:** surface.
+- **Shadow Strategy:** Rest; Lift for linked status cards on hover (see Elevation & Depth).
+- **Border:** 1px hairline; an alert status card borders in accent at 45%.
+- **Internal Padding:** 1.15rem 1.3rem 1.25rem (1rem on phones). A card head is a baseline-aligned wrapping row: headline, a muted sub-line, and a right-aligned "more" link in accent whose chevron slides 4px on hover.
 
-### Notices
-- **Default:** surface, hairline, 12px, stroke icon, 0.98rem.
-- **Alert:** alert-tint fill, blood-red border at 45%, bold text, blood-red icon. The stale-connection banner uses the same treatment and keeps the last data visible.
-
-### Navigation
-- **Top bar:** ink shell, 4.25rem, sticky (static on phones). Brand name left in the display face; the four screens as tabs; the evidence tag (LAB or SIM, outlined 4px), update time and a three-way theme switch (System, Light, Dark) right.
-- **Tabs:** stroke icon plus word, on-shell at 74% at rest; hover fills on-shell at 9%; the current tab is full on-shell, bold, with a 2px shell-mark underline offset 0.55em and a shell-mark icon.
-- **Filters:** one segmented control on the surface (10px outer, 7px segments, 2.5rem tall); the current segment is filled ink with paper text.
-- **Links:** the "more" link is bold with a drawn chevron that moves 3px on hover; session rows are whole-row links (row-link with a stretched hit area) whose underline appears on row hover.
+### Status cards
+Five linked cards (sessions in 24 hours, classifier, agent, controller, Safety Guard). Label in muted semibold with a status badge beside it (stacked above 80rem), then a bold value or key number and a muted fact line. A muted arrow fades and slides in at the top right on hover or focus; the card lifts 2px.
 
 ### Tables
-- **Header:** 0.84rem bold, a 2px ink rule beneath; no fills, no zebra.
-- **Rows:** 0.65rem 0.75rem cells, hairline dividers, first and last columns flush to the panel edge; hover tints the row with ink at 4%.
-- **Figures:** numeric columns right-aligned, tabular; IPs and IDs in mono, never wrapped.
-- **Phone:** headers move off-screen and each cell shows its `data-label`; the sessions table becomes a four-area card.
+Stripe-style. 0.93rem cells with 0.7rem 0.75rem padding and 1.3rem at the outer edges; a header row tinted at 3% with hairlines above and below and 0.8rem bold muted labels; row rules in hairline; numbers right-aligned; row hover at 5%. In the sessions table the whole row is the link (an overlay on the first cell's link), which turns accent and underlines on row hover. The status column carries a status pill.
+
+### Event rows
+Sentry-style breadcrumbs. Each row is a three-column grid: a muted time (5.4rem), a 22px icon chip with 6px corners, then the event. Commands sit in mono; the agent's decisions and deceptions are italic. Chips are neutral for commands, amber on amber tint for decisions, accent on alert tint for deceptions; a failed event is bold accent. Rows are ruled with hairlines and highlight at 5% on hover.
+
+### Navigation
+- **Sidebar:** wordmark, then a vertical list of four screens, each a 2.6rem row with an 18px stroke icon and a 500-weight muted label. Hover: 5% ground, ink text, the icon nudges 2px right. Current: accent text at 700 on accent at 10%.
+- **Foot:** the evidence tag (LAB or SIM, a 5px-cornered outlined tag) with its plain-words label, then the theme switch.
+- **Mobile:** below 56rem a top bar with the nav as a scrolling tab row, icons hidden, 2.75rem targets.
+
+### Theme switch (signature)
+A three-way pill track (system, light, dark) on text-at-7% with an inset shadow; a blood thumb with a soft blood glow slides between the three positions in 380ms. The pressed icon turns on-blood. Each icon has its own gesture on hover or when pressed: the screen's line draws itself in, the sun's rays rotate 45 degrees, the moon tilts 18 degrees and a small star scales in. Pressing scales a button to 0.9.
+
+### Filters
+A segmented control: a text-at-7% track with 3px padding; 2.4rem segments in muted semibold; the current segment is a surface chip with the small shadow; segments press to 0.96.
+
+### Notices
+Surface row with a 16px stroke icon and the small shadow. A failure notice uses the alert tint, an accent border at 40%, an accent icon and semibold text. A failed refresh prepends the same treatment as a banner and keeps the last data.
 
 ### Charts
-Inline SVG from `dashboard/charts.py` in Source Serif 11px. The attacker's record draws in chart ink (columns, command ticks, bar fills); comparisons in umber dashed (1.5px, 4 3); axes in ash. The platform's series draws in the blood mark (2.75px line), as do deception bands and applied decisions on the session timeline, and the bar fills in a "platform" chart. Hovering a timeline step strokes it in text red. Every chart carries its evidence label ([LAB] or [SIM]) in its caption.
-
-### The Signal Line (signature)
-The full-width card that opens the Overview: four connected stations (Honeypot, Classifier, Agent, Controller) and the Safety Guard as a separate station behind a 1px dashed divider. Each station is a 1.75rem ring with a 6px border on a 6px track, then the station name (0.95rem 600), its state word (state type) and one fact (0.94rem, max 28ch), optionally an italic flow note.
-- **Ring kinds:** live (blood-mark ring, surface centre); degraded (half blood mark, half ash, rotated 45 degrees); idle (ash ring); off (ash ring, ash fill); alert (blood-mark ring with a filled blood-mark centre and an on-blood pip, state word in text red).
-- **Flow:** a solid blood-mark segment where the platform's line carries data; a thinner (4px) dashed ash segment where nothing flows (for example agent to controller in shadow mode). The Safety Guard has no incoming segment: it watches the honeypot on its own.
-- **Live refresh:** the card updates in place; ring colour changes ease over 200 ms.
-- **Phone:** vertical, with the track drawn downward from each ring to the next.
-
-### Motion
-State changes run 120-200 ms on `cubic-bezier(0.16, 1, 0.3, 1)` (ease-out): colour and background 180 ms, buttons 150 ms, theme press 120 ms, rings and folds 200 ms. Buttons lift 1px and press to 0.98. Under `prefers-reduced-motion: reduce` every transition collapses to 0.01 ms and button lift is removed.
+Inline SVG reading the same tokens: axes in hairline, labels in muted 11 to 13px Source Serif, activity columns and the key series in accent, other series in chart inks, neutral references dashed in chart ash. In the session timeline, deception bands fill with blood and carry on-blood labels; decision dots are accent with a surface ring; hovering a mark turns it accent.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep blood red for the live path and for what the platform did (deception applied, block, containment, failed block); draw the attacker's record in ink and the chart greys.
-- **Do** write every colour in `dashboard/tokens.py` for both LIGHT and DARK and read it through `var(--…)`; add its contrast assertion (text 7:1, accent and button label 4.5:1, chart marks 3:1).
-- **Do** place every block on the one 12-column grid with the 1.5rem gap.
-- **Do** put a 2px ink rule under page heads and table heads, and right-align tabular figures.
-- **Do** use the hairline border plus the rest shadow for every panel, at 12px corners.
-- **Do** keep transitions within 120-200 ms ease-out, and let everything rest under reduced motion.
-- **Do** give phones the vertical line, stacked labelled tables, and scrolling charts with an edge fade.
+- **Do** write every colour once in `dashboard/tokens.py` (light and dark) and read it through `var(--…)` everywhere else, charts included.
+- **Do** use accent for red text and marks and blood with on-blood for red fills; keep the dark pair at #E05252 and #B02727.
+- **Do** put every status in a pill with a dot and a word.
+- **Do** hold the tested floors: ink 7:1 on page, surface and sidebar; muted 4.5:1 on surface; accent 4.5:1 on surface and page; on-accent and on-blood 4.5:1; badge words 4.5:1 on their tints; chart marks 3:1 on surface.
+- **Do** draw borders as 1px hairlines of the text colour at 10% and depth with the soft offset shadows; lift only what links or acts.
+- **Do** right-align numeric columns and keep tabular figures.
+- **Do** keep motion between 150 and 700ms (an 80ms press is the one shorter step) on the ease-out curves (cubic-bezier(0.16, 1, 0.3, 1) and cubic-bezier(0.2, 0.9, 0.25, 1)), without overshoot, and let everything rest under reduced motion.
+- **Do** keep 2.75rem touch targets and a visible 2px accent focus outline.
 
 ### Don't:
-- **Don't** colour intent labels, attacker commands or session activity in blood red.
-- **Don't** use grey text for hierarchy; text is one solid colour per mode.
-- **Don't** lay status out as a grid of equal status cards; the platform's state belongs on the Signal Line.
-- **Don't** set figures, states, labels or tables in Salt Black Combat.
-- **Don't** use hard offset shadows, nested cards or glows.
-- **Don't** add a second accent hue, or use the shell mark outside the ink top bar.
+- **Don't** use Salt Black Combat below the page title and the wordmark.
+- **Don't** use green or amber for anything but healthy and degraded status.
+- **Don't** set red text in the dark-mode blood, or fill a control with the dark-mode accent.
+- **Don't** use hard offset shadows, glows on neutral surfaces, or springy, overshooting easing.
+- **Don't** write a hex value or a fixed grey border in the stylesheet, a template or a chart.
+- **Don't** bring back the Signal Line devices; this system replaced them.

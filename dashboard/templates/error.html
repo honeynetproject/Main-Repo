@@ -1,2 +1,2 @@
 {% extends "base.html" %}
-{% block main %}<header class="head"><h1>Not found</h1></header>{{ notice(message, "fail") }}<p><a class="btn" href="{{ url_for('overview') }}">Go to the overview</a></p>{% endblock %}
+{% block main %}<header class="head"><h1>Not found</h1></header>{{ notice(message, "fail") }}<p><a class="btn primary" href="{{ url_for('overview') }}"><span>Go to the overview</span></a></p>{% endblock %}

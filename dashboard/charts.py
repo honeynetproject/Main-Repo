@@ -21,7 +21,7 @@ def line_chart(series: list, evidence: str, title: str) -> str:
     x = lambda i: PAD_L + (W - PAD_L - PAD_R) * (0 if n == 1 else i / (n - 1))          # noqa: E731
     y = lambda v: PAD_T + (H - PAD_T - PAD_B) * (1 - (v - lo) / (hi - lo))              # noqa: E731
     out = [f'<svg class="cdp-chart line" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(title)} [{evidence}]">',
-           f'<text class="tag" x="{PAD_L}" y="16">{escape(title)} [{evidence}]</text>',
+           f'<text class="tag" x="0" y="16">{escape(title)} [{evidence}]</text>',
            f'<line class="axis" x1="{PAD_L}" y1="{y(0):.1f}" x2="{W - PAD_R}" y2="{y(0):.1f}"/>']
     for v in sorted({round(lo, 1), 0.0, round(hi, 1)}):
         out.append(f'<text class="tick" x="{PAD_L - 6}" y="{y(v) + 4:.1f}" text-anchor="end">{v:g}</text>')
@@ -47,14 +47,14 @@ def bars(rows: list, label: str, value: str) -> str:
 
 def columns(rows: list, evidence: str, title: str) -> str:
     """Vertical neutral bars, one per (label, count); every sixth label is written, the largest count is marked. The
-    drawing is sized for a narrow panel (D-406), so its 11px labels stay near 11px on screen."""
+    drawing is sized for the 4-column side card (D-407), so its 11px labels stay near 11px on screen."""
     if not rows:
         return ""
-    w, h, pl, pb, pt = 300, 190, 24, 24, 30
+    w, h, pl, pb, pt = 330, 200, 26, 24, 30
     top = max(c for _, c in rows) or 1
     slot = (w - pl - 8) / len(rows)
-    out = [f'<svg class="cdp-chart" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(title)} [{evidence}]">',
-           f'<text class="tag" x="{pl}" y="16">{escape(title)} [{evidence}]</text>',
+    out = [f'<svg class="cdp-chart columns" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(title)} [{evidence}]">',
+           f'<text class="tag" x="0" y="16">{escape(title)} [{evidence}]</text>',
            f'<line class="axis" x1="{pl}" y1="{h - pb}" x2="{w - 8}" y2="{h - pb}"/>',
            f'<text class="tick" x="{pl - 6}" y="{pt + 4}" text-anchor="end">{top}</text>',
            f'<text class="tick" x="{pl - 6}" y="{h - pb + 4}" text-anchor="end">0</text>']
@@ -159,7 +159,7 @@ def session_timeline(span, commands: list, decisions: list, profiles: list, cont
         if d["kind"] == "noop":
             continue
         text = d["label"] + (f" ×{n}" if n > 1 else "")
-        tw, cx = len(text) * 6.5, x(d["t"])
+        tw, cx = len(text) * 7.4, x(d["t"])
         flip = cx - 4 + tw >= w - 4                                    # right edge: end the label at the mark
         lx = cx + 4 - tw if flip else cx - 4                           # estimated left end, for collisions only
         row = next((ry for ry, end in rows.items() if lx > end + 8), None)
@@ -201,5 +201,5 @@ def session_timeline(span, commands: list, decisions: list, profiles: list, cont
         else:
             out.append(f'<circle class="dec-{kind}" cx="{lx + 4:.1f}" cy="{ly - 3}" r="5"/>')
         out.append(f'<text class="legend" x="{lx + 14:.1f}" y="{ly + 1}">{text}</text>')
-        lx += 14 + len(text) * 6.2 + 22
+        lx += 14 + len(text) * 7.1 + 22
     return "".join(out) + "</svg>"

@@ -1,32 +1,29 @@
-"""Design tokens (D-355, D-406): the only file that writes a colour. Standard library only.
+"""Design tokens (D-355, D-406, D-407): the only file that writes a colour. Standard library only.
 
 Everything else reads these sets through CSS custom properties: ``css()`` builds the theme stylesheet that
 ``dashboard/app.py`` serves, and ``static/dashboard.css`` only uses ``var(--name)``.
 
-The Signal Line world (D-406): warm near-white or near-black grounds with a red-brown undertone, an ink top bar as the
-shell, and one blood-red accent (owner, 2026-12-11: "a red like blood undertone" instead of the pink burgundy). Blood red is
-reserved for the live path of the platform and for what the platform did (a deception applied, a block, something to
-notice); the attacker's record stays in ink. Text is one solid colour in each mode; hierarchy comes from size and weight.
-Depth is one surface step lighter than the page, a hairline border (``BORDER_ALPHA`` of the text colour) and a soft shadow.
-``accent`` is the red that text and the primary button use (4.5:1); ``blood`` is the deeper red of graphics (the line, rings,
-bars, decision marks, deception bands; 3:1 is enough there), so dark mode can stay blood red instead of turning vermilion.
-In light mode the two are the same colour.
+The category standard (D-407, owner 2026-12-11, craft bar Stripe and Sentry): a white or near-black content surface on a
+slightly tinted page, a sidebar, hairline borders and soft shadows. Red is the brand and the critical state: ``accent`` is
+the red of text and marks (4.5:1), ``blood`` the red of fills that carry ``on_blood`` text (owner: dark mode #B02727 for
+fills, a lighter shade for red text). Green (``ok``) and amber (``warn``) are reserved for healthy and degraded status and
+always come with a word; each has a ``*_tint`` badge ground. ``muted`` is secondary text.
 """
 from __future__ import annotations
 
-BORDER_ALPHA = 0.08   # hairline border: 6-10 % of the text colour over the surface beneath it
+BORDER_ALPHA = 0.09   # hairline border: 6-10 % of the text colour over the surface beneath it
 
 LIGHT = {
-    "bg": "#F3EEEE", "surface": "#FFFAFA", "text": "#1C1211", "accent": "#8C0B0B", "on_accent": "#FFFFFF",
+    "bg": "#F3EEEE", "surface": "#FFFFFF", "sidebar": "#FFFFFF", "text": "#1C1211", "muted": "#554A47",
+    "accent": "#8C0B0B", "on_accent": "#FFFFFF", "blood": "#8C0B0B", "on_blood": "#FFFFFF", "tint": "#F7E7E4",
+    "ok": "#1E7A4C", "ok_tint": "#E5F3EB", "warn": "#8A5300", "warn_tint": "#FBEFD8",
     "chart_1": "#3B2E2C", "chart_2": "#6C5F5C", "chart_3": "#918480",
-    "shell": "#1C1211", "on_shell": "#F3EBE8", "shell_mark": "#EB4545", "tint": "#F7E7E4",
-    "blood": "#8C0B0B", "on_blood": "#FFFFFF",
 }
 DARK = {
-    "bg": "#120C0B", "surface": "#1B1312", "text": "#F2EAE7", "accent": "#EB4545", "on_accent": "#120C0B",
+    "bg": "#120C0B", "surface": "#1B1312", "sidebar": "#150F0E", "text": "#F2EAE7", "muted": "#B5A9A5",
+    "accent": "#E05252", "on_accent": "#120C0B", "blood": "#B02727", "on_blood": "#FFFFFF", "tint": "#241210",
+    "ok": "#5DC48D", "ok_tint": "#132A1E", "warn": "#E3B04B", "warn_tint": "#2D2210",
     "chart_1": "#D2C6C3", "chart_2": "#998C89", "chart_3": "#706461",
-    "shell": "#0A0605", "on_shell": "#F2EAE7", "shell_mark": "#EB4545", "tint": "#241210",
-    "blood": "#CC1F1F", "on_blood": "#FFFFFF",
 }
 MODES = {"light": LIGHT, "dark": DARK}
 

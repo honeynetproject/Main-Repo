@@ -1,28 +1,26 @@
 {% extends "base.html" %}
 {% block live %}
+{% set badge_word = {"live": "Running", "degraded": "Degraded", "idle": "Idle", "off": "Off", "alert": "Needs attention"} %}
+{% set badge_kind = {"live": "ok", "degraded": "warn", "idle": "neutral", "off": "neutral", "alert": "crit"} %}
+{% set card_link = {"Honeypot": url_for('sessions'), "Classifier": url_for('guide'), "Agent": url_for('agent'), "Controller": url_for('agent'), "Safety Guard": url_for('sessions', status='contained')} %}
 {% if attention %}<section class="attention" aria-label="Needs attention">{% for a in attention %}{{ notice(a, "fail") }}{% endfor %}</section>{% endif %}
-<section class="signal" aria-labelledby="signal-h">
-<h2 id="signal-h" class="visually-hidden">The platform, station by station</h2>
-<ol class="stations">
+<section class="stats" aria-label="Platform status">
 {% for s in stations %}
-<li class="station is-{{ s.kind }}{% if s.flow is not none %} {{ 'flow-on' if s.flow else 'flow-off' }}{% endif %}{% if s.separate %} is-separate{% endif %}">
-<span class="ring" aria-hidden="true"></span>
-<h3>{{ s.name }}</h3>
-<p class="state">{{ s.state }}</p>
-{% if s.key is defined and s.key is not none %}<div class="station-key">{{ keynum(s.fact, s.key) }}</div>{% else %}<p class="fact">{{ s.fact }}</p>{% endif %}
-{% if s.flow is false %}<p class="flow-note">Nothing flows here from the {{ loop.previtem.name|lower }}.</p>{% endif %}
-</li>
+<a class="stat-card is-{{ s.kind }}" href="{{ card_link[s.name] }}">
+<span class="stat-top"><span class="stat-label">{{ s.name }}</span><span class="badge badge-{{ badge_kind[s.kind] }}">{{ badge_word[s.kind] }}</span></span>
+{% if s.key is defined and s.key is not none %}{{ keynum(s.fact, s.key) }}{% else %}<span class="stat-value">{{ s.state }}</span><span class="stat-fact">{{ s.fact }}</span>{% endif %}
+{% if s.flow is false %}<span class="stat-note">Nothing reaches it from the {{ loop.previtem.name|lower }}.</span>{% endif %}
+<svg class="stat-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</a>
 {% endfor %}
-</ol>
 </section>
 <div class="grid-12">
-<section class="panel span-8"><div class="panel-head"><h2>Latest sessions</h2>{% if recent_span %}<p class="guide-words">{{ recent_span }}</p>{% endif %}</div>
+<section class="card span-8"><div class="card-head"><h2>Latest sessions</h2>{% if recent_span %}<p class="card-sub">{{ recent_span }}</p>{% endif %}<a class="more-link head-link" href="{{ url_for('sessions') }}">All sessions{% if total_sessions %} ({{ total_sessions }}){% endif %}</a></div>
 {{ session_table(recent, "No session has been recorded yet.") }}
-<p class="more"><a class="more-link" href="{{ url_for('sessions') }}">All sessions{% if total_sessions %} ({{ total_sessions }}){% endif %}</a></p>
 </section>
 <div class="span-4 stack">
-<section class="panel"><h2>Activity</h2>{{ columns(hourly, "Sessions started per hour, last 24 hours") }}</section>
-<section class="panel"><h2>What attackers were after</h2>
+<section class="card"><div class="card-head"><h2>Activity</h2></div>{{ columns(hourly, "Sessions started per hour, last 24 hours") }}</section>
+<section class="card"><div class="card-head"><h2>What attackers were after</h2><p class="card-sub">Newest label per session</p></div>
 {% if intents %}{{ bars(intents, "Label", "Sessions") }}<p class="fine">Labels from each session's newest classification [{{ evidence }}]. A session can carry several labels; Harmless is a label, not a verdict.</p>
 {% else %}<p class="empty">No session is classified yet. A session is classified after 15 commands or when it closes.</p>{% endif %}
 </section>

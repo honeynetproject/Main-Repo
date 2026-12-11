@@ -42,9 +42,10 @@ def test_token_pairs_meet_wcag_aa(mode):
         assert tokens.contrast(t["text"], t[ground]) >= 7                    # body text, well above AA
         assert tokens.contrast(t["accent"], t[ground]) >= 4.5                # key number and selection mark as text
     assert tokens.contrast(t["on_accent"], t["accent"]) >= 4.5               # primary button label
-    assert tokens.contrast(t["blood"], t["surface"]) >= 3                   # D-406: the line, rings, bars, decision marks
-    assert tokens.contrast(t["on_blood"], t["blood"]) >= 4.5                 # D-406: labels on a deception band
-    assert tokens.contrast(t["shell_mark"], t["shell"]) >= 3                 # D-406: current tab and theme marks on the top bar
+    assert tokens.contrast(t["on_blood"], t["blood"]) >= 4.5                 # D-407: text on red fills (buttons, bands, badges)
+    assert tokens.contrast(t["muted"], t["surface"]) >= 4.5 and tokens.contrast(t["text"], t["sidebar"]) >= 7
+    for word, ground in (("accent", "tint"), ("ok", "ok_tint"), ("warn", "warn_tint")):
+        assert tokens.contrast(t[word], t[ground]) >= 4.5                    # D-407: status badge words on their tints
     for series in ("chart_1", "chart_2", "chart_3"):
         assert tokens.contrast(t[series], t["surface"]) >= 3                 # graphical objects
     assert tokens.contrast(t["chart_1"], t["chart_2"]) >= 1.3 and tokens.contrast(t["chart_2"], t["chart_3"]) >= 1.3

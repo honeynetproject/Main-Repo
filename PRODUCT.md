@@ -42,6 +42,9 @@ An adaptive honeypot whose deception decisions come from an RL agent trained in 
 - Faces (owner, 2026-12-11, binding): **Source Serif 4** for body text and **Salt Black Combat** for headings (`dashboard/static/fonts/`).
 - Colour (owner, 2026-12-11, binding): a light and a dark mode, both kept; the accent family moves from a pink-undertone burgundy to a **blood-red** undertone.
 - The menu and the theme buttons may be redesigned (owner, 2026-12-11).
+- Standing preference (owner, 2026-12-11, later the same day): the dashboard follows **the category standard**, "a clean monitoring dashboard, the way the best in the category ship it", with **Stripe and Sentry** as the craft bar. It replaces the earlier "Signal Line" look (D-406).
+- Dark-mode red (owner, 2026-12-11): **#B02727** for red fills (buttons, badges, bands, the theme switch's thumb); red text uses a lighter shade, #E05252, so it stays readable. Light mode keeps #8C0B0B.
+- Buttons, including the light and dark mode switch, should be creative, not stock (owner, 2026-12-11).
 
 ## Evidence on Hand
 
