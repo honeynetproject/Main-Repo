@@ -39,7 +39,7 @@ def world(base, tmp_path):
     conn.close()
 
 
-FURNITURE = re.compile(r"Autonomous Cyber Deception Platform Session \S+|cdp-report-v2 generated \S+ Page \d+ of \d+")
+FURNITURE = re.compile(r"Autonomous Cyber Deception Platform Session \S+|cdp-report-v\d generated \S+ Page \d+ of \d+")
 
 
 def text_of(report_dir, sid):
@@ -200,7 +200,7 @@ def test_every_number_and_timestamp_in_the_pdf_is_traceable_to_the_database(worl
     doc = report_doc.build(c)
     text = pdf.extract_text((rd / f"{report_id_for(sid)}.pdf").read_bytes())
     dump = db_dump(conn.execute("PRAGMA database_list").fetchone()[2], rd.parent / "guard.sqlite3")
-    static = json.dumps(report_doc.TEXT) + " cdp-report-v2 cdp-actions-v2 SHA-256"
+    static = json.dumps(report_doc.TEXT) + " cdp-report-v3 cdp-actions-v2 SHA-256"
     flat = " ".join(text.split())
     stamps = {t.replace(" ", "T") for t in TS.findall(flat)}
     known = set(TS.findall(dump))
@@ -242,7 +242,8 @@ def test_nothing_is_invented_for_a_session_without_data(tmp_path):
     assert s.generate("e0") is not None
     text = text_of(tmp_path / "r", "e0")
     assert "No command was typed" in text and "No classification is recorded" in text
-    assert "Adaptive Deception" not in text and "Reward and learning update" not in text      # data-driven sections
+    assert "No agent decision is recorded" in text and "Agent decisions (agent decision)" not in text   # data-driven parts
+    assert "Reward and learning update" not in text and "Every agent decision" not in text
     assert "No containment record exists" in text and "Image digests not recorded" in text
     assert "Destination port not recorded" in text
 

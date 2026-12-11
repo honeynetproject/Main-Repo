@@ -263,3 +263,162 @@ def containment_rows(items: list) -> list:
 def report_rows(reports: list) -> list:
     return [{"Report": r["report_id"], "Session": r["session_id"], "Created": clock(r.get("created_at")),
              "Content SHA-256": (r.get("content_sha256") or "")[:16] + "..."} for r in reports]
+
+
+# ---- plain language (the redesign, D-400): every code the analyst sees gets words; the codes stay in "Technical details" --
+MODE_TEXT = {"off": "Off: the agent makes no decisions",
+             "shadow": "Observing only: the agent decides but nothing is sent to the honeypot",
+             "act-frozen": "Acting with a fixed policy: decisions go to the honeypot, nothing is learned",
+             "act-learn": "Acting and learning: decisions go to the honeypot and the agent updates its table"}
+MODE_SHORT = {"off": "Off", "shadow": "Observing only", "act-frozen": "Acting, not learning", "act-learn": "Acting and learning"}
+POLICY_TEXT = {"agent": "The trained agent", "static-a": "Fixed baseline (always the default profile)",
+               "random": "Random choice (evaluation baseline)", "rule-v2": "Expert rule (evaluation baseline)"}
+CLASSIFIER_TEXT = {"distilbert": "DistilBERT model", "rule_fallback": "Rules only (the model is not available)",
+                   "not_started": "Not started yet", "unavailable": "Not available"}
+ACTION_TEXT = {0: "No change", 1: "Safe baseline", 2: "Default Cowrie", 3: "High engagement", 4: "Delayed responses",
+               5: "Decoy files", 6: "Breadcrumbs", 7: "Controlled friction", 8: "Contextual responses"}
+ACTION_HELP = {0: "keep the current profile", 1: "a restricted system where network tools are missing",
+               2: "stock Cowrie answers; network tools fail as offline", 3: "downloads, execution and installs are simulated",
+               4: "each command answers after a short delay", 5: "fake credential and data files to find",
+               6: "hints that point to other machines", 7: "plausible permission errors on persistence attempts",
+               8: "a busier server with tailored answers"}
+PROFILE_TEXT = {"SAFE_BASELINE": "Safe baseline", "PROFILE_A": "Default Cowrie", "PROFILE_B": "High engagement",
+                "PROFILE_C": "Delayed responses", "PROFILE_D": "Decoy files", "PROFILE_E": "Breadcrumbs",
+                "PROFILE_F": "Controlled friction", "PROFILE_G": "Contextual responses"}
+EVENT_TEXT = {"profile_applied": "Deception switched to", "net_blocked": "Network tool blocked",
+              "download_simulated": "Download simulated (nothing fetched)", "exec_simulated": "Execution simulated",
+              "pkg_simulated": "Package install simulated", "delay_applied": "Answer delayed", "decoy_access": "Decoy file opened",
+              "lure_followed": "Lure followed", "friction": "Permission error shown", "template_served": "Tailored answer shown",
+              "inconsistency": "Answer differed from an earlier one"}
+RESULT_TEXT = {"applied": "applied", "accepted": "sent, not yet confirmed", "requested": "sent, not yet confirmed",
+               "not_submitted": "not sent", "rejected": "refused", "failed": "failed", "expired": "expired", "noop": "nothing to apply"}
+
+
+def mode_help(mode) -> str:
+    return MODE_TEXT.get(mode, "").split(": ", 1)[-1]
+
+
+def plain(table: dict, key, fallback: str = "unknown") -> str:
+    return table.get(key, str(key) if key not in (None, "") else fallback)
+
+
+def duration_text(seconds) -> str:
+    """'3 min 22 s'; small numbers only, so the report's traceability rule holds for it too."""
+    if seconds is None:
+        return "n/a"
+    s = int(round(seconds))
+    h, rem = divmod(s, 3600)
+    m, s = divmod(rem, 60)
+    return f"{h} h {m} min" if h else f"{m} min {s} s" if m else f"{s} s"
+
+
+def when_text(value) -> str:
+    """'Dec 10, 21:11' (UTC). The year appears only when it is not the current one would be noise in a lab week."""
+    t = parse_time(value)
+    return "n/a" if t is None else t.strftime("%b %d, %H:%M").replace(" 0", " ")
+
+
+def time_text(value) -> str:
+    t = parse_time(value)
+    return "n/a" if t is None else t.strftime("%H:%M:%S")
+
+
+def intent_text(labels) -> str:
+    return ", ".join(labels) if labels else "not classified yet"
+
+
+def session_status_text(s: dict) -> str:
+    return SESSION_TEXT.get(s.get("status"), s.get("status") or "unknown")
+
+
+def session_list(sessions: list, predictions: list) -> list:
+    """The compact Sessions list: one row a session, plain words, the newest classification."""
+    latest = latest_predictions(predictions)
+    out = []
+    for s in sessions:
+        p = latest.get(s["session_id"]) or {}
+        out.append({"id": s["session_id"], "when": when_text(s.get("started_at")), "source": s.get("source_ip") or "n/a",
+                    "duration": duration_text(seconds_between(s.get("started_at"), s.get("ended_at") or s.get("last_activity_at"))),
+                    "commands": s.get("command_count", 0), "intent": intent_text(p.get("predicted_labels")),
+                    "status": session_status_text(s), "status_key": s.get("status")})
+    return out
+
+
+def decision_runs(decisions: list) -> list:
+    """Consecutive decisions with the same choice and the same controller result, as one line each."""
+    runs: list = []
+    for n, d in enumerate(decisions, 1):
+        key = (d.get("selected_action"), d.get("status"))
+        if runs and runs[-1]["key"] == key:
+            runs[-1]["last"], runs[-1]["count"] = n, runs[-1]["count"] + 1
+        else:
+            runs.append({"key": key, "first": n, "last": n, "count": 1, "at": d.get("decided_at"),
+                         "action": plain(ACTION_TEXT, d.get("selected_action")), "result": plain(RESULT_TEXT, d.get("status")),
+                         "applied": d.get("status") == "applied", "failed": is_failure(d.get("status"))})
+    for r in runs:
+        r["text"] = (f"Decision {r['first']}" if r["count"] == 1 else f"Decisions {r['first']} to {r['last']}") + \
+                    f": {r['action']}, {r['result']}"
+    return runs
+
+
+def session_story(events: list, decisions: list) -> list:
+    """One time-ordered list: commands, deception events, logins and the close, with decision runs placed at their start."""
+    items = []
+    for e in events:
+        kind, raw = e.get("source_event_type") or "", e.get("raw_event") or {}
+        if kind == "cowrie.command.input":
+            items.append({"at": e.get("timestamp_utc"), "kind": "command", "text": raw.get("input", "")})
+        elif kind.startswith("cdp.deception."):
+            short = kind.removeprefix("cdp.deception.")
+            detail = raw.get("path") or raw.get("url") or raw.get("host") or ""
+            text = (f"{EVENT_TEXT['profile_applied']} {plain(PROFILE_TEXT, raw.get('profile'))}" if short == "profile_applied"
+                    else plain(EVENT_TEXT, short) + (f": {detail}" if detail else ""))
+            items.append({"at": e.get("timestamp_utc"), "kind": "deception", "text": text})
+        elif kind in ("cowrie.login.success", "cowrie.login.failed"):
+            items.append({"at": e.get("timestamp_utc"), "kind": "event",
+                          "text": "Logged in" if kind.endswith("success") else "Login refused"})
+        elif kind == "cowrie.session.closed":
+            items.append({"at": e.get("timestamp_utc"), "kind": "event", "text": "Session closed"})
+    for r in decision_runs(decisions):
+        items.append({"at": r["at"], "kind": "decision", "text": r["text"], "applied": r["applied"], "failed": r["failed"]})
+    return sorted(items, key=lambda i: (i["at"] or "", {"event": 0, "command": 1, "decision": 2, "deception": 3}[i["kind"]]))
+
+
+def session_summary(d: dict, labels, method) -> str:
+    """One or two plain sentences: what the attacker did, what the platform did, how it ended."""
+    secs = seconds_between(d.get("started_at"), d.get("ended_at") or d.get("last_activity_at"))
+    n = d.get("command_count", 0)
+    parts = [f"{n} command{'s' if n != 1 else ''} typed over {duration_text(secs)}."]
+    if labels:
+        parts.append(f"Classified as {', '.join(labels)} ({plain(METHOD_TEXT, method).lower()}).")
+    decisions = d.get("decisions") or []
+    applied = [x for x in decisions if x.get("status") == "applied" and x.get("selected_action")]
+    modes = {x.get("mode") for x in decisions}
+    if not decisions:
+        parts.append("The agent made no decision.")
+    elif modes == {"shadow"}:
+        parts.append(f"The agent was observing only: {len(decisions)} decisions, nothing sent.")
+    elif applied:
+        parts.append(f"The deception changed {len(applied)} time{'s' if len(applied) != 1 else ''}, last to "
+                     f"{plain(ACTION_TEXT, applied[-1]['selected_action'])}.")
+    elif all(x.get("selected_action") == 0 for x in decisions):
+        parts.append(f"The agent made {len(decisions)} decisions, all of them no change, so the deception stayed as it was.")
+    else:
+        parts.append(f"The agent made {len(decisions)} decisions and kept the deception as it was.")
+    c = d.get("containment")
+    parts.append("Not contained." if not c else
+                 f"Contained: {BLOCK_TEXT.get(c.get('block_status'), c.get('block_status')).lower()}, "
+                 f"{DISCONNECT_TEXT.get(c.get('disconnect_status'), c.get('disconnect_status')).lower()}.")
+    return " ".join(parts)
+
+
+def hourly_counts(sessions: list, now, hours: int = 24) -> list:
+    """Sessions started in each of the last ``hours`` hours (oldest first), as (hour label, count)."""
+    from datetime import timedelta
+    end = now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+    counts = [0] * hours
+    for s in sessions:
+        t = parse_time(s.get("started_at"))
+        if t is not None and end - timedelta(hours=hours) <= t < end:
+            counts[int((t - (end - timedelta(hours=hours))).total_seconds() // 3600)] += 1
+    return [((end - timedelta(hours=hours - i)).strftime("%H:00"), c) for i, c in enumerate(counts)]

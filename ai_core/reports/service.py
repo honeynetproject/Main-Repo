@@ -33,7 +33,7 @@ from . import pdf, report_doc, stix
 
 log = logging.getLogger("ai_core.reports")
 REPORT_NAMESPACE = uuid.UUID("b6a1d7f4-0e55-5c39-8f0a-2c1b9e7d4a33")
-REPORT_VERSION = "cdp-report-v2"
+REPORT_VERSION = "cdp-report-v3"   # v3: story first, technical appendix (D-403)
 ACTION_CATALOGUE = "cdp-actions-v2"      # this build's catalogue; a test compares it with ai_core.adaptive.actions
 MAX_COMMANDS_IN_REPORT = 400
 MAX_DECEPTION_EVENTS = 60

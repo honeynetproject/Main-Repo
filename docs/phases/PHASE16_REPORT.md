@@ -170,4 +170,25 @@ The mock also used decision kind `batch`; the real pipeline writes `command`. Fi
 - Merged into `rl-adaptive-reconstruction` on the owner's instruction (D-364); nothing is pushed. A push is still the owner's decision.
 - The first Streamlit-era environment `~/.venvs/cdp-dashboard` and `~/.cache/cdp-pytest-shim` were not touched.
 
-READY
+## 10. Redesign for readability (2026-12-11, D-400 to D-402)
+
+**Why.** On 2026-12-11 the owner reviewed the live dashboard and its reports and found them "not understandable or even user friendly ... hard to use hard to understand visually overwhelming details and layout". Claude's review of the deployed pages found the causes: one page per API endpoint (a single attack spread over seven pages), internal codes shown raw, identical rows repeated, big numbers that meant nothing (0, or a capped 200), 16-column tables, and caveat paragraphs on several pages.
+
+**What changed** (owner's answers quoted in D-400 and D-401):
+- Four screens and a guide replace the ten pages: **Overview**, **Sessions**, **Session**, **Agent**, **How to read this**. Each old address redirects to the screen that now holds its content (D-402).
+- Plain words for every mode, policy, classifier state, action, profile, deception event and controller result; durations and dates as words; one summary sentence per session; identical decisions in a row as one line; identifiers, hashes and full tables folded into "Technical details".
+- Clarifying charts (the owner's request): sessions per hour over the last 24 hours, the intent mix, a per-session timeline (profile in force, commands, decisions applied or not, containment), the learning curve and the applied deceptions.
+- The owner's own edits kept: Source Serif 4 body text, the icon menu, the icon theme buttons. Their card layouts became compact tables (D-401). Cinzel is gone from the image.
+- Unchanged: the read-only rule, the token and CSP rules, downloads through the API, refresh every 2 to 5 s, mock mode, the cap notices, the colour tokens and the Light/Dark/System themes.
+- One feature dropped: the sampled event counts of the 20 newest sessions (up to 21 requests every 30 s); each session's events now sit in its own story.
+
+**Tests actually run** (2026-12-11): The D-150-form regression (`scripts/regression_v2.py`): `ok: true`; the D-227 control passed; `.venv` 2704 passed, 60 skipped, 2 deselected; `.venv-ml` 2822 passed, 6 skipped, 2 deselected; no failure, error or blocked open (the skips are the two Flask files, missing numpy/torch/jsonschema/PyYAML in `.venv`, git-ignored agent-v2 tables and Phase 13 lab data). The Phase 16 files in the Flask venv: 73 passed. The browser pane: Overview, Session (dark) and Agent at 1280 to 1440 px, Sessions at 375 px (no sideways page scroll), with the mock data [SIM]; the Light and Dark themes both checked.
+
+**Not verified:** the redesign on the live lab data and on the deployed image; the owner's judgement. Both are OT-33.
+
+**OT-33 run 1 and a process slip (2026-12-11, D-404).** The owner rebuilt the dashboard and ai-core from the redesign worktree. Step b, as Claude wrote it, also *started* ai-core from the worktree, so compose mounted new empty worktree folders instead of the real database, state, logs and model; ai-core stopped and every screen showed "AI Core unreachable". The real data was not touched. OT-34 brings ai-core back from the main checkout; OT-33 now builds in the worktree and starts containers only from the main checkout. In the same round the owner asked to remove the sidebar sentence (done), and the unreachable notice now reads in plain words. The redesigned screens themselves have still not been seen with live data.
+
+**Verdict.** The acceptance criteria are met in code and tests, but this version has not been built, deployed or seen by the owner, whose verdict on usability is the point of the redesign. Until OT-33 comes back, the verdict is:
+
+BLOCKED
+

@@ -56,6 +56,8 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-30 | Agent v2: commit your dashboard edits, rebuild ai-core from `integration-v2-reports` (schema 5) and check v2 shadow with the Phase 17 reports | DONE 2026-12-07: schema 5, pre-flight, L15-1 and L15-2 PASS, report ready; lab in v2 shadow (D-346) |
 | OT-31 | Agent v2, Stage 5: A/A (rule-v2 twice), pilot (candidate and rule-v2), pinned n; arm switches, pre-flights and go-aheads by you, runs and analyses by Claude | DONE 2026-12-10: four runs clean, A/A no drift, pilot σ_UB 0.931, n_run 140 pinned, back to shadow (D-348) |
 | OT-32 | Agent v2, Stage 7: the live confirmation, four arms of 140 sessions on held-out 6000–6139 (candidate, rule-v2, random, static-a), analysed once | NOW (D-349), one arm at a time |
+| OT-33 | Dashboard and report redesign: rebuild the dashboard (and, for the new PDF report, ai-core) and look at it (D-400 to D-403) | CORRECTED 2026-12-11: run 1's step b started ai-core from the worktree (see OT-34); rerun with the corrected steps |
+| OT-34 | Bring ai-core back onto the real data folders after OT-33 run 1, and load the dashboard fixes | NOW |
 
 ---
 
@@ -1812,3 +1814,107 @@ Claude finishes every independent step first and continues with whatever depends
 7. **Send back:**
    - step a's `git log` line and "ready";
    - for each arm: the switch's last line, the pre-flight's last line, the two egress file names and the go-ahead.
+
+---
+
+## OT-33 — Dashboard and report redesign: rebuild, look, and tell Claude what you think
+
+1. **Why:** you found the dashboard and the PDF reports hard to use (2026-12-11). The redesign (D-400 to D-403) is built and tested on recorded and fake-API data, but the lab still runs the old images. Your look at the real data decides whether it is accepted; the Phase 16 and Phase 17 verdicts stay BLOCKED until then.
+2. **What:**
+   - **a.** Rebuild and restart only the dashboard (four screens: Overview, Sessions, Session, Agent, plus How to read this).
+   - **b.** Optional, for the new PDF report (`cdp-report-v3`): rebuild and restart only ai-core. On this branch `ai_core/` differs from what OT-30 deployed **only in the report generator**, so nothing else in the live loop changes. AI Core restarts once (a few seconds); the follower resumes from its saved position. Reports already written stay in the old format; new sessions get the new one.
+   - **c.** Look at the screens and at one new report, and tell Claude what still feels hard.
+3. **Where:** the Ubuntu VM, from the redesign worktree, and a browser on the management side (`http://10.77.20.10:8501`).
+   - **Commit:** Claude names the redesign commit in chat once you have asked for it. Claude never merges.
+4. **Commands:**
+   - **Shell set-up** (as in OT-21):
+     ```bash
+     W=~/projects/Main-Repo/.claude/worktrees/phase16-dashboard-c267df
+     cd $W
+     DC="sudo docker compose --env-file $HOME/projects/Main-Repo/.env --profile application"
+     git log -1 --oneline
+     git status --short --untracked-files=no
+     ```
+   - **Rule for every step (correction after run 1):** build in the worktree, but **start containers only from `~/projects/Main-Repo`**. Compose resolves a service's folders relative to the directory it runs in: started from the worktree, ai-core got empty worktree folders instead of the real database, state, logs and model (OT-34).
+   - **a. Dashboard only:**
+     ```bash
+     $DC build dashboard
+     cd ~/projects/Main-Repo
+     sudo docker compose --profile application up -d --no-deps dashboard
+     cd $W
+     ```
+     Wait 40 seconds, then:
+     ```bash
+     $DC ps dashboard
+     curl -s http://10.77.20.10:8501/ | grep -o 'Sessions in the last 24 hours'
+     curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" http://10.77.20.10:8501/platform-health
+     ```
+   - **b. ai-core, only if you want the new PDF report now:**
+     ```bash
+     $DC build ai-core
+     cd ~/projects/Main-Repo
+     sudo docker compose --profile application up -d --no-deps ai-core
+     cd $W
+     ```
+     Wait 30 seconds, then `$DC ps ai-core`. Open the dashboard's **Overview**: the Agent and Classifier lines must read as they did before the rebuild.
+   - **c. Look:** open the four screens. Open one session from the Sessions list and read its page top to bottom. After a session that ends **after** step b, open it and press **Download PDF**.
+5. **Expected:**
+   - `git log` shows the commit Claude named; `git status` prints nothing.
+   - a: `ps` says `(healthy)`; the first `curl` prints `Sessions in the last 24 hours`; the second prints `302 http://10.77.20.10:8501/`.
+   - b: `ps ai-core` says `Up`; Overview shows the same agent mode and classifier as before.
+   - c: the new report's page 1 has **1 Summary** with a short plain account and the contents list; its footer says `cdp-report-v3`.
+6. **Verify:** `$DC logs --tail 5 dashboard` shows `Serving on http://0.0.0.0:8501`; if you did b, `$DC logs --tail 20 ai-core` shows no `Traceback`.
+7. **Send back:** the `git log` line, the `ps` line(s), the two `curl` outputs, and in your own words what is now clear and what is still hard (a screen, a word, a chart). No screenshots needed unless you want to point at something.
+
+   **Way back** (if you want the old screens or the old report again): run the `build` lines from `~/projects/Main-Repo/.claude/worktrees/integration-p11v2-ready` instead of `$W` (with the same `DC`; that worktree holds `rl-adaptive-reconstruction` without the redesign), then the `up -d --no-deps` lines from `~/projects/Main-Repo` as above.
+
+---
+
+## OT-34 — Bring ai-core back onto the real data folders, and load the dashboard fixes
+
+1. **Why:** OT-33 step b, as Claude wrote it, started ai-core from the redesign worktree. Compose resolves a service's folders relative to the directory it runs in, so ai-core got new, empty folders inside the worktree for its database, state, Cowrie logs and model, instead of the real ones in `~/projects/Main-Repo`. ai-core is no longer running, which is why every dashboard screen says it is unreachable. **Nothing in the real folders was touched:** your database, the agent's table, the reports and the Cowrie logs are as they were, Cowrie kept logging, and once ai-core runs on the real folders it reads on from where it stopped. This was Claude's error, not yours.
+2. **What:**
+   - **a.** Start ai-core again **from the main checkout**, so its folders are the real ones. Nothing is rebuilt: the image you built in OT-33 is the main checkout's code plus the new report generator.
+   - **b.** Rebuild the dashboard with two fixes from 2026-12-11 (the sidebar sentence removed, a plain "AI Core is not answering" notice) and start it from the main checkout.
+   - **c.** Optional: remove the empty folders Docker created inside the worktree.
+3. **Where:** the Ubuntu VM terminal.
+4. **Commands:**
+   - **a. ai-core back on the real folders:**
+     ```bash
+     cd ~/projects/Main-Repo
+     sudo docker compose --profile application up -d --no-deps ai-core
+     ```
+     Wait 30 seconds, then:
+     ```bash
+     sudo docker compose --profile application ps ai-core
+     sudo docker compose --profile application logs --tail 20 ai-core
+     curl -s http://10.77.20.10:8501/ | grep -o 'Sessions in the last 24 hours'
+     ```
+   - **b. Dashboard with the fixes** (build in the worktree, start from the main checkout):
+     ```bash
+     cd ~/projects/Main-Repo/.claude/worktrees/phase16-dashboard-c267df
+     sudo docker compose --env-file $HOME/projects/Main-Repo/.env --profile application build dashboard
+     cd ~/projects/Main-Repo
+     sudo docker compose --profile application up -d --no-deps dashboard
+     ```
+     Wait 40 seconds, then:
+     ```bash
+     sudo docker compose --profile application ps dashboard
+     curl -s http://10.77.20.10:8501/ | grep -c 'Read-only view'
+     ```
+   - **c. Optional clean-up**, only after step a shows ai-core running. First look at what is there:
+     ```bash
+     W=~/projects/Main-Repo/.claude/worktrees/phase16-dashboard-c267df
+     sudo ls -laR $W/data/app $W/data/cowrie/var $W/models/models | head -40
+     ```
+     If it shows only empty folders, or a fresh `platform.sqlite3` that ai-core made there in the minutes it ran, remove them:
+     ```bash
+     sudo rm -rf $W/data/app $W/data/cowrie/var $W/models/models
+     ```
+5. **Expected:**
+   - a: `ps` shows ai-core `Up`; the log has no `Traceback`; the `curl` prints `Sessions in the last 24 hours`.
+   - b: `ps` shows the dashboard `(healthy)`; the `grep -c` prints `0`.
+   - In the browser, Overview, Sessions and Agent show your data again, and the sentence under the menu is gone.
+6. **Verify:** the Overview's "Latest sessions" shows sessions from before and after the outage; on Sessions, the newest session has a time after you finished step a once a new session arrives.
+7. **Send back:** the two `ps` lines, the last 20 log lines of ai-core (they contain no secrets), the two `curl` outputs, and, if you did step c, the `ls` output before removing.
+

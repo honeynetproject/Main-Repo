@@ -31,36 +31,50 @@ def create_app(client: Optional[AiCoreClient] = None) -> Flask:
     refresh = min(5, max(2, int(os.environ.get("DASHBOARD_REFRESH_S", "3"))))   # spec 4.4: live sections refresh every 2-5 s
     evidence = "SIM" if x.client.mock else "LAB"
     env = app.jinja_env
-    env.globals.update(evidence=evidence, mock=x.client.mock, refresh=refresh, sections=pages.SECTIONS, all_pages=pages.PAGES,
-                       state_kind=fmt.state_kind, harmless_note=fmt.HARMLESS_NOTE, fallback_note=fmt.FALLBACK_NOTE,
+    env.globals.update(evidence=evidence, mock=x.client.mock, refresh=refresh, nav=pages.NAV, state_kind=fmt.state_kind,
                        chart=lambda series, title: Markup(charts.line_chart(series, evidence, title)),
+                       columns=lambda rows, title: Markup(charts.columns(rows, evidence, title)),
+                       timeline=lambda t: Markup(charts.session_timeline(t["start"], t["end"], t["commands"], t["decisions"],
+                                                                         t["profiles"], t["contained_at"], evidence)),
                        bars=lambda rows, label, value: Markup(charts.bars(rows, label, value)))
     app.context_processor(lambda: {"rendered_at": datetime.now(timezone.utc).strftime("%H:%M:%S")})
     macros = env.get_template("_macros.html").module
-    env.globals.update({n: getattr(macros, n) for n in ("table", "facts", "notice", "keynum", "metric", "icon", "picker")})
+    env.globals.update({n: getattr(macros, n) for n in ("table", "facts", "notice", "keynum", "metric", "icon", "nav_icon", "session_table", "story_icon")})
 
-    def build(page: pages.Page, fragment: bool):
+    def build(page: pages.Page, fragment: bool, **view_args):
         error, ctx = None, {}
         try:
-            ctx = page.handler(x, request.args)
+            ctx = page.handler(x, request.args, **view_args)
         except ApiError as e:
-            error = str(e)
+            error = ("AI Core has no record of this." if e.status == 404 else
+                     "AI Core is not answering, so there is nothing to show yet. The ai-core service is stopped or restarting; "
+                     "this page retries every few seconds." if e.status is None else f"AI Core answered with an error: {e}")
         template = env.get_template(page.template)
-        live = (macros.notice(f"AI Core API: {error}", "fail") if error
+        live = (macros.notice(error, "fail") if error
                 else Markup("".join(template.blocks["live"](template.new_context(ctx)))))
         if fragment:
             resp = Response(live, mimetype="text/html")
             resp.headers["X-Rendered-At"] = datetime.now(timezone.utc).strftime("%H:%M:%S")
             return resp
-        return render_template(page.template, page=page, live_html=live, **ctx)
+        live_src = url_for(page.endpoint + "-live", **view_args) if page.live else None
+        return render_template(page.template, page=page, live_html=live, live_src=live_src, **ctx)
 
     for page in pages.PAGES:
-        app.add_url_rule(f"/{page.slug}", page.slug, lambda p=page: build(p, False))
-        app.add_url_rule(f"/{page.slug}/live", page.slug + "-live", lambda p=page: build(p, True))
+        app.add_url_rule(page.rule, page.endpoint, lambda p=page, **kw: build(p, False, **kw))
+        if page.live:
+            app.add_url_rule(page.rule.rstrip("/") + "/live", page.endpoint + "-live", lambda p=page, **kw: build(p, True, **kw))
 
-    @app.get("/")
-    def index():
-        return redirect(url_for(pages.PAGES[0].slug))
+    def moved(old: str):
+        """The ten Phase 16 addresses redirect to the screen that now holds their content (bookmarks, owner guides)."""
+        target, sid = pages.OLD[old], request.args.get("session", "")
+        if target == "session":
+            return redirect(url_for("session", sid=sid) if pages.SID_RE.match(sid) else url_for("sessions"))
+        if old == "containment":
+            return redirect(url_for("sessions", status="contained"))
+        return redirect(url_for(target))
+
+    for old in pages.OLD:
+        app.add_url_rule(f"/{old}", f"old-{old}", lambda o=old: moved(o))
 
     @app.get("/healthz")
     def healthz():   # liveness only: it must not depend on AI Core being up

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block controls %}<p class="back"><a href="{{ url_for('sessions') }}">All sessions</a></p>{% endblock %}
+{% block live %}
+{% if missing %}{{ notice("This is not a valid session ID.", "fail") }}{% else %}
+<p class="summary">{{ summary }}</p>
+<div class="facts-strip">
+{{ keynum("Commands typed", commands_n) }}
+<dl class="status-list compact">{% for label, value in facts_row %}<div class="status-item"><dt>{{ label }}</dt><dd><strong>{{ value }}</strong></dd></div>{% endfor %}</dl>
+</div>
+{% if tl.end %}{{ timeline(tl) }}<p class="fine">Top: the deception profile in force. Middle: one mark per command. Bottom: agent decisions, filled when applied, hollow when not.</p>{% endif %}
+<div class="grid-story">
+<section><h2>What happened</h2>
+{% if story %}<ol class="story">{% for i in story %}<li class="story-{{ i.kind }}{% if i.failed %} is-failed{% endif %}"><time>{{ i.time }}</time>{{ story_icon(i.kind) }}<span>{% if i.kind == "command" %}<code>{{ i.text }}</code>{% else %}{{ i.text }}{% endif %}</span></li>{% endfor %}</ol>
+<p class="fine">Times are UTC. Runs of identical agent decisions are shown as one line.</p>
+{% else %}<p class="empty">No event recorded for this session yet.</p>{% endif %}
+</section>
+<aside class="side-panel">
+<section><h3>Classification</h3>
+{% if labels %}<ul class="labels">{% for l in labels %}<li>{{ l }}</li>{% endfor %}</ul>{% else %}<p>Not classified yet.</p>{% endif %}
+{% if fallback %}<p class="fine">From rules, because the model is not available: rules never give Impact, Other or Harmless and carry no probabilities.</p>{% endif %}
+{% if harmless %}<p class="fine">Harmless is a label that often appears next to attack labels. It does not mean the session was benign.</p>{% endif %}
+</section>
+<section><h3>Containment</h3>
+{% if containment %}<dl class="mini">
+<dt>Block</dt><dd>{% if containment.block_failed %}<span class="chip fail">{{ icon("fail") }}{{ containment.block }}</span>{% else %}{{ containment.block }}{% endif %}</dd>
+<dt>Disconnect</dt><dd>{{ containment.disconnect }}</dd><dt>Trigger</dt><dd class="mono">{{ containment.trigger }}</dd></dl>
+<p class="fine">The block and the disconnect are separate results.</p>
+{% else %}<p>Not contained.</p>{% endif %}
+</section>
+<section><h3>Report</h3>
+{% if report %}<p class="actions"><a class="btn primary" href="{{ url_for('download', rid=report.report_id, kind='pdf') }}">Download PDF</a><a class="btn" href="{{ url_for('download', rid=report.report_id, kind='stix') }}">STIX 2.1</a></p>
+{% else %}<p>No report yet. A report is written a few minutes after the session ends.</p>{% endif %}
+</section>
+</aside>
+</div>
+<details class="tech"><summary>Technical details</summary>
+<p class="fine mono">Session {{ sid }}{% if report %} · report {{ report.report_id }}{% endif %}</p>
+<h3>Agent decisions</h3>{{ table(decision_rows, empty="No agent decision.") }}
+<h3>Reward of closed transitions</h3>{{ table(component_rows, empty="No closed transition (only in Acting and learning mode).") }}
+<h3>Classifications</h3>{{ table(prediction_rows, mono=["Session"], empty="None.") }}
+{% if containment %}<h3>Safety Guard record</h3>{{ table(containment.rows, mono=["Session", "Source"]) }}{% endif %}
+</details>
+{% endif %}
+{% endblock %}

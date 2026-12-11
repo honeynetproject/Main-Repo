@@ -241,3 +241,42 @@ def test_a_list_that_hit_its_request_limit_says_so():
     assert fmt.cap_note(199, 200, "sessions") == ""
     assert fmt.cap_note(200, 200, "sessions", 3376) == "Counts and rows cover the newest 200 sessions of 3,376; older ones are not included."
     assert "newest 1,000 closed transitions" in fmt.cap_note(1000, 1000, "closed transitions") and "No classifier" == fmt.METHOD_TEXT["none"]
+
+
+# ---- the plain-language layer of the redesign (D-400) ----------------------------------------------------------------------
+def test_durations_and_dates_read_as_words():
+    assert fmt.duration_text(202.4) == "3 min 22 s" and fmt.duration_text(9) == "9 s" and fmt.duration_text(3725) == "1 h 2 min"
+    assert fmt.duration_text(None) == "n/a" and fmt.when_text("2026-12-10T21:11:34.862009Z") == "Dec 10, 21:11"
+    assert fmt.mode_help("act-frozen") == "decisions go to the honeypot, nothing is learned" and fmt.plain(fmt.MODE_SHORT, "nope") == "nope"
+
+
+def test_identical_decisions_in_a_row_collapse_into_one_line():
+    d = [{"selected_action": 0, "status": "not_submitted", "decided_at": f"2026-12-10T21:11:{i:02d}.000000Z"} for i in range(13)]
+    d.append({"selected_action": 5, "status": "applied", "decided_at": "2026-12-10T21:12:00.000000Z"})
+    runs = fmt.decision_runs(d)
+    assert [r["text"] for r in runs] == ["Decisions 1 to 13: No change, not sent", "Decision 14: Decoy files, applied"]
+    assert runs[1]["applied"] and not runs[0]["failed"]
+
+
+def test_the_session_summary_covers_attacker_platform_and_outcome():
+    base = {"command_count": 13, "started_at": "2026-12-10T21:11:34Z", "ended_at": "2026-12-10T21:14:56Z", "containment": None}
+    shadow = {**base, "decisions": [{"mode": "shadow", "status": "not_submitted", "selected_action": 0}] * 13}
+    assert fmt.session_summary(shadow, ["Discovery", "Persistence"], "rule_fallback") == (
+        "13 commands typed over 3 min 22 s. Classified as Discovery, Persistence (rule fallback). "
+        "The agent was observing only: 13 decisions, nothing sent. Not contained.")
+    frozen = {**base, "decisions": [{"mode": "act-frozen", "status": "not_submitted", "selected_action": 0}],
+              "containment": {"block_status": "failed", "disconnect_status": "verified"}}
+    assert fmt.session_summary(frozen, [], None).endswith("all of them no change, so the deception stayed as it was. Contained: block failed, disconnect verified.")
+
+
+def test_the_last_24_hours_are_counted_per_hour():
+    from datetime import datetime, timezone
+    rows = fmt.hourly_counts([{"started_at": "2026-12-10T21:11:00Z"}, {"started_at": "2026-12-10T21:59:59Z"},
+                              {"started_at": "2026-12-09T20:00:00Z"}], datetime(2026, 12, 10, 21, 30, tzinfo=timezone.utc))
+    assert len(rows) == 24 and rows[-1] == ("21:00", 2) and sum(n for _, n in rows) == 2
+
+
+def test_the_dashboard_and_the_pdf_report_use_the_same_words():
+    from ai_core.reports import report_doc
+    assert report_doc.ACTION_WORDS == fmt.ACTION_TEXT and report_doc.PROFILE_WORDS == fmt.PROFILE_TEXT
+    assert set(report_doc.EVENT_WORDS) == set(fmt.EVENT_TEXT)

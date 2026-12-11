@@ -1,4 +1,7 @@
-"""The session incident report as a document (D-367): sections, tables, figures and every fixed sentence.
+"""The session incident report as a document (D-367; story first since cdp-report-v3, D-403): sections, tables, figures and
+every fixed sentence. Page 1 tells what happened in plain words; the evidence follows in reading order (what the attacker
+did, what the platform did, what the classifier said, containment); every identifier, hash and per-decision record is in
+the technical appendix at the end.
 
 ``build(content)`` lays the content record of ``service.ReportService.content`` out with ``pdf.Doc``; ``render`` returns the
 bytes. Nothing here reads the database or invents a value: a missing value prints as "not recorded". Every table or
@@ -72,6 +75,25 @@ TEXT = {
          "observed data only: no indicator, no maliciousness claim and no ATT&CK technique.", "IMPL"),
     ],
 }
+# Plain words for codes (the dashboard uses the same words; a test keeps the two tables equal).
+ACTION_WORDS = {0: "No change", 1: "Safe baseline", 2: "Default Cowrie", 3: "High engagement", 4: "Delayed responses",
+                5: "Decoy files", 6: "Breadcrumbs", 7: "Controlled friction", 8: "Contextual responses"}
+MODE_WORDS = {"off": "off", "shadow": "observing only (it decided, nothing was sent to the honeypot)",
+              "act-frozen": "acting with a fixed policy (its decisions go to the honeypot, it learns nothing)",
+              "act-learn": "acting and learning (its decisions go to the honeypot and it updates its table)"}
+POLICY_WORDS = {"agent": "the trained agent", "static-a": "a fixed baseline that always keeps the default profile",
+                "random": "a random choice (evaluation baseline)", "rule-v2": "an expert rule (evaluation baseline)"}
+PROFILE_WORDS = {"SAFE_BASELINE": "Safe baseline", "PROFILE_A": "Default Cowrie", "PROFILE_B": "High engagement",
+                 "PROFILE_C": "Delayed responses", "PROFILE_D": "Decoy files", "PROFILE_E": "Breadcrumbs",
+                 "PROFILE_F": "Controlled friction", "PROFILE_G": "Contextual responses"}
+EVENT_WORDS = {"profile_applied": "deception profile switched", "net_blocked": "network tool blocked",
+               "download_simulated": "download simulated (nothing fetched)", "exec_simulated": "execution simulated",
+               "pkg_simulated": "package install simulated", "delay_applied": "answer delayed", "decoy_access": "decoy file opened",
+               "lure_followed": "lure followed", "friction": "permission error shown", "template_served": "tailored answer shown",
+               "inconsistency": "answer differed from an earlier one"}
+METHOD_WORDS = {"distilbert": "the DistilBERT model", "distilbert_with_rule_evidence": "the model, uncertain, with rule evidence",
+                "rule_fallback": "rules only, because the model was not available", "none": "no classifier"}
+CLOSURE_WORDS = {"cowrie.session.closed": "when the connection closed", "inferred_timeout": "after a period of inactivity (an inferred timeout)"}
 STATIC = (TEXT, "Session incident report", "Autonomous Cyber Deception Platform", NR, "Item", "Value", "Basis")
 
 
@@ -132,8 +154,8 @@ def timeline_painter(c: dict, number_of_table: int):
         w = cv.w
         cv.text(0, 10, "Active deception profile (from profile events)", T.SIZES["furniture"], "strong", "muted")
         cv.rect(0, 16, w, 30, stroke="chart_3", lw=T.RULES["hair"])
-        marks = [(0.0, events[0]["details"].get("previous_profile"))] if events else []
-        marks += [(x(e["at"], w), e["profile"]) for e in events if x(e["at"], w) is not None]
+        marks = [(0.0, PROFILE_WORDS.get(events[0]["details"].get("previous_profile")))] if events else []
+        marks += [(x(e["at"], w), PROFILE_WORDS.get(e["profile"], e["profile"])) for e in events if x(e["at"], w) is not None]
         if not events:
             cv.rect(0, 16, w, 30, fill="chart_fill", stroke="chart_2", lw=T.RULES["hair"])
         for i, (x0, name) in enumerate(marks):
@@ -144,7 +166,7 @@ def timeline_painter(c: dict, number_of_table: int):
                 cv.text(x0 + 4, 35, label, T.SIZES["furniture"])
         if not events:
             cv.text(w / 2, 35, "no profile change recorded", T.SIZES["furniture"], "italic", "muted", "middle")
-        cv.text(0, 68, f"Agent decisions (number = row of Table {number_of_table}; filled = applied, hollow = not applied or unconfirmed)",
+        cv.text(0, 68, "Agent decisions (number = decision number in the appendix; filled = applied, hollow = not applied or unconfirmed)",
                 T.SIZES["furniture"], "strong", "muted")
         for n, d in enumerate(decisions, 1):
             px = x(d["decided_at"], w)
@@ -201,84 +223,147 @@ def reward_painter(rows: List[tuple]):
 
 # ---- the document ---------------------------------------------------------------------------------------------
 def kv(doc: pdf.Doc, caption: str, rows: list) -> None:
-    doc.table(caption, ["Item", "Value", "Basis"], rows, [24, 46, 30])
+    doc.table(caption, ["Item", "Value", "Basis"], rows, [24, 52, 24])
+
+
+def duration(ms) -> str:
+    """'3 min 22 s' from stored milliseconds; small numbers only, so every printed number stays traceable."""
+    if ms is None:
+        return NR
+    sec = int(round(ms / 1000))
+    m, sec = divmod(sec, 60)
+    h, m = divmod(m, 60)
+    return f"{h} h {m} min" if h else f"{m} min {sec} s" if m else f"{sec} s"
+
+
+def hms(v) -> str:
+    t = _t(v)
+    return NR if t is None else t.strftime("%H:%M:%S")
+
+
+def runs(rows: list) -> list:
+    """Consecutive rows equal in every column but the first (a number) as one row whose first column reads 'a to b'."""
+    out: list = []
+    for r in rows:
+        if out and tuple(out[-1][1][1:]) == tuple(r[1:]):
+            out[-1][0][1] = r[0]
+        else:
+            out.append([[r[0], r[0]], list(r)])
+    return [tuple([str(a) if a == b else f"{a} to {b}"] + r[1:]) for (a, b), r in out]
+
+
+def words(table: dict, key) -> str:
+    return table.get(key, NR if key in (None, "") else str(key))
+
+
+def session_ms(s: dict):
+    """Stored duration, else the stored start and end apart; None when neither is known."""
+    if s["duration_ms"] is not None:
+        return s["duration_ms"]
+    a, b = _t(s["started_at"]), _t(s["ended_at"] or s["last_activity_at"])
+    return None if a is None or b is None else (b - a).total_seconds() * 1000
+
+
+def summary_sentences(c: dict) -> str:
+    """The plain account on page 1: built only from the content record, nothing interpreted."""
+    s, dec, dc, cl = c["session"], c["decisions"], c["deception"], c["classification"]
+    n, ms = s["command_count"], session_ms(s)
+    out = [f"The attacker from {nr(s['source_ip'])} typed {n} command{'' if n == 1 else 's'}"
+           + (f" over {duration(ms)}" if ms is not None else "")
+           + (f"; the session ended {CLOSURE_WORDS.get(s['closure_reason'], '(' + str(s['closure_reason']) + ')')}." if s["closure_reason"] else ".")]
+    out.append(f"The classifier labelled it {', '.join(cl['labels']) or 'with no label'}, using {words(METHOD_WORDS, cl['method'])}; "
+               "a label is an inference, not ground truth." if cl else "No classification is recorded.")
+    if dec:
+        applied = [d for d in dec if d["result_status"] == "applied" and d["selected_action"]]
+        modes, pols = distinct(d["mode"] for d in dec), distinct(d["policy"] for d in dec)
+        n_dec = f"{len(dec)} decision{'' if len(dec) == 1 else 's'}"
+        if applied:
+            what = f"{n_dec}, {len(applied)} applied, the last to {ACTION_WORDS.get(applied[-1]['selected_action'])}."
+        elif all(d["selected_action"] == 0 for d in dec):
+            what = f"{n_dec}, all of them 'no change', so nothing needed applying and the deception stayed as it was."
+        else:
+            what = f"{n_dec}, none applied, so the deception stayed as it was."
+        out.append(f"The agent was {words(MODE_WORDS, modes)}, following {words(POLICY_WORDS, pols)}: {what}")
+    else:
+        out.append("The agent made no decision.")
+    out.append(f"The honeypot recorded {dc['total']} deception event{'' if dc['total'] == 1 else 's'}: "
+               + ", ".join(words(EVENT_WORDS, k) for k in sorted(dc["counts"])) + "." if dc["total"] else
+               "The honeypot recorded no deception event.")
+    rec, state = c["containment"], c["containment_state"]
+    out.append("The Safety Guard has no containment record for this session (section 5 explains what that can mean)."
+               if state == "none" or rec is None else
+               f"The Safety Guard contained it: block {nr(rec['block_status'])}, disconnect {nr(rec['disconnect_status'])}"
+               + (" (not final when this report was written)." if state == "pending" else "."))
+    return " ".join(out)
 
 
 def build(c: dict) -> pdf.Doc:
     s, dec, dc, cl = c["session"], c["decisions"], c["deception"], c["classification"]
     lab = c.get("data_label", "LAB")                    # LAB: a live lab session; SIM: synthetic test data (samples, fixtures)
-    OBS, INF, AGT, ART, GRD = (f"observed [{lab}]", f"inferred [{lab}]", f"agent decision [{lab}]",
-                               f"deception artefact [{lab}]", f"guard record [{lab}]")
+    OBS, INF, AGT, GRD = f"observed [{lab}]", f"inferred [{lab}]", f"agent decision [{lab}]", f"guard record [{lab}]"
     sid, p = s["session_id"], c["provenance"]
     doc = pdf.Doc(f"CDP session incident report {sid}", c["generated_at"], header_left="Autonomous Cyber Deception Platform",
                   header_right=f"Session {sid}", footer_left=f"{c['report_version']}  generated {c['generated_at']}")
     doc.title_block("Session Incident Report", "Autonomous Cyber Deception Platform - isolated research lab",
-                    "Generated automatically from the platform database. Research laboratory data only.",
-                    [("Session", sid), ("Source address", nr(s["source_ip"])), ("Report ID", c["report_id"]),
-                     ("Generated (UTC)", c["generated_at"]), ("Content SHA-256", c["content_sha256"])])
+                    "What happened in one honeypot session, written automatically from the platform database. "
+                    "Research laboratory data only.",
+                    [("Session", sid), ("Source address", nr(s["source_ip"])), ("Started (UTC)", nr(s["started_at"])),
+                     ("Ended (UTC) and reason", f"{nr(s['ended_at'])} ({nr(s['closure_reason'])})"), ("Report ID", c["report_id"])])
+
+    doc.heading(1, "Summary")
+    doc.para(summary_sentences(c), lab)
     doc.contents_here()
     doc.page_break()
 
-    doc.heading(1, "Incident Summary")
-    doc.para(TEXT["intro"], "IMPL")
-    ended = f"{nr(s['ended_at'])} ({nr(s['closure_reason'])})"
-    kv(doc, "Session at a glance", [
-        ("Session ID", sid, OBS), ("Source address", nr(s["source_ip"]), OBS), ("Started (UTC)", nr(s["started_at"]), OBS),
-        ("Ended (UTC) and reason", ended, OBS), ("Commands typed", str(s["command_count"]), OBS),
-        ("Intent labels", ", ".join(c["labels"]) or "none", INF),
-        ("Agent decisions", str(len(dec)) if dec else "none recorded", AGT),
-        ("Containment", containment_line(c), GRD)])
-
-    doc.heading(1, "Provenance and Labels")
-    doc.heading(2, "Provenance")
-    cur = p["cursor"]
-    rows = [("Report version", c["report_version"], IMP), ("Generated (UTC)", c["generated_at"], IMP),
-            ("Database schema version", nr(p["schema_version"]), IMP),
-            ("Source database cursor", NR if cur is None else
-             f"log file {cur['log_file_id'].split(':')[-1][:12]}, committed offset {cur['committed_offset']}, updated {cur['updated_at']}", OBS),
-            ("Session finalized (UTC)", nr(p["finalized_at"]), IMP), ("Image digests", NR, IMP)]
-    if dec:
-        rows += [("Agent mode", distinct(d["mode"] for d in dec), AGT), ("Agent policy", distinct(d["policy"] for d in dec), AGT),
-                 ("State version", distinct(d["state_version"] for d in dec), AGT),
-                 ("Reward version", distinct(d["reward_version"] for d in dec), AGT),
-                 ("Action catalogue (this build)", p["action_catalogue"], IMP),
-                 ("Q-table SHA-256", distinct(d["qtable_sha256"] for d in dec), AGT),
-                 ("Agent config SHA-256", distinct(d["config_sha256"] for d in dec), AGT),
-                 ("Reward config SHA-256", distinct(d["reward_config_sha256"] for d in dec), AGT)]
-    if dc["total"]:
-        rows.append(("Extension version", distinct(dc["extension_versions"]), ART))
-    if cl:
-        rows.append(("Classifier", f"{nr(cl['method'])}, model {nr(cl['model_version'])}, rules {nr(cl['rule_set_version'])}", INF))
-    kv(doc, "Where this report came from", rows)
-    doc.heading(2, "Evidence classes and labels")
-    doc.table("Evidence classes used in this report", ["Class", "Meaning"], TEXT["classes"], [24, 76], tag="IMPL")
-    doc.table("Labels on every datum", ["Label", "Meaning"], TEXT["labels"], [14, 86], tag="IMPL")
-
-    doc.heading(1, "Observed Activity")
-    doc.heading(2, "Session record")
-    kv(doc, "Counts and connection as Cowrie recorded them", [
-        ("Events stored", str(s["event_count"]), OBS), ("Commands typed", str(s["command_count"]), OBS),
-        ("Login attempts failed", str(s["logins_failed"]), OBS), ("Login attempts succeeded", str(s["logins_succeeded"]), OBS),
-        ("Downloads recorded by Cowrie", nr(s["download_count"]), OBS), ("Destination port", nr(s["dst_port"]), OBS),
-        ("Protocol", nr(s["protocol"]), OBS), ("Duration (ms)", nr(s["duration_ms"]), OBS)])
-    doc.heading(2, "Command timeline")
+    doc.heading(1, "What the Attacker Did")
     if c["commands"]:
-        doc.table("Commands typed by the attacker, in order (observed)", ["#", "Time (UTC)", "Command"],
-                  [(x["n"], x["at"], x["text"]) for x in c["commands"]], [6, 30, 64], ["r", "l", "l"], lab,
+        days = {str(x["at"])[:10] for x in c["commands"] if x["at"]}
+        one_day = len(days) == 1
+        doc.table("Commands typed by the attacker, in order (observed)" + (f", times on {days.pop()} UTC" if one_day else ""),
+                  ["#", "Time (UTC)", "Command"],
+                  [(x["n"], hms(x["at"]) if one_day else nr(x["at"]), x["text"]) for x in c["commands"]],
+                  [6, 18 if one_day else 30, 76 if one_day else 64], ["r", "l", "l"], lab,
                   TEXT["commands_note"] + (f" {c['commands_total']} commands were typed; the first {len(c['commands'])} are listed."
                                            if c["commands_truncated"] else ""))
     else:
         doc.para("No command was typed in this session.", lab)
 
-    doc.heading(1, "Machine Inference")
-    doc.heading(2, "Classification")
+    doc.heading(1, "What the Platform Did")
+    if dec:
+        doc.para(f"The agent was {words(MODE_WORDS, distinct(d['mode'] for d in dec))}, following "
+                 f"{words(POLICY_WORDS, distinct(d['policy'] for d in dec))}. Identical decisions in a row are shown as one line; "
+                 "the appendix lists every decision.", lab)
+        paint = timeline_painter(c, doc.n_table + 1)
+        merged = runs([(n, words(ACTION_WORDS, d["selected_action"]) + f" (action {d['selected_action']})", _result(d))
+                       for n, d in enumerate(dec, 1)])
+        doc.table("Agent decisions (agent decision)", ["Decisions", "First at (UTC)", "Choice", "Controller result"],
+                  [(r[0], hms(dec[int(r[0].split(" ")[0]) - 1]["decided_at"]), r[1], r[2]) for r in merged],
+                  [16, 18, 36, 30], ["l", "l", "l", "l"], lab, TEXT["decision_note"])
+        if paint:
+            doc.figure("Deception profile and agent decisions over the session", 138, paint, lab,
+                       "Profile segments come from the extension's profile events, labelled where the name fits; the "
+                       "containment mark is the Safety Guard record, if any. Numbers are the decision numbers of the appendix.")
+    else:
+        doc.para("No agent decision is recorded for this session.", lab)
+    if dc["total"]:
+        doc.table("Deception events by type (deception artefact)", ["Event type", "Count", "Meaning"],
+                  [(k, n, words(EVENT_WORDS, k)) for k, n in sorted(dc["counts"].items())], [30, 12, 58], ["l", "r", "l"], lab)
+        doc.table("Deception events in order (deception artefact)", ["Time (UTC)", "Event", "Profile", "Details"],
+                  [(ts2(e["at"]), e["type"], nr(e["profile"]), pairs(e["details"], "; ") or "none")
+                   for e in dc["items"]], [19, 22, 14, 45], ["l", "l", "l", "l"], lab, TEXT["deception_note"])
+    steps = [(n, d) for n, d in enumerate(dec, 1) if d["reward"] is not None]
+    if steps:
+        doc.figure("Reward per transition and running total", 140, reward_painter([(n, d["reward"]) for n, d in steps]), lab,
+                   "The components of every reward and the learning update are in the appendix.")
+
+    doc.heading(1, "What the Classifier Said")
     if cl is None:
         doc.para("No classification is recorded for this session.", lab)
     else:
-        kv(doc, "Classifier output (an inference, not ground truth)", [
-            ("Method", nr(cl["method"]), INF), ("Status", nr(cl["status"]), INF), ("Taken at", nr(cl["trigger"]), INF),
-            ("Commands considered", nr(cl["command_count"]), INF), ("Input truncated", nr(cl["truncated"]), INF),
-            ("Labels", ", ".join(cl["labels"]) or "none", INF), ("Recorded (UTC)", nr(cl["created_at"]), INF)])
+        doc.table("Classifier output (an inference, not ground truth)", ["Item", "Value"], [
+            ("Labels", ", ".join(cl["labels"]) or "none"), ("Method", nr(cl["method"])), ("Status", nr(cl["status"])),
+            ("Taken at", nr(cl["trigger"])), ("Commands considered", nr(cl["command_count"])),
+            ("Input truncated", nr(cl["truncated"])), ("Recorded (UTC)", nr(cl["created_at"]))], [30, 70], tag=lab)
         if cl["scores"]:
             kind = "probabilities" if cl["score_type"] == "model_probability" else f"scores ({nr(cl['score_type'])}, not probabilities)"
             doc.table(f"Label {kind}", ["Label", "Score", "Predicted"],
@@ -287,74 +372,84 @@ def build(c: dict) -> pdf.Doc:
         else:
             doc.note(TEXT["classification_note"])
 
-    if dec or dc["total"]:
-        doc.heading(1, "Adaptive Deception")
-        doc.heading(2, "Decisions and profile timeline")
-        if dec:
-            paint = timeline_painter(c, doc.n_table + 1)
-            doc.table("Agent decisions in order (agent decision)", ["#", "Decided (UTC)", "Kind", "Mode", "Action", "Target profile",
-                                                                    "Explored", "Submitted"],
-                      [(n, ts2(d["decided_at"]), d["kind"], d["mode"], d["selected_action"], nr(d["target_profile"]),
-                        "yes" if d["explored"] else "no", "yes" if d["submitted"] else "no") for n, d in enumerate(dec, 1)],
-                      [4, 21, 13, 12, 9, 15, 12, 14], ["r", "l", "l", "l", "r", "l", "l", "l"], lab)
-            if paint:
-                doc.figure("Deception profile and agent decisions over the session", 138, paint, lab,
-                           "Profile segments come from the extension's profile events, labelled where the name fits; the "
-                           "containment mark is the Safety Guard record, if any.")
-            doc.table("Controller results and observed effect", ["#", "Controller result", "Applied (UTC)", "Effect event (UTC)",
-                                                                  "First command (UTC)"],
-                      [(n, _result(d), ts2(d["applied_at"]), ts2(d["effect_event_at"]), ts2(d["first_command_at"]))
-                       for n, d in enumerate(dec, 1)], [5, 25, 23, 23, 24], ["r", "l", "l", "l", "l"], lab, TEXT["decision_note"])
-            doc.heading(2, "Observation behind each decision")
-            doc.table("Agent state at each decision (the observation as recorded)", ["#", "State", "Observation features"],
-                      [(n, d["state_id"], pairs(d["features"], ", ") or NR)
-                       for n, d in enumerate(dec, 1)], [6, 10, 84], ["r", "r", "l"], lab)
-        else:
-            doc.para("No agent decision is recorded for this session.", lab)
-        if dc["total"]:
-            doc.heading(2, "Deception telemetry")
-            doc.table("Deception events by type (deception artefact)", ["Event type", "Count"],
-                      sorted(dc["counts"].items()), [70, 30], ["l", "r"], lab)
-            doc.table("Deception events in order (deception artefact)", ["Time (UTC)", "Event", "Profile", "Details"],
-                      [(ts2(e["at"]), e["type"], nr(e["profile"]), pairs(e["details"], "; ") or "none")
-                       for e in dc["items"]], [19, 22, 14, 45], ["l", "l", "l", "l"], lab, TEXT["deception_note"])
-        steps = [(n, d) for n, d in enumerate(dec, 1) if d["reward"] is not None]
-        if steps:
-            doc.heading(2, "Reward and learning update")
-            comps = []
-            for _, d in steps:
-                comps += [k for k in (d["components"] or {}) if k not in comps]
-            for i in range(0, len(steps), 6):          # six transitions per table keep every number on one line
-                part = steps[i:i + 6]
-                doc.table(f"Reward and its components, decisions {part[0][0]} to {part[-1][0]} (agent decision)",
-                          ["Component"] + [f"#{n}" for n, _ in part],
-                          [("Result",) + tuple(nr(d["transition_result"]) for _, d in part),
-                           ("Reward",) + tuple(f4(d["reward"]) for _, d in part)]
-                          + [(k,) + tuple(f4((d["components"] or {}).get(k)) for _, d in part) for k in comps],
-                          [28] + [72 / len(part)] * len(part), ["l"] + ["r"] * len(part), lab)
-            doc.table("Learning update per transition (agent decision)", ["#", "Q before", "Q after", "Visits", "Window events",
-                                                                          "Terminal"],
-                      [(n, f4(d["old_q"]), f4(d["new_q"]), nr(d["visits"]), nr(d["window_events"]),
-                        nr(d["terminal_reason"] if d["terminal"] else "no")) for n, d in steps],
-                      [6, 16, 16, 14, 20, 28], ["r", "r", "r", "r", "r", "l"], lab, (TEXT["reward_note"] if lab == "LAB" else TEXT["reward_note_sim"]))
-            doc.figure("Reward per transition and running total", 140, reward_painter([(n, d["reward"]) for n, d in steps]),
-                       lab)
-
-    doc.heading(1, "Containment and Safety Guard")
+    doc.heading(1, "Containment")
     rec = c["containment"]
     if rec is None:
         doc.para(containment_line(c), lab)
     else:
-        kv(doc, "Safety Guard record (the guard's own statuses, shown separately)", [
-            ("Outcome at generation", containment_line(c), GRD), ("Trigger", nr(rec["trigger_id"]), GRD),
-            ("Origin", nr(rec["origin"]), GRD), ("Mode", nr(rec["mode"]), GRD), ("Block status", nr(rec["block_status"]), GRD),
-            ("Disconnect status", nr(rec["disconnect_status"]), GRD), ("Verified", "yes" if rec["verified"] else "no", GRD),
-            ("Opened (UTC)", nr(rec["created_at"]), GRD), ("Completed (UTC)", nr(rec["completed_at"]), GRD),
-            ("Reason", nr(rec["reason"]), GRD)])
+        doc.table("Safety Guard record (the guard's own statuses, shown separately)", ["Item", "Value"], [
+            ("Outcome at generation", containment_line(c)), ("Trigger", nr(rec["trigger_id"])), ("Origin", nr(rec["origin"])),
+            ("Mode", nr(rec["mode"])), ("Block status", nr(rec["block_status"])), ("Disconnect status", nr(rec["disconnect_status"])),
+            ("Verified", "yes" if rec["verified"] else "no"), ("Opened (UTC)", nr(rec["created_at"])),
+            ("Completed (UTC)", nr(rec["completed_at"])), ("Reason", nr(rec["reason"]))], [30, 70], tag=lab)
 
     doc.heading(1, "Limitations")
     for text, tag in TEXT["limits"]:
         doc.bullets([text], tag)
+
+    doc.heading(1, "Technical Appendix")
+    doc.heading(2, "Provenance")
+    cur = p["cursor"]
+    doc.table("Report and build", ["Item", "Value"], [
+        ("Report version", c["report_version"]), ("Generated (UTC)", c["generated_at"]),
+        ("Database schema version", nr(p["schema_version"])), ("Session finalized (UTC)", nr(p["finalized_at"])),
+        ("Action catalogue (this build)", p["action_catalogue"]), ("Image digests", NR)], [26, 74], tag="IMPL")
+    rows = [("Content SHA-256", c["content_sha256"]),
+            ("Source database cursor", NR if cur is None else
+             f"log file {cur['log_file_id'].split(':')[-1][:12]}, committed offset {cur['committed_offset']}, updated {cur['updated_at']}")]
+    if dec:
+        rows += [("Agent mode", distinct(d["mode"] for d in dec)), ("Agent policy", distinct(d["policy"] for d in dec)),
+                 ("State version", distinct(d["state_version"] for d in dec)), ("Reward version", distinct(d["reward_version"] for d in dec)),
+                 ("Q-table SHA-256", distinct(d["qtable_sha256"] for d in dec)), ("Agent config SHA-256", distinct(d["config_sha256"] for d in dec)),
+                 ("Reward config SHA-256", distinct(d["reward_config_sha256"] for d in dec))]
+    if dc["total"]:
+        rows.append(("Extension version", distinct(dc["extension_versions"])))
+    if cl:
+        rows.append(("Classifier", f"{nr(cl['method'])}, model {nr(cl['model_version'])}, rules {nr(cl['rule_set_version'])}"))
+    doc.table("Data, agent and classifier identity in this session", ["Item", "Value"], rows, [26, 74], tag=lab)   # a hash fits one line
+    doc.heading(2, "Evidence classes and labels")
+    doc.table("Evidence classes used in this report", ["Class", "Meaning"], TEXT["classes"], [24, 76], tag="IMPL")
+    doc.table("Labels on every datum", ["Label", "Meaning"], TEXT["labels"], [14, 86], tag="IMPL")
+    doc.heading(2, "Session record")
+    doc.table("Counts and connection as Cowrie recorded them (observed)", ["Item", "Value"], [
+        ("Events stored", str(s["event_count"])), ("Commands typed", str(s["command_count"])),
+        ("Login attempts failed", str(s["logins_failed"])), ("Login attempts succeeded", str(s["logins_succeeded"])),
+        ("Downloads recorded by Cowrie", nr(s["download_count"])), ("Destination port", nr(s["dst_port"])),
+        ("Protocol", nr(s["protocol"])), ("Duration (ms)", nr(s["duration_ms"])),
+        ("Agent decisions", str(len(dec)) if dec else "none recorded")], [40, 60], tag=lab)
+    if dec:
+        doc.heading(2, "Every agent decision")
+        doc.table("Agent decisions in order (agent decision)", ["#", "Decided (UTC)", "Kind", "Mode", "Action", "Target profile",
+                                                                "Explored", "Submitted"],
+                  [(n, ts2(d["decided_at"]), d["kind"], d["mode"], d["selected_action"], nr(d["target_profile"]),
+                    "yes" if d["explored"] else "no", "yes" if d["submitted"] else "no") for n, d in enumerate(dec, 1)],
+                  [4, 21, 13, 12, 9, 15, 12, 14], ["r", "l", "l", "l", "r", "l", "l", "l"], lab)
+        doc.table("Controller results and observed effect (identical rows in a row merged)",
+                  ["#", "Controller result", "Applied (UTC)", "Effect event (UTC)", "First command (UTC)"],
+                  runs([(n, _result(d), ts2(d["applied_at"]), ts2(d["effect_event_at"]), ts2(d["first_command_at"]))
+                        for n, d in enumerate(dec, 1)]), [9, 25, 22, 22, 22], ["l", "l", "l", "l", "l"], lab, TEXT["decision_note"])
+        doc.table("Agent state at each decision (the observation as recorded; identical rows in a row merged)",
+                  ["#", "State", "Observation features"],
+                  runs([(n, d["state_id"], pairs(d["features"], ", ") or NR) for n, d in enumerate(dec, 1)]),
+                  [10, 10, 80], ["l", "r", "l"], lab)
+    if steps:
+        doc.heading(2, "Reward and learning update")
+        comps = []
+        for _, d in steps:
+            comps += [k for k in (d["components"] or {}) if k not in comps]
+        for i in range(0, len(steps), 6):          # six transitions per table keep every number on one line
+            part = steps[i:i + 6]
+            doc.table(f"Reward and its components, decisions {part[0][0]} to {part[-1][0]} (agent decision)",
+                      ["Component"] + [f"#{n}" for n, _ in part],
+                      [("Result",) + tuple(nr(d["transition_result"]) for _, d in part),
+                       ("Reward",) + tuple(f4(d["reward"]) for _, d in part)]
+                      + [(k,) + tuple(f4((d["components"] or {}).get(k)) for _, d in part) for k in comps],
+                      [28] + [72 / len(part)] * len(part), ["l"] + ["r"] * len(part), lab)
+        doc.table("Learning update per transition (agent decision)", ["#", "Q before", "Q after", "Visits", "Window events",
+                                                                      "Terminal"],
+                  [(n, f4(d["old_q"]), f4(d["new_q"]), nr(d["visits"]), nr(d["window_events"]),
+                    nr(d["terminal_reason"] if d["terminal"] else "no")) for n, d in steps],
+                  [6, 16, 16, 14, 20, 28], ["r", "r", "r", "r", "r", "l"], lab, (TEXT["reward_note"] if lab == "LAB" else TEXT["reward_note_sim"]))
     return doc
 
 

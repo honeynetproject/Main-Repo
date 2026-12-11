@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from html import escape
 
-W, H, PAD_L, PAD_R, PAD_T, PAD_B = 700, 240, 44, 150, 30, 28
+W, H, PAD_L, PAD_R, PAD_T, PAD_B = 560, 250, 40, 128, 30, 28
 
 
 def line_chart(series: list, evidence: str, title: str) -> str:
@@ -43,3 +43,59 @@ def bars(rows: list, label: str, value: str) -> str:
                    f'<svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">'
                    f'<rect class="bar-track" width="100" height="8"/><rect class="bar-fill" width="{100 * r[value] / top:.1f}" height="8"/></svg>'
                    f'<span class="bar-n">{r[value]}</span></div>' for r in rows)
+
+
+def columns(rows: list, evidence: str, title: str) -> str:
+    """Vertical neutral bars, one per (label, count); every sixth label is written, the largest count is marked."""
+    if not rows:
+        return ""
+    w, h, pl, pb, pt = 520, 220, 30, 26, 30
+    top = max(c for _, c in rows) or 1
+    slot = (w - pl - 8) / len(rows)
+    out = [f'<svg class="cdp-chart" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(title)} [{evidence}]">',
+           f'<text class="tag" x="{pl}" y="16">{escape(title)} [{evidence}]</text>',
+           f'<line class="axis" x1="{pl}" y1="{h - pb}" x2="{w - 8}" y2="{h - pb}"/>',
+           f'<text class="tick" x="{pl - 6}" y="{pt + 4}" text-anchor="end">{top}</text>',
+           f'<text class="tick" x="{pl - 6}" y="{h - pb + 4}" text-anchor="end">0</text>']
+    for i, (label, c) in enumerate(rows):
+        bh = (h - pb - pt) * c / top
+        x = pl + i * slot + slot * 0.15
+        if c:
+            out.append(f'<rect class="col" x="{x:.1f}" y="{h - pb - bh:.1f}" width="{slot * 0.7:.1f}" height="{bh:.1f}">'
+                       f'<title>{escape(str(label))}: {c}</title></rect>')
+        if i % 6 == 0 or i == len(rows) - 1:
+            out.append(f'<text class="tick" x="{x + slot * 0.35:.1f}" y="{h - 8}" text-anchor="middle">{escape(str(label))}</text>')
+    return "".join(out) + "</svg>"
+
+
+def session_timeline(start, end, commands: list, decisions: list, profiles: list, contained_at, evidence: str) -> str:
+    """One session on a time axis: deception profile bands, command ticks, decision dots (filled = applied, hollow = not)
+    and a containment line. Times are seconds from the start; ``profiles`` is [(seconds, name)]."""
+    span = (end - start) if end and start is not None and end > start else None
+    if span is None:
+        return ""
+    w, h, pl, pr = 700, 150, 8, 8
+    x = lambda s: pl + (w - pl - pr) * max(0.0, min(1.0, s / span))          # noqa: E731
+    out = [f'<svg class="cdp-chart" viewBox="0 0 {w} {h}" role="img" aria-label="Session timeline [{evidence}]">',
+           f'<text class="tag" x="{pl}" y="14">Session timeline [{evidence}]</text>',
+           f'<text class="tick" x="{pl}" y="34">Deception</text>']
+    bands = profiles or [(0.0, None)]
+    for i, (s0, name) in enumerate(bands):
+        x0, x1 = x(s0), x(bands[i + 1][0]) if i + 1 < len(bands) else x(span)
+        out.append(f'<rect class="band{" alt" if i % 2 else ""}" x="{x0:.1f}" y="40" width="{max(x1 - x0, 1):.1f}" height="20"/>')
+        if name and x1 - x0 > 70:
+            out.append(f'<text class="tick" x="{x0 + 5:.1f}" y="54">{escape(name)}</text>')
+    if not profiles:
+        out.append(f'<text class="tick" x="{w / 2:.1f}" y="54" text-anchor="middle">unchanged</text>')
+    out.append(f'<text class="tick" x="{pl}" y="80">Commands</text>')
+    for s in commands:
+        out.append(f'<line class="cmd" x1="{x(s):.1f}" y1="86" x2="{x(s):.1f}" y2="98"/>')
+    out.append(f'<text class="tick" x="{pl}" y="116">Agent</text>')
+    for s, applied in decisions:
+        out.append(f'<circle class="{"dec-on" if applied else "dec-off"}" cx="{x(s):.1f}" cy="124" r="4"/>')
+    if contained_at is not None:
+        cx = x(contained_at)
+        out.append(f'<line class="contain" x1="{cx:.1f}" y1="36" x2="{cx:.1f}" y2="132"/>'
+                   f'<text class="tick key" x="{cx + 4:.1f}" y="144">contained</text>')
+    out.append(f'<line class="axis" x1="{pl}" y1="134" x2="{w - pr}" y2="134"/>')
+    return "".join(out) + "</svg>"
