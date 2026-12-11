@@ -101,6 +101,13 @@ PYTHONPATH=scripts/phase13a .venv/bin/python -m pytest -q -rs -p data_boundary_p
 For the full run, use `.venv-ml/bin/python` in the same command. The Cowrie extension's own `twisted.trial` suites run
 during `docker compose build cowrie`, and in CI.
 
+Working from a source archive rather than a git clone? Make it a repository first. Two Phase 13A tests record the
+current commit (`git rev-parse HEAD`) and fail without one:
+
+```bash
+git init -q && git add -A && git -c user.name=handover -c user.email=handover@localhost commit -qm "handover snapshot"
+```
+
 ## Deploying in the lab
 
 [`docs/RUNBOOK.md`](docs/RUNBOOK.md) is the full procedure: isolation checks, secrets, the firewall executor, the
