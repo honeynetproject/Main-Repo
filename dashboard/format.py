@@ -146,6 +146,7 @@ def label_counts(predictions: list) -> list:
 
 # ---- agent decisions, transitions and reward ---------------------------------------------------------------
 SHADOW_NOT_SENT = "shadow mode records the choice and never sends it to the controller"
+SHADOW_RUN_TEXT = "the agent is only observing"          # the session timeline's plain-language form (D-400)
 
 
 def shadow_not_sent(d: dict) -> bool:
@@ -361,15 +362,18 @@ def session_list(sessions: list, predictions: list) -> list:
 
 
 def decision_runs(decisions: list) -> list:
-    """Consecutive decisions with the same choice and the same controller result, as one line each."""
+    """Consecutive decisions with the same choice and the same controller result, as one line each. A shadow choice of a
+    real action says why it was not sent, so it never reads as a controller that ignored the agent."""
     runs: list = []
     for n, d in enumerate(decisions, 1):
-        key = (d.get("selected_action"), d.get("status"))
+        shadow = shadow_not_sent(d)
+        key = (d.get("selected_action"), d.get("status"), shadow)
         if runs and runs[-1]["key"] == key:
             runs[-1]["last"], runs[-1]["count"] = n, runs[-1]["count"] + 1
         else:
+            result = plain(RESULT_TEXT, d.get("status")) + (f" ({SHADOW_RUN_TEXT})" if shadow else "")
             runs.append({"key": key, "first": n, "last": n, "count": 1, "at": d.get("decided_at"),
-                         "action": plain(ACTION_TEXT, d.get("selected_action")), "result": plain(RESULT_TEXT, d.get("status")),
+                         "action": plain(ACTION_TEXT, d.get("selected_action")), "result": result,
                          "applied": d.get("status") == "applied", "failed": is_failure(d.get("status"))})
     for r in runs:
         r["text"] = (f"Decision {r['first']}" if r["count"] == 1 else f"Decisions {r['first']} to {r['last']}") + \

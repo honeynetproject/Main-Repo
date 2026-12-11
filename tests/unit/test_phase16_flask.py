@@ -131,8 +131,9 @@ def test_accepted_is_never_shown_as_applied_and_the_pending_result_is_pending(we
 
 def test_identical_decisions_are_one_line_and_shadow_decisions_have_no_reward(web):
     html = text(web.get(f"/sessions/{helpers.B}"))
-    assert "Decisions 1 to 2: Decoy files, not sent" in html and "observing only: 2 decisions, nothing sent" in html
-    assert html.count("no reward: shadow") == 2 and "Not submitted" in html
+    assert "Decisions 1 to 2: Decoy files, not sent (the agent is only observing)" in html
+    assert "observing only: 2 decisions, nothing sent" in html
+    assert html.count("no reward: shadow") == 2 and "Not submitted: shadow mode records the choice and never sends it" in html
 
 
 def test_the_technical_details_keep_state_permitted_set_actions_epsilon_and_latency(web):

@@ -272,6 +272,19 @@ def test_identical_decisions_in_a_row_collapse_into_one_line():
     assert runs[1]["applied"] and not runs[0]["failed"]
 
 
+def test_the_timeline_says_why_a_shadow_choice_was_not_sent():
+    """2026-12-11: 'Decoy files, not sent' read as a controller that ignored the agent. Only a shadow choice of a real
+    action gets the reason; No-op and act-mode lines keep their text."""
+    d = [{"selected_action": 5, "status": "not_submitted", "mode": "shadow", "decided_at": "2026-12-11T06:13:08.000000Z"},
+         {"selected_action": 5, "status": "not_submitted", "mode": "shadow", "decided_at": "2026-12-11T06:13:17.000000Z"},
+         {"selected_action": 0, "status": "not_submitted", "mode": "shadow", "decided_at": "2026-12-11T06:14:51.000000Z"},
+         {"selected_action": 0, "status": "not_submitted", "mode": "act-frozen", "decided_at": "2026-12-11T06:15:00.000000Z"},
+         {"selected_action": 5, "status": "applied", "mode": "act-frozen", "decided_at": "2026-12-11T06:16:00.000000Z"}]
+    assert [r["text"] for r in fmt.decision_runs(d)] == [
+        "Decisions 1 to 2: Decoy files, not sent (the agent is only observing)",
+        "Decisions 3 to 4: No change, not sent", "Decision 5: Decoy files, applied"]
+
+
 def test_the_session_summary_covers_attacker_platform_and_outcome():
     base = {"command_count": 13, "started_at": "2026-12-10T21:11:34Z", "ended_at": "2026-12-10T21:14:56Z", "containment": None}
     shadow = {**base, "decisions": [{"mode": "shadow", "status": "not_submitted", "selected_action": 0}] * 13}
