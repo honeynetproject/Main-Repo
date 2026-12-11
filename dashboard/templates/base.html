@@ -10,77 +10,42 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="shell">
-<aside class="side">
-<p class="brand">Autonomous Cyber Deception</p>
-<nav aria-label="Screens">
+<header class="topbar">
+<div class="topbar-inner">
+<a class="brand" href="{{ url_for('overview') }}">Autonomous Cyber Deception</a>
+<nav class="tabs" aria-label="Screens">
 <ul class="nav-list">
 {% for endpoint, title in nav %}
 <li><a class="nav-link" href="{{ url_for(endpoint) }}"{% if page and page.nav == endpoint %} aria-current="page"{% endif %}>{{ nav_icon(endpoint) }}<span>{{ title }}</span></a></li>
 {% endfor %}
 </ul>
 </nav>
+<div class="topbar-end">
+<p class="topbar-meta"><span class="evidence" title="LAB: the live lab. SIM: recorded test data.">{{ evidence }}</span>{% if page and page.live %}<span class="updated">Updated <time data-updated>{{ rendered_at }} UTC</time></span>{% endif %}</p>
 <div class="theme" role="group" aria-label="Appearance">
-<p class="nav-h">Appearance</p>
-<button type="button"
-        data-theme-choice="system"
-        aria-label="System appearance"
-        title="System appearance"
-        aria-pressed="true">
-    <svg viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="1.7"
-         stroke-linecap="round" stroke-linejoin="round"
-         aria-hidden="true">
-        <rect x="3" y="4" width="18" height="13" rx="2"/>
-        <path d="M8 21h8M12 17v4"/>
-    </svg>
+<button type="button" data-theme-choice="system" aria-label="System appearance" title="System appearance" aria-pressed="true">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
 </button>
-
-<button type="button"
-        data-theme-choice="light"
-        aria-label="Light appearance"
-        title="Light appearance"
-        aria-pressed="false">
-    <svg viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="1.7"
-         stroke-linecap="round"
-         aria-hidden="true">
-        <circle cx="12" cy="12" r="4"/>
-        <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42
-                 m11.3 11.3 1.42 1.42M2 12h2m16 0h2
-                 M4.93 19.07l1.42-1.42m11.3-11.3
-                 1.42-1.42"/>
-    </svg>
+<button type="button" data-theme-choice="light" aria-label="Light appearance" title="Light appearance" aria-pressed="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
 </button>
-
-<button type="button"
-        data-theme-choice="dark"
-        aria-label="Dark appearance"
-        title="Dark appearance"
-        aria-pressed="false">
-    <svg viewBox="0 0 24 24" fill="none"
-         stroke="currentColor" stroke-width="1.7"
-         stroke-linecap="round" stroke-linejoin="round"
-         aria-hidden="true">
-        <path d="M20.5 14.2A8.5 8.5 0 0 1
-                 9.8 3.5 8.5 8.5 0 1 0
-                 20.5 14.2Z"/>
-    </svg>
+<button type="button" data-theme-choice="dark" aria-label="Dark appearance" title="Dark appearance" aria-pressed="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>
 </button>
 </div>
-</aside>
+</div>
+</div>
+</header>
 <main id="main" class="main">
 {% block main %}{% if page %}
 <header class="head">
 <div class="head-title"><h1>{{ heading or page.title }}</h1>{% if subtitle %}<p class="subtitle">{{ subtitle }}</p>{% endif %}</div>
-<p class="head-meta"><span class="evidence" title="LAB: the live lab. SIM: recorded test data.">{{ evidence }}</span>{% if page.live %} <span class="updated">Updated <time data-updated>{{ rendered_at }} UTC</time></span>{% endif %}</p>
+{% block controls %}{% endblock %}
 </header>
 {% if mock %}{{ notice("Mock data [SIM]: recorded from a seeded test API, not read from the lab.") }}{% endif %}
-{% block controls %}{% endblock %}
 {% if live_src %}<div class="live" data-live data-src="{{ live_src }}" data-interval="{{ refresh }}">{{ live_html }}</div>{% else %}{{ live_html }}{% endif %}
 {% endif %}{% endblock %}
 </main>
-</div>
 <script src="{{ url_for('static', filename='live.js') }}" defer></script>
 </body>
 </html>

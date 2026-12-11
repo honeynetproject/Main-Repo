@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 {% block live %}
 <p class="summary">{{ mode_text }}. Policy: {{ policy_text|lower }}.{% if learning %} It explores {{ epsilon }} of the time.{% endif %}{% if not controller_ok %} The controller is not answering, so nothing can be applied.{% endif %}</p>
-<div class="lead-number">{{ keynum("Decisions so far", decisions_total) }}</div>
-<div class="grid-2">
-<section><h2>Learning</h2>
+<div class="sign-row"><div class="sign-item sign-key">{{ keynum("Decisions so far", decisions_total) }}</div><dl class="sign-pairs"><div class="sign-item"><dt>Learning</dt><dd>{{ "Yes" if learning else "No, the table is fixed" }}</dd></div><div class="sign-item"><dt>Controller</dt><dd>{{ "Answering" if controller_ok else "Not answering" }}</dd></div></dl></div>
+<div class="grid-12">
+<section class="panel span-7"><h2>Learning</h2>
 {% if series %}{{ chart(series, "Reward per session") }}<p class="fine">Reward per learning session (dashed) and its rolling mean over 20 sessions. A curve from this lab says nothing about real attackers.</p>
 {% else %}<p class="empty">No learning data yet. The agent learns only in "Acting and learning" mode.</p>{% endif %}
 </section>
-<section><h2>What the agent chose</h2>
+<section class="panel span-5 platform"><h2>What the agent chose</h2>
 {% if actions %}{{ bars(actions, "Deception", "Times") }}<p class="fine">Deceptions actually applied in learning sessions ({{ episodes }} sessions) [{{ evidence }}].</p>
 {% else %}<p class="empty">Nothing applied in a learning session yet.</p>{% endif %}
 </section>
 </div>
-<section><h2>Effect of each deception</h2>
+<section class="panel"><h2>Effect of each deception</h2>
 {{ table(effects, empty="No closed transition yet: effects are measured only in Acting and learning mode.") }}
 <p class="fine">Counted over the periods between two decisions. "Engagement followed" means the attacker opened a decoy, followed a lure or ran a simulated file in that period.{% if effects_note %} {{ effects_note }}{% endif %}</p>
 </section>

@@ -60,6 +60,51 @@ def _attention(status: dict, containments: list) -> list:
     return out
 
 
+ACT_MODES = ("act-frozen", "act-learn")
+
+
+def span_text(rows: list) -> str:
+    """The guide words of a session list: the first and the last start time in view."""
+    stamps = sorted(t for t in (fmt.parse_time(r.get("started_at")) for r in rows) if t)
+    if not stamps:
+        return ""
+    first, last = fmt.when_text(stamps[0].isoformat()), fmt.when_text(stamps[-1].isoformat())
+    if first == last:
+        return f"{first} UTC"
+    if stamps[0].date() == stamps[-1].date():
+        return f"{first} to {stamps[-1].strftime('%H:%M')} UTC"
+    return f"{first} to {last} UTC"
+
+
+def stations(status: dict, mode: str, policy: str, sessions_24h, failed_blocks: int) -> list:
+    """The Signal Line (D-406): the platform's path, honeypot to classifier to agent to controller, and the Safety Guard,
+    which watches the honeypot on its own (nothing flows to it from the controller). ``kind`` is the ring: live, degraded,
+    idle, off or alert; ``flow`` says whether anything reaches the station from the one before it."""
+    core_ok = status.get("ai_core_status", "ok") == "ok"
+    cls = status.get("classifier_mode")
+    ctl = status.get("controller_status")
+    acting = mode in ACT_MODES
+    out = [{"name": "Honeypot", "state": "Recording", "kind": "live", "flow": None, "key": sessions_24h,
+            "fact": "Sessions in the last 24 hours" + (f"; {status['active_sessions']} active now" if status.get("active_sessions") else "")},
+           {"name": "Classifier", "state": fmt.plain(fmt.CLASSIFIER_TEXT, cls), "flow": core_ok,
+            "kind": "degraded" if cls == "rule_fallback" else "off" if cls in ("not_started", "unavailable", None) else "live",
+            "fact": "Fewer labels (never Impact, Other or Harmless) and no probabilities." if cls == "rule_fallback"
+            else "Labels come from the trained model."},
+           {"name": "Agent", "state": fmt.plain(fmt.MODE_SHORT, mode), "flow": core_ok and mode != "off",
+            "kind": "off" if mode == "off" else "live",
+            "fact": f"{fmt.mode_help(mode).capitalize()}. Policy: {fmt.plain(fmt.POLICY_TEXT, policy).lower()}."},
+           {"name": "Controller", "flow": acting and ctl == "ok",
+            "state": "Answering" if ctl == "ok" else fmt.plain({"unreachable": "Not answering", "not_configured": "Not configured"}, ctl),
+            "kind": ("live" if acting else "idle") if ctl == "ok" else "alert" if ctl == "unreachable" else "off",
+            "fact": "Applies the agent's decisions to the honeypot." + ("" if acting or ctl != "ok" else
+                                                                         " Nothing reaches it while the agent only observes.")},
+           {"name": "Safety Guard", "state": f"{status.get('contained_sessions', 0)} contained", "flow": None, "separate": True,
+            "kind": "alert" if failed_blocks else "live",
+            "fact": "Sessions it blocked or disconnected. It watches the honeypot on its own."
+            + (f" {failed_blocks} block{'s' if failed_blocks != 1 else ''} failed." if failed_blocks else "")}]
+    return out
+
+
 def overview(x: Ctx, args, **_) -> dict:
     c = x.client
     status, sessions = c.status(), c.sessions("all", LIMITS["sessions"])
@@ -72,21 +117,16 @@ def overview(x: Ctx, args, **_) -> dict:
     agent = status.get("agent") or {}
     mode, policy = agent.get("mode") or status.get("orchestrator_mode", "off"), agent.get("policy", "agent")
     labels = fmt.label_counts(predictions)
+    sessions_24h = f"{last24}+" if capped else last24
     return {
         "attention": _attention(status, containments),
-        "sessions_24h": f"{last24}+" if capped else last24,
-        "status_items": [
-            ("Agent", fmt.plain(fmt.MODE_SHORT, mode), f"{fmt.mode_help(mode).capitalize()}. Policy: {fmt.plain(fmt.POLICY_TEXT, policy).lower()}."),
-            ("Classifier", fmt.plain(fmt.CLASSIFIER_TEXT, status.get("classifier_mode")),
-             "Fewer labels (never Impact, Other or Harmless) and no probabilities."
-             if status.get("classifier_mode") == "rule_fallback" else "Labels come from the trained model."),
-            ("Controller", "Answering" if status.get("controller_status") == "ok" else fmt.plain({"unreachable": "Not answering",
-             "not_configured": "Not configured"}, status.get("controller_status")), "Applies the agent's decisions to the honeypot."),
-            ("Contained", str(status.get("contained_sessions", 0)), "Sessions the Safety Guard blocked or disconnected."),
-        ],
+        "sessions_24h": sessions_24h,
+        "stations": stations(status, mode, policy, sessions_24h,
+                             sum(1 for c_ in containments if c_.get("block_status") == "failed")),
         "hourly": hourly,
         "intents": [{"Label": r["Label"], "Sessions": r["Sessions"]} for r in labels],
         "recent": fmt.session_list(sessions[:8], predictions),
+        "recent_span": span_text(sessions[:8]),
         "total_sessions": status.get("sessions_total"),
     }
 
@@ -97,7 +137,7 @@ def sessions(x: Ctx, args, **_) -> dict:
     items, predictions = x.client.sessions(want, LIMITS["sessions"]), x.client.predictions(1000)
     total = x.client.status().get("sessions_total") if want == "all" and len(items) >= LIMITS["sessions"] else None
     return {"statuses": STATUSES, "status_filter": want, "rows": fmt.session_list(items, predictions),
-            "note": fmt.cap_note(len(items), LIMITS["sessions"], "sessions", total)}
+            "span": span_text(items), "note": fmt.cap_note(len(items), LIMITS["sessions"], "sessions", total)}
 
 
 def session(x: Ctx, args, sid: str = "", **_) -> dict:

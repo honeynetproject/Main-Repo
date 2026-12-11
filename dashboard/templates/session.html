@@ -3,18 +3,16 @@
 {% block live %}
 {% if missing %}{{ notice("This is not a valid session ID.", "fail") }}{% else %}
 <p class="summary">{{ summary }}</p>
-<div class="facts-strip">
-{{ keynum("Commands typed", commands_n) }}
-<dl class="status-list compact">{% for label, value in facts_row %}<div class="status-item"><dt>{{ label }}</dt><dd><strong>{{ value }}</strong></dd></div>{% endfor %}</dl>
-</div>
-{% if tl.end %}{{ timeline(tl) }}<p class="fine">Point at a mark to see the command, or the decision and what happened to it. The full list is under "What happened".</p>{% endif %}
+<dl class="sign-row"><div class="sign-item"><dt>Commands typed</dt><dd>{{ commands_n }}</dd></div>{% for label, value in facts_row %}<div class="sign-item"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+{% if tl.end %}<section class="panel timeline-panel">{{ timeline(tl) }}<p class="fine">Point at a mark to see the command, or the decision and what happened to it. The full list is under "What happened".</p></section>{% endif %}
 <div class="grid-story">
-<section><h2>What happened</h2>
+<section class="panel"><h2>What happened</h2>
 {% if story %}<ol class="story">{% for i in story %}<li class="story-{{ i.kind }}{% if i.failed %} is-failed{% endif %}"><time>{{ i.time }}</time>{{ story_icon(i.kind) }}<span>{% if i.kind == "command" %}<code>{{ i.text }}</code>{% else %}{{ i.text }}{% endif %}</span></li>{% endfor %}</ol>
 <p class="fine">Times are UTC. Runs of identical agent decisions are shown as one line.</p>
 {% else %}<p class="empty">No event recorded for this session yet.</p>{% endif %}
 </section>
-<aside class="side-panel">
+<aside class="panel side-panel">
+<h2>At a glance</h2>
 <section><h3>Classification</h3>
 {% if labels %}<ul class="labels">{% for l in labels %}<li>{{ l }}</li>{% endfor %}</ul>{% else %}<p>Not classified yet.</p>{% endif %}
 {% if fallback %}<p class="fine">From rules, because the model is not available: rules never give Impact, Other or Harmless and carry no probabilities.</p>{% endif %}
@@ -28,7 +26,7 @@
 {% else %}<p>Not contained.</p>{% endif %}
 </section>
 <section><h3>Report</h3>
-{% if report %}<p class="actions"><a class="btn primary" href="{{ url_for('download', rid=report.report_id, kind='pdf') }}">Download PDF</a><a class="btn" href="{{ url_for('download', rid=report.report_id, kind='stix') }}">STIX 2.1</a></p>
+{% if report %}<p class="actions"><a class="btn primary" href="{{ url_for('download', rid=report.report_id, kind='pdf') }}">Download PDF</a><a class="btn" href="{{ url_for('download', rid=report.report_id, kind='stix') }}">Download STIX 2.1</a></p>
 {% else %}<p>No report yet. A report is written a few minutes after the session ends.</p>{% endif %}
 </section>
 </aside>

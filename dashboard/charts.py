@@ -20,7 +20,7 @@ def line_chart(series: list, evidence: str, title: str) -> str:
     n = max(len(s["values"]) for s in series)
     x = lambda i: PAD_L + (W - PAD_L - PAD_R) * (0 if n == 1 else i / (n - 1))          # noqa: E731
     y = lambda v: PAD_T + (H - PAD_T - PAD_B) * (1 - (v - lo) / (hi - lo))              # noqa: E731
-    out = [f'<svg class="cdp-chart" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(title)} [{evidence}]">',
+    out = [f'<svg class="cdp-chart line" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(title)} [{evidence}]">',
            f'<text class="tag" x="{PAD_L}" y="16">{escape(title)} [{evidence}]</text>',
            f'<line class="axis" x1="{PAD_L}" y1="{y(0):.1f}" x2="{W - PAD_R}" y2="{y(0):.1f}"/>']
     for v in sorted({round(lo, 1), 0.0, round(hi, 1)}):
@@ -46,10 +46,11 @@ def bars(rows: list, label: str, value: str) -> str:
 
 
 def columns(rows: list, evidence: str, title: str) -> str:
-    """Vertical neutral bars, one per (label, count); every sixth label is written, the largest count is marked."""
+    """Vertical neutral bars, one per (label, count); every sixth label is written, the largest count is marked. The
+    drawing is sized for a narrow panel (D-406), so its 11px labels stay near 11px on screen."""
     if not rows:
         return ""
-    w, h, pl, pb, pt = 520, 220, 30, 26, 30
+    w, h, pl, pb, pt = 360, 200, 26, 24, 30
     top = max(c for _, c in rows) or 1
     slot = (w - pl - 8) / len(rows)
     out = [f'<svg class="cdp-chart" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(title)} [{evidence}]">',
@@ -118,7 +119,7 @@ def session_timeline(span, commands: list, decisions: list, profiles: list, cont
     A legend is drawn under the axis, and every mark has a tooltip (an SVG title: no script, so the page keeps its CSP)."""
     if not span or span <= 0:
         return ""
-    w, lab_w, pr = 720, 132, 14
+    w, lab_w, pr = 920, 132, 14          # sized for the full-width panel (D-406): text stays near body size
     pl, plot = lab_w, w - lab_w - pr
     x = lambda s: pl + plot * max(0.0, min(1.0, s / span))          # noqa: E731
     y_hp, y_cmd, y_dec, y_axis = 34, 82, 124, 158

@@ -1,21 +1,27 @@
-"""Design tokens (D-355): the only file that writes a colour. Standard library only.
+"""Design tokens (D-355, D-406): the only file that writes a colour. Standard library only.
 
 Everything else reads these sets through CSS custom properties: ``css()`` builds the theme stylesheet that
-``dashboard/app.py`` serves, and ``static/dashboard.css`` only uses ``var(--name)``. The page is one neutral ground
-tinted toward burgundy; the accent is spent on the primary button, the selection state and one key number per view. Text is one solid colour in each mode; hierarchy comes from size and weight.
-Depth is one surface step lighter than the page plus a hairline border (``BORDER_ALPHA`` of the text colour).
+``dashboard/app.py`` serves, and ``static/dashboard.css`` only uses ``var(--name)``.
+
+The Signal Line world (D-406): warm near-white or near-black grounds with a red-brown undertone, an ink top bar as the
+shell, and one blood-red accent (owner, 2026-12-11: "a red like blood undertone" instead of the pink burgundy). Blood red is
+reserved for the live path of the platform and for what the platform did (a deception applied, a block, something to
+notice); the attacker's record stays in ink. Text is one solid colour in each mode; hierarchy comes from size and weight.
+Depth is one surface step lighter than the page, a hairline border (``BORDER_ALPHA`` of the text colour) and a soft shadow.
 """
 from __future__ import annotations
 
 BORDER_ALPHA = 0.08   # hairline border: 6-10 % of the text colour over the surface beneath it
 
 LIGHT = {
-    "bg": "#F5EFEE", "surface": "#FCF9F8", "text": "#1D1214", "accent": "#7C1D33", "on_accent": "#FFFFFF",
-    "chart_1": "#3A2E30", "chart_2": "#6B5F61", "chart_3": "#8F8385",
+    "bg": "#F3EEEE", "surface": "#FFFAFA", "text": "#1C1211", "accent": "#8C0B0B", "on_accent": "#FFFFFF",
+    "chart_1": "#3B2E2C", "chart_2": "#6C5F5C", "chart_3": "#918480",
+    "shell": "#1C1211", "on_shell": "#F3EBE8", "shell_mark": "#E5493A", "tint": "#F7E7E4",
 }
 DARK = {
-    "bg": "#130D0F", "surface": "#1B1215", "text": "#F1E9E7", "accent": "#D4637B", "on_accent": "#130D0F",
-    "chart_1": "#CFC4C2", "chart_2": "#968A89", "chart_3": "#6E6362",
+    "bg": "#120C0B", "surface": "#1B1312", "text": "#F2EAE7", "accent": "#E5493A", "on_accent": "#120C0B",
+    "chart_1": "#D2C6C3", "chart_2": "#998C89", "chart_3": "#706461",
+    "shell": "#0A0605", "on_shell": "#F2EAE7", "shell_mark": "#E5493A", "tint": "#241210",
 }
 MODES = {"light": LIGHT, "dark": DARK}
 

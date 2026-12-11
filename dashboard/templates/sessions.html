@@ -3,6 +3,9 @@
 {% if statuses %}<nav class="filters" aria-label="Show sessions by status">{% for key, label in statuses %}<a href="{{ url_for('sessions', status=key) if key != 'all' else url_for('sessions') }}"{% if key == status_filter %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>{% endif %}
 {% endblock %}
 {% block live %}
+<section class="panel">
+<div class="panel-head"><h2>{{ rows|length }} session{{ "" if rows|length == 1 else "s" }}</h2>{% if span %}<p class="guide-words">{{ span }}</p>{% endif %}</div>
 {% if note %}<p class="fine">{{ note }}</p>{% endif %}
 {{ session_table(rows, "No session has this status.") }}
+</section>
 {% endblock %}

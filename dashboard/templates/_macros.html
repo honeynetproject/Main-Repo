@@ -9,7 +9,7 @@
 {%- endmacro %}
 
 {% macro notice(text, kind="info") -%}
-<p class="notice{% if kind == 'fail' %} fail{% endif %}">{{ icon("fail" if kind == "fail" else "info") }}<span>{{ text }}</span></p>
+<div class="notice{% if kind == 'fail' %} fail{% endif %}">{{ icon("fail" if kind == "fail" else "info") }}<span>{{ text }}</span></div>
 {%- endmacro %}
 
 {% macro keynum(label, value) -%}
@@ -26,7 +26,7 @@
 
 {% macro cell(col, value, mono, links) -%}
 {%- set kind = state_kind(value) -%}
-<td{% if mono %} class="mono"{% endif %}>
+<td data-label="{{ col }}"{% if mono %} class="mono"{% endif %}>
 {%- if kind %}<span class="chip {{ kind }}">{{ icon(kind) }}{{ value }}</span>
 {%- elif col in links and value %}<a href="{{ links[col].format(value|urlencode) }}">{{ value }}</a>
 {%- else %}{{ "" if value is none else value }}{% endif -%}
@@ -53,8 +53,8 @@
 {% macro session_table(rows, empty="No sessions yet.") -%}
 {% if not rows %}<p class="empty">{{ empty }}</p>{% else %}
 <div class="cdp-scroll"><table class="cdp-table sessions">
-<thead><tr><th scope="col">Started (UTC)</th><th scope="col">Source</th><th scope="col">Duration</th><th scope="col" class="num">Commands</th><th scope="col">Looks like</th><th scope="col">Status</th></tr></thead>
-<tbody>{% for r in rows %}<tr><td><a class="row-link" href="{{ url_for('session', sid=r.id) }}">{{ r.when }}</a></td><td class="mono">{{ r.source }}</td><td>{{ r.duration }}</td><td class="num">{{ r.commands }}</td><td>{{ r.intent }}</td><td>{{ r.status }}</td></tr>{% endfor %}</tbody>
+<thead><tr><th scope="col">Started (UTC)</th><th scope="col">Source</th><th scope="col" class="num">Duration</th><th scope="col" class="num">Commands</th><th scope="col">Looks like</th><th scope="col">Status</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td><a class="row-link" href="{{ url_for('session', sid=r.id) }}">{{ r.when }}</a></td><td class="mono">{{ r.source }}</td><td class="num">{{ r.duration }}</td><td class="num">{{ r.commands }}</td><td>{{ r.intent }}</td><td><span class="status status-{{ r.status_key or 'unknown' }}">{{ r.status }}</span></td></tr>{% endfor %}</tbody>
 </table></div>{% endif %}
 {%- endmacro %}
 

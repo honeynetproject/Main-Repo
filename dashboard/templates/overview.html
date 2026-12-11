@@ -1,19 +1,31 @@
 {% extends "base.html" %}
 {% block live %}
 {% if attention %}<section class="attention" aria-label="Needs attention">{% for a in attention %}{{ notice(a, "fail") }}{% endfor %}</section>{% endif %}
-<div class="overview-top">
-{{ keynum("Sessions in the last 24 hours", sessions_24h) }}
-<dl class="status-list">{% for label, value, help in status_items %}<div class="status-item"><dt>{{ label }}</dt><dd><strong>{{ value }}</strong><span>{{ help }}</span></dd></div>{% endfor %}</dl>
-</div>
-<div class="grid-2">
-<section><h2>Activity</h2>{{ columns(hourly, "Sessions started per hour, last 24 hours") }}</section>
-<section><h2>What attackers were after</h2>
+<section class="signal" aria-labelledby="signal-h">
+<h2 id="signal-h" class="visually-hidden">The platform, station by station</h2>
+<ol class="stations">
+{% for s in stations %}
+<li class="station is-{{ s.kind }}{% if s.flow is not none %} {{ 'flow-on' if s.flow else 'flow-off' }}{% endif %}{% if s.separate %} is-separate{% endif %}">
+<span class="ring" aria-hidden="true"></span>
+<h3>{{ s.name }}</h3>
+<p class="state">{{ s.state }}</p>
+{% if s.key is defined and s.key is not none %}<div class="station-key">{{ keynum(s.fact, s.key) }}</div>{% else %}<p class="fact">{{ s.fact }}</p>{% endif %}
+{% if s.flow is false %}<p class="flow-note">Nothing flows here from the {{ loop.previtem.name|lower }}.</p>{% endif %}
+</li>
+{% endfor %}
+</ol>
+</section>
+<div class="grid-12">
+<section class="panel span-8"><div class="panel-head"><h2>Latest sessions</h2>{% if recent_span %}<p class="guide-words">{{ recent_span }}</p>{% endif %}</div>
+{{ session_table(recent, "No session has been recorded yet.") }}
+<p class="more"><a class="more-link" href="{{ url_for('sessions') }}">All sessions{% if total_sessions %} ({{ total_sessions }}){% endif %}</a></p>
+</section>
+<div class="span-4 stack">
+<section class="panel"><h2>Activity</h2>{{ columns(hourly, "Sessions started per hour, last 24 hours") }}</section>
+<section class="panel"><h2>What attackers were after</h2>
 {% if intents %}{{ bars(intents, "Label", "Sessions") }}<p class="fine">Labels from each session's newest classification [{{ evidence }}]. A session can carry several labels; Harmless is a label, not a verdict.</p>
 {% else %}<p class="empty">No session is classified yet. A session is classified after 15 commands or when it closes.</p>{% endif %}
 </section>
 </div>
-<section><h2>Latest sessions</h2>
-{{ session_table(recent, "No session has been recorded yet.") }}
-<p class="more"><a href="{{ url_for('sessions') }}">All sessions{% if total_sessions %} ({{ total_sessions }}){% endif %}</a></p>
-</section>
+</div>
 {% endblock %}

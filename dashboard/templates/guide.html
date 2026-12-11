@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block live %}
-<div class="guide">
-<section><h2>Where the data comes from</h2>
+<div class="guide grid-12">
+<section class="panel span-6"><h2>Where the data comes from</h2>
 <p>Everything here is read from the platform in the isolated lab. <strong>LAB</strong> marks live lab data; <strong>SIM</strong> marks recorded test data. Nothing on this dashboard can change the honeypot.</p></section>
-<section><h2>Agent modes</h2><dl class="mini">{% for name, text in modes %}<dt>{{ name }}</dt><dd>{{ text }}</dd>{% endfor %}</dl></section>
-<section><h2>Deceptions the agent can choose</h2><dl class="mini">{% for name, text in actions %}<dt>{{ name }}</dt><dd>{{ text }}</dd>{% endfor %}</dl></section>
-<section><h2>Intent labels</h2>
+<section class="panel span-6"><h2>Agent modes</h2><dl class="mini">{% for name, text in modes %}<dt>{{ name }}</dt><dd>{{ text }}</dd>{% endfor %}</dl></section>
+<section class="panel span-6"><h2>Deceptions the agent can choose</h2><dl class="mini">{% for name, text in actions %}<dt>{{ name }}</dt><dd>{{ text }}</dd>{% endfor %}</dl></section>
+<section class="panel span-6"><h2>Intent labels</h2>
 <p>Labels describe what the commands look like: Discovery, Execution, Persistence, Defense Evasion, Impact, Other and Harmless. A session can carry several. <strong>Harmless</strong> is an ordinary label that often appears next to attack labels; it does not mean benign.</p>
 <p>When the model is not available, labels come from rules. Rules never give Impact, Other or Harmless, and their scores are hits (1 or 0), not probabilities.</p></section>
-<section><h2>Applied or sent</h2>
+<section class="panel span-6"><h2>Applied or sent</h2>
 <p>A decision counts as <strong>applied</strong> only after the controller confirmed it. <strong>Sent, not yet confirmed</strong> means the controller accepted it but has not reported a result. <strong>Not sent</strong> means the agent was only observing.</p></section>
-<section><h2>Containment</h2>
+<section class="panel span-6"><h2>Containment</h2>
 <p>The Safety Guard blocks the attacker's address and disconnects the session. The two are separate results: a failed block is a failure even when the disconnect worked.</p></section>
-<section><h2>What the deception events mean</h2><ul class="plain-list">{% for e in events %}<li>{{ e }}</li>{% endfor %}</ul></section>
+<section class="panel span-6"><h2>What the deception events mean</h2><ul class="plain-list">{% for e in events %}<li>{{ e }}</li>{% endfor %}</ul></section>
 </div>
 {% endblock %}
