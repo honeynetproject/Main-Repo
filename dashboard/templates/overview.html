@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block live %}
+{% if attention %}<section class="attention" aria-label="Needs attention">{% for a in attention %}{{ notice(a, "fail") }}{% endfor %}</section>{% endif %}
+<div class="overview-top">
+{{ keynum("Sessions in the last 24 hours", sessions_24h) }}
+<dl class="status-list">{% for label, value, help in status_items %}<div class="status-item"><dt>{{ label }}</dt><dd><strong>{{ value }}</strong><span>{{ help }}</span></dd></div>{% endfor %}</dl>
+</div>
+<div class="grid-2">
+<section><h2>Activity</h2>{{ columns(hourly, "Sessions started per hour, last 24 hours") }}</section>
+<section><h2>What attackers were after</h2>
+{% if intents %}{{ bars(intents, "Label", "Sessions") }}<p class="fine">Labels from each session's newest classification [{{ evidence }}]. A session can carry several labels; Harmless is a label, not a verdict.</p>
+{% else %}<p class="empty">No session is classified yet. A session is classified after 15 commands or when it closes.</p>{% endif %}
+</section>
+</div>
+<section><h2>Latest sessions</h2>
+{{ session_table(recent, "No session has been recorded yet.") }}
+<p class="more"><a href="{{ url_for('sessions') }}">All sessions{% if total_sessions %} ({{ total_sessions }}){% endif %}</a></p>
+</section>
+{% endblock %}

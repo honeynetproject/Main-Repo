@@ -1,6 +1,6 @@
-Cinzel-Variable.ttf        Cinzel (variable weight), SIL Open Font License 1.1, see Cinzel-OFL.txt.
-                           Source: github.com/google/fonts, ofl/cinzel/Cinzel[wght].ttf, downloaded 2026-12-02 (D-353).
-SaltBlackCombat-Regular.ttf  Salt Black Combat, copied from the owner's assets/fonts. Its ReadMe calls this file a demo for
-                           personal use, not for commercial use (alitdesign.net/license). Research lab only; the owner
-                           decides whether it stays in the repository when the project is shared (D-353).
+SourceSerif4-Variable.ttf  Source Serif 4 (variable weight), SIL Open Font License 1.1, see SourceSerif4-OFL.txt. Body text,
+SourceSerif4-Italic-*.ttf  tables and labels; chosen by the owner on 2026-12-11 in place of Cinzel (D-401). Copied from the
+                           owner's assets/fonts/Source_Serif_4.
+SaltBlackCombat-Regular.ttf  Salt Black Combat, copied from the owner's assets/fonts. Its author's ReadMe calls this file a demo
+                           for personal use, not for commercial use (alitdesign.net/license). Page titles and section headings.
                            Owner decision 2026-12-04 (D-364): "I trust the font so no need for its license"; it stays.

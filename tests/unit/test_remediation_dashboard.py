@@ -88,5 +88,6 @@ def test_flask_app_renders_against_the_api(api):
     pytest.importorskip("flask", reason="Flask is installed only in the dashboard image and the dedicated test venv (D-356)")
     from dashboard.app import create_app
     url, _ = api
-    html = create_app(AiCoreClient(url, token="", mock=False)).test_client().get("/platform-health").get_data(as_text=True)
-    assert "rule_fallback" in html and "shadow" in html and "23-rule fallback" in html and "[LAB]" in html
+    html = create_app(AiCoreClient(url, token="", mock=False)).test_client().get("/").get_data(as_text=True)
+    # D-400: the overview says it in words: rules only (the 23-rule fallback) and observing only (shadow)
+    assert "Rules only (the model is not available)" in html and "Observing only" in html and '>LAB</span>' in html

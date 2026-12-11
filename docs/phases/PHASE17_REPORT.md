@@ -133,4 +133,21 @@ All owner tasks of Phase 17 are done. **Optional, not needed for READY:** the ne
 
 **Reminder: Phases 18 to 20 (vertical slice, comparative evaluation, handover) are still specifications only. They need the owner's explicit authorization before anyone starts them.**
 
-READY
+## 11. Story-first report `cdp-report-v3` (2026-12-11, D-403)
+
+**Why.** The owner found the live report hard to read: a 13-command session where nothing happened took 9 pages, with a title page, provenance and label definitions before the activity, every decision listed twice, 52 "not recorded" and a Basis column repeating "observed [LAB]".
+
+**What changed.** Page 1 now carries the title block (session, source, start, end and reason, report ID), a plain account of the session (commands and duration, the classifier's labels and how they were made, what the agent and the honeypot did, the containment outcome) and the contents list. Then come: What the Attacker Did, What the Platform Did (decision runs in plain words, the profile timeline, deception events with their meaning, the reward chart), What the Classifier Said, Containment, Limitations, and a Technical Appendix (provenance split by evidence class, evidence classes and labels, session record, every decision, and the results and observations with identical consecutive rows merged, then reward and learning tables). The seeded contained session went from 9 to 6 pages. STIX is unchanged. `scripts/phase17/lab_checks.py` recognises the v3 sections.
+
+**Integrity kept.** Every block still carries exactly one evidence label; every number of three or more digits and every timestamp in the PDF still traces to the database (the hash column was widened so a SHA-256 never splits into a digits-only fragment); the limitations, privacy and STIX tests pass unchanged in substance.
+
+**Existing tests changed:** `FURNITURE` and the static string accept the new version name; `test_nothing_is_invented_for_a_session_without_data` now checks the v3 wording for a session without decisions ("No agent decision is recorded", no decisions table, no appendix decision list) instead of the v2 section title.
+
+**Tests actually run** (2026-12-11): the Phase 17 files (reports, PDF engine, lab checks): 58 passed, three runs in a row. The D-150-form regression (`scripts/regression_v2.py`): `ok: true`; the D-227 control passed; `.venv` 2704 passed, 60 skipped, 2 deselected; `.venv-ml` 2822 passed, 6 skipped, 2 deselected; no failure, error or blocked open (the skips are the two Flask files, missing numpy/torch/jsonschema/PyYAML in `.venv`, git-ignored agent-v2 tables and Phase 13 lab data).
+
+**After OT-34 (2026-12-11).** The running ai-core has `cdp-report-v3` and its folders are the real ones (read-only check of the container's mounts). No session had closed since 2026-12-10 21:14 UTC, so every stored report is still v2: reports are written once per session and never rewritten. A read-only v3 preview of session `82349d1ad46a` was rendered from the lab database into the git-ignored `reports/preview/` of the worktree, nothing stored. Reading it showed one contradictory sentence for a fixed policy whose decisions were all "no change" ("decisions applied ... none applied"); the wording is fixed in the worktree and needs the next ai-core build to reach the lab.
+
+**Not verified:** a v3 report written by the live service for a session that closed after the rebuild.
+
+BLOCKED
+

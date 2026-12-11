@@ -19,8 +19,8 @@ DARK = {
 }
 MODES = {"light": LIGHT, "dark": DARK}
 
-# Faces (D-353). Display: page titles and major headings only. Text: everything else. Mono: IDs, hashes, IPs, commands.
-FONTS = {"display": "Salt Black Combat", "text": "Cinzel", "mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"}
+# Faces (D-353, D-401). Display: page titles and section headings. Text: everything else. Mono: IDs, hashes, IPs, commands.
+FONTS = {"display": "Salt Black Combat", "text": "Source Serif 4", "mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"}
 
 
 def _rgb(hex_colour: str) -> tuple:
