@@ -11,13 +11,13 @@ from pathlib import Path
 
 COLOURS = {
     "page": "#FBF8F2",       # ivory page ground (a very light tint: prints as near-white)
-    "text": "#1D1214",       # charcoal, same as the dashboard's light text
+    "text": "#1C1211",       # ink, same as the dashboard's light text
     "muted": "#5A4E50",      # running header and footer, notes (contrast 7:1 on the page)
-    "accent": "#7C1D33",     # burgundy, same as the dashboard's light accent
+    "accent": "#8C0B0B",     # blood red, same as the dashboard's light accent (D-406)
     "rule": "#C9C2BC",       # fine neutral separators and table rules
-    "chart_1": "#3A2E30",    # neutral series (dashboard chart_1)
-    "chart_2": "#6B5F61",    # (dashboard chart_2)
-    "chart_3": "#8F8385",    # (dashboard chart_3), the lightest neutral
+    "chart_1": "#3B2E2C",    # neutral series (dashboard chart_1)
+    "chart_2": "#6C5F5C",    # (dashboard chart_2)
+    "chart_3": "#918480",    # (dashboard chart_3), the lightest neutral
     "chart_fill": "#E6E0DA",  # light neutral area fill
 }
 
