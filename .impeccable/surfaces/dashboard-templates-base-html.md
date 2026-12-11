@@ -19,6 +19,6 @@ STORY: The visitor reads the line first and knows whether the agent acts or only
 
 FIRST VIEWPORT: Ink top bar: name left, the four screens as tabs, LAB tag, update time and theme switch right. Overview title, attention notices if any, then the full-width Signal Line card: four connected stations and the separate Safety Guard station, state words and one fact each. Below on the grid: Latest sessions (eight columns, guide words naming the time span) beside Activity and What attackers were after (four columns). Primary action: a session row link.
 
-FORM: Signal Line, Swiss transit information signage; candidate 4 of my grounded list; seed:1732bd1291ed4309. Signature move: the station line, live-refreshed in place; a broken, dashed segment shows where nothing flows (agent to controller in shadow mode). Motion: 150 to 200 ms state changes, 2 px lift on linked cards, buttons press; all rest under reduced motion.
+FORM: Signal Line, Swiss transit information signage; candidate 4 of my grounded list; seed:1732bd1291ed4309. Signature move: the station line, live-refreshed in place; a broken, dashed segment shows where nothing flows (agent to controller in shadow mode). Motion: 120 to 200 ms state changes; table rows tint and their link underlines on hover, buttons lift 1 px and press (the dashboard has no linked cards); all rest under reduced motion.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

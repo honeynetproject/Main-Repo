@@ -4,7 +4,7 @@
 {% if missing %}{{ notice("This is not a valid session ID.", "fail") }}{% else %}
 <p class="summary">{{ summary }}</p>
 <dl class="sign-row"><div class="sign-item"><dt>Commands typed</dt><dd>{{ commands_n }}</dd></div>{% for label, value in facts_row %}<div class="sign-item"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
-{% if tl.end %}<section class="panel timeline-panel">{{ timeline(tl) }}<p class="fine">Point at a mark to see the command, or the decision and what happened to it. The full list is under "What happened".</p></section>{% endif %}
+{% if tl.end %}<section class="panel timeline-panel"><div class="scroll-x">{{ timeline(tl) }}</div><p class="fine">Point at a mark to see the command, or the decision and what happened to it. The full list is under "What happened".</p></section>{% endif %}
 <div class="grid-story">
 <section class="panel"><h2>What happened</h2>
 {% if story %}<ol class="story">{% for i in story %}<li class="story-{{ i.kind }}{% if i.failed %} is-failed{% endif %}"><time>{{ i.time }}</time>{{ story_icon(i.kind) }}<span>{% if i.kind == "command" %}<code>{{ i.text }}</code>{% else %}{{ i.text }}{% endif %}</span></li>{% endfor %}</ol>

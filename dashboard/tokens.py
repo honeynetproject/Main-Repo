@@ -8,6 +8,9 @@ shell, and one blood-red accent (owner, 2026-12-11: "a red like blood undertone"
 reserved for the live path of the platform and for what the platform did (a deception applied, a block, something to
 notice); the attacker's record stays in ink. Text is one solid colour in each mode; hierarchy comes from size and weight.
 Depth is one surface step lighter than the page, a hairline border (``BORDER_ALPHA`` of the text colour) and a soft shadow.
+``accent`` is the red that text and the primary button use (4.5:1); ``blood`` is the deeper red of graphics (the line, rings,
+bars, decision marks, deception bands; 3:1 is enough there), so dark mode can stay blood red instead of turning vermilion.
+In light mode the two are the same colour.
 """
 from __future__ import annotations
 
@@ -16,12 +19,14 @@ BORDER_ALPHA = 0.08   # hairline border: 6-10 % of the text colour over the surf
 LIGHT = {
     "bg": "#F3EEEE", "surface": "#FFFAFA", "text": "#1C1211", "accent": "#8C0B0B", "on_accent": "#FFFFFF",
     "chart_1": "#3B2E2C", "chart_2": "#6C5F5C", "chart_3": "#918480",
-    "shell": "#1C1211", "on_shell": "#F3EBE8", "shell_mark": "#E5493A", "tint": "#F7E7E4",
+    "shell": "#1C1211", "on_shell": "#F3EBE8", "shell_mark": "#EB4545", "tint": "#F7E7E4",
+    "blood": "#8C0B0B", "on_blood": "#FFFFFF",
 }
 DARK = {
-    "bg": "#120C0B", "surface": "#1B1312", "text": "#F2EAE7", "accent": "#E5493A", "on_accent": "#120C0B",
+    "bg": "#120C0B", "surface": "#1B1312", "text": "#F2EAE7", "accent": "#EB4545", "on_accent": "#120C0B",
     "chart_1": "#D2C6C3", "chart_2": "#998C89", "chart_3": "#706461",
-    "shell": "#0A0605", "on_shell": "#F2EAE7", "shell_mark": "#E5493A", "tint": "#241210",
+    "shell": "#0A0605", "on_shell": "#F2EAE7", "shell_mark": "#EB4545", "tint": "#241210",
+    "blood": "#CC1F1F", "on_blood": "#FFFFFF",
 }
 MODES = {"light": LIGHT, "dark": DARK}
 

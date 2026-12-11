@@ -24,19 +24,19 @@
 <dl class="facts">{% for label, value, mono in items %}<dt>{{ label }}</dt><dd{% if mono %} class="mono"{% endif %}>{{ value }}</dd>{% endfor %}</dl>
 {%- endmacro %}
 
-{% macro cell(col, value, mono, links) -%}
+{% macro cell(col, value, mono, links, num=False) -%}
 {%- set kind = state_kind(value) -%}
-<td data-label="{{ col }}"{% if mono %} class="mono"{% endif %}>
+{%- set cls = (["mono"] if mono else []) + (["num"] if num else []) -%}<td data-label="{{ col }}"{% if cls %} class="{{ cls|join(' ') }}"{% endif %}>
 {%- if kind %}<span class="chip {{ kind }}">{{ icon(kind) }}{{ value }}</span>
 {%- elif col in links and value %}<a href="{{ links[col].format(value|urlencode) }}">{{ value }}</a>
 {%- else %}{{ "" if value is none else value }}{% endif -%}
 </td>
 {%- endmacro %}
 
-{% macro table(rows, mono=[], links={}, limit=200, empty="Nothing recorded yet.") -%}
+{% macro table(rows, mono=[], links={}, limit=200, empty="Nothing recorded yet.", num=[]) -%}
 {% if not rows %}<p class="empty">{{ empty }}</p>{% else %}
-<div class="cdp-scroll"><table class="cdp-table"><thead><tr>{% for c in rows[0] %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
-<tbody>{% for r in rows[:limit] %}<tr>{% for c, v in r.items() %}{{ cell(c, v, c in mono, links) }}{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<div class="cdp-scroll"><table class="cdp-table"><thead><tr>{% for c in rows[0] %}<th scope="col"{% if c in num %} class="num"{% endif %}>{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in rows[:limit] %}<tr>{% for c, v in r.items() %}{{ cell(c, v, c in mono, links, c in num) }}{% endfor %}</tr>{% endfor %}</tbody></table></div>
 {% if rows|length > limit %}<p class="more">Showing {{ limit }} of {{ rows|length }} rows.</p>{% endif %}{% endif %}
 {%- endmacro %}
 

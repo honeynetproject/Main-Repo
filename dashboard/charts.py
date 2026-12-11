@@ -50,7 +50,7 @@ def columns(rows: list, evidence: str, title: str) -> str:
     drawing is sized for a narrow panel (D-406), so its 11px labels stay near 11px on screen."""
     if not rows:
         return ""
-    w, h, pl, pb, pt = 360, 200, 26, 24, 30
+    w, h, pl, pb, pt = 300, 190, 24, 24, 30
     top = max(c for _, c in rows) or 1
     slot = (w - pl - 8) / len(rows)
     out = [f'<svg class="cdp-chart" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(title)} [{evidence}]">',

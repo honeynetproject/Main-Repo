@@ -4,7 +4,7 @@
 <div class="sign-row"><div class="sign-item sign-key">{{ keynum("Decisions so far", decisions_total) }}</div><dl class="sign-pairs"><div class="sign-item"><dt>Learning</dt><dd>{{ "Yes" if learning else "No, the table is fixed" }}</dd></div><div class="sign-item"><dt>Controller</dt><dd>{{ "Answering" if controller_ok else "Not answering" }}</dd></div></dl></div>
 <div class="grid-12">
 <section class="panel span-7"><h2>Learning</h2>
-{% if series %}{{ chart(series, "Reward per session") }}<p class="fine">Reward per learning session (dashed) and its rolling mean over 20 sessions. A curve from this lab says nothing about real attackers.</p>
+{% if series %}<div class="scroll-x">{{ chart(series, "Reward per session") }}</div><p class="fine">Reward per learning session (dashed) and its rolling mean over 20 sessions. A curve from this lab says nothing about real attackers.</p>
 {% else %}<p class="empty">No learning data yet. The agent learns only in "Acting and learning" mode.</p>{% endif %}
 </section>
 <section class="panel span-5 platform"><h2>What the agent chose</h2>
@@ -13,13 +13,13 @@
 </section>
 </div>
 <section class="panel"><h2>Effect of each deception</h2>
-{{ table(effects, empty="No closed transition yet: effects are measured only in Acting and learning mode.") }}
+{{ table(effects, empty="No closed transition yet: effects are measured only in Acting and learning mode.", num=["Applied", "Engagement followed", "Inconsistency noticed", "Mean reward"]) }}
 <p class="fine">Counted over the periods between two decisions. "Engagement followed" means the attacker opened a decoy, followed a lure or ran a simulated file in that period.{% if effects_note %} {{ effects_note }}{% endif %}</p>
 </section>
 <p class="fine">Campaign and comparison results (Phase 13C, Phase 19) are evidence files in the repository; the platform does not serve them, so they are not shown here.</p>
 <details class="tech"><summary>Technical details</summary>
 {{ facts(technical) }}
-<h3>Counters</h3>{{ table(counters, empty="No counters yet.") }}
+<h3>Counters</h3>{{ table(counters, empty="No counters yet.", num=["Value"]) }}
 <h3>Last checkpoint</h3>{{ table(checkpoint, mono=["Payload SHA-256"], empty="No checkpoint written yet.") }}
 <h3>Latest closed transitions</h3>{{ table(transitions, mono=["Session"], empty="None.") }}
 </details>
