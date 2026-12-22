@@ -58,6 +58,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-32 | Agent v2, Stage 7: the live confirmation, four arms of 140 sessions on held-out 6000–6139 (candidate, rule-v2, random, static-a), analysed once | NOW (D-349), one arm at a time |
 | OT-33 | Dashboard and report redesign: rebuild the dashboard (and, for the new PDF report, ai-core) and look at it (D-400 to D-403) | Steps a and b DONE 2026-12-11 (run 2, driven by Claude on the owner's order, owner typed the sudo password): built from `rl-adaptive-reconstruction` `a38289f`, started from the main checkout; ai-core `Up` (shadow, rule fallback as before, no Traceback), dashboard `Up (healthy)`, both `curl` checks as expected, live code identical to `a38289f`. Rebuilt again the same way at `db361fb` after your first look (D-405, the session timeline redrawn; live code identical, ai-core on the real folders, shadow). Rebuilt a third time at `c1b1030` for the visual redesign (D-406, Signal Line, blood red; dashboard and ai-core, the PDF colours follow the new light tokens; live code identical, real folders, shadow). Rebuilt a fourth time at `363f62b`, dashboard only, for the category-standard look (D-407; dark red #B02727; live code identical, healthy). **Step c (your look) OPEN** |
 | OT-34 | Bring ai-core back onto the real data folders after OT-33 run 1, and load the dashboard fixes | DONE 2026-12-11 (checked by Claude from the running containers: ai-core on the real folders, the two dashboard fixes live, the worktree folders gone) |
+| OT-35 | Hybrid classification: rebuild ai-core with the prefix model and the dashboard, check in shadow, return to your mode (D-422 to D-427) | NOW (after the owner's go-ahead) |
 
 ---
 
@@ -1918,3 +1919,125 @@ Claude finishes every independent step first and continues with whatever depends
 6. **Verify:** the Overview's "Latest sessions" shows sessions from before and after the outage; on Sessions, the newest session has a time after you finished step a once a new session arrives.
 7. **Send back:** the two `ps` lines, the last 20 log lines of ai-core (they contain no secrets), the two `curl` outputs, and, if you did step c, the `ls` output before removing.
 
+
+---
+
+## OT-35 — Hybrid classification: rebuild ai-core (with the prefix model) and the dashboard, check in shadow, return to your mode
+
+1. **Why:** the hybrid classification work (D-422 to D-427) is built and tested on branch `hybrid-classification`, but the lab still runs the old images: ai-core without torch (every classification is the rule fallback) and the dashboard without technique views. This task deploys it. Everything new is switched on by settings in `.env`, so the way back is a copy of `.env` and two image tags.
+2. **What:**
+   - **a.** Note what runs now and back up `.env`.
+   - **b.** Set six values in `.env`: the ML image, the prefix model and its SHA-256, the corrected fallback rules, early labels for people, and `shadow` for the check.
+   - **c.** Tag the current ai-core and dashboard images, so you can go back with two commands.
+   - **d.** Build ai-core (ML image) and the dashboard from the branch. **This downloads** the CPU build of torch 2.14.0 from `download.pytorch.org` and transformers 5.16.1, tokenizers 0.23.2, safetensors 0.8.0 and numpy 2.5.2 from PyPI (a few hundred MB; 38 GB are free).
+   - **e.** Start both **from the main checkout's folders** with the branch's compose file.
+   - **f.** One short Kali session (8 commands, below 15, so the agent's view is untouched by early labels).
+   - **g.** Check the classifier, the early labels, the agent's decisions and the dashboard.
+   - **h.** Return ai-core to the mode you ran before (it was `act-frozen` when Claude last read `.env`).
+   - **i.** Only if something is wrong: the way back.
+   - **Nothing else changes:** Cowrie, the controller, the Safety Guard and the firewall executor are not rebuilt or restarted; the database schema stays at version 5 (no migration); the agent's table and warm-start files are not touched.
+3. **Where:** the Ubuntu VM terminal (steps a to e, g to i), Kali (step f), and a browser on the management side (`http://10.77.20.10:8501`).
+   - **Commit:** the branch `hybrid-classification` in the worktree below. Claude names the commit in chat; `git log` must show it. Your main checkout is **not** switched or changed apart from `.env`.
+4. **Commands:**
+   - **Shell set-up** (one terminal for the whole task):
+     ```bash
+     cd ~/projects/Main-Repo
+     W=~/projects/Main-Repo/.claude/worktrees/hybrid-classification
+     DCB="sudo docker compose -f $W/compose.yaml --env-file $HOME/projects/Main-Repo/.env --profile application"
+     DCU="sudo docker compose -f $W/compose.yaml --project-directory $HOME/projects/Main-Repo --profile application"
+     set_env() { if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi; }
+     git -C $W log -1 --oneline
+     git -C $W status --short
+     ```
+     `DCB` **builds** with the branch's code (its project folder is the worktree). `DCU` **starts, lists and reads logs** with the branch's compose file but your real folders (database, state, Cowrie logs, models, reports, `.env`): Claude checked with `docker compose config` that every volume then resolves under `~/projects/Main-Repo`. Never use `DCB` for `up` (OT-34).
+   - **a. Note and back up:**
+     ```bash
+     OLD_MODE=$(grep '^ORCHESTRATOR_MODE=' .env | cut -d= -f2); echo "mode before: $OLD_MODE"
+     cp -p .env .env.bak-ot35
+     sudo docker compose --profile application config --images ai-core dashboard
+     ```
+   - **b. Settings:**
+     ```bash
+     set_env AI_CORE_DOCKERFILE ai_core/Dockerfile.ml
+     set_env CLASSIFIER_RULESET cdp-rules-v2
+     set_env MODEL_CHECKPOINT ../models-prefix/PREFIX_checkpoint.pth
+     set_env MODEL_SHA256 708946fa589bc5fe0e87ce16086225b680e8264cf06c884941e93350e43544b3
+     set_env DISPLAY_CLASSIFICATION 1
+     set_env ORCHESTRATOR_MODE shadow
+     grep -E '^(AI_CORE_DOCKERFILE|CLASSIFIER_RULESET|MODEL_CHECKPOINT|MODEL_SHA256|DISPLAY_CLASSIFICATION|ORCHESTRATOR_MODE)=' .env
+     ```
+   - **c. Tags for the way back:**
+     ```bash
+     sudo docker image tag autonomous-deception/ai-core:dev autonomous-deception/ai-core:pre-ot35
+     sudo docker image tag autonomous-deception/dashboard:dev autonomous-deception/dashboard:pre-ot35
+     sudo docker image ls 'autonomous-deception/*' --format '{{.Repository}}:{{.Tag}} {{.ID}}' | grep -E 'ai-core|dashboard'
+     ```
+   - **d. Build** (several minutes; the download happens here):
+     ```bash
+     $DCB build ai-core dashboard
+     ```
+   - **e. Start from the real folders** (both containers restart once; the follower resumes from its saved position):
+     ```bash
+     START=$(date -u +%Y-%m-%dT%H:%M:%S); echo "start: $START"
+     $DCU up -d --no-deps --no-build ai-core dashboard
+     ```
+     Wait 40 seconds, then:
+     ```bash
+     $DCU ps ai-core dashboard
+     $DCU logs --tail 30 ai-core | grep -E 'Traceback|ERROR|classifier' || echo "no errors in the last 30 lines"
+     ```
+   - **f. Kali session** (honeypot test user from `data/cowrie/etc/userdb.txt`, typed by you, as in OT-29). Type these lines a few seconds apart, then `exit`:
+     ```bash
+     ssh -p 2222 <user>@10.77.10.10
+     ```
+     ```
+     uname -a
+     whoami
+     cat /etc/passwd
+     crontab -l
+     ls -la ~/.ssh
+     cat /etc/shadow
+     history -c
+     exit
+     ```
+   - **g. Check** (on the VM, 40 seconds after `exit`):
+     ```bash
+     $DCU exec -T ai-core python -c "import json,os,urllib.request as u; r=u.Request('http://127.0.0.1:8000/api/v1/status',headers={'Authorization':'Bearer '+os.environ['AI_CORE_API_TOKEN']}); s=json.load(u.urlopen(r,timeout=5)); c=s.get('classifier') or {}; d=(s.get('pipeline') or {}).get('checkpoint',{}).get('display',{}); print('mode',s.get('orchestrator_mode'),'| classifier',s.get('classifier_mode'),c.get('model_version'),'|',c.get('rule_set_version'),'| display',d.get('enabled'),'| table',((s.get('agent') or {}).get('qtable_loaded_sha256') or '')[:8])"
+     python3 -c "import sqlite3;c=sqlite3.connect('file:data/app/db/platform.sqlite3?mode=ro',uri=True);print('predictions',c.execute('SELECT trigger,method,COUNT(*) FROM predictions WHERE created_at>=? GROUP BY 1,2',('$START',)).fetchall());print('decisions',c.execute('SELECT mode,COUNT(*) FROM adaptive_decisions WHERE decided_at>=? GROUP BY 1',('$START',)).fetchall())"
+     curl -s http://10.77.20.10:8501/ | grep -o 'Techniques seen'
+     ```
+     In the browser: open **Sessions**, then the session you just made. Under "At a glance" each label says where it comes from; below the story there is **Attack techniques** with T1552.001 and T1070.003 first (high), then T1082, T1033, T1087.001, T1053.003 and T1083, each with its command.
+   - **h. Back to your mode** (only if a to g match "Expected"):
+     ```bash
+     set_env ORCHESTRATOR_MODE "$OLD_MODE"
+     $DCU up -d --no-deps --no-build ai-core
+     ```
+     Wait 30 seconds, then run the first line of step g again.
+   - **i. The way back** (only if something is wrong; this restores exactly what ran before):
+     ```bash
+     cp -p .env.bak-ot35 .env
+     sudo docker image tag autonomous-deception/ai-core:pre-ot35 autonomous-deception/ai-core:dev
+     sudo docker image tag autonomous-deception/dashboard:pre-ot35 autonomous-deception/dashboard:dev
+     sudo docker compose --profile application up -d --no-deps --no-build ai-core dashboard
+     ```
+5. **Expected:**
+   - Set-up: `git log` shows the commit Claude named; `git status` prints nothing.
+   - a: your mode (Claude expects `act-frozen`), and the two images `autonomous-deception/dashboard:dev` and `autonomous-deception/ai-core:dev`.
+   - b: exactly the six lines with the values above.
+   - c: four lines: `ai-core:dev` and `ai-core:pre-ot35` with the same ID, `dashboard:dev` and `dashboard:pre-ot35` with the same ID.
+   - d: ends with both images `Built`, no error.
+   - e: `ps` shows ai-core `Up` and the dashboard `Up (healthy)`; the log check prints `no errors in the last 30 lines` (before the first session the classifier is not loaded yet, which is normal).
+   - g, first line: `mode shadow | classifier distilbert ../models-prefix/PREFIX_checkpoint.pth@sha256:708946fa589bc5fe | cdp-rules-v2@sha256:8e4abc3e8ea0cf2b | display True | table ec736076` (the last value is the agent's frozen table: unchanged).
+   - g, second line: `predictions` contains `('display', 'distilbert', n)` with n between 1 and 8, and `('close', 'distilbert', 1)`; no `rule_fallback`. `decisions` contains only `('shadow', n)`.
+   - g, third line: `Techniques seen`.
+   - h: the first line of g now starts with `mode act-frozen` (or the mode you had), the rest unchanged.
+6. **Verify:**
+   - `$DCU logs --tail 50 ai-core | grep -c Traceback` prints `0`.
+   - After the next session that ends, its PDF (Download PDF on its page) has a section **5 Attack Techniques** and the footer says `cdp-report-v4`.
+   - The `table` value in g and after h is `ec736076`, the frozen table you ran before: the agent itself did not change.
+7. **Send back:** the `git log` line, the output of a, b, c and e, the three lines of g, the first line of g again after h, and in your own words whether the session page reads clearly. No secret is printed by any command above (the `.env` lines shown are not secrets).
+
+   **Notes:**
+   - **Why `DCU` from now on:** until the branch is merged and your main checkout updated (your decision), start ai-core and the dashboard with `$DCU`, not with the plain `sudo docker compose ... up` from `~/projects/Main-Repo`: the main checkout's older `compose.yaml` does not pass the three new settings or mount the prefix model. If it is used by mistake, ai-core still runs safely: the router refuses the RESCUED checkpoint against the prefix SHA-256 and classifies with the rules, display stays off, and the agent works as before.
+   - **What the agent sees:** with the prefix model, the agent's stage feature changes in about 0.17 % of decisions (offline replay of 29,538 live decisions; no action changed on the frozen table). Early labels never reach it (D-424, tested).
+   - **Tested by Claude before you run it:** the `DCB` and `DCU` resolutions (`docker compose config`), the `set_env` edits on a copy (the token line stays untouched), the status line and the database query against a local AI Core built from this commit, the prefix model through the production loader, the ML image's pinned versions (the same as `.venv-ml` on this VM). **Not testable by Claude:** the `sudo docker` build and start (no Docker permission) and the Kali session.
