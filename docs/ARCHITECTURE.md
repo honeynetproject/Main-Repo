@@ -94,7 +94,7 @@ flowchart TD
 They read the JSONL incrementally, normalize every record (any `eventid`, so the deception events need no change), keep provenance, and recompute session aggregates from stored rows. `full_session` reproduces the training preprocessing exactly. Sessions close on `cowrie.session.closed` or the inferred-timeout rule (D-168).
 
 ### 3.2 ClassifierRouter (Phases 8–10, retained)
-DistilBERT, with a deterministic rule fallback, produces intent labels. The model reads about the first 15 commands (Phase 10), so labels arrive late. They **refine** the observation's stage feature when usable, but **never gate** a decision (D-222). The classification cadence of D-072/D-174 is kept for labels and reports.
+DistilBERT, with a deterministic rule fallback, produces intent labels. The model reads about the first 15 commands (Phase 10), so labels arrive late. They **refine** the observation's stage feature when usable, but **never gate** a decision (D-222). The classification cadence of D-072/D-174 is kept for labels and reports. With `DISPLAY_CLASSIFICATION=1` (D-424), sessions below that checkpoint are also classified, in the follower's idle tick after the batch's decisions, for the dashboard and reports only: the agent never reads those `display` rows, so its observation is unchanged.
 
 ### 3.3 Reaction and behaviour extractor (Phase 11 v2)
 From the stored events of one session, it derives the stage, tempo, behavioural risk (`cdp-behavior-v1`), command types (`cdp-cmdtype-v1`) and deception engagement (`cdp.deception.*`). It also derives the attacker's **reaction since the last decision**: progressed to a new command type, repeated or retried, or none.

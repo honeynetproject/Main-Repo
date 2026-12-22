@@ -20,6 +20,8 @@ Environment (validated; invalid values fall back to a safe default with a logged
   applies each finished episode once through the update journal, and start-up first reconciles the journal and
   restores the open sessions' snapshots; a journal conflict found at start runs as shadow;
 * ``CHECKPOINT_FIRST_COMMANDS`` (15): the D-072 classification cadence, for labels only (D-222);
+* ``DISPLAY_CLASSIFICATION`` (0): 1 also classifies sessions below that count, in the idle tick, for the dashboard
+  and reports only; the agent never reads those results (D-424);
 * ``CONTROLLER_URL`` (e.g. ``http://controller:9000``) and ``CONTROLLER_API_TOKEN``;
 * ``REPORTS_ENABLED`` (1), ``REPORT_DIR`` (``reports/generated``);
 * ``API_HOST`` (0.0.0.0), ``API_PORT`` (8000), ``AI_CORE_API_TOKEN`` (bearer token, required: without it the API
@@ -79,6 +81,7 @@ class ServiceSettings:
     api_token_required: bool = True          # re-audit R-07 (D-191): fail closed
     guard_db_path: Optional[Path] = None
     agent_version: str = "v1"
+    display_classification: bool = False     # D-424
     warnings: Tuple[str, ...] = field(default=())
 
     @classmethod
@@ -137,7 +140,9 @@ class ServiceSettings:
                    api_token_required=env.get("AI_CORE_API_ALLOW_NO_TOKEN", "").strip().lower()
                    not in ("1", "true", "yes"),
                    guard_db_path=Path(env["GUARD_DB_PATH"]) if env.get("GUARD_DB_PATH") else None,
-                   agent_version=agent_version, warnings=tuple(w))
+                   agent_version=agent_version,
+                   display_classification=env.get("DISPLAY_CLASSIFICATION", "").strip().lower() in ("1", "true", "yes"),
+                   warnings=tuple(w))
 
 
 def open_agent(svc: ServiceSettings):
@@ -221,7 +226,7 @@ def _build_pipeline_mc(conn, svc: ServiceSettings, controller, router_factory, a
                               policy=BaselinePolicy(svc.policy, config.agent.seed) if baseline and m == MODE_FROZEN
                               else None, policy_name=svc.policy if baseline and m == MODE_FROZEN else "agent",
                               controller=controller, config=config, lock=lock,
-                              checkpoint=CheckpointPolicy(svc.first_commands), containment_lookup=api_ctx.containment_of)
+                              checkpoint=CheckpointPolicy(svc.first_commands, display=svc.display_classification), containment_lookup=api_ctx.containment_of)
     pipeline = make(mode, table)
     recovered = pipeline.recover()
     if pipeline.halted is not None:
@@ -254,7 +259,7 @@ def build(settings: Settings, svc: ServiceSettings, conn: sqlite3.Connection, *,
         pipeline = LivePipeline(conn, router_factory=router_factory, agent=agent, mode=mode,
                                 policy=BaselinePolicy(svc.policy, config.agent.seed) if baseline else None,
                                 policy_name=svc.policy if baseline else "agent", controller=controller, config=config,
-                                table_path=table, lock=lock, checkpoint=CheckpointPolicy(svc.first_commands),
+                                table_path=table, lock=lock, checkpoint=CheckpointPolicy(svc.first_commands, display=svc.display_classification),
                                 containment_lookup=api_ctx.containment_of)
         if pipeline.mode == MODE_LEARN:
             pipeline.save_checkpoint("start")

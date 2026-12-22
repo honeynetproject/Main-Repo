@@ -94,6 +94,8 @@ services:
       MODEL_SHA256: ${MODEL_SHA256:-}
       # D-422: fallback ruleset; cdp-rules-v1 (default) or cdp-rules-v2 (read-only .ssh access is no longer Persistence)
       CLASSIFIER_RULESET: ${CLASSIFIER_RULESET:-cdp-rules-v1}
+      # D-424: 1 classifies sessions below 15 commands for the dashboard and reports only (never read by the agent)
+      DISPLAY_CLASSIFICATION: ${DISPLAY_CLASSIFICATION:-0}
       COWRIE_LOG_DIR: /data/cowrie/logs
       STATE_DIR: /app/state
       DATABASE_DIR: /app/db

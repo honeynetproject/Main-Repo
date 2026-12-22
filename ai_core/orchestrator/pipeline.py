@@ -30,6 +30,7 @@ import json
 import logging
 import queue
 import threading
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -44,7 +45,7 @@ from ai_core.adaptive.tracker import TransitionTracker
 from ai_core.classifier.result import ClassificationMetadata
 from ai_core.persistence.db import transaction
 
-from .checkpoint import TRIGGER_CLOSE, CheckpointPolicy
+from .checkpoint import TRIGGER_CLOSE, TRIGGER_DISPLAY, CheckpointPolicy
 
 log = logging.getLogger("ai_core.orchestrator")
 
@@ -59,6 +60,8 @@ QUEUE_SIZE = 64
 FINALIZE_GRACE_S = 15.0        # R-09: the guard's verify timeout (5 s, guard_triggers.json) plus its poll and a margin
 FINALIZE_MAX_WAIT_S = 300.0
 HEALTH_REFRESH_S = 5.0
+DISPLAY_TICK_BUDGET_S = 0.25      # D-424: display classifications per idle tick stop after this much time
+DISPLAY_TICK_MAX = 8              # ... or after this many sessions; the rest wait for the next tick
 FINAL = ("applied", "rejected", "failed", "expired")
 EV_PROFILE_APPLIED, EV_COMMAND = "cdp.deception.profile_applied", "cowrie.command.input"
 
@@ -179,6 +182,7 @@ class LivePipeline:
         self._awaiting: Dict[str, set] = {}      # session -> applied decision UUIDs whose effect is not seen yet
         self._saved_updates = self._ckpt_updates = agent.updates
         self.counters: Dict[str, int] = {}
+        self._display_pending: Dict[str, None] = {}   # D-424: open sessions to classify for display (ordered)
         self._payload = (None, None)              # (updates, payload SHA-256): recomputed only when the table changed
         self._snapshot()
 
@@ -196,19 +200,26 @@ class LivePipeline:
         return self.worker.health if self.worker is not None else None
 
     def _last_prediction(self, sid: str) -> Optional[dict]:
-        row = self.conn.execute("SELECT * FROM predictions WHERE session_id=? ORDER BY created_at DESC, rowid DESC "
-                                "LIMIT 1", (sid,)).fetchone()
+        """The latest agent-path prediction (D-424: display rows never count for the D-072 triggers)."""
+        row = self.conn.execute("SELECT * FROM predictions WHERE session_id=? AND trigger != ? "
+                                "ORDER BY created_at DESC, rowid DESC LIMIT 1", (sid, TRIGGER_DISPLAY)).fetchone()
         return dict(row) if row else None
+
+    def _last_display_count(self, sid: str) -> Optional[int]:
+        row = self.conn.execute("SELECT MAX(command_count) FROM predictions WHERE session_id=? AND trigger=?",
+                                (sid, TRIGGER_DISPLAY)).fetchone()
+        return row[0] if row else None
 
     def _closed_classified(self, sid: str) -> bool:
         return self.conn.execute("SELECT 1 FROM predictions WHERE session_id=? AND trigger=? LIMIT 1",
                                  (sid, TRIGGER_CLOSE)).fetchone() is not None
 
     def _classification(self, sid: str) -> Optional[dict]:
-        """The latest usable classification: it refines the stage feature, never gates (D-222)."""
+        """The latest usable classification: it refines the stage feature, never gates (D-222). D-424: a display
+        row is never read here, so early labels reach people only, never the agent."""
         row = self.conn.execute("SELECT result_json FROM predictions WHERE session_id=? AND status IN ('ok','degraded')"
-                                " AND predicted_labels != '[]' ORDER BY created_at DESC, rowid DESC LIMIT 1",
-                                (sid,)).fetchone()
+                                " AND predicted_labels != '[]' AND trigger != ? ORDER BY created_at DESC, rowid DESC "
+                                "LIMIT 1", (sid, TRIGGER_DISPLAY)).fetchone()
         return json.loads(row[0]) if row else None
 
     def _is_contained(self, sid: str) -> bool:
@@ -236,9 +247,29 @@ class LivePipeline:
         self._snapshot()
 
     def tick(self) -> None:
-        """The follower's idle tick: write the controller results that arrived since the last batch."""
+        """The follower's idle tick: write the controller results that arrived since the last batch, then the display
+        classifications (D-424), after every decision of the batch is already made."""
         if self.drain():
             self._snapshot()
+        if self._display_pending and self._display_tick():
+            self._snapshot()
+
+    def _display_tick(self) -> int:
+        """Classify waiting open sessions for display, within DISPLAY_TICK_BUDGET_S and DISPLAY_TICK_MAX."""
+        deadline, done = time.monotonic() + DISPLAY_TICK_BUDGET_S, 0
+        for sid in list(self._display_pending)[:DISPLAY_TICK_MAX]:
+            if time.monotonic() > deadline:
+                break
+            self._display_pending.pop(sid, None)
+            try:
+                row = self.conn.execute("SELECT * FROM sessions WHERE session_id=?", (sid,)).fetchone()
+                if row is not None and self.checkpoint.display_due(dict(row), self._last_display_count(sid)):
+                    self._classify(dict(row), TRIGGER_DISPLAY)
+                    done += 1
+            except Exception as exc:  # noqa: BLE001 - display is best effort; it never affects the agent or ingestion
+                self._count("display_errors")
+                log.error("live_pipeline_display_error session=%s category=%s", sid, type(exc).__name__)
+        return done
 
     def _process_one(self, sid: str, committed: str) -> None:
         row = self.conn.execute("SELECT * FROM sessions WHERE session_id=?", (sid,)).fetchone()
@@ -248,6 +279,11 @@ class LivePipeline:
         trigger = self.checkpoint.trigger(session, self._last_prediction(sid), self._closed_classified(sid))
         if trigger is not None:
             self._classify(session, trigger)
+        if self.checkpoint.display:
+            if session["status"] == "closed":
+                self._display_pending.pop(sid, None)
+            elif self.checkpoint.display_due(session, None):     # cheap filter; the tick re-checks against the DB
+                self._display_pending[sid] = None
         events = [dict(r) for r in self.conn.execute(
             "SELECT * FROM events WHERE session_id=? ORDER BY timestamp_us, file_seq, byte_offset_start", (sid,))]
         self._effects(sid, events)
@@ -268,8 +304,12 @@ class LivePipeline:
 
     def _classify(self, session: dict, trigger: str) -> dict:
         sid = session["session_id"]
-        last = self._last_prediction(sid)
-        since = None if last is None else max(0, (session["command_count"] or 0) - (last["command_count"] or 0))
+        if trigger == TRIGGER_DISPLAY:
+            prev = self._last_display_count(sid)
+        else:
+            last = self._last_prediction(sid)
+            prev = None if last is None else last["command_count"]
+        since = None if prev is None else max(0, (session["command_count"] or 0) - (prev or 0))
         result = self.router.classify(sid, session["full_session"] or "",
                                       ClassificationMetadata.from_session(session, since)).to_dict()
         with transaction(self.conn):
