@@ -247,7 +247,7 @@ def test_a_report_generated_by_the_phase_17_service_downloads_intact(tmp_path):
         got_stix = web.get(f"/reports/{made['report_id']}/download/stix").data
         page = text(web.get(f"/sessions/{helpers.B}"))
     words = pdf.extract_text(got_pdf)
-    assert got_pdf.startswith(b"%PDF") and "10.77.10.20" in words and helpers.B in words and "cdp-report-v3" in words
+    assert got_pdf.startswith(b"%PDF") and "10.77.10.20" in words and helpers.B in words and "cdp-report-v4" in words
     assert stix.validate_bundle(json.loads(got_stix)) == []
     assert made["report_id"] in page and hashlib.sha256(got_pdf).hexdigest() != hashlib.sha256(got_stix).hexdigest()
 

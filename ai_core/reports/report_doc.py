@@ -55,6 +55,9 @@ TEXT = {
     "classification_note": "The model reads only the first 128 tokens of the cumulative command text (about the first 15 "
                            "commands), so later commands never change a label. 'Harmless' often co-occurs with attack labels "
                            "and does not mean benign. Rule-fallback scores (1 or 0) are not probabilities.",
+    "detection_note": "Each technique is a match of the rule catalogue cdp-detect-v1 on the raw command text, named after "
+                      "MITRE ATT&CK; the numbers are the command numbers in the table of commands. The rules carry no "
+                      "measured precision and their severities are a judgement (D-425).",
     "limits": [
         ("Scope. The platform runs only in an isolated research laboratory. This report makes no statement about "
          "real-world attackers or about any effect outside the laboratory.", "IMPL"),
@@ -66,6 +69,9 @@ TEXT = {
         ("Deception. A decision counts as applied only when the controller recorded a final applied result (D-031). "
          "Simulated downloads fetch nothing (D-218). Decoy and lure content is never reported as attacker data or as an "
          "indicator.", "IMPL"),
+        ("Techniques. Technique detections are signature matches: they name what a rule recognised, catch only what "
+         "someone wrote a rule for, and are an inference like the classifier labels. Commands no rule explains are "
+         "listed so that nothing is hidden.", "IMPL"),
         ("Containment. Block and disconnect statuses come from the Safety Guard's own record and are shown separately. "
          "A record still pending after the wait is shown as pending, not as a result.", "IMPL"),
         ("Display. Timestamps are shown as stored (UTC). Characters are limited to what the report fonts contain; others "
@@ -94,7 +100,9 @@ EVENT_WORDS = {"profile_applied": "deception profile switched", "net_blocked": "
 METHOD_WORDS = {"distilbert": "the DistilBERT model", "distilbert_with_rule_evidence": "the model, uncertain, with rule evidence",
                 "rule_fallback": "rules only, because the model was not available", "none": "no classifier"}
 CLOSURE_WORDS = {"cowrie.session.closed": "when the connection closed", "inferred_timeout": "after a period of inactivity (an inferred timeout)"}
-STATIC = (TEXT, "Session incident report", "Autonomous Cyber Deception Platform", NR, "Item", "Value", "Basis")
+SOURCE_WORDS = {"confirmed": "classifier and technique rules agree", "model_only": "classifier only",
+                "rules_only": "technique rules only"}
+STATIC = (TEXT, SOURCE_WORDS, "Session incident report", "Autonomous Cyber Deception Platform", NR, "Item", "Value", "Basis")
 
 
 def nr(v) -> str:
@@ -455,6 +463,25 @@ def build(c: dict) -> pdf.Doc:
                       [50, 25, 25], ["l", "r", "l"], lab, TEXT["classification_note"])
         else:
             doc.note(TEXT["classification_note"])
+
+    det = c.get("detections")
+    if det is not None:                                  # D-427: absent from content built before cdp-report-v4
+        doc.heading(1, "Attack Techniques")
+        if det["detections"]:
+            rank = {s_: n for n, s_ in enumerate(("critical", "high", "medium", "low"))}
+            rows = sorted(det["detections"], key=lambda d: (rank.get(d["severity"], 9), d["commands"][0]))
+            doc.table("Techniques matched by the rule catalogue (an inference, not ground truth)",
+                      ["Technique", "Tactic", "Severity", "Commands"],
+                      [(f"{d['technique']} {d['name']}", d["tactic"], d["severity"], ", ".join(f"#{i}" for i in d["commands"]))
+                       for d in rows], [46, 22, 12, 20], ["l", "l", "l", "l"], lab,
+                      TEXT["detection_note"] + f" Catalogue {det['version']}.")
+        else:
+            doc.para("No technique rule matched a command of this session.", lab)
+        if c.get("intent"):
+            doc.table("Labels by source (classifier and technique rules)", ["Label", "Source"],
+                      [(r["label"], SOURCE_WORDS.get(r["source"], r["source"])) for r in c["intent"]], [35, 65], tag=lab)
+        if det["unexplained_commands"]:
+            doc.para("Commands no rule explains: " + ", ".join(f"#{i}" for i in det["unexplained_commands"]) + ".", lab)
 
     doc.heading(1, "Containment")
     rec = c["containment"]

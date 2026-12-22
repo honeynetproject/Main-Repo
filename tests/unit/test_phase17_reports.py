@@ -17,6 +17,7 @@ import pytest
 
 from ai_core.persistence import db as DB
 from ai_core.persistence import connect, init_schema
+from ai_core.detection import engine as detection
 from ai_core.reports import pdf, report_doc, service as svc_mod, stix, tokens
 from ai_core.reports.service import GRACE_S, MAX_ATTEMPTS, MAX_WAIT_S, report_id_for, redact_command
 from tests.phase17_helpers import H, at, copy_world, make_event, mini_world, pending, seed_world, service
@@ -200,7 +201,8 @@ def test_every_number_and_timestamp_in_the_pdf_is_traceable_to_the_database(worl
     doc = report_doc.build(c)
     text = pdf.extract_text((rd / f"{report_id_for(sid)}.pdf").read_bytes())
     dump = db_dump(conn.execute("PRAGMA database_list").fetchone()[2], rd.parent / "guard.sqlite3")
-    static = json.dumps(report_doc.TEXT) + " cdp-report-v3 cdp-actions-v2 SHA-256"
+    static = (json.dumps(report_doc.TEXT) + " cdp-report-v4 cdp-actions-v2 SHA-256 "     # D-427: the technique catalogue
+              + detection.default().version + " " + detection.CATALOGUE_PATH.read_text())
     flat = " ".join(text.split())
     stamps = {t.replace(" ", "T") for t in TS.findall(flat)}
     known = set(TS.findall(dump))

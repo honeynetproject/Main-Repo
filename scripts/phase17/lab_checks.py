@@ -39,6 +39,8 @@ SECTIONS = ("Incident Summary", "Provenance and Labels", "Observed Activity", "C
             "Containment and Safety Guard", "Limitations")                                    # cdp-report-v2
 SECTIONS_V3 = ("Summary", "What the Attacker Did", "What the Platform Did", "What the Classifier Said", "Containment",
                "Limitations", "Technical Appendix")                                           # cdp-report-v3 (D-403)
+SECTIONS_V4 = ("Summary", "What the Attacker Did", "What the Platform Did", "What the Classifier Said",
+               "Attack Techniques", "Containment", "Limitations", "Technical Appendix")       # cdp-report-v4 (D-427)
 CHECKS = ("L17-1", "L17-2", "L17-3", "L17-4", "L17-5", "L17-6", "L17-7")
 
 
@@ -121,7 +123,8 @@ def run_checks(db: Path, reports: Path, guard: Path, sid: str) -> tuple:
         ok = bool(fonts) and all(f[3] == "yes" for f in fonts) and f"Page {pages} of {pages}" in t
         detail.append(f"{pages} pages, {len(fonts)} fonts, all embedded: {all(f[3] == 'yes' for f in fonts)}")
     res["L17-3"] = (ok, "; ".join(detail))
-    missing = [s for s in (SECTIONS_V3 if "cdp-report-v3" in t else SECTIONS) if s not in t]
+    expected = SECTIONS_V4 if "cdp-report-v4" in t else SECTIONS_V3 if "cdp-report-v3" in t else SECTIONS
+    missing = [s for s in expected if s not in t]
     res["L17-4"] = (not missing, "all sections present" if not missing else "missing: " + ", ".join(missing))
     obs = next((o for o in bundle.get("objects", []) if o["type"] == "observed-data"), {})
     note = next((o for o in bundle.get("objects", []) if o["type"] == "note"), {})

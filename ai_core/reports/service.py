@@ -27,13 +27,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Optional
 
+from ai_core import detection
 from ai_core.persistence.db import transaction
 
 from . import pdf, report_doc, stix
 
 log = logging.getLogger("ai_core.reports")
 REPORT_NAMESPACE = uuid.UUID("b6a1d7f4-0e55-5c39-8f0a-2c1b9e7d4a33")
-REPORT_VERSION = "cdp-report-v3"   # v3: story first, technical appendix (D-403)
+REPORT_VERSION = "cdp-report-v4"   # v4: the Attack Techniques section (D-427); v3: story first, technical appendix (D-403)
 ACTION_CATALOGUE = "cdp-actions-v2"      # this build's catalogue; a test compares it with ai_core.adaptive.actions
 MAX_COMMANDS_IN_REPORT = 400
 MAX_DECEPTION_EVENTS = 60
@@ -131,9 +132,12 @@ class ReportService:
     def content(self, session_id: str, generated_at: str, containment: Optional[dict] = None) -> dict:
         q = self.conn.execute
         s = dict(q("SELECT * FROM sessions WHERE session_id=?", (session_id,)).fetchone())
-        commands = [(r["timestamp_utc"], redact_command(r["command_text"])) for r in q(
+        raw_commands = [(r["timestamp_utc"], r["command_text"]) for r in q(
             "SELECT timestamp_utc, command_text FROM commands WHERE session_id=? ORDER BY timestamp_us, file_seq, "
             "byte_offset_start", (session_id,))]
+        commands = [(at, redact_command(text)) for at, text in raw_commands]
+        # D-427: techniques from the raw text, so redaction cannot hide a pattern; only command numbers are kept
+        found = detection.detect([text for _, text in raw_commands])
         logins = {r[0]: r[1] for r in q("SELECT source_event_type, COUNT(*) FROM events WHERE session_id=? AND "
                                         "source_event_type IN ('cowrie.login.failed','cowrie.login.success') GROUP BY 1",
                                         (session_id,))}
@@ -195,6 +199,9 @@ class ReportService:
             "commands": [{"n": i + 1, "at": at, "text": text} for i, (at, text) in enumerate(commands[:MAX_COMMANDS_IN_REPORT])],
             "commands_total": len(commands), "commands_truncated": len(commands) > MAX_COMMANDS_IN_REPORT,
             "classification": classification, "labels": [] if classification is None else classification["labels"],
+            "detections": found,
+            "intent": detection.fuse(None if classification is None else classification["labels"], found["labels"],
+                                     method=None if classification is None else classification["method"]),
             "decisions": decisions,
             "deception": {"counts": counts, "total": len(deception), "items": deception[:MAX_DECEPTION_EVENTS],
                           "extension_versions": sorted({e["extension_version"] for e in deception if e["extension_version"]})},
