@@ -287,7 +287,9 @@ class Handler(BaseHTTPRequestHandler):
                                       % ",".join("?" * len(part)), part):
                     cmds[r["session_id"]].append(r["command_text"])
             cat = detection.default()
-            return self._send(200, {"version": cat.version, "items": [
+            return self._send(200, {"version": cat.version,
+                                    "technique_names": {r.technique: r.name for r in cat.rules},
+                                    "items": [
                 dict(detection.summary(detection.detect(cmds[s], cat)), session_id=s) for s in sids]})
         if route == ["predictions"]:
             sid = q.get("session_id")

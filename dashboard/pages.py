@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from typing import Callable
 
 from dashboard import format as fmt
-from dashboard.api_client import AiCoreClient
+from dashboard.api_client import AiCoreClient, ApiError
 
 SID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")   # the API's own session id rule
 RID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -118,6 +118,12 @@ def overview(x: Ctx, args, **_) -> dict:
     mode, policy = agent.get("mode") or status.get("orchestrator_mode", "off"), agent.get("policy", "agent")
     labels = fmt.label_counts(predictions)
     sessions_24h = f"{last24}+" if capped else last24
+    try:
+        found = c.detections(LIMITS["sessions"])           # D-426; an AI Core built before D-425 has no such route
+    except ApiError as e:
+        if e.status != 404:
+            raise                                           # unreachable or failing: the page says so, as everywhere
+        found = None
     return {
         "attention": _attention(status, containments),
         "sessions_24h": sessions_24h,
@@ -128,6 +134,9 @@ def overview(x: Ctx, args, **_) -> dict:
         "recent": fmt.session_list(sessions[:8], predictions),
         "recent_span": span_text(sessions[:8]),
         "total_sessions": status.get("sessions_total"),
+        "techniques": fmt.technique_counts(found), "detections_available": found is not None,
+        "severe_sessions": fmt.severe_sessions(found), "detections_scanned": len((found or {}).get("items") or ()),
+        "detection_version": (found or {}).get("version"),
     }
 
 
@@ -189,6 +198,13 @@ def session(x: Ctx, args, sid: str = "", **_) -> dict:
         "decision_rows": fmt.decision_rows(decisions),
         "component_rows": fmt.component_rows([x_ for x_ in decisions if x_.get("reward_components")]),
         "prediction_rows": fmt.prediction_rows([{**p, "session_id": sid} for p in d.get("predictions") or []]),
+        # D-426: the technique detection layer and the fused intent (absent from an AI Core built before D-425)
+        "detections_available": "detections" in d,
+        "intent": fmt.intent_rows(d.get("intent")),
+        "techniques": fmt.technique_rows(d.get("detections"), d.get("commands") or []),
+        "unexplained": fmt.unexplained_rows(d.get("detections"), d.get("commands") or []),
+        "unexplained_n": len((d.get("detections") or {}).get("unexplained_commands") or ()),
+        "detection_version": (d.get("detections") or {}).get("version"),
     }
 
 

@@ -193,7 +193,7 @@ def record(url: str) -> dict:
     sessions = c.sessions(limit=1000)
     reports = c.reports(limit=1000)
     f = {"health": c.health(), "status": c.status(), "agent_status": c.agent_status(), "agent_learning": c.agent_learning(limit=1000),
-         "sessions": sessions, "predictions": c.predictions(limit=1000), "transitions": c.agent_transitions(limit=1000),
+         "sessions": sessions, "predictions": c.predictions(limit=1000), "detections": c.detections(limit=1000), "transitions": c.agent_transitions(limit=1000),
          "containments": c.containments(), "reports": reports, "session": {}, "decisions": {}, "events": {},
          "downloads": {r["report_id"]: {k: base64.b64encode(c.report_file(r["report_id"], k)).decode() for k in ("pdf", "stix")} for r in reports}}
     for s in sessions:

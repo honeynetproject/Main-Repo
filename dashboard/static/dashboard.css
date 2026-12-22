@@ -217,6 +217,16 @@ section { margin: 0 0 var(--gap); }
 .timeline-panel .fine { margin: 0.4rem 0.45rem 0; }
 .grid-story { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--gap); align-items: start; }
 .grid-story > section { margin: 0; }
+/* ---- technique detections and the fused intent (D-426) ------------------------------------------------------------ */
+.det-panel { margin: 1.75rem 0 0; }
+.det-panel h3 { margin: 1.1rem 0 0.4rem; }
+.det-table td:last-child { min-width: 16rem; }
+.det-cmd { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; margin: 0.1rem 0; }
+.det-cmd code { overflow-wrap: anywhere; }
+.det-n { flex: none; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.labels.intent li { gap: 0.4rem; }
+.labels.intent li.src-confirmed { background: var(--ok-tint); }
+.labels.intent .src { font-size: 0.75rem; font-weight: 400; color: var(--muted); }
 .side-panel { position: sticky; top: 1.25rem; }
 .side-panel > h2 { margin: 0 0 0.25rem; }
 .side-panel section { margin: 0; padding: 0.85rem 0; border-bottom: 1px solid var(--hair); }

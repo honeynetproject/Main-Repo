@@ -133,7 +133,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Limit'
       responses:
-        '200': {description: 'version, items: session_id, techniques, rules, labels, highest_severity, unexplained'}
+        '200': {description: 'version, technique_names (ATT&CK ID to name), items: session_id, techniques, rules, labels, highest_severity, unexplained'}
   /api/v1/action-results:
     get:
       summary: Final controller results recorded by AI Core, newest first (accepted is never applied, D-031)

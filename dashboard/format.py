@@ -459,3 +459,47 @@ def hourly_counts(sessions: list, now, hours: int = 24) -> list:
         if t is not None and end - timedelta(hours=hours) <= t < end:
             counts[int((t - (end - timedelta(hours=hours))).total_seconds() // 3600)] += 1
     return [((end - timedelta(hours=hours - i)).strftime("%H:00"), c) for i, c in enumerate(counts)]
+
+
+# ---- technique detections (cdp-detect-v1, D-425/D-426) ----------------------------------------------------------------
+SOURCE_TEXT = {"confirmed": "model and rules agree", "model_only": "model only", "rules_only": "rules only"}
+SEVERITY_ORDER = ("critical", "high", "medium", "low")
+SEVERITY_KIND = {"critical": "crit", "high": "crit", "medium": "warn", "low": "neutral"}
+
+
+def intent_rows(intent) -> list:
+    """The fused labels of a session, each with where it comes from in plain words."""
+    return [{"label": r["label"], "source": SOURCE_TEXT.get(r["source"], r["source"]), "key": r["source"]}
+            for r in intent or ()]
+
+
+def technique_rows(found: Optional[dict], commands: list, shown: int = 2) -> list:
+    """One row a detected technique, most severe first, with up to ``shown`` of the commands that triggered it."""
+    rows = []
+    for d in (found or {}).get("detections") or ():
+        idx = [i for i in d.get("commands") or () if 0 < i <= len(commands)]
+        rows.append({"technique": d["technique"], "name": d["name"], "tactic": d["tactic"], "label": d["label"],
+                     "severity": d["severity"], "kind": SEVERITY_KIND.get(d["severity"], "neutral"),
+                     "examples": [(i, commands[i - 1]) for i in idx[:shown]], "more": max(0, len(idx) - shown),
+                     "first": idx[0] if idx else 0})
+    order = {s: n for n, s in enumerate(SEVERITY_ORDER)}
+    return sorted(rows, key=lambda r: (order.get(r["severity"], 9), r["first"]))
+
+
+def unexplained_rows(found: Optional[dict], commands: list, shown: int = 6) -> list:
+    return [(i, commands[i - 1]) for i in ((found or {}).get("unexplained_commands") or ())[:shown] if 0 < i <= len(commands)]
+
+
+def technique_counts(detections: Optional[dict], top: int = 8) -> list:
+    """Sessions per technique over the newest sessions, as bar rows ("T1105 Ingress Tool Transfer", sessions)."""
+    names = (detections or {}).get("technique_names") or {}
+    counts: dict = defaultdict(int)
+    for item in (detections or {}).get("items") or ():
+        for t in item.get("techniques") or ():
+            counts[t] += 1
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:top]
+    return [{"Technique": f"{t} {names.get(t, '')}".strip(), "Sessions": n} for t, n in ranked]
+
+
+def severe_sessions(detections: Optional[dict]) -> int:
+    return sum(1 for i in (detections or {}).get("items") or () if i.get("highest_severity") in ("high", "critical"))

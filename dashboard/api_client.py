@@ -78,6 +78,8 @@ class AiCoreClient:
                 return items(f[p[2]][p[1]])
         if p == ["predictions"]:
             return items(f["predictions"])
+        if p == ["detections"]:
+            return {**f["detections"], "items": f["detections"]["items"][:limit]}
         if p == ["agent", "transitions"]:
             return items([t for t in f["transitions"] if params.get("session_id") in (None, t["session_id"])])
         if p in (["containments"], ["reports"]):
@@ -108,6 +110,10 @@ class AiCoreClient:
 
     def predictions(self, limit: int = 200) -> list:
         return self._get("/api/v1/predictions", {"limit": limit})["items"]
+
+    def detections(self, limit: int = 200) -> dict:
+        """Technique summaries of the newest sessions (D-425): ``version``, ``technique_names`` and ``items``."""
+        return self._get("/api/v1/detections", {"limit": limit})
 
     def agent_status(self) -> dict:
         return self._get("/api/v1/agent/status")

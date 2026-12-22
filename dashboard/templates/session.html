@@ -14,7 +14,9 @@
 <aside class="panel side-panel">
 <h2>At a glance</h2>
 <section><h3>Classification</h3>
-{% if labels %}<ul class="labels">{% for l in labels %}<li>{{ l }}</li>{% endfor %}</ul>{% else %}<p>Not classified yet.</p>{% endif %}
+{% if intent %}<ul class="labels intent">{% for r in intent %}<li class="src-{{ r.key }}">{{ r.label }}<span class="src">{{ r.source }}</span></li>{% endfor %}</ul>
+<p class="fine">Each label shows where it comes from: the classifier, the technique rules, or both. On the sealed test the model rarely missed an attack stage but sometimes overstated it, and the rules the other way round, so a label from one side only is worth a look.</p>
+{% elif labels %}<ul class="labels">{% for l in labels %}<li>{{ l }}</li>{% endfor %}</ul>{% else %}<p>Not classified yet.</p>{% endif %}
 {% if fallback %}<p class="fine">From rules, because the model is not available: rules never give Impact, Other or Harmless and carry no probabilities.</p>{% endif %}
 {% if harmless %}<p class="fine">Harmless is a label that often appears next to attack labels. It does not mean the session was benign.</p>{% endif %}
 </section>
@@ -31,6 +33,17 @@
 </section>
 </aside>
 </div>
+<section class="panel det-panel"><div class="panel-head"><h2>Attack techniques</h2>{% if detection_version %}<p class="card-sub">What each command did, named after MITRE ATT&amp;CK [{{ evidence }}]</p>{% endif %}</div>
+{% if not detections_available %}<p class="empty">Technique detection needs the updated AI Core (D-425).</p>
+{% elif techniques %}<div class="cdp-scroll"><table class="cdp-table det-table"><thead><tr><th scope="col">Technique</th><th scope="col">Tactic</th><th scope="col">Severity</th><th scope="col">Commands</th></tr></thead><tbody>
+{% for t in techniques %}<tr><td data-label="Technique"><span class="mono">{{ t.technique }}</span> {{ t.name }}</td><td data-label="Tactic">{{ t.tactic }}</td><td data-label="Severity"><span class="badge badge-{{ t.kind }}">{{ t.severity }}</span></td>
+<td data-label="Commands">{% for i, c in t.examples %}<div class="det-cmd"><span class="det-n">#{{ i }}</span><code>{{ c }}</code></div>{% endfor %}{% if t.more %}<div class="fine">and {{ t.more }} more</div>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="empty">No technique rule matched a command of this session.</p>{% endif %}
+{% if unexplained_n %}<h3>Commands no rule explains ({{ unexplained_n }})</h3>{% for i, c in unexplained %}<div class="det-cmd"><span class="det-n">#{{ i }}</span><code>{{ c }}</code></div>{% endfor %}{% if unexplained_n > unexplained|length %}<p class="fine">and {{ unexplained_n - unexplained|length }} more.</p>{% endif %}
+<p class="fine">Signatures only catch what someone thought of; these commands are shown so nothing is hidden.</p>{% endif %}
+{% if detection_version %}<p class="fine mono">{{ detection_version }}</p>{% endif %}
+</section>
 <details class="tech"><summary>Technical details</summary>
 <p class="fine mono">Session {{ sid }}{% if report %} · report {{ report.report_id }}{% endif %}</p>
 <h3>Agent decisions</h3>{{ table(decision_rows, empty="No agent decision.") }}

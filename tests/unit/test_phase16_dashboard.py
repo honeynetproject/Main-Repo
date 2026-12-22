@@ -215,7 +215,7 @@ def test_mock_mode_never_touches_the_network_and_matches_the_real_api(api, monke
     real = AiCoreClient(api, token="", mock=False)
     asked = [lambda c: c.status(), lambda c: c.health(), lambda c: c.agent_status(), lambda c: c.agent_learning(), lambda c: c.sessions("all"),
              lambda c: c.sessions("closed"), lambda c: c.sessions("contained"), lambda c: c.sessions("active", limit=2),
-             lambda c: c.predictions(), lambda c: c.agent_transitions(), lambda c: c.agent_transitions(helpers.A, 2),
+             lambda c: c.predictions(), lambda c: c.detections(), lambda c: c.detections(limit=1), lambda c: c.agent_transitions(), lambda c: c.agent_transitions(helpers.A, 2),
              lambda c: c.containments(), lambda c: c.reports(), lambda c: c.session(helpers.A), lambda c: c.decisions(helpers.A),
              lambda c: c.events(helpers.A), lambda c: c.report_file(c.reports()[0]["report_id"], "stix")]
     expected = [ask(real) for ask in asked]
