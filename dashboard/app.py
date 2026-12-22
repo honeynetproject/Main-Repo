@@ -37,7 +37,7 @@ def create_app(client: Optional[AiCoreClient] = None) -> Flask:
                        timeline=lambda t: Markup(charts.session_timeline(t["end"] - t["start"], t["commands"], t["decisions"],
                                                                          t["profiles"], t["contained_at"], evidence,
                                                                          t.get("start_clock", ""), t.get("observing", False))),
-                       bars=lambda rows, label, value: Markup(charts.bars(rows, label, value)))
+                       bars=lambda rows, label, value, top=None: Markup(charts.bars(rows, label, value, top)))
     app.context_processor(lambda: {"rendered_at": datetime.now(timezone.utc).strftime("%H:%M:%S")})
     macros = env.get_template("_macros.html").module
     env.globals.update({n: getattr(macros, n) for n in ("table", "facts", "notice", "keynum", "metric", "icon", "nav_icon", "session_table", "story_icon")})

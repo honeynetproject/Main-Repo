@@ -201,7 +201,7 @@ def test_every_number_and_timestamp_in_the_pdf_is_traceable_to_the_database(worl
     doc = report_doc.build(c)
     text = pdf.extract_text((rd / f"{report_id_for(sid)}.pdf").read_bytes())
     dump = db_dump(conn.execute("PRAGMA database_list").fetchone()[2], rd.parent / "guard.sqlite3")
-    static = (json.dumps(report_doc.TEXT) + " cdp-report-v4 cdp-actions-v2 SHA-256 "     # D-427: the technique catalogue
+    static = (json.dumps(report_doc.TEXT) + " cdp-report-v5 cdp-actions-v2 SHA-256 "     # D-427: the technique catalogue
               + detection.default().version + " " + detection.CATALOGUE_PATH.read_text())
     flat = " ".join(text.split())
     stamps = {t.replace(" ", "T") for t in TS.findall(flat)}

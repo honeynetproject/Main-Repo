@@ -34,7 +34,9 @@ from . import pdf, report_doc, stix
 
 log = logging.getLogger("ai_core.reports")
 REPORT_NAMESPACE = uuid.UUID("b6a1d7f4-0e55-5c39-8f0a-2c1b9e7d4a33")
-REPORT_VERSION = "cdp-report-v4"   # v4: the Attack Techniques section (D-427); v3: story first, technical appendix (D-403)
+REPORT_VERSION = "cdp-report-v5"   # v5: classification over time, hybrid view, commands in techniques (D-428)
+#                                    v4: the Attack Techniques section (D-427); v3: story first, technical appendix (D-403)
+MAX_CLASSIFICATION_STEPS = 200      # D-428: a session's classification steps kept in the content
 ACTION_CATALOGUE = "cdp-actions-v2"      # this build's catalogue; a test compares it with ai_core.adaptive.actions
 MAX_COMMANDS_IN_REPORT = 400
 MAX_DECEPTION_EVENTS = 60
@@ -146,6 +148,13 @@ class ReportService:
         connect = _json(connect[0], {}) if connect else {}
         pred = q("SELECT * FROM predictions WHERE session_id=? ORDER BY (trigger='close') DESC, created_at DESC LIMIT 1",
                  (session_id,)).fetchone()
+        # D-428: every classification step, with what the technique rules had found on the same non-empty commands
+        raw_texts = [text for _, text in raw_commands]
+        history = [{"trigger": r["trigger"], "method": r["method"], "status": r["status"], "command_count": r["command_count"],
+                    "labels": _json(r["predicted_labels"], []), "created_at": r["created_at"],
+                    "rule_labels": detection.labels_at(found, raw_texts, r["command_count"])}
+                   for r in q("SELECT trigger, method, status, command_count, predicted_labels, created_at FROM predictions "
+                              "WHERE session_id=? ORDER BY created_at, rowid", (session_id,))]
         classification = None
         if pred is not None:
             res = _json(pred["result_json"], {}) or {}
@@ -154,7 +163,8 @@ class ReportService:
                               "labels": _json(pred["predicted_labels"], []), "command_count": pred["command_count"],
                               "truncated": pred["truncated"], "created_at": pred["created_at"],
                               "score_type": res.get("score_type"), "scores": res.get("scores"),
-                              "model_version": res.get("model_version"), "rule_set_version": res.get("rule_set_version")}
+                              "model_version": res.get("model_version"), "rule_set_version": res.get("rule_set_version"),
+                              "rule_labels": detection.labels_at(found, raw_texts, pred["command_count"])}
         decisions = [{k: r[k] for k in r.keys()} for r in q(
             "SELECT d.decision_id, d.kind, d.mode, d.policy, d.state_version, d.state_id, d.features_json, "
             "d.selected_action, d.explored, d.epsilon, d.submitted, d.target_profile, d.qtable_sha256, d.config_sha256, "
@@ -200,6 +210,8 @@ class ReportService:
             "commands_total": len(commands), "commands_truncated": len(commands) > MAX_COMMANDS_IN_REPORT,
             "classification": classification, "labels": [] if classification is None else classification["labels"],
             "detections": found,
+            "classification_history": history[-MAX_CLASSIFICATION_STEPS:],
+            "classification_steps_total": len(history),
             "intent": detection.fuse(None if classification is None else classification["labels"], found["labels"],
                                      method=None if classification is None else classification["method"]),
             "decisions": decisions,

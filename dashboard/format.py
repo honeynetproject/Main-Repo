@@ -398,9 +398,19 @@ def decision_marks(decisions: list, rel) -> list:
     return out
 
 
-def session_story(events: list, decisions: list) -> list:
-    """One time-ordered list: commands, deception events, logins and the close, with decision runs placed at their start."""
-    items = []
+def session_story(events: list, decisions: list, predictions: list = ()) -> list:
+    """One time-ordered list: commands, deception events, logins and the close, with decision runs placed at their start,
+    and every classification step whose labels changed (D-428)."""
+    items, last = [], None
+    for p in predictions or ():
+        key = (tuple(p.get("predicted_labels") or ()), tuple(p.get("rule_labels") or ()), p.get("method"))
+        if key == last:
+            continue
+        last, n = key, p.get("command_count")
+        side = "fallback rules" if p.get("method") == FALLBACK_METHOD else "model"
+        items.append({"at": p.get("created_at"), "kind": "classify",
+                      "text": f"Classified after {n} command{'s' if n != 1 else ''}: {side} {labels_text(key[0])}; "
+                              f"technique rules {labels_text(key[1])}"})
     for e in events:
         kind, raw = e.get("source_event_type") or "", e.get("raw_event") or {}
         if kind == "cowrie.command.input":
@@ -418,16 +428,25 @@ def session_story(events: list, decisions: list) -> list:
             items.append({"at": e.get("timestamp_utc"), "kind": "event", "text": "Session closed"})
     for r in decision_runs(decisions):
         items.append({"at": r["at"], "kind": "decision", "text": r["text"], "applied": r["applied"], "failed": r["failed"]})
-    return sorted(items, key=lambda i: (i["at"] or "", {"event": 0, "command": 1, "decision": 2, "deception": 3}[i["kind"]]))
+    return sorted(items, key=lambda i: (i["at"] or "", {"event": 0, "command": 1, "classify": 2, "decision": 3,
+                                                        "deception": 4}[i["kind"]]))
 
 
-def session_summary(d: dict, labels, method) -> str:
-    """One or two plain sentences: what the attacker did, what the platform did, how it ended."""
+def session_summary(d: dict, labels, method, rule_labels=None) -> str:
+    """One or two plain sentences: what the attacker did, what the platform did, how it ended. The classification names
+    both sides of the hybrid view and where they agree (D-428)."""
     secs = seconds_between(d.get("started_at"), d.get("ended_at") or d.get("last_activity_at"))
     n = d.get("command_count", 0)
     parts = [f"{n} command{'s' if n != 1 else ''} typed over {duration_text(secs)}."]
+    side = ("The fallback rules (model unavailable) label" if method == FALLBACK_METHOD
+            else f"The {plain(METHOD_TEXT, method)} model labels")
+    rules = list(rule_labels or ())
     if labels:
-        parts.append(f"Classified as {', '.join(labels)} ({plain(METHOD_TEXT, method).lower()}).")
+        both = sorted(set(labels) & set(rules))
+        parts.append(f"{side} it {', '.join(labels)}; the technique rules found {', '.join(rules) or 'nothing'}"
+                     + (f" (both: {', '.join(both)})." if both else "."))
+    elif rules:
+        parts.append(f"Not classified yet; the technique rules found {', '.join(rules)}.")
     decisions = d.get("decisions") or []
     applied = [x for x in decisions if x.get("status") == "applied" and x.get("selected_action")]
     modes = {x.get("mode") for x in decisions}
@@ -467,9 +486,68 @@ SEVERITY_ORDER = ("critical", "high", "medium", "low")
 SEVERITY_KIND = {"critical": "crit", "high": "crit", "medium": "warn", "low": "neutral"}
 
 
-def intent_rows(intent) -> list:
-    """The fused labels of a session, each with where it comes from in plain words."""
-    return [{"label": r["label"], "source": SOURCE_TEXT.get(r["source"], r["source"]), "key": r["source"]}
+TRIGGER_TEXT = {"display": "live update", "first_checkpoint": "agent checkpoint", "growth": "agent checkpoint",
+                "checkpoint_15": "agent checkpoint", "close": "session closed"}
+FALLBACK_METHOD = "rule_fallback"
+FALLBACK_SOURCE_TEXT = {"confirmed": "fallback and technique rules agree", "model_only": "fallback rules only",
+                        "rules_only": "technique rules only"}
+EXAMPLE_SHOWN_CHARS = 60
+
+
+def model_side_text(method) -> str:
+    """Who produced the classifier side of a step: the model, or the fallback rules when the model was unavailable."""
+    if method == FALLBACK_METHOD:
+        return "Fallback rules (model unavailable)"
+    return plain(METHOD_TEXT, method, "none yet")
+
+
+def hybrid_text(method) -> str:
+    """The "Classifier" fact of a session: both sides of the hybrid classification (D-428)."""
+    if not method or method == "none":
+        return "Not classified yet"
+    if method == FALLBACK_METHOD:
+        return "Fallback rules + technique rules (model unavailable)"
+    return f"{plain(METHOD_TEXT, method)} + technique rules (hybrid)"
+
+
+def classification_steps(predictions: list, limit: int = 40) -> list:
+    """The session's classifications in order, both sides side by side (D-428). Consecutive steps with the same labels
+    on both sides and the same classifier are one row ("after 8 to 13 commands"); labels new since the previous row are
+    marked. At most ``limit`` rows, the newest kept."""
+    rows = []
+    for p in predictions or ():
+        model, rules = list(p.get("predicted_labels") or ()), list(p.get("rule_labels") or ())
+        key = (tuple(model), tuple(rules), p.get("method"))
+        n, why = p.get("command_count"), TRIGGER_TEXT.get(p.get("trigger"), p.get("trigger") or "")
+        if rows and rows[-1]["key"] == key:
+            r = rows[-1]
+            r["to"], r["count"] = n, r["count"] + 1
+            if why not in r["why"]:
+                r["why"].append(why)
+            continue
+        prev_m, prev_r = (set(rows[-1]["model_set"]), set(rows[-1]["rules_set"])) if rows else (set(), set())
+        rows.append({"key": key, "from": n, "to": n, "count": 1, "time": time_text(p.get("created_at")), "why": [why],
+                     "method": model_side_text(p.get("method")), "fallback": p.get("method") == FALLBACK_METHOD,
+                     "model": [(label, bool(rows) and label not in prev_m) for label in model],
+                     "rules": [(label, bool(rows) and label not in prev_r) for label in rules],
+                     "agree": sorted(set(model) & set(rules)), "model_set": model, "rules_set": rules})
+    for r in rows:
+        r["after"] = (f"{r['from']} command{'s' if r['from'] != 1 else ''}" if r["from"] == r["to"]
+                      else f"{r['from']} to {r['to']} commands")
+        r["why_text"] = ", ".join(w for w in r["why"] if w) + (f" ({r['count']} classifications)" if r["count"] > 1 else "")
+    return rows[-limit:]
+
+
+def short_command(text: str, n: int = EXAMPLE_SHOWN_CHARS) -> str:
+    text = " ".join((text or "").split())
+    return text if len(text) <= n else text[:n - 1] + "\u2026"
+
+
+def intent_rows(intent, method=None) -> list:
+    """The fused labels of a session, each with where it comes from in plain words. When the model was unavailable the
+    classifier side is the fallback rules, and the words say so (D-428)."""
+    text = FALLBACK_SOURCE_TEXT if method == FALLBACK_METHOD else SOURCE_TEXT
+    return [{"label": r["label"], "source": text.get(r["source"], r["source"]), "key": r["source"]}
             for r in intent or ()]
 
 
@@ -498,7 +576,11 @@ def technique_counts(detections: Optional[dict], top: int = 8) -> list:
         for t in item.get("techniques") or ():
             counts[t] += 1
     ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:top]
-    return [{"Technique": f"{t} {names.get(t, '')}".strip(), "Sessions": n} for t, n in ranked]
+    examples = (detections or {}).get("technique_examples") or {}
+    return [{"Technique": f"{t} {names.get(t, '')}".strip(), "Sessions": n,
+             "examples": [{"session_id": e.get("session_id"), "n": e.get("n"), "text": e.get("text") or "",
+                           "short": short_command(e.get("text") or "")} for e in examples.get(t) or ()]}
+            for t, n in ranked]
 
 
 def severe_sessions(detections: Optional[dict]) -> int:

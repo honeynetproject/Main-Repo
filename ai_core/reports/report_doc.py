@@ -55,6 +55,16 @@ TEXT = {
     "classification_note": "The model reads only the first 128 tokens of the cumulative command text (about the first 15 "
                            "commands), so later commands never change a label. 'Harmless' often co-occurs with attack labels "
                            "and does not mean benign. Rule-fallback scores (1 or 0) are not probabilities.",
+    "hybrid_intro": "The classification is hybrid (D-428): the DistilBERT model (or, when the model is unavailable, the "
+                    "fallback rules) and the technique rules of cdp-detect-v1 read the same commands, and both are shown. "
+                    "The model learned the attack stages from labelled sessions; the rules name exactly what a command did.",
+    "steps_note": "A new row starts when either side changes. Live updates are for people only; the agent reads the "
+                  "classification from 15 commands on. The model reads about the first 15 commands, the rules read every "
+                  "command, so in a long session the rules can find what the model never saw.",
+    "detection_note_v5": "Each technique is a match of the rule catalogue cdp-detect-v1 on the raw command text, named after "
+                         "MITRE ATT&CK; each command is shown with its number in the table of commands and, like there, with "
+                         "known password patterns replaced by [redacted]. The rules carry no measured precision and their "
+                         "severities are a judgement (D-425).",
     "detection_note": "Each technique is a match of the rule catalogue cdp-detect-v1 on the raw command text, named after "
                       "MITRE ATT&CK; the numbers are the command numbers in the table of commands. The rules carry no "
                       "measured precision and their severities are a judgement (D-425).",
@@ -100,6 +110,11 @@ EVENT_WORDS = {"profile_applied": "deception profile switched", "net_blocked": "
 METHOD_WORDS = {"distilbert": "the DistilBERT model", "distilbert_with_rule_evidence": "the model, uncertain, with rule evidence",
                 "rule_fallback": "rules only, because the model was not available", "none": "no classifier"}
 CLOSURE_WORDS = {"cowrie.session.closed": "when the connection closed", "inferred_timeout": "after a period of inactivity (an inferred timeout)"}
+FALLBACK_SOURCE_WORDS = {"confirmed": "fallback and technique rules agree", "model_only": "fallback rules only",
+                         "rules_only": "technique rules only"}
+TRIGGER_WORDS = {"display": "live update", "first_checkpoint": "agent checkpoint", "growth": "agent checkpoint",
+                 "close": "session closed"}
+TECHNIQUE_COMMANDS_SHOWN, TECHNIQUE_COMMAND_CHARS = 3, 48
 SOURCE_WORDS = {"confirmed": "classifier and technique rules agree", "model_only": "classifier only",
                 "rules_only": "technique rules only"}
 STATIC = (TEXT, SOURCE_WORDS, "Session incident report", "Autonomous Cyber Deception Platform", NR, "Item", "Value", "Basis")
@@ -355,6 +370,37 @@ def session_ms(s: dict):
     return None if a is None or b is None else (b - a).total_seconds() * 1000
 
 
+def step_rows(hist: list) -> list:
+    """Classification steps as table rows, consecutive steps with the same labels on both sides merged (D-428)."""
+    rows = []
+    for h in hist:
+        key = (tuple(h["labels"]), tuple(h.get("rule_labels") or ()), h["method"])
+        why = TRIGGER_WORDS.get(h["trigger"], str(h["trigger"]))
+        if rows and rows[-1]["key"] == key:
+            rows[-1]["to"] = h["command_count"]
+            if why not in rows[-1]["why"]:
+                rows[-1]["why"].append(why)
+            continue
+        rows.append({"key": key, "from": h["command_count"], "to": h["command_count"], "why": [why],
+                     "model": ("fallback rules: " if h["method"] == "rule_fallback" else "") + (", ".join(h["labels"]) or "none"),
+                     "rules": ", ".join(h.get("rule_labels") or ()) or "none"})
+    return [(f"{r['from']} command{'' if r['from'] == 1 else 's'}" if r["from"] == r["to"] else f"{r['from']} to {r['to']} commands",
+             ", ".join(r["why"]), r["model"], r["rules"]) for r in rows]
+
+
+def technique_commands(indices: list, commands: list) -> str:
+    """'#7 cat /etc/shadow; #13 cat /etc/shadow': the commands as the commands table shows them (already redacted)."""
+    text = {x["n"]: x["text"] for x in commands}
+    parts = []
+    for i in indices[:TECHNIQUE_COMMANDS_SHOWN]:
+        t = " ".join(str(text.get(i, "")).split())
+        if len(t) > TECHNIQUE_COMMAND_CHARS:
+            t = t[:TECHNIQUE_COMMAND_CHARS - 3] + "..."
+        parts.append(f"#{i} {t}".rstrip())
+    more = len(indices) - TECHNIQUE_COMMANDS_SHOWN
+    return "; ".join(parts) + (f"; and {more} more" if more > 0 else "")
+
+
 def summary_sentences(c: dict) -> str:
     """The plain account on page 1: built only from the content record, nothing interpreted."""
     s, dec, dc, cl = c["session"], c["decisions"], c["deception"], c["classification"]
@@ -362,8 +408,11 @@ def summary_sentences(c: dict) -> str:
     out = [f"The attacker from {nr(s['source_ip'])} typed {n} command{'' if n == 1 else 's'}"
            + (f" over {duration(ms)}" if ms is not None else "")
            + (f"; the session ended {CLOSURE_WORDS.get(s['closure_reason'], '(' + str(s['closure_reason']) + ')')}." if s["closure_reason"] else ".")]
-    out.append(f"The classifier labelled it {', '.join(cl['labels']) or 'with no label'}, using {words(METHOD_WORDS, cl['method'])}; "
-               "a label is an inference, not ground truth." if cl else "No classification is recorded.")
+    found = (c.get("detections") or {}).get("labels") if c.get("detections") is not None else None
+    rules = "" if found is None else f"; the technique rules found {', '.join(found) or 'nothing'}"
+    out.append(f"The classifier labelled it {', '.join(cl['labels']) or 'with no label'}, using {words(METHOD_WORDS, cl['method'])}"
+               f"{rules}; a label is an inference, not ground truth." if cl else
+               "No classification is recorded" + (f"; the technique rules found {', '.join(found) or 'nothing'}." if found is not None else "."))
     if dec:
         applied = [d for d in dec if d["result_status"] == "applied" and d["selected_action"]]
         modes, pols = distinct(d["mode"] for d in dec), distinct(d["policy"] for d in dec)
@@ -449,13 +498,29 @@ def build(c: dict) -> pdf.Doc:
                    "The components of every reward and the learning update are in the appendix.")
 
     doc.heading(1, "What the Classifier Said")
+    hist = c.get("classification_history")
+    if hist is not None:                                 # D-428: absent from content built before cdp-report-v5
+        doc.para(TEXT["hybrid_intro"], lab)
+        if c.get("intent"):
+            fallback = cl is not None and cl["method"] == "rule_fallback"
+            doc.table("Hybrid result: labels by source (classifier and technique rules)", ["Label", "Source"],
+                      [(r["label"], (FALLBACK_SOURCE_WORDS if fallback else SOURCE_WORDS).get(r["source"], r["source"]))
+                       for r in c["intent"]], [35, 65], tag=lab)
+        if hist:
+            doc.table("Classification over time: the classifier and the technique rules at each step",
+                      ["After", "Why", "Classifier labels", "Technique rules"], step_rows(hist),
+                      [16, 22, 31, 31], ["l", "l", "l", "l"], lab,
+                      TEXT["steps_note"] + (f" The last {len(hist)} of {c['classification_steps_total']} classifications are shown."
+                                            if c.get("classification_steps_total", 0) > len(hist) else ""))
     if cl is None:
         doc.para("No classification is recorded for this session.", lab)
     else:
         doc.table("Classifier output (an inference, not ground truth)", ["Item", "Value"], [
             ("Labels", ", ".join(cl["labels"]) or "none"), ("Method", nr(cl["method"])), ("Status", nr(cl["status"])),
             ("Taken at", nr(cl["trigger"])), ("Commands considered", nr(cl["command_count"])),
-            ("Input truncated", nr(cl["truncated"])), ("Recorded (UTC)", nr(cl["created_at"]))], [30, 70], tag=lab)
+            ("Input truncated", nr(cl["truncated"])), ("Recorded (UTC)", nr(cl["created_at"]))]
+            + ([("Technique rules, same commands", ", ".join(cl["rule_labels"]) or "none")] if "rule_labels" in cl else []),
+            [30, 70], tag=lab)
         if cl["scores"]:
             kind = "probabilities" if cl["score_type"] == "model_probability" else f"scores ({nr(cl['score_type'])}, not probabilities)"
             doc.table(f"Label {kind}", ["Label", "Score", "Predicted"],
@@ -470,14 +535,16 @@ def build(c: dict) -> pdf.Doc:
         if det["detections"]:
             rank = {s_: n for n, s_ in enumerate(("critical", "high", "medium", "low"))}
             rows = sorted(det["detections"], key=lambda d: (rank.get(d["severity"], 9), d["commands"][0]))
+            v5 = "classification_history" in c           # D-428: v5 shows the commands themselves
             doc.table("Techniques matched by the rule catalogue (an inference, not ground truth)",
                       ["Technique", "Tactic", "Severity", "Commands"],
-                      [(f"{d['technique']} {d['name']}", d["tactic"], d["severity"], ", ".join(f"#{i}" for i in d["commands"]))
-                       for d in rows], [46, 22, 12, 20], ["l", "l", "l", "l"], lab,
-                      TEXT["detection_note"] + f" Catalogue {det['version']}.")
+                      [(f"{d['technique']} {d['name']}", d["tactic"], d["severity"],
+                        technique_commands(d["commands"], c["commands"]) if v5 else ", ".join(f"#{i}" for i in d["commands"]))
+                       for d in rows], [34, 18, 10, 38] if v5 else [46, 22, 12, 20], ["l", "l", "l", "l"], lab,
+                      (TEXT["detection_note_v5"] if v5 else TEXT["detection_note"]) + f" Catalogue {det['version']}.")
         else:
             doc.para("No technique rule matched a command of this session.", lab)
-        if c.get("intent"):
+        if c.get("intent") and "classification_history" not in c:       # v4 kept it here; v5 opens the classifier section with it
             doc.table("Labels by source (classifier and technique rules)", ["Label", "Source"],
                       [(r["label"], SOURCE_WORDS.get(r["source"], r["source"])) for r in c["intent"]], [35, 65], tag=lab)
         if det["unexplained_commands"]:

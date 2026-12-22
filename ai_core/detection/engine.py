@@ -132,6 +132,40 @@ def detect(commands: Sequence[str], catalogue: Optional[Catalogue] = None) -> di
             "highest_severity": max((d["severity"] for d in detections), key=SEVERITIES.index, default=None)}
 
 
+def technique_names(catalogue: Optional[Catalogue] = None) -> dict:
+    """One name per ATT&CK technique ID for views that group by technique (D-428). Several rules can share an ID with
+    names for their own case ("Cron (listing)", "Cron (change)"); the shared name drops that case: the common name
+    without the bracketed part, else the longest part before the colon ("Unix Shell")."""
+    names: dict = {}
+    for r in (catalogue or default()).rules:
+        names.setdefault(r.technique, []).append(r.name)
+    out = {}
+    for t, ns in names.items():
+        if len(set(ns)) == 1:
+            out[t] = ns[0]
+            continue
+        bare = {re.sub(r"\s*\([^)]*\)$", "", n) for n in ns}
+        out[t] = bare.pop() if len(bare) == 1 else max((n.split(":")[0].strip() for n in ns), key=len)
+    return out
+
+
+def labels_at(result: Mapping, commands: Sequence[str], command_count: Optional[int]) -> list:
+    """The labels the rules had found once ``command_count`` non-empty commands were typed (D-428).
+
+    ``result`` is ``detect(commands)``. A classification's ``command_count`` counts non-empty commands, while the
+    indices in ``result`` count every stored command, empty lines included, so the cut is the position of the
+    ``command_count``-th non-empty command. Matching is per command, so this equals ``detect`` on that prefix."""
+    if command_count is None:
+        return list(result["labels"])
+    cut, seen = 0, 0
+    for i, cmd in enumerate(commands, 1):
+        if seen >= command_count:
+            break
+        if isinstance(cmd, str) and cmd.strip():
+            seen, cut = seen + 1, i
+    return sorted({d["label"] for d in result["detections"] if d["commands"] and d["commands"][0] <= cut})
+
+
 def fuse(model_labels: Optional[Iterable[str]], detected_labels: Iterable[str], *, method: Optional[str] = None) -> list:
     """One row per label for display: confirmed by both layers, the classifier only, or the rules only. ``Harmless``
     comes only from the model and is shown as such (it often co-occurs with attack labels, D-010)."""

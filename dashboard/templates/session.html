@@ -15,7 +15,7 @@
 <h2>At a glance</h2>
 <section><h3>Classification</h3>
 {% if intent %}<ul class="labels intent">{% for r in intent %}<li class="src-{{ r.key }}">{{ r.label }}<span class="src">{{ r.source }}</span></li>{% endfor %}</ul>
-<p class="fine">Each label shows where it comes from: the classifier, the technique rules, or both. On the sealed test the model rarely missed an attack stage but sometimes overstated it, and the rules the other way round, so a label from one side only is worth a look.</p>
+<p class="fine">Hybrid: each label shows where it comes from, the classifier, the technique rules, or both. On the sealed test the model rarely missed an attack stage but sometimes overstated it, and the rules the other way round, so a label from one side only is worth a look.</p>
 {% elif labels %}<ul class="labels">{% for l in labels %}<li>{{ l }}</li>{% endfor %}</ul>{% else %}<p>Not classified yet.</p>{% endif %}
 {% if fallback %}<p class="fine">From rules, because the model is not available: rules never give Impact, Other or Harmless and carry no probabilities.</p>{% endif %}
 {% if harmless %}<p class="fine">Harmless is a label that often appears next to attack labels. It does not mean the session was benign.</p>{% endif %}
@@ -33,6 +33,16 @@
 </section>
 </aside>
 </div>
+<section class="panel steps-panel"><div class="panel-head"><h2>Classification over time</h2><p class="card-sub">The model and the technique rules at each step [{{ evidence }}]</p></div>
+{% if steps %}<div class="cdp-scroll"><table class="cdp-table steps-table"><thead><tr><th scope="col">After</th><th scope="col">Time (UTC)</th><th scope="col">Why</th><th scope="col">Classifier</th><th scope="col">Technique rules</th><th scope="col">Both</th></tr></thead><tbody>
+{% for r in steps %}<tr><td data-label="After">{{ r.after }}</td><td data-label="Time (UTC)" class="mono">{{ r.time }}</td><td data-label="Why">{{ r.why_text }}</td>
+<td data-label="Classifier">{% if r.fallback %}<div class="fine">{{ r.method }}</div>{% endif %}{% if r.model %}<ul class="labels steps">{% for l, new in r.model %}<li{% if new %} class="is-new"{% endif %}>{{ l }}{% if new %}<span class="new-tag">new</span>{% endif %}</li>{% endfor %}</ul>{% else %}none{% endif %}</td>
+<td data-label="Technique rules">{% if not steps_have_rules %}<span class="fine">needs the updated AI Core</span>{% elif r.rules %}<ul class="labels steps">{% for l, new in r.rules %}<li{% if new %} class="is-new"{% endif %}>{{ l }}{% if new %}<span class="new-tag">new</span>{% endif %}</li>{% endfor %}</ul>{% else %}none{% endif %}</td>
+<td data-label="Both">{{ r.agree|join(", ") or "none" }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="fine">A new row starts when either side changes; "new" marks a label that was not in the row before. Live updates are for people only: the agent reads the classification from 15 commands on. The model reads about the first 15 commands, the rules read every command, so in a long session the rules can find what the model never saw.</p>
+{% else %}<p class="empty">Not classified yet. With live updates on, the first classification follows the first command.</p>{% endif %}
+</section>
 <section class="panel det-panel"><div class="panel-head"><h2>Attack techniques</h2>{% if detection_version %}<p class="card-sub">What each command did, named after MITRE ATT&amp;CK [{{ evidence }}]</p>{% endif %}</div>
 {% if not detections_available %}<p class="empty">Technique detection needs the updated AI Core (D-425).</p>
 {% elif techniques %}<div class="cdp-scroll"><table class="cdp-table det-table"><thead><tr><th scope="col">Technique</th><th scope="col">Tactic</th><th scope="col">Severity</th><th scope="col">Commands</th></tr></thead><tbody>

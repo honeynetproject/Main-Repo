@@ -79,7 +79,13 @@ class AiCoreClient:
         if p == ["predictions"]:
             return items(f["predictions"])
         if p == ["detections"]:
-            return {**f["detections"], "items": f["detections"]["items"][:limit]}
+            kept = f["detections"]["items"][:limit]
+            sids = {i["session_id"] for i in kept}
+            # the API picks examples in session order, so keeping the first sessions' examples equals computing on them
+            examples = {t: [e for e in ex if e["session_id"] in sids]
+                        for t, ex in (f["detections"].get("technique_examples") or {}).items()}
+            return {**f["detections"], "items": kept,
+                    "technique_examples": {t: ex for t, ex in examples.items() if ex}}
         if p == ["agent", "transitions"]:
             return items([t for t in f["transitions"] if params.get("session_id") in (None, t["session_id"])])
         if p in (["containments"], ["reports"]):
@@ -112,7 +118,8 @@ class AiCoreClient:
         return self._get("/api/v1/predictions", {"limit": limit})["items"]
 
     def detections(self, limit: int = 200) -> dict:
-        """Technique summaries of the newest sessions (D-425): ``version``, ``technique_names`` and ``items``."""
+        """Technique summaries of the newest sessions (D-425): ``version``, ``technique_names``, ``items`` and (D-428)
+        ``technique_examples``."""
         return self._get("/api/v1/detections", {"limit": limit})
 
     def agent_status(self) -> dict:

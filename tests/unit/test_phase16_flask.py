@@ -114,7 +114,9 @@ def test_the_overview_answers_what_is_happening(web):
 def test_the_session_screen_tells_the_story_in_order(web):
     html = text(web.get(f"/sessions/{helpers.A}"))
     assert "Session from 10.77.10.20" in html
-    assert "5 commands typed over 40 s. Classified as Discovery, Execution (rule fallback). The deception changed 2 times, last to High engagement. Not contained." in html
+    assert ("5 commands typed over 40 s. The fallback rules (model unavailable) label it Discovery, Execution; the technique "
+            "rules found Discovery, Execution (both: Discovery, Execution). The deception changed 2 times, last to High "
+            "engagement. Not contained.") in html                  # D-428: both sides of the hybrid classification
     story = re.findall(r'<li class="story-(\w+)[^"]*">.*?<span>(.*?)</span></li>', html, re.S)
     texts = [re.sub(r"<[^>]+>", "", t) for _, t in story]
     assert texts.index("uname -a") < texts.index("Deception switched to Decoy files") < texts.index("Decision 1: Decoy files, applied")
@@ -247,7 +249,7 @@ def test_a_report_generated_by_the_phase_17_service_downloads_intact(tmp_path):
         got_stix = web.get(f"/reports/{made['report_id']}/download/stix").data
         page = text(web.get(f"/sessions/{helpers.B}"))
     words = pdf.extract_text(got_pdf)
-    assert got_pdf.startswith(b"%PDF") and "10.77.10.20" in words and helpers.B in words and "cdp-report-v4" in words
+    assert got_pdf.startswith(b"%PDF") and "10.77.10.20" in words and helpers.B in words and "cdp-report-v5" in words
     assert stix.validate_bundle(json.loads(got_stix)) == []
     assert made["report_id"] in page and hashlib.sha256(got_pdf).hexdigest() != hashlib.sha256(got_stix).hexdigest()
 

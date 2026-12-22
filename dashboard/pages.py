@@ -135,6 +135,7 @@ def overview(x: Ctx, args, **_) -> dict:
         "recent_span": span_text(sessions[:8]),
         "total_sessions": status.get("sessions_total"),
         "techniques": fmt.technique_counts(found), "detections_available": found is not None,
+        "techniques_top": max((t["Sessions"] for t in fmt.technique_counts(found)), default=0) or 1,
         "severe_sessions": fmt.severe_sessions(found), "detections_scanned": len((found or {}).get("items") or ()),
         "detection_version": (found or {}).get("version"),
     }
@@ -162,7 +163,8 @@ def session(x: Ctx, args, sid: str = "", **_) -> dict:
     end = fmt.parse_time(d.get("ended_at") or d.get("last_activity_at"))
     rel = lambda v: None if (start is None or fmt.parse_time(v) is None) else (fmt.parse_time(v) - start).total_seconds()  # noqa: E731
     commands = [(rel(e["timestamp_utc"]), (e.get("raw_event") or {}).get("input", ""))
-                for e in events if e.get("source_event_type") == "cowrie.command.input"]
+                for e in events if e.get("source_event_type") == "cowrie.command.input"
+                and ((e.get("raw_event") or {}).get("input") or "").strip()]   # an empty Enter is not a command (D-428)
     band = lambda code: (fmt.plain(fmt.PROFILE_TEXT, code), code != "PROFILE_A")   # noqa: E731  PROFILE_A = stock Cowrie
     profiles = [(rel(e["timestamp_utc"]), *band((e.get("raw_event") or {}).get("profile")))
                 for e in events if e.get("source_event_type") == "cdp.deception.profile_applied"]
@@ -175,9 +177,9 @@ def session(x: Ctx, args, sid: str = "", **_) -> dict:
         "sid": sid, "d": d,
         "heading": f"Session from {d.get('source_ip') or 'an unknown address'}",
         "subtitle": f"{fmt.when_text(d.get('started_at'))} UTC, {fmt.duration_text(fmt.seconds_between(d.get('started_at'), d.get('ended_at') or d.get('last_activity_at')))}, {fmt.session_status_text(d).lower()}",
-        "summary": fmt.session_summary(d, labels, method),
+        "summary": fmt.session_summary(d, labels, method, pred.get("rule_labels")),
         "commands_n": d.get("command_count", 0),
-        "facts_row": [("Intent", fmt.intent_text(labels)), ("Classifier", fmt.plain(fmt.METHOD_TEXT, method, "none yet")),
+        "facts_row": [("Fallback rule labels" if method == fmt.FALLBACK_METHOD else "Model labels", fmt.intent_text(labels)), ("Classifier", fmt.hybrid_text(method)),
                       ("Agent decisions", str(len(decisions))),
                       ("Deception changes", str(sum(1 for x_ in decisions if x_.get("status") == "applied" and x_.get("selected_action"))))],
         "tl": {"start": 0.0, "end": None if start is None or end is None else (end - start).total_seconds(),
@@ -187,7 +189,9 @@ def session(x: Ctx, args, sid: str = "", **_) -> dict:
                      "contained_at": rel(containment.get("created_at")) if containment else None,
                      "start_clock": f"{fmt.when_text(d.get('started_at'))} UTC",
                      "observing": bool(decisions) and all(x_.get("mode") == "shadow" for x_ in decisions)},
-        "story": [{**i, "time": fmt.time_text(i["at"])} for i in fmt.session_story(events, decisions)],
+        "story": [{**i, "time": fmt.time_text(i["at"])} for i in fmt.session_story(events, decisions, d.get("predictions"))],
+        "steps": fmt.classification_steps(d.get("predictions")),
+        "steps_have_rules": any("rule_labels" in p_ for p_ in d.get("predictions") or ()),
         "labels": labels, "harmless": "Harmless" in labels, "fallback": method == "rule_fallback",
         "containment": containment and {"block": fmt.BLOCK_TEXT.get(containment.get("block_status"), containment.get("block_status")),
                                         "block_failed": containment.get("block_status") == "failed",
@@ -200,7 +204,7 @@ def session(x: Ctx, args, sid: str = "", **_) -> dict:
         "prediction_rows": fmt.prediction_rows([{**p, "session_id": sid} for p in d.get("predictions") or []]),
         # D-426: the technique detection layer and the fused intent (absent from an AI Core built before D-425)
         "detections_available": "detections" in d,
-        "intent": fmt.intent_rows(d.get("intent")),
+        "intent": fmt.intent_rows(d.get("intent"), method),
         "techniques": fmt.technique_rows(d.get("detections"), d.get("commands") or []),
         "unexplained": fmt.unexplained_rows(d.get("detections"), d.get("commands") or []),
         "unexplained_n": len((d.get("detections") or {}).get("unexplained_commands") or ()),

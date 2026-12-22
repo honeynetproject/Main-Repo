@@ -321,8 +321,12 @@ def test_the_session_summary_covers_attacker_platform_and_outcome():
     base = {"command_count": 13, "started_at": "2026-12-10T21:11:34Z", "ended_at": "2026-12-10T21:14:56Z", "containment": None}
     shadow = {**base, "decisions": [{"mode": "shadow", "status": "not_submitted", "selected_action": 0}] * 13}
     assert fmt.session_summary(shadow, ["Discovery", "Persistence"], "rule_fallback") == (
-        "13 commands typed over 3 min 22 s. Classified as Discovery, Persistence (rule fallback). "
-        "The agent was observing only: 13 decisions, nothing sent. Not contained.")
+        "13 commands typed over 3 min 22 s. The fallback rules (model unavailable) label it Discovery, Persistence; the "
+        "technique rules found nothing. The agent was observing only: 13 decisions, nothing sent. Not contained.")
+    # D-428: both sides of the hybrid classification, and the rules alone before the first classification
+    assert ("The DistilBERT model labels it Discovery, Impact; the technique rules found Discovery, Other (both: Discovery)."
+            in fmt.session_summary(shadow, ["Discovery", "Impact"], "distilbert", ["Discovery", "Other"]))
+    assert "Not classified yet; the technique rules found Discovery." in fmt.session_summary(shadow, [], None, ["Discovery"])
     frozen = {**base, "decisions": [{"mode": "act-frozen", "status": "not_submitted", "selected_action": 0}],
               "containment": {"block_status": "failed", "disconnect_status": "verified"}}
     assert fmt.session_summary(frozen, [], None).endswith("all of them no change, so the deception stayed as it was. Contained: block failed, disconnect verified.")

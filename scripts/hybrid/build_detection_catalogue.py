@@ -19,7 +19,7 @@ def r(i, tech, name, tactic, label, sev, pattern, desc, unless=None):
     R.append(d)
 # ---- Discovery
 r("DET-DIS-001","T1082","System Information Discovery","Discovery","Discovery","low",
-  S+r"(?:uname|lscpu|lsb_release|hostnamectl|nproc|free|uptime|df)\b|/proc/(?:cpuinfo|version|meminfo)\b|/etc/(?:os-release|issue|lsb-release)\b",
+  S+r"(?:uname|lscpu|lsb_release|hostnamectl|nproc|free|uptime|df)\b|/proc/(?:cpuinfo|version|meminfo|mounts)\b|/etc/(?:os-release|issue|lsb-release)\b",
   "Reads kernel, CPU, memory, disk or OS details.")
 r("DET-DIS-002","T1033","System Owner/User Discovery","Discovery","Discovery","low",
   S+r"(?:whoami|id|w|who|last|users)(?:\s|$)", "Asks who is logged in or which user it runs as.")
@@ -42,7 +42,8 @@ r("DET-DIS-010","T1018","Remote System Discovery: SSH configuration and known ho
   r"\.ssh/(?:config|known_hosts2?)\b|/etc/ssh/ssh_config\b", "Reads which other hosts this account connects to (reading, not changing, the key store).")
 # ---- Execution
 r("DET-EXE-001","T1105","Ingress Tool Transfer","Command and Control","Execution","medium",
-  r"\b(?:wget|curl|tftp|ftpget|fetch|lwp-download)\b", "Downloads a file onto the host (Cowrie never fetches it).")
+  r"\b(?:wget|curl|tftp|ftpget|fetch|lwp-download)\b", "Downloads a file onto the host (Cowrie never fetches it).",
+  unless=r"^\s*(?:which|whereis|type|command\s+-v)\s+[\w.\s-]*$")   # D-429: "which wget" only asks whether the tool exists
 r("DET-EXE-002","T1059.004","Unix Shell: download piped to a shell","Execution","Execution","high",
   r"\b(?:curl|wget)\b[^;&]*\|\s*(?:sudo\s+)?(?:ba|da|z|k)?sh\b", "Pipes a download straight into a shell.")
 r("DET-EXE-003","T1059.004","Unix Shell: run a dropped file","Execution","Execution","high",
@@ -97,6 +98,8 @@ r("DET-DEF-009","T1140","Deobfuscate/Decode Files or Information","Defense Evasi
   r"\bbase64\s+(?:-d|--decode)\b|\bxxd\s+-r\b|\becho\s+-e\s+['\"]?\\x[0-9a-fA-F]{2}", "Decodes an encoded string.")
 r("DET-DEF-010","T1027","Obfuscated Files or Information: long encoded blob","Defense Evasion","Defense Evasion","low",
   r"[A-Za-z0-9+/]{160,}={0,2}", "Carries a long encoded blob.", unless=r"\bssh-(?:rsa|ed25519|dss)\b|\becdsa-sha2-")
+r("DET-DEF-011","T1564","Hide Artifacts: memory-backed staging in /dev/shm","Defense Evasion","Defense Evasion","medium",
+  r"/dev/shm(?![\w.-])", "Works in /dev/shm, a memory-backed directory whose files leave nothing on disk (D-429; R-DEF-002 of the fallback rules).")
 # ---- Impact
 r("DET-IMP-001","T1485","Data Destruction","Impact","Impact","critical",
   r"\brm\s+(?:-[a-zA-Z]*\s+)*-[a-zA-Z]*[rR][a-zA-Z]*\s+(?:-[a-zA-Z]*\s+)*(?:/|/\*|/(?:bin|boot|etc|home|lib|lib64|root|sbin|usr|var)/?\*?)(?=[\s;|&]|$)|\bmkfs(?:\.\w+)?\b|\bdd\s+if=\S+\s+of=/dev/(?:[sh]d|nvme|xvd)|\bshred\b",
@@ -129,7 +132,7 @@ r("DET-OTH-008","T1611","Escape to Host","Privilege Escalation","Other","critica
 r("DET-OTH-009","T1548","Abuse Elevation Control Mechanism","Privilege Escalation","Other","medium",
   r"\bsudo\s+-l\b|\bfind\b[^;|&]*-perm\s+(?:-|/)?(?:u=s|[0-7]*[46]000)\b|"+S+r"su\s+(?:-|root)(?:\s|$)|\bsudo\s+(?:-i|-s|su)\b",
   "Looks for or uses ways to gain root.")
-doc = {"catalogue": "cdp-detect-v1", "decision": "D-425",
+doc = {"catalogue": "cdp-detect-v1", "decision": "D-425, D-429",
        "about": "Descriptive attacker-technique detection for people (dashboard and reports). Patterns are Python regular expressions applied to each raw command (first 4096 characters). Never read by the RL agent.",
        "labels": ["Defense Evasion", "Discovery", "Execution", "Impact", "Other", "Persistence"],
        "rules": R}

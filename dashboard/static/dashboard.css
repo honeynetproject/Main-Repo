@@ -227,6 +227,20 @@ section { margin: 0 0 var(--gap); }
 .labels.intent li { gap: 0.4rem; }
 .labels.intent li.src-confirmed { background: var(--ok-tint); }
 .labels.intent .src { font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+/* D-428: classification over time and the overview's technique examples */
+.steps-panel { margin: 1.75rem 0 0; }
+.labels.steps { margin: 0.15rem 0 0; gap: 0.3rem; }
+.labels.steps li { height: 1.4rem; padding: 0 0.5rem; font-size: 0.8rem; gap: 0.35rem; }
+.labels.steps li.is-new { background: var(--warn-tint); }
+.new-tag { font-size: 0.68rem; font-weight: 400; text-transform: uppercase; letter-spacing: 0.04em; color: var(--warn); }
+.story-classify .story-icon { background: var(--ok-tint); }
+.tech-item { border-bottom: 1px solid var(--hair); padding-bottom: 0.35rem; }
+.tech-item .bar-row { border-bottom: 0; }
+.tech-ex { list-style: none; margin: -0.15rem 0 0.1rem; padding: 0; }
+.tech-ex li { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; font-size: 0.82rem; line-height: 1.5; }
+.tech-ex a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tech-ex code { font-size: 0.8rem; }
+.tech-sid { flex: none; font-size: 0.72rem; color: var(--muted); }
 .side-panel { position: sticky; top: 1.25rem; }
 .side-panel > h2 { margin: 0 0 0.25rem; }
 .side-panel section { margin: 0; padding: 0.85rem 0; border-bottom: 1px solid var(--hair); }

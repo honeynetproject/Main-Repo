@@ -1,6 +1,6 @@
 {
  "catalogue": "cdp-detect-v1",
- "decision": "D-425",
+ "decision": "D-425, D-429",
  "about": "Descriptive attacker-technique detection for people (dashboard and reports). Patterns are Python regular expressions applied to each raw command (first 4096 characters). Never read by the RL agent.",
  "labels": [
   "Defense Evasion",
@@ -18,7 +18,7 @@
    "tactic": "Discovery",
    "label": "Discovery",
    "severity": "low",
-   "pattern": "(?:^|[;&|]\\s*|\\bsudo\\s+)(?:uname|lscpu|lsb_release|hostnamectl|nproc|free|uptime|df)\\b|/proc/(?:cpuinfo|version|meminfo)\\b|/etc/(?:os-release|issue|lsb-release)\\b",
+   "pattern": "(?:^|[;&|]\\s*|\\bsudo\\s+)(?:uname|lscpu|lsb_release|hostnamectl|nproc|free|uptime|df)\\b|/proc/(?:cpuinfo|version|meminfo|mounts)\\b|/etc/(?:os-release|issue|lsb-release)\\b",
    "description": "Reads kernel, CPU, memory, disk or OS details."
   },
   {
@@ -119,7 +119,8 @@
    "label": "Execution",
    "severity": "medium",
    "pattern": "\\b(?:wget|curl|tftp|ftpget|fetch|lwp-download)\\b",
-   "description": "Downloads a file onto the host (Cowrie never fetches it)."
+   "description": "Downloads a file onto the host (Cowrie never fetches it).",
+   "unless": "^\\s*(?:which|whereis|type|command\\s+-v)\\s+[\\w.\\s-]*$"
   },
   {
    "id": "DET-EXE-002",
@@ -351,6 +352,16 @@
    "pattern": "[A-Za-z0-9+/]{160,}={0,2}",
    "description": "Carries a long encoded blob.",
    "unless": "\\bssh-(?:rsa|ed25519|dss)\\b|\\becdsa-sha2-"
+  },
+  {
+   "id": "DET-DEF-011",
+   "technique": "T1564",
+   "name": "Hide Artifacts: memory-backed staging in /dev/shm",
+   "tactic": "Defense Evasion",
+   "label": "Defense Evasion",
+   "severity": "medium",
+   "pattern": "/dev/shm(?![\\w.-])",
+   "description": "Works in /dev/shm, a memory-backed directory whose files leave nothing on disk (D-429; R-DEF-002 of the fallback rules)."
   },
   {
    "id": "DET-IMP-001",

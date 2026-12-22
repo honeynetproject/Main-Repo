@@ -57,3 +57,30 @@ def test_the_route_is_in_the_openapi_contract():
     assert ("GET", "/api/v1/detections") in API.ROUTES
     text = (API.Path(API.__file__).resolve().parents[2] / "phase0_contracts/contracts/openapi.yaml").read_text()
     assert "\n  /api/v1/detections:\n    get:" in text
+
+
+def test_each_prediction_carries_the_rule_labels_of_its_own_prefix(api):
+    """D-428: the rules side of every classification step, from the same non-empty commands the step saw."""
+    from ai_core import detection
+    _, body = get(api, f"/api/v1/sessions/{SID}")
+    assert body["predictions"]
+    real = [c for c in body["commands"] if c.strip()]
+    for p in body["predictions"]:
+        assert p["rule_labels"] == detection.detect(real[:p["command_count"]])["labels"], p
+
+
+def test_detections_route_gives_masked_example_commands(tmp_path):
+    lab = Lab(tmp_path, checkpoint=CheckpointPolicy(3))
+    lab.send(lab.login(), lab.cmd("whoami"), lab.cmd("whoami"), lab.cmd("id"), lab.cmd("w"),
+             lab.cmd("echo 'root:Zq9Secret' | chpasswd"))
+    ctx = API.ApiContext(tmp_path / "platform.sqlite3", token=TOKEN, require_token=True,
+                         status_provider=lambda: {"orchestrator_mode": "shadow"})
+    srv = API.make_server(ctx, "127.0.0.1", 0)
+    try:
+        _, body = get({"url": serve(srv)}, "/api/v1/detections")
+    finally:
+        srv.shutdown()
+    ex = body["technique_examples"]
+    assert [e["text"] for e in ex["T1033"]] == ["whoami", "id"]          # distinct, at most two, in typed order
+    assert ex["T1033"][0] == {"session_id": SID, "n": 1, "text": "whoami"}
+    assert "Zq9Secret" not in json.dumps(body) and "[redacted]" in json.dumps(ex)

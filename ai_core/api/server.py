@@ -34,6 +34,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from ai_core import detection
 from ai_core.persistence.redact import redact_event
+from ai_core.reports.service import redact_command
 
 log = logging.getLogger("ai_core.api")
 
@@ -41,6 +42,7 @@ API_VERSION = "cdp-ai-core-api-v1"
 SID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
 REPORT_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 MAX_LIMIT = 1000
+EXAMPLES_PER_TECHNIQUE, EXAMPLE_CHARS = 2, 400     # D-428: overview examples (the dashboard shortens them further)
 RID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 ROUTES = (("GET", "/api/v1/health"), ("GET", "/api/v1/status"), ("GET", "/api/v1/sessions"),
           ("GET", "/api/v1/sessions/{session_id}"), ("GET", "/api/v1/sessions/{session_id}/decisions"),
@@ -262,6 +264,8 @@ class Handler(BaseHTTPRequestHandler):
                                                    "FROM predictions WHERE session_id=? ORDER BY created_at",
                                              (sid,)), "predicted_labels")
             found = detection.detect(commands)                   # D-425: computed on read, for people only
+            for pr in predictions:                               # D-428: what the rules had found at each step
+                pr["rule_labels"] = detection.labels_at(found, commands, pr.get("command_count"))
             latest = predictions[-1] if predictions else {}
             detail.update({
                 "full_session": row["full_session"], "full_session_rule": row["full_session_rule"],
@@ -287,10 +291,23 @@ class Handler(BaseHTTPRequestHandler):
                                       % ",".join("?" * len(part)), part):
                     cmds[r["session_id"]].append(r["command_text"])
             cat = detection.default()
+            items, examples = [], {}
+            for sx in sids:
+                found = detection.detect(cmds[sx], cat)
+                items.append(dict(detection.summary(found), session_id=sx))
+                # D-428: up to EXAMPLES_PER_TECHNIQUE distinct commands per technique, newest sessions first, with the
+                # report's password masking (this list mixes sessions on the overview)
+                for d in found["detections"]:
+                    have = examples.setdefault(d["technique"], [])
+                    for n in d["commands"]:
+                        if len(have) >= EXAMPLES_PER_TECHNIQUE:
+                            break
+                        text = redact_command(cmds[sx][n - 1][:EXAMPLE_CHARS])
+                        if all(e["text"] != text for e in have):
+                            have.append({"session_id": sx, "n": n, "text": text})
             return self._send(200, {"version": cat.version,
-                                    "technique_names": {r.technique: r.name for r in cat.rules},
-                                    "items": [
-                dict(detection.summary(detection.detect(cmds[s], cat)), session_id=s) for s in sids]})
+                                    "technique_names": detection.technique_names(cat),
+                                    "technique_examples": examples, "items": items})
         if route == ["predictions"]:
             sid = q.get("session_id")
             sql = "SELECT * FROM predictions" + (" WHERE session_id=?" if sid else "") + " ORDER BY created_at DESC LIMIT ?"

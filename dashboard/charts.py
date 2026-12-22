@@ -35,10 +35,10 @@ def line_chart(series: list, evidence: str, title: str) -> str:
     return "".join(out) + "</svg>"
 
 
-def bars(rows: list, label: str, value: str) -> str:
+def bars(rows: list, label: str, value: str, top=None) -> str:
     """Horizontal neutral bars with the number written out; ``rows`` is a list of dicts. Drawn as SVG so the page needs no
-    inline style (Content-Security-Policy)."""
-    top = max((r[value] for r in rows), default=0) or 1
+    inline style (Content-Security-Policy). ``top`` scales rows drawn one at a time against a shared maximum."""
+    top = top or max((r[value] for r in rows), default=0) or 1
     return "".join(f'<div class="bar-row"><span class="bar-label">{escape(str(r[label]))}</span>'
                    f'<svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">'
                    f'<rect class="bar-track" width="100" height="8"/><rect class="bar-fill" width="{100 * r[value] / top:.1f}" height="8"/></svg>'
