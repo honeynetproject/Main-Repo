@@ -4,7 +4,7 @@ Endpoints (``phase0_contracts/contracts/openapi.yaml``): ``/api/v1/health``, ``/
 ``/api/v1/sessions`` (``status`` = active | closed | contained | all), ``/api/v1/sessions/{id}``,
 ``/api/v1/sessions/{id}/decisions``, ``/api/v1/sessions/{id}/status`` (small status for the controller, R-02),
 ``/api/v1/sessions/{id}/events`` (credentials redacted, F-18, R-03),
-``/api/v1/predictions``, ``/api/v1/action-results``, ``/api/v1/containments``, ``/api/v1/reports`` and
+``/api/v1/predictions``, ``/api/v1/detections`` (D-425: technique summaries computed on read), ``/api/v1/action-results``, ``/api/v1/containments``, ``/api/v1/reports`` and
 ``/api/v1/reports/{report_id}/download?format=pdf|stix``; Phase 15 v2 (D-279) adds ``/api/v1/agent/status``,
 ``/api/v1/agent/transitions`` and ``/api/v1/agent/learning``, and ``/sessions/{id}/decisions`` now lists the adaptive
 agent's decisions (state features, P(s), selected and executed action, reward components, latency). ``ROUTES`` is
@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Callable, Optional
 from urllib.parse import parse_qs, urlsplit
 
+from ai_core import detection
 from ai_core.persistence.redact import redact_event
 
 log = logging.getLogger("ai_core.api")
@@ -44,7 +45,7 @@ RID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 ROUTES = (("GET", "/api/v1/health"), ("GET", "/api/v1/status"), ("GET", "/api/v1/sessions"),
           ("GET", "/api/v1/sessions/{session_id}"), ("GET", "/api/v1/sessions/{session_id}/decisions"),
           ("GET", "/api/v1/sessions/{session_id}/status"), ("GET", "/api/v1/sessions/{session_id}/events"),
-          ("GET", "/api/v1/predictions"), ("GET", "/api/v1/action-results"), ("GET", "/api/v1/containments"),
+          ("GET", "/api/v1/predictions"), ("GET", "/api/v1/detections"), ("GET", "/api/v1/action-results"), ("GET", "/api/v1/containments"),
           ("GET", "/api/v1/reports"), ("GET", "/api/v1/reports/{report_id}/download"),
           ("GET", "/api/v1/agent/status"), ("GET", "/api/v1/agent/transitions"), ("GET", "/api/v1/agent/learning"))
 DECISION_SQL = (
@@ -253,20 +254,41 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"error": "not_found"})
             contained = ctx.contained()
             detail = ctx.summary(dict(row), contained)
+            commands = [r["command_text"] for r in conn.execute(
+                "SELECT command_text FROM commands WHERE session_id=? ORDER BY timestamp_us, file_seq, "
+                "byte_offset_start", (sid,))]
+            predictions = _json_fields(_rows(conn, "SELECT classification_id, command_count, trigger, method, "
+                                                   "status, predicted_labels, token_count, truncated, created_at "
+                                                   "FROM predictions WHERE session_id=? ORDER BY created_at",
+                                             (sid,)), "predicted_labels")
+            found = detection.detect(commands)                   # D-425: computed on read, for people only
+            latest = predictions[-1] if predictions else {}
             detail.update({
                 "full_session": row["full_session"], "full_session_rule": row["full_session_rule"],
-                "commands": [r["command_text"] for r in conn.execute(
-                    "SELECT command_text FROM commands WHERE session_id=? ORDER BY timestamp_us, file_seq, "
-                    "byte_offset_start", (sid,))],
-                "predictions": _json_fields(_rows(conn, "SELECT classification_id, command_count, trigger, method, "
-                                                        "status, predicted_labels, token_count, truncated, created_at "
-                                                        "FROM predictions WHERE session_id=? ORDER BY created_at",
-                                                  (sid,)), "predicted_labels"),
+                "commands": commands,
+                "predictions": predictions,
+                "detections": found,
+                "intent": detection.fuse(latest.get("predicted_labels"), found["labels"], method=latest.get("method")),
                 "decisions": self._decisions(conn, sid),
                 "containment": contained.get(sid),
                 "report": next(iter(_rows(conn, "SELECT report_id, created_at, content_sha256 FROM reports "
                                                 "WHERE session_id=? AND status='ready'", (sid,))), None)})
             return self._send(200, detail)
+        if route == ["detections"]:
+            # D-425: per-session technique summaries for the newest sessions, computed from stored commands on read
+            sids = [r["session_id"] for r in conn.execute(
+                "SELECT session_id FROM sessions ORDER BY COALESCE(last_activity_at_utc, '') DESC LIMIT ?",
+                (self._limit(q),))]
+            cmds = {s: [] for s in sids}
+            for i in range(0, len(sids), 500):
+                part = sids[i:i + 500]
+                for r in conn.execute("SELECT session_id, command_text FROM commands WHERE session_id IN (%s) "
+                                      "ORDER BY session_id, timestamp_us, file_seq, byte_offset_start"
+                                      % ",".join("?" * len(part)), part):
+                    cmds[r["session_id"]].append(r["command_text"])
+            cat = detection.default()
+            return self._send(200, {"version": cat.version, "items": [
+                dict(detection.summary(detection.detect(cmds[s], cat)), session_id=s) for s in sids]})
         if route == ["predictions"]:
             sid = q.get("session_id")
             sql = "SELECT * FROM predictions" + (" WHERE session_id=?" if sid else "") + " ORDER BY created_at DESC LIMIT ?"

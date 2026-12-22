@@ -62,7 +62,7 @@ paths:
                     items: {$ref: '#/components/schemas/SessionSummary'}
   /api/v1/sessions/{session_id}:
     get:
-      summary: Get session detail
+      summary: Get session detail (D-425 adds detections, the cdp-detect-v1 result, and intent, the classifier labels fused with the detected labels as confirmed, model_only or rules_only)
       parameters:
         - $ref: '#/components/parameters/SessionId'
       responses:
@@ -127,6 +127,13 @@ paths:
         - $ref: '#/components/parameters/Limit'
       responses:
         '200': {description: 'items: predictions rows with result_json'}
+  /api/v1/detections:
+    get:
+      summary: Technique detection summaries (cdp-detect-v1, D-425) of the newest sessions, computed from stored commands on read; for people only, never read by the agent
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': {description: 'version, items: session_id, techniques, rules, labels, highest_severity, unexplained'}
   /api/v1/action-results:
     get:
       summary: Final controller results recorded by AI Core, newest first (accepted is never applied, D-031)
