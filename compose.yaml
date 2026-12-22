@@ -89,6 +89,8 @@ services:
       APP_ENV: ${APP_ENV:-development}
       MODEL_DIR: /app/models
       MODEL_SHA256: ${MODEL_SHA256:-}
+      # D-422: fallback ruleset; cdp-rules-v1 (default) or cdp-rules-v2 (read-only .ssh access is no longer Persistence)
+      CLASSIFIER_RULESET: ${CLASSIFIER_RULESET:-cdp-rules-v1}
       COWRIE_LOG_DIR: /data/cowrie/logs
       STATE_DIR: /app/state
       DATABASE_DIR: /app/db

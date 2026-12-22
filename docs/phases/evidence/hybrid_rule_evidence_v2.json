@@ -1,0 +1,258 @@
+{
+ "base_rates": {
+  "Discovery": 0.9603,
+  "Persistence": 0.7827
+ },
+ "candidates": {
+  "R-DIS-901": {
+   "description": "lists the cron table (read only)",
+   "kind": "sequence",
+   "label": "Discovery",
+   "lift": 1.0368,
+   "passes_bar": true,
+   "patterns": [
+    "crontab -l"
+   ],
+   "precision": 0.9956,
+   "support_distinct": 254435,
+   "support_weighted": 257933
+  },
+  "R-PER-901": {
+   "description": "installs a cron table from stdin (echo ... | crontab -)",
+   "kind": "sequence",
+   "label": "Persistence",
+   "lift": 1.2776,
+   "passes_bar": true,
+   "patterns": [
+    "crontab -"
+   ],
+   "precision": 1.0,
+   "support_distinct": 360,
+   "support_weighted": 360
+  },
+  "R-PER-902": {
+   "description": "edits the cron table",
+   "kind": "sequence",
+   "label": "Persistence",
+   "lift": null,
+   "passes_bar": false,
+   "patterns": [
+    "crontab -e"
+   ],
+   "precision": null,
+   "support_distinct": 0,
+   "support_weighted": 0
+  },
+  "R-PER-903": {
+   "description": "removes the cron table (often before installing one)",
+   "kind": "sequence",
+   "label": "Persistence",
+   "lift": 1.2776,
+   "passes_bar": false,
+   "patterns": [
+    "crontab -r"
+   ],
+   "precision": 1.0,
+   "support_distinct": 1,
+   "support_weighted": 1
+  },
+  "R-PER-904": {
+   "description": "writes or reads the cron spool",
+   "kind": "substring",
+   "label": "Persistence",
+   "lift": 1.2776,
+   "passes_bar": true,
+   "patterns": [
+    "/var/spool/cron"
+   ],
+   "precision": 1.0,
+   "support_distinct": 360,
+   "support_weighted": 360
+  },
+  "R-PER-905": {
+   "description": "system cron files (/etc/crontab, /etc/cron.d)",
+   "kind": "substring",
+   "label": "Persistence",
+   "lift": null,
+   "passes_bar": false,
+   "patterns": [
+    "/etc/cron"
+   ],
+   "precision": null,
+   "support_distinct": 0,
+   "support_weighted": 0
+  },
+  "R-PER-906": {
+   "description": "deletes the .ssh directory (key reset)",
+   "kind": "sequence",
+   "label": "Persistence",
+   "lift": 1.2776,
+   "passes_bar": true,
+   "patterns": [
+    "rm -rf .ssh",
+    "rm -rf /.ssh"
+   ],
+   "precision": 1.0,
+   "support_distinct": 53917,
+   "support_weighted": 54111
+  },
+  "R-PER-907": {
+   "description": "creates an .ssh directory",
+   "kind": "sequence",
+   "label": "Persistence",
+   "lift": 1.2776,
+   "passes_bar": true,
+   "patterns": [
+    "mkdir .ssh",
+    "mkdir /.ssh",
+    "mkdir -p /.ssh",
+    "mkdir -p .ssh"
+   ],
+   "precision": 1.0,
+   "support_distinct": 3646,
+   "support_weighted": 3646
+  },
+  "R-PER-908": {
+   "description": "changes .ssh permissions (key planting)",
+   "kind": "sequence",
+   "label": "Persistence",
+   "lift": 1.2776,
+   "passes_bar": true,
+   "patterns": [
+    "chmod -R go /.ssh",
+    "chmod /.ssh",
+    "chmod .ssh"
+   ],
+   "precision": 1.0,
+   "support_distinct": 3645,
+   "support_weighted": 3645
+  }
+ },
+ "decision": "D-422",
+ "disclosure": "candidates chosen after inspecting crontab and .ssh command contexts in this training file only; no validation or TEST data was read",
+ "generated": "2026-12-22T16:36:41Z",
+ "production_rule": {
+  "description": "Changes the SSH key store: deletes, creates or changes the permissions of an .ssh directory (reading or listing it is not persistence, guideline v1.1 section 5).",
+  "dropped_v1_matches": {
+   "persistence_rate": 0.1818,
+   "support_distinct": 10,
+   "support_weighted": 11
+  },
+  "kind": "sequence",
+  "label": "Persistence",
+  "lift": 1.2776,
+  "passes_bar": true,
+  "patterns": [
+   "rm -rf .ssh",
+   "rm -rf /.ssh",
+   "rm -rf /root/.ssh",
+   "rm -rf .ssh/",
+   "rm -rf /.ssh/",
+   "rm -rf /root/.ssh/",
+   "rm -fr .ssh",
+   "rm -fr /.ssh",
+   "rm -fr /root/.ssh",
+   "rm -fr .ssh/",
+   "rm -fr /.ssh/",
+   "rm -fr /root/.ssh/",
+   "rm -r .ssh",
+   "rm -r /.ssh",
+   "rm -r /root/.ssh",
+   "rm -r .ssh/",
+   "rm -r /.ssh/",
+   "rm -r /root/.ssh/",
+   "mkdir .ssh",
+   "mkdir /.ssh",
+   "mkdir /root/.ssh",
+   "mkdir .ssh/",
+   "mkdir /.ssh/",
+   "mkdir /root/.ssh/",
+   "mkdir -p .ssh",
+   "mkdir -p /.ssh",
+   "mkdir -p /root/.ssh",
+   "mkdir -p .ssh/",
+   "mkdir -p /.ssh/",
+   "mkdir -p /root/.ssh/",
+   "chmod .ssh",
+   "chmod /.ssh",
+   "chmod /root/.ssh",
+   "chmod .ssh/",
+   "chmod /.ssh/",
+   "chmod /root/.ssh/",
+   "chmod -R go .ssh",
+   "chmod -R go /.ssh",
+   "chmod -R go /root/.ssh",
+   "chmod -R go .ssh/",
+   "chmod -R go /.ssh/",
+   "chmod -R go /root/.ssh/"
+  ],
+  "precision": 1.0,
+  "support_distinct": 54296,
+  "support_weighted": 54490,
+  "version": 2
+ },
+ "rows_distinct": 791596,
+ "rows_weighted": 973978,
+ "ruleset": "cdp-rules-v2@sha256:8e4abc3e8ea0cf2b",
+ "script": "scripts/hybrid/rule_evidence_v2.py",
+ "selection_bar": {
+  "min_precision": 0.95,
+  "min_support_distinct": 50,
+  "unit": "prefix, weighted by count"
+ },
+ "source": {
+  "file": "models/data/processed/prefix_training/prefix_train.parquet",
+  "labels": "guideline v1.1 (prefix_labeler.py)",
+  "manifest_sha256": "957af214a31dd87754a26630f98150da410d48b1b770f98891a1f25b09b76573",
+  "only_training_rows": true,
+  "sha256": "263b8fc6531646729a3eb39b72ac7c00ab6c865ec49643f15a9c69665f86b46b",
+  "val_or_test_rows": 0
+ },
+ "v1_residual_after_narrowing": {
+  ".ssh without a change form or authorized keys": {
+   "persistence_rate": 0.25,
+   "support_distinct": 11,
+   "support_weighted": 12
+  },
+  "crontab without an edit form": {
+   "persistence_rate": 1.0,
+   "support_distinct": 254075,
+   "support_weighted": 257573
+  }
+ },
+ "v1_rules_on_this_data": {
+  "R-PER-001": {
+   "description": "Reads or edits the cron table.",
+   "kind": "token",
+   "label": "Persistence",
+   "patterns": [
+    "crontab"
+   ],
+   "precision": 1.0,
+   "support_distinct": 254436,
+   "support_weighted": 257934
+  },
+  "R-PER-002": {
+   "description": "References an .ssh directory (SSH key planting).",
+   "kind": "substring",
+   "label": "Persistence",
+   "patterns": [
+    ".ssh"
+   ],
+   "precision": 0.9998,
+   "support_distinct": 54308,
+   "support_weighted": 54503
+  },
+  "R-PER-003": {
+   "description": "References authorized_keys (cleaned form 'authorizedkeys').",
+   "kind": "substring",
+   "label": "Persistence",
+   "patterns": [
+    "authorizedkeys"
+   ],
+   "precision": 0.9992,
+   "support_distinct": 3656,
+   "support_weighted": 3656
+  }
+ }
+}

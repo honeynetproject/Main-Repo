@@ -168,3 +168,17 @@ All tests are in `tests/unit/test_rules.py` unless noted.
 | Bounded cost and safety | `test_evaluation_cost_is_bounded_on_adversarial_long_input`, `test_matching_uses_no_regular_expressions_or_side_effects` |
 | Table validation | `test_malformed_rule_tables_are_rejected` (19 malformed tables), `test_default_table_validates` |
 | Evidence and catalogue agreement | `test_every_rule_is_backed_by_committed_evidence`, `test_catalogue_documents_every_rule_and_version` |
+
+## 9. `cdp-rules-v2`: the opt-in live fallback (D-422)
+
+`cdp-rules-v2` is `cdp-rules-v1` with one rule changed. It lives in `ai_core/orchestrator/fallback_rules.py`, not in `ai_core/classifier/`: D-227 keeps that package byte-identical to the v2 base, and the pinned 13C simulator builds its router from `RuleEngine.default` (v1). The live service uses v2 only when `CLASSIFIER_RULESET=cdp-rules-v2` is set; unset or unknown means v1. Version string: `cdp-rules-v2@sha256:8e4abc3e8ea0cf2b`.
+
+| Rule | Version | Label | Kind | Patterns | Why it changed |
+|---|---|---|---|---|---|
+| R-PER-002 | 2 | Persistence | sequence | 42 forms: `rm -rf`, `rm -fr`, `rm -r`, `mkdir`, `mkdir -p`, `chmod`, `chmod -R go` followed by `.ssh`, `/.ssh`, `/root/.ssh` (with or without a trailing `/`) | v1 matched any `.ssh` substring, so reading the key store (`cat /root/.ssh/config`, `ls -la ~/.ssh`) counted as Persistence. Guideline v1.1 section 5: inspecting is not establishing persistence; deleting, creating or changing the permissions of `.ssh` is (PER-02, PER-03). Writing a key stays with R-PER-003 |
+
+**Evidence** (`docs/phases/evidence/hybrid_rule_evidence_v2.json`, `scripts/hybrid/rule_evidence_v2.py`). The old script `scripts/phase9/rule_evidence.py` reads the TEST split, which the owner data rule forbids, so v2 is measured on the incremental-prefix **training** file only (its manifest certifies 0 validation or TEST rows; the script checks that and the file's SHA-256 before opening it). Labels are guideline v1.1 prefix labels, the labels the prefix model learned. Bar as in section 2, per prefix weighted by count: R-PER-002 v2 precision 1.000 on 54,296 distinct prefixes (Persistence base rate 0.783). Of v1's 54,308 matches it drops 10 distinct prefixes, which carry Persistence only 18 % of the time. Disclosure: the 42 forms were chosen after a look at the `.ssh` command contexts in that training file.
+
+**Not changed on purpose:** R-PER-001 (`crontab`). The owner's D-078 makes a cron listing alone Persistence "suspicious" (guideline PER-01), and on the training file every prefix whose cron use is a listing carries Persistence. A cron listing in the lab is therefore labelled by convention, not by mistake.
+
+**Tests:** `tests/unit/test_fallback_rules_v2.py` (only R-PER-002 differs; read forms no longer match and change forms still do; selection defaults to v1; code, evidence and this section agree).

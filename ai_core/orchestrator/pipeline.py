@@ -72,9 +72,15 @@ def _j(obj) -> str:
 
 
 def default_router_factory():
-    """The Phase 9 ClassifierRouter: loads the pinned model once (or starts on the rule fallback); never raises."""
+    """The Phase 9 ClassifierRouter: loads the pinned model once (or starts on the rule fallback); never raises.
+    ``CLASSIFIER_RULESET`` picks the fallback ruleset (``cdp-rules-v1`` by default, ``cdp-rules-v2`` opt-in, D-422)."""
+    import os
     from ai_core.classifier.router import ClassifierRouter
-    return ClassifierRouter()
+    from .fallback_rules import RULESETS, rules_factory_for
+    chosen = os.environ.get("CLASSIFIER_RULESET")
+    if chosen and chosen not in RULESETS:
+        log.warning("classifier_ruleset_unknown value_ignored=1 using=cdp-rules-v1")
+    return ClassifierRouter(rules_factory=rules_factory_for(os.environ))
 
 
 def _usable(result: Mapping) -> bool:

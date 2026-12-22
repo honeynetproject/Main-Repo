@@ -1,0 +1,80 @@
+{
+ "all_ok": true,
+ "checkpoint": "PREFIX_checkpoint.pth",
+ "contract": {
+  "deterministic_repeat": true,
+  "labels_alphabetical": true,
+  "labels_follow_threshold": true,
+  "scores_in_unit_interval": true,
+  "threshold": 0.5
+ },
+ "decision": "D-422",
+ "generated": "2026-12-22T16:39:02Z",
+ "inputs": "synthetic sessions + live lab command text; no dataset, annotation or TEST file",
+ "latency_ms_single_call": {
+  "max": 126.5,
+  "n": 305,
+  "p50": 44.0,
+  "p95": 86.7,
+  "timeout_ms": 2000.0,
+  "within_timeout": true
+ },
+ "load": {
+  "model_version": "PREFIX_checkpoint.pth@sha256:708946fa589bc5fe",
+  "router_method_with_correct_pin": "distilbert",
+  "router_method_with_wrong_pin": "rule_fallback",
+  "router_status": "ok",
+  "seconds": 1.26,
+  "wrong_pin_fallback_reason": "model_artifact_invalid"
+ },
+ "memory": {
+  "container_limit_mib": 1536,
+  "note": "this process holds two loaded copies (loader + router), so the live single copy is lower",
+  "peak_rss_mib": 1216.0,
+  "within_limit": true
+ },
+ "sha256": "708946fa589bc5fe0e87ce16086225b680e8264cf06c884941e93350e43544b3",
+ "synthetic_examples": [
+  {
+   "commands": 1,
+   "labels": [
+    "Discovery"
+   ]
+  },
+  {
+   "commands": 3,
+   "labels": [
+    "Discovery"
+   ]
+  },
+  {
+   "commands": 3,
+   "labels": [
+    "Defense Evasion",
+    "Discovery",
+    "Execution",
+    "Persistence"
+   ]
+  },
+  {
+   "commands": 2,
+   "labels": [
+    "Discovery",
+    "Persistence"
+   ]
+  },
+  {
+   "commands": 2,
+   "labels": [
+    "Defense Evasion",
+    "Discovery",
+    "Execution",
+    "Impact"
+   ]
+  }
+ ],
+ "truncation": {
+  "long_session_tokens_fed": 128,
+  "truncated": true
+ }
+}
