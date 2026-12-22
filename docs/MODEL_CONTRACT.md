@@ -9,6 +9,7 @@ Nothing below is inferred from the proposal text alone; each row cites the train
 |---|---|
 | Model | Custom `CustomDistilBERTModel`: `DistilBertModel` (from `distilbert-base-uncased`, 6 layers, dim 768) + `Linear(768, 7)` on the first-token (`[CLS]`) output. Not `DistilBertForSequenceClassification`. |
 | Deployed checkpoint | `models/models/RESCUED_checkpoint.pth` — SHA-256 `d2087f59d336150ac07d4a10903862a0467d53f56b6699d21d4199a261bb9ee1`, 796,546,585 B, keys `model_state_dict` (102 tensors), `optimizer_state_dict` (training-only), `train_loss_list`, `val_loss_list`, `epochs_completed=4`, `num_labels=7`. Selected by the project owner on 2026-11-06. |
+| Adopted prefix checkpoint (D-423, 2026-12-22) | `models/prefix_out/PREFIX_checkpoint.pth` — SHA-256 `708946fa589bc5fe0e87ce16086225b680e8264cf06c884941e93350e43544b3`, 265,508,459 B, the same architecture, label order and loader format (`model_state_dict`, `classifier.weight` (7, 768)), fine-tuned from `RESCUED_checkpoint.pth` on incremental prefixes of the training split (D-081). Label semantics: guideline v1.1. Passed the pre-registered TEST evaluation (D-421: phase agreement 0.887, early 0.879, micro-F1 0.900; Impact over-predicted, Other never predicted). TEST-free engineering checks: `docs/phases/evidence/hybrid_prefix_model_checks.json` (single call on this VM p50 44 ms, p95 87 ms, max 127 ms, 2 threads). **Live use:** compose mounts `./models/prefix_out` read-only at `/app/models-prefix`; set `MODEL_CHECKPOINT=../models-prefix/PREFIX_checkpoint.pth` and `MODEL_SHA256` to the value above, with the ML image. A wrong or missing pin makes the router start on the rule fallback (never an error). Until then the deployed checkpoint above stays in use. |
 | Equivalent weights | `RESCUED_model_state.pth` (SHA-256 `f2f8c647…89e6`) holds tensors identical to the checkpoint's `model_state_dict` (checked with `torch.equal`). `RESCUED_model_state_BACKUP.pth` has the same SHA-256 prefix. |
 | Tokenizer / base config | `models/models/distilbert-base-uncased/` — `vocab.txt` (30,522 lines, SHA-256 `07eced37…38a3`), `config.json` (`0ed7ac6b…a363`), `tokenizer_config.json` (`6a4cfee8…ecb7`). Supplied by the project owner; `tokenizer.model` and `tokenizer.json` are not used (`tokenizer.model` is byte-identical to `vocab.txt`). |
 | Label encoder | `models/data/processed/mlb.pkl` (`5f122412…e6a3`), `MultiLabelBinarizer.classes_`. |
@@ -72,7 +73,7 @@ Raw output: `docs/phases/evidence/phase8_benchmark.json`. The playbook sets no l
 ## 7. Open items / owner decisions
 
 1. Per-label thresholds and the model-confidence definition (D-024) are not established.
-2. The trained model was fitted on whole sessions; behaviour on 5-command prefixes is Phase 10's question.
+2. The trained model was fitted on whole sessions; behaviour on 5-command prefixes is Phase 10's question. Answered by the prefix checkpoint (D-081, D-421, D-423).
 3. Test split class support is very uneven (Impact 2, Other 67, Harmless 458 of 46,607), so per-class quality for those labels cannot be judged from it.
 4. Phase 7's fallback for a chunk ending in `echo` (cleans without Base64 instead of raising) deviates from the training code, which would raise; it affects only inputs the training pipeline could not process.
 5. The `ai-core` image does not yet contain torch/transformers.
