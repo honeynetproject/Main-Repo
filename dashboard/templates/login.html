@@ -16,7 +16,6 @@
 <label class="field"><span class="field-label">Password</span><input class="input" type="password" name="password" autocomplete="current-password" required></label>
 <button type="submit" class="btn primary wide"><span>Sign in</span><svg class="btn-icon go-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M9 4.5 12.5 8 9 11.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </form>
-<p class="fine">The dashboard's server checks the password; it is stored only as an scrypt hash. The page is served over plain HTTP on the management network, so the password crosses that network unencrypted. Five wrong attempts lock sign-in for a minute.</p>
 {% endif %}
 </section>
 <p class="signin-foot"><span class="evidence">{{ evidence }}</span> {{ "Live lab data" if evidence == "LAB" else "Recorded test data" }}</p>

@@ -15,7 +15,7 @@ What it stores, in ``DASHBOARD_STATE_DIR`` (a writable volume; the rest of the c
 
 Every file is written atomically with mode 0600. Nothing here talks to AI Core.
 
-Limits, stated where the administrator reads them too: the dashboard is served over plain HTTP on the management
+Limits, stated on the Admin page too (the sign-in card shows none, owner 2026-12-25, D-438): the dashboard is served over plain HTTP on the management
 network, so a password typed into it crosses that network unencrypted; there is one account; the failed-attempt counter
 lives in memory and starts again when the dashboard restarts.
 """
