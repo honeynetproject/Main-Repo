@@ -107,7 +107,9 @@ def test_the_ten_phase_16_addresses_redirect_to_their_new_screen(web):
 def test_the_overview_answers_what_is_happening(web):
     html = text(web.get("/"))
     assert "Sessions in the last 24 hours" in html and "Acting and learning" in html and "Rules only (the model is not available)" in html
-    assert "Blocking the source 10.77.10.20 failed" in html and 'class="notice fail"' in html          # the failed block needs attention
+    alerts = html[html.index('id="alerts-title"'):html.index("</section>", html.index('id="alerts-title"'))]
+    assert "Blocking the source 10.77.10.20 failed" in alerts and "Block failed" in alerts         # D-437: the failed block is an alert
+    assert 'class="notice fail"' not in html and f'href="/sessions/{helpers.C}"' in alerts
     assert "Sessions started per hour, last 24 hours [LAB]" in html and "What attackers were after" in html
     assert html.count('class="row-link"') == 8 and "All sessions (29)" in html
 
@@ -302,3 +304,30 @@ def test_dockerfile_requirements_and_compose_describe_a_flask_service():
     service = compose[compose.index("\n  dashboard:"):compose.index("\nnetworks:")]
     assert "${DASHBOARD_BIND_IP:?" in service and ':8501:8501"' in service and "read_only: true" in service and "cap_drop" in service
     assert "streamlit" not in service.lower() and "management_plane" in service
+
+
+
+# ---- D-437: the Alerts card -----------------------------------------------------------------------------------------------
+def test_the_alerts_card_lists_failed_blocks_newest_first_and_live_problems_on_top():
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 25, 12, 0, tzinfo=timezone.utc)
+    rows = [{"block_status": "failed", "source_ip": "10.77.10.20", "session_id": f"s{i}", "trigger_id": "T-PF",
+             "disconnect_status": "verified", "created_at": f"2026-12-{10 + i:02d}T10:00:00Z",
+             "detail_json": {"block": {"code": "executor_unreachable"}, "reason": "port forwarding attempted"}} for i in range(7)]
+    rows.append({"block_status": "verified", "session_id": "ok", "created_at": "2026-12-24T10:00:00Z"})
+    a = pages.alerts({"controller_status": "unreachable"}, rows, now)
+    assert a["count"] == 8 and a["failed_blocks"] == 7 and a["older"] == 2 and len(a["items"]) == 6
+    assert a["items"][0]["kind"] == "live" and [i["session_id"] for i in a["items"][1:]] == ["s6", "s5", "s4", "s3", "s2"]
+    first = a["items"][1]
+    assert first["text"] == "Blocking the source 10.77.10.20 failed: the firewall executor did not answer. Disconnect verified."
+    assert first["why"] == "port forwarding attempted" and first["when"] == "Dec 16, 10:00 UTC" and not first["new"]
+    assert pages.alerts({}, [], now) == {"items": [], "count": 0, "older": 0, "failed_blocks": 0}
+    fresh = pages.alerts({}, [{**rows[0], "created_at": "2026-12-25T09:00:00Z"}], now)
+    assert fresh["items"][0]["new"]
+
+
+def test_the_overview_says_when_there_is_no_alert(tmp_path):
+    c = AiCoreClient(DEAD, mock=True)
+    c._fixtures = {**c._fixtures, "containments": [x for x in c._fixtures["containments"] if x["block_status"] != "failed"]}
+    html = text(helpers.signed_in(c).get("/"))
+    assert "No alerts." in html and 'class="badge badge-ok">None<' in html and "Block failed" not in html

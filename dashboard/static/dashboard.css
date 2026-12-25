@@ -94,6 +94,7 @@ section { margin: 0 0 var(--gap); }
 .grid-12 > .span-6 { grid-column: span 6; }
 .stack { display: grid; gap: var(--gap); align-content: start; }
 .stack > section { margin: 0; }
+.grid-12 > .span-8.stack { grid-template-columns: minmax(0, 1fr); }   /* sessions and alerts stay one above the other */
 .card, .panel { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--radius-lg); padding: 1.15rem 1.3rem 1.25rem; box-shadow: var(--shadow); min-width: 0; transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease); }
 .panel > h2:first-child { margin-bottom: 0.75rem; }
 .card-head, .panel-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.85rem; margin: 0 0 0.9rem; }
@@ -460,6 +461,25 @@ fieldset.field { min-inline-size: 0; }
 .det-row.sev-line-crit td:first-child { box-shadow: inset 3px 0 0 var(--blood); }
 .det-row.sev-line-warn td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
 
+/* ---- the overview's Alerts card (D-437) ------------------------------------------------------------------------------ */
+.alerts-card .card-head { align-items: center; }
+.alerts-card.has-alerts { border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.alert-list { margin: 0 -1.3rem; padding: 0; list-style: none; border-top: 1px solid var(--hair); }
+.alert-row { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: start; padding: 0.8rem 1.3rem; border-bottom: 1px solid var(--hair); transition: background-color 0.15s var(--ease); }
+.alert-row:hover { background: var(--hover); }
+.alert-icon { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 7px; background: var(--tint); color: var(--accent); }
+.alert-icon .ic { margin: 0; }
+.alert-row.is-live .alert-icon { background: var(--blood); color: var(--on-blood); }
+.alert-body { min-width: 0; }
+.alert-title { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-weight: 700; }
+.alert-tag { height: 1.25rem; font-size: 0.7rem; }
+.alert-text { margin: 0.15rem 0 0; font-size: 0.93rem; }
+.alert-meta { display: flex; flex-wrap: wrap; gap: 0.15rem 0.5rem; margin: 0.3rem 0 0; font-size: 0.84rem; color: var(--muted); }
+.alert-meta a { color: inherit; }
+.alert-meta a:hover { color: var(--accent); }
+.alert-when { font-size: 0.84rem; color: var(--muted); white-space: nowrap; }
+.alerts-card > .fine:last-child { margin-bottom: 0; }
+
 /* a failed refresh keeps the last data and says so */
 .live[data-stale]::before { content: "Connection to the dashboard lost. Showing the last data."; display: block; margin-bottom: var(--gap); padding: 0.75rem 1rem; background: var(--tint); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); border-radius: var(--radius-lg); font-weight: 700; }
 
@@ -519,6 +539,9 @@ fieldset.field { min-inline-size: 0; }
   .sky-flat-row { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 0.4rem; }
   .account-label { display: none; }
   .stack, .grid-12 > .span-4.stack { grid-template-columns: minmax(0, 1fr); }
+  .alert-list { margin: 0 -1rem; }
+  .alert-row { grid-template-columns: 1.9rem minmax(0, 1fr); padding: 0.75rem 1rem; }
+  .alert-when { grid-column: 2; }
   .scroll-x { overflow-x: auto; -webkit-mask-image: linear-gradient(90deg, black calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, black calc(100% - 2rem), transparent); }
   .scroll-x > .cdp-chart.line { min-width: 32rem; }
   .scroll-x > .cdp-chart.timeline { min-width: 57.5rem; }

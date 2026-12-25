@@ -50,19 +50,48 @@ class Page:
     refresh: Optional[int] = None    # seconds between live refreshes when it differs from the default (2 to 5)
 
 
-def _attention(status: dict, containments: list) -> list:
-    """Things an analyst must notice first, in words. Normal operation gives an empty list."""
-    out = []
+TRIGGER_TEXT = {"T-PF": "port forwarding attempted", "T-CF": "connection flood", "T-CMD": "command flood",
+                "T-BL": "source on the operator blocklist"}
+BLOCK_CAUSE_TEXT = {"executor_unreachable": "the firewall executor did not answer",
+                    "executor_bad_reply": "the firewall executor gave an unreadable answer",
+                    "backend_error": "the firewall rule could not be written", "protected_address": "the address is protected",
+                    "outside_attacker_networks": "the address is outside the attacker network",
+                    "block_limit_reached": "the executor holds its maximum number of blocks", "invalid_ip": "the address is not valid",
+                    "state_unreadable": "the executor's saved blocks could not be read",
+                    "block_not_verified": "the block could not be verified"}
+ALERTS_SHOWN = 5
+NEW_HOURS = 24
+
+
+def alerts(status: dict, containments: list, now) -> dict:
+    """The overview's Alerts card (D-437): live problems first, then every Safety Guard record whose block failed,
+    newest first (the newest ``ALERTS_SHOWN``). A record is history: it stays in the card until a newer one pushes it
+    out, and it is marked new for ``NEW_HOURS`` hours. Normal operation gives no item."""
+    live = []
     if status.get("controller_status") == "unreachable":
-        out.append("The controller does not answer, so no decision can be applied to the honeypot.")
-    for c in containments:
-        if c.get("block_status") == "failed":
-            when = f" on {fmt.when_text(c.get('created_at'))} UTC" if fmt.parse_time(c.get("created_at")) else ""
-            out.append(f"Blocking the source {c.get('source_ip')} failed{when} (session {c.get('session_id')}). The "
-                       "disconnect is a separate result. This is a stored Safety Guard record, not a live alarm.")
+        live.append({"kind": "live", "title": "Controller not answering",
+                     "text": "No agent decision can be applied to the honeypot until it answers again.", "when": "now"})
     if (status.get("agent") or {}).get("queue_depth", 0) > 10:
-        out.append("Decisions are waiting in the submission queue.")
-    return out
+        live.append({"kind": "live", "title": "Decisions waiting",
+                     "text": "Decisions are waiting in the submission queue.", "when": "now"})
+    failed = sorted((c for c in containments if c.get("block_status") == "failed"),
+                    key=lambda c: c.get("created_at") or "", reverse=True)
+    records = []
+    for c in failed[:ALERTS_SHOWN]:
+        detail = c.get("detail_json") if isinstance(c.get("detail_json"), dict) else {}
+        code = (detail.get("block") or {}).get("code")
+        at = fmt.parse_time(c.get("created_at"))
+        records.append({
+            "kind": "record", "title": "Block failed",
+            "text": f"Blocking the source {c.get('source_ip')} failed"
+                    + (f": {BLOCK_CAUSE_TEXT.get(code, str(code).replace('_', ' '))}" if code else "") + ". "
+                    + fmt.DISCONNECT_TEXT.get(c.get("disconnect_status"), "Disconnect " + str(c.get("disconnect_status"))) + ".",
+            "why": detail.get("reason") or TRIGGER_TEXT.get(c.get("trigger_id"), c.get("trigger_id") or ""),
+            "source": c.get("source_ip"), "session_id": c.get("session_id"),
+            "when": f"{fmt.when_text(c.get('created_at'))} UTC" if at else "time not recorded",
+            "new": bool(at and now and (now - at).total_seconds() < NEW_HOURS * 3600)})
+    return {"items": live + records, "count": len(live) + len(failed), "older": max(0, len(failed) - ALERTS_SHOWN),
+            "failed_blocks": len(failed)}
 
 
 ACT_MODES = ("act-frozen", "act-learn")
@@ -141,7 +170,7 @@ def overview(x: Ctx, args, **_) -> dict:
         techniques.append({**t, "tactic": ", ".join(m.get("tactics") or ()), "severity": m.get("severity"),
                            "kind": attack.SEVERITY_KIND.get(m.get("severity"), "neutral")})
     return {
-        "attention": _attention(status, containments),
+        "alerts": alerts(status, containments, now),
         "sessions_24h": sessions_24h,
         "stations": stations(status, mode, policy, sessions_24h,
                              sum(1 for c_ in containments if c_.get("block_status") == "failed")),

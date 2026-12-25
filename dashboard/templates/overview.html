@@ -3,7 +3,6 @@
 {% set badge_word = {"live": "Running", "degraded": "Degraded", "idle": "Idle", "off": "Off", "alert": "Needs attention"} %}
 {% set badge_kind = {"live": "ok", "degraded": "warn", "idle": "neutral", "off": "neutral", "alert": "crit"} %}
 {% set card_link = {"Honeypot": url_for('sessions'), "Classifier": url_for('guide'), "Agent": url_for('agent'), "Controller": url_for('agent'), "Safety Guard": url_for('sessions', status='contained')} %}
-{% if attention %}<section class="attention" aria-label="Needs attention">{% for a in attention %}{{ notice(a, "fail") }}{% endfor %}</section>{% endif %}
 <section class="stats" aria-label="Platform status">
 {% for s in stations %}
 <a class="stat-card is-{{ s.kind }}" href="{{ card_link[s.name] }}">
@@ -15,9 +14,23 @@
 {% endfor %}
 </section>
 <div class="grid-12">
-<section class="card span-8"><div class="card-head"><h2>Latest sessions</h2>{% if recent_span %}<p class="card-sub">{{ recent_span }}</p>{% endif %}<a class="more-link head-link" href="{{ url_for('sessions') }}">All sessions{% if total_sessions %} ({{ total_sessions }}){% endif %}</a></div>
+<div class="span-8 stack">
+<section class="card"><div class="card-head"><h2>Latest sessions</h2>{% if recent_span %}<p class="card-sub">{{ recent_span }}</p>{% endif %}<a class="more-link head-link" href="{{ url_for('sessions') }}">All sessions{% if total_sessions %} ({{ total_sessions }}){% endif %}</a></div>
 {{ session_table(recent, "No session has been recorded yet.") }}
 </section>
+<section class="card alerts-card{% if alerts["items"] %} has-alerts{% endif %}" aria-labelledby="alerts-title"><div class="card-head"><h2 id="alerts-title">Alerts</h2>{% if alerts["items"] %}<span class="badge badge-crit">{{ alerts.count }} alert{{ "" if alerts.count == 1 else "s" }}</span>{% else %}<span class="badge badge-ok">None</span>{% endif %}<p class="card-sub">Failed Safety Guard blocks and live problems, newest first</p></div>
+{% if alerts["items"] %}<ol class="alert-list">{% for a in alerts["items"] %}<li class="alert-row is-{{ a.kind }}">
+<span class="alert-icon" aria-hidden="true">{{ icon("alert") }}</span>
+<div class="alert-body"><p class="alert-title">{{ a.title }}{% if a.kind == "live" %}<span class="badge badge-crit alert-tag">Now</span>{% elif a.new %}<span class="new-tag">new</span>{% endif %}</p>
+<p class="alert-text">{{ a.text }}</p>
+{% if a.session_id %}<p class="alert-meta"><span class="mono">{{ a.source }}</span><span aria-hidden="true">·</span><a href="{{ url_for('session', sid=a.session_id) }}">Session <span class="mono">{{ a.session_id }}</span></a>{% if a.why %}<span aria-hidden="true">·</span><span>Trigger: {{ a.why }}</span>{% endif %}</p>{% endif %}</div>
+<time class="alert-when">{{ a.when }}</time>
+</li>{% endfor %}</ol>
+{% if alerts.older %}<p class="fine">And {{ alerts.older }} older failed block{{ "" if alerts.older == 1 else "s" }}.</p>{% endif %}
+<p class="fine">A failed block is a stored Safety Guard record: it stays here as history, and a new one appears at the top within seconds. <a href="{{ url_for('sessions', status='contained') }}">All contained sessions</a>.</p>
+{% else %}<p class="empty">No alerts. A failed block or a live problem would appear here within seconds.</p>{% endif %}
+</section>
+</div>
 <div class="span-4 stack">
 <section class="card"><div class="card-head"><h2>Activity</h2></div>{{ columns(hourly, "Sessions started per hour, last 24 hours") }}</section>
 <section class="card"><div class="card-head"><h2>What attackers were after</h2><p class="card-sub">Newest label per session</p></div>
