@@ -60,6 +60,7 @@ Claude finishes every independent step first and continues with whatever depends
 | OT-34 | Bring ai-core back onto the real data folders after OT-33 run 1, and load the dashboard fixes | DONE 2026-12-11 (checked by Claude from the running containers: ai-core on the real folders, the two dashboard fixes live, the worktree folders gone) |
 | OT-35 | Hybrid classification: rebuild ai-core with the prefix model and the dashboard, check in shadow, return to your mode (D-422 to D-427) | DONE 2026-12-22: every check matched (session `62d0bf63c9ea`: prefix model loaded, `cdp-rules-v2`, 6 live updates and the close classification by DistilBERT, 9 shadow decisions, table `ec736076`); back in `act-frozen`. Your look found three gaps in how it is shown, fixed by D-428/D-429 (OT-36) |
 | OT-36 | Hybrid view fixes: rebuild ai-core and the dashboard (classification over time, both sides shown, commands in every technique view, report v5, technique rules covering the fallback), check with one Kali session (D-428, D-429) | NOW (after the owner's go-ahead) |
+| OT-37 | Dashboard additions: sign-in and admin page, session filters, Statistics and Techniques screens with three.js 3D charts; rebuild the dashboard only and make the first sign-in (D-430 to D-435) | NEXT, after OT-36 |
 
 ---
 
@@ -2151,4 +2152,99 @@ Claude finishes every independent step first and continues with whatever depends
    **Notes:**
    - **The session page shows commands exactly as typed**, as it always has (the API behind it needs the token and the dashboard is on the management network). The overview card and the PDF mask known password forms. The script replaces the made-up password with `<typed password>` before printing.
    - **Tested by Claude before you run it:** the check script against a local read-only copy of the new API on your live database (session `62d0bf63c9ea`, the new v5 PDF and your existing v4 PDF, which it tells apart); the expected rule labels and techniques of the step e commands with the committed catalogue; the dashboard pages and the PDF by eye on the same live data. The shell set-up, `DCB` and `DCU` are unchanged from OT-35, which ran. **Not testable by Claude:** the `sudo docker` build and start, and the Kali session.
+
+## OT-37 — Dashboard additions: rebuild the dashboard, make the first sign-in, look at the new screens
+
+1. **Why:** you asked for a sign-in with an admin panel, session filters, security charts with three.js and a clearer technique section, without touching the backend (D-430 to D-435, branch `dashboard-enhancements`). Only the dashboard image changes; ai-core, the database, the agent, the classifier, Cowrie, the controller and the Safety Guard keep running as they are. The sign-in needs one new folder that the dashboard can write, for the password hash and the cookie key.
+2. **What:**
+   - **Order:** run this **after OT-36**. OT-36 builds the dashboard from `hybrid-classification`; this branch contains all of it plus the additions, so running OT-36 after this task would remove the sign-in again.
+   - **a.** Create the dashboard's state folder `data/dashboard` (yours, mode 700).
+   - **b.** Tag the current dashboard image for the way back.
+   - **c.** Build the dashboard image from the branch; it copies the two three.js files of the project install.
+   - **d.** Start it from your real folders and check that every page now asks for a sign-in.
+   - **e.** The first sign-in with the one-time password, then your own password.
+   - **f.** Look at the new and changed screens.
+   - **g.** Only if something is wrong: the way back.
+3. **Where:** the Ubuntu VM terminal (a to e, g) and a browser on the management side (`http://10.77.20.10:8501`). The browser needs WebGL for the 3D views; without it the same charts show flat.
+   - **Commit:** the branch `dashboard-enhancements` in the worktree `~/projects/Main-Repo/.claude/worktrees/threejs`; Claude names the commit in chat, and `git log` must show it.
+4. **Commands:**
+   - **Shell set-up** (one terminal for the whole task):
+     ```bash
+     cd ~/projects/Main-Repo
+     W=~/projects/Main-Repo/.claude/worktrees/threejs
+     DCB="sudo docker compose -f $W/compose.yaml --env-file $HOME/projects/Main-Repo/.env --profile application"
+     DCU="sudo docker compose -f $W/compose.yaml --project-directory $HOME/projects/Main-Repo --profile application"
+     git -C $W log -1 --oneline
+     git -C $W status --short
+     sha256sum $W/node_modules/three/build/three.module.js $W/node_modules/three/build/three.core.js
+     ```
+   - **a. The state folder** (in your real folder, next to `data/app`):
+     ```bash
+     mkdir -p data/dashboard && chmod 700 data/dashboard
+     stat -c '%u:%g %a %n' data/dashboard
+     ```
+   - **b. Tag for the way back:**
+     ```bash
+     sudo docker image tag autonomous-deception/dashboard:dev autonomous-deception/dashboard:pre-ot37
+     sudo docker image ls 'autonomous-deception/dashboard' --format '{{.Repository}}:{{.Tag}} {{.ID}}'
+     ```
+   - **c. Build** (the dashboard only):
+     ```bash
+     $DCB build dashboard
+     ```
+   - **d. Start and check the gate** (the dashboard restarts once; ai-core is not touched):
+     ```bash
+     $DCU up -d --no-deps --no-build dashboard
+     ```
+     Wait 30 seconds, then:
+     ```bash
+     $DCU ps dashboard
+     $DCU exec -T dashboard sha256sum /app/vendor/three/three.module.js /app/vendor/three/three.core.js
+     curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://10.77.20.10:8501/
+     curl -s -o /dev/null -w '%{http_code}\n' http://10.77.20.10:8501/live
+     curl -s http://10.77.20.10:8501/healthz; echo
+     ls -l data/dashboard
+     ```
+   - **e. First sign-in.** Read the one-time password on the VM (keep it to yourself; do not paste it into chat):
+     ```bash
+     cat data/dashboard/initial-admin-password.txt
+     ```
+     In the browser open `http://10.77.20.10:8501`, sign in as `admin` with that password, and on the Admin page that opens choose your own password (at least 12 characters, typed twice). Then:
+     ```bash
+     ls -l data/dashboard
+     ```
+   - **f. Look** in the browser:
+     - **Sessions:** choose an attack type, a duration, a number of commands or dates; the list follows, each filter shows as a tag that removes it, and the status tabs keep the filters.
+     - **Statistics:** the key facts, "When sessions started" in 3D (drag it, point at a bar, switch to "Flat"), and the other charts; switch the theme to dark once.
+     - **Techniques:** the 3D skyline (click a bar: the sessions with that technique), then the tactic cards.
+     - **Overview** card "Techniques seen", and a session page's "Attack techniques".
+     - **Sign out** (bottom of the menu), then sign in again with your new password.
+   - **g. The way back** (only if something is wrong; restores the OT-36 dashboard without sign-in; `data/dashboard` can stay):
+     ```bash
+     sudo docker image tag autonomous-deception/dashboard:pre-ot37 autonomous-deception/dashboard:dev
+     sudo docker compose -f ~/projects/Main-Repo/.claude/worktrees/hybrid-classification/compose.yaml --project-directory $HOME/projects/Main-Repo --profile application up -d --no-deps --no-build dashboard
+     ```
+5. **Expected:**
+   - Set-up: `git log` shows the commit Claude named; `git status` prints nothing; `sha256sum` prints `104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341` for `three.module.js` and `613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578` for `three.core.js`.
+   - a: `1000:1000 700 data/dashboard`. If the first part is not `1000:1000`, run `sudo chown 1000:1000 data/dashboard` (the container runs as 1000:1000).
+   - b: two lines, `:dev` and `:pre-ot37` with the same ID.
+   - c: the dashboard image `Built`; the step `COPY node_modules/three/build/three.module.js …` runs without "not found".
+   - d: dashboard `Up (healthy)`; the same two hashes as in the set-up; `302 http://10.77.20.10:8501/login`; `401`; `{"status":"ok"}`; `data/dashboard` holds `admin-account.json`, `initial-admin-password.txt` and `session-key`, each `-rw-------`.
+   - e: the file shows `User name: admin` and a one-time password; after the sign-in the Admin page says "This is the first sign-in"; after saving it says "Password changed."; the second `ls` no longer lists `initial-admin-password.txt`.
+   - f: the screens work as described; the colours, fonts and cards are the dashboard's own in light and dark; a wrong password says "The user name or the password is wrong."
+6. **Verify:**
+   - `$DCU logs --tail 50 dashboard | grep -c Traceback` prints `0`.
+   - Without a sign-in, from the VM: `curl -s -o /dev/null -w '%{http_code}\n' http://10.77.20.10:8501/statistics` prints `302`.
+   - ai-core was not restarted: `$DCU ps ai-core` shows the same uptime as before the task.
+7. **Send back:** the `git log` line, the output of a, b and d, the last 5 lines of c, the `ls -l` after e (not the password file's content), and in your own words how the sign-in, the filters, the Statistics and Techniques screens and the 3D views look and work.
+
+   **Notes:**
+   - **What the sign-in protects, and what it does not.** The dashboard's server checks it before every page, live update and download; a browser-side trick cannot skip it. The page is plain HTTP on the management network, so the password crosses that network unencrypted; AI Core's API is not published on any host port and keeps its own token.
+   - **Forgotten password:** delete the account and restart the dashboard; it writes a new one-time password:
+     ```bash
+     rm data/dashboard/admin-account.json
+     $DCU restart dashboard
+     cat data/dashboard/initial-admin-password.txt
+     ```
+   - **Tested by Claude before you run it:** the set-up `git` and `sha256sum` lines and step a in a scratch folder; the sign-in, the forced password change, the gate (`302`, `401`, `/healthz`), the filters, the Statistics and Techniques screens and the 3D views against the mock data in headless Chrome with software WebGL (light, dark, 375 px wide). **Not testable by Claude:** the `sudo docker` build and start, the live data, and your browser.
 

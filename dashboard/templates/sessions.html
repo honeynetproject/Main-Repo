@@ -1,11 +1,29 @@
 {% extends "base.html" %}
 {% block controls %}
-{% if statuses %}<nav class="filters" aria-label="Show sessions by status">{% for key, label in statuses %}<a href="{{ url_for('sessions', status=key) if key != 'all' else url_for('sessions') }}"{% if key == status_filter %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>{% endif %}
+{% if statuses %}<nav class="filters" aria-label="Show sessions by status">{% for key, label in statuses %}<a href="{{ url_for('sessions', status=key, **filter_args) if key != 'all' else url_for('sessions', **filter_args) }}"{% if key == status_filter %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>{% endif %}
+{% endblock %}
+{% block above %}
+{% if filters is defined %}
+<form class="filter-bar" method="get" action="{{ url_for('sessions') }}" data-autosubmit aria-label="Filter sessions">
+{% if status_filter != "all" %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+{% if filters.technique %}<input type="hidden" name="technique" value="{{ filters.technique }}">{% endif %}
+<label class="field"><span class="field-label">Attack type</span>
+<select class="input" name="type"><option value="">Any</option>{% for l in labels %}<option value="{{ l }}"{% if filters.type == l %} selected{% endif %}>{{ l }}</option>{% endfor %}<option value="{{ unclassified }}"{% if filters.type == unclassified %} selected{% endif %}>Not classified</option></select></label>
+<label class="field"><span class="field-label">Duration</span>
+<select class="input" name="duration"><option value="">Any</option>{% for k, t in durations %}<option value="{{ k }}"{% if filters.duration == k %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<fieldset class="field field-pair"><legend class="field-label">Commands</legend>
+<span class="pair"><input class="input num-input" type="number" name="cmin" min="0" inputmode="numeric" placeholder="at least" aria-label="At least this many commands" value="{{ filters.cmin if filters.cmin is not none else '' }}"><span class="pair-sep" aria-hidden="true">to</span><input class="input num-input" type="number" name="cmax" min="0" inputmode="numeric" placeholder="at most" aria-label="At most this many commands" value="{{ filters.cmax if filters.cmax is not none else '' }}"></span></fieldset>
+<fieldset class="field field-pair"><legend class="field-label">Started (UTC)</legend>
+<span class="pair"><input class="input" type="date" name="from" aria-label="Started on or after" value="{{ filters.start.isoformat() if filters.start else '' }}"><span class="pair-sep" aria-hidden="true">to</span><input class="input" type="date" name="to" aria-label="Started on or before" value="{{ filters.end.isoformat() if filters.end else '' }}"></span></fieldset>
+<p class="filter-actions"><button type="submit" class="btn"><span>Apply</span></button>{% if filters.active %}<a class="btn ghost" href="{{ url_for('sessions', status=status_filter) if status_filter != 'all' else url_for('sessions') }}">Clear all</a>{% endif %}</p>
+</form>
+{% if chips %}<ul class="chips" aria-label="Active filters">{% for text, rest in chips %}<li><a class="chip-remove" href="{{ url_for('sessions', status=status_filter, **rest) if status_filter != 'all' else url_for('sessions', **rest) }}" aria-label="Remove the filter {{ text }}"><span>{{ text }}</span><span class="chip-x" aria-hidden="true">×</span></a></li>{% endfor %}</ul>{% endif %}
+{% endif %}
 {% endblock %}
 {% block live %}
 <section class="panel">
-<div class="panel-head"><h2>{{ rows|length }} session{{ "" if rows|length == 1 else "s" }}</h2>{% if span %}<p class="guide-words">{{ span }}</p>{% endif %}</div>
-{% if note %}<p class="fine">{{ note }}</p>{% endif %}
-{{ session_table(rows, "No session has this status.") }}
+<div class="panel-head"><h2>{% if filters is defined and filters.active %}{{ matched_n }} matching session{{ "" if matched_n == 1 else "s" }}{% else %}{{ rows|length }} session{{ "" if rows|length == 1 else "s" }}{% endif %}</h2>{% if span %}<p class="guide-words">{{ span }}</p>{% endif %}</div>
+{% for n in notes %}<p class="fine">{{ n }}</p>{% endfor %}
+{{ session_table(rows, "No session matches these filters." if filters is defined and filters.active else "No session has this status.") }}
 </section>
 {% endblock %}

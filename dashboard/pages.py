@@ -1,4 +1,5 @@
-"""The dashboard's screens (D-400): Overview, Sessions, one Session, Agent, and How to read this.
+"""The dashboard's screens (D-400, D-432, D-434): Overview, Sessions, one Session, Statistics, Techniques, Agent, and
+How to read this. The Admin page (D-430) is served by ``dashboard/app.py``: it reads no AI Core data.
 
 Each handler reads the AI Core API through the client and returns the context of its template. Standard library only
 (Flask is imported in ``dashboard/app.py``), so the page logic is testable without a web framework. Handlers raise
@@ -9,15 +10,17 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Callable
+from typing import Callable, Optional
 
-from dashboard import format as fmt
+from dashboard import attack, filters, format as fmt, stats
 from dashboard.api_client import AiCoreClient, ApiError
 
 SID_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")   # the API's own session id rule
 RID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 STATUSES = (("all", "All"), ("active", "Active"), ("closed", "Closed"), ("contained", "Contained"), ("timed_out", "Timed out"))
 LIMITS = {"sessions": 200, "predictions": 500, "transitions": 1000, "events": 1000}
+WINDOW = stats.WINDOW            # filters, Statistics and Techniques read the newest sessions the API returns at most
+SHOWN = 200                      # rows of one filtered list
 
 
 class Ctx:
@@ -44,6 +47,7 @@ class Page:
     handler: Callable
     nav: str
     live: bool = True
+    refresh: Optional[int] = None    # seconds between live refreshes when it differs from the default (2 to 5)
 
 
 def _attention(status: dict, containments: list) -> list:
@@ -61,6 +65,16 @@ def _attention(status: dict, containments: list) -> list:
 
 
 ACT_MODES = ("act-frozen", "act-learn")
+
+
+def _detections(c: AiCoreClient, limit: int) -> Optional[dict]:
+    """``/api/v1/detections``, or None from an AI Core built before D-425 (it has no such route)."""
+    try:
+        return c.detections(limit)
+    except ApiError as e:
+        if e.status != 404:
+            raise                                           # unreachable or failing: the page says so, as everywhere
+        return None
 
 
 def span_text(rows: list) -> str:
@@ -118,12 +132,13 @@ def overview(x: Ctx, args, **_) -> dict:
     mode, policy = agent.get("mode") or status.get("orchestrator_mode", "off"), agent.get("policy", "agent")
     labels = fmt.label_counts(predictions)
     sessions_24h = f"{last24}+" if capped else last24
-    try:
-        found = c.detections(LIMITS["sessions"])           # D-426; an AI Core built before D-425 has no such route
-    except ApiError as e:
-        if e.status != 404:
-            raise                                           # unreachable or failing: the page says so, as everywhere
-        found = None
+    found = _detections(c, LIMITS["sessions"])             # D-426
+    meta = attack.technique_meta(found)
+    techniques = []
+    for t in fmt.technique_counts(found):                  # D-434: each technique with its tactic and severity
+        m = meta.get(t["Technique"].split(" ", 1)[0]) or {}
+        techniques.append({**t, "tactic": ", ".join(m.get("tactics") or ()), "severity": m.get("severity"),
+                           "kind": attack.SEVERITY_KIND.get(m.get("severity"), "neutral")})
     return {
         "attention": _attention(status, containments),
         "sessions_24h": sessions_24h,
@@ -134,8 +149,8 @@ def overview(x: Ctx, args, **_) -> dict:
         "recent": fmt.session_list(sessions[:8], predictions),
         "recent_span": span_text(sessions[:8]),
         "total_sessions": status.get("sessions_total"),
-        "techniques": fmt.technique_counts(found), "detections_available": found is not None,
-        "techniques_top": max((t["Sessions"] for t in fmt.technique_counts(found)), default=0) or 1,
+        "techniques": techniques, "detections_available": found is not None,
+        "techniques_top": max((t["Sessions"] for t in techniques), default=0) or 1,
         "severe_sessions": fmt.severe_sessions(found), "detections_scanned": len((found or {}).get("items") or ()),
         "detection_version": (found or {}).get("version"),
     }
@@ -144,10 +159,37 @@ def overview(x: Ctx, args, **_) -> dict:
 def sessions(x: Ctx, args, **_) -> dict:
     keys = [k for k, _ in STATUSES]
     want = args.get("status") if args.get("status") in keys else "all"
-    items, predictions = x.client.sessions(want, LIMITS["sessions"]), x.client.predictions(1000)
-    total = x.client.status().get("sessions_total") if want == "all" and len(items) >= LIMITS["sessions"] else None
-    return {"statuses": STATUSES, "status_filter": want, "rows": fmt.session_list(items, predictions),
-            "span": span_text(items), "note": fmt.cap_note(len(items), LIMITS["sessions"], "sessions", total)}
+    f = filters.parse(args)
+    limit = WINDOW if f.active else LIMITS["sessions"]
+    items, predictions = x.client.sessions(want, limit), x.client.predictions(1000)
+    found = _detections(x.client, limit)
+    rule_labels = {i["session_id"]: i.get("labels") or [] for i in (found or {}).get("items") or ()}
+    techniques = {i["session_id"]: i.get("techniques") or [] for i in (found or {}).get("items") or ()}
+    model_labels = {sid: p.get("predicted_labels") or [] for sid, p in fmt.latest_predictions(predictions).items()}
+    matched = filters.apply(items, f, model_labels, rule_labels, techniques) if f.active else items
+    rows = fmt.session_list(matched[:SHOWN] if f.active else matched, predictions)
+    for r in rows:                                          # D-431: the rules' labels that the model did not give
+        extra = [label for label in rule_labels.get(r["id"]) or () if label not in (model_labels.get(r["id"]) or ())]
+        r["rules_only"] = ", ".join(extra)
+    total = x.client.status().get("sessions_total") if want == "all" and len(items) >= limit else None
+    notes = list(f.problems)
+    if f.active:
+        known = sum(1 for s in items if s.get("session_id") in model_labels)
+        notes.append(f"The filters searched the newest {len(items):,} sessions" + (f" of {total:,}" if total else "")
+                     + f" (the most the API returns at once); {len(matched):,} match"
+                     + (f", the newest {SHOWN} are listed" if len(matched) > SHOWN else "") + ".")
+        if f.type:
+            notes.append(f"Attack type matches a label of the newest classification or of the technique rules. The model's "
+                         f"labels are known for {known:,} of the searched sessions (the newest 1,000 classifications); for "
+                         "the others only the technique rules' labels are used.")
+        if f.technique and found is None:
+            notes.append("The technique filter needs the updated AI Core (D-425), so no session matches it.")
+    elif cap := fmt.cap_note(len(items), LIMITS["sessions"], "sessions", total):
+        notes.append(cap)
+    return {"statuses": STATUSES, "status_filter": want, "rows": rows, "span": span_text(matched),
+            "filters": f, "filter_args": f.args(), "chips": filters.chips(f), "labels": filters.LABELS,
+            "unclassified": filters.UNCLASSIFIED, "durations": [(k, t) for k, t, *_ in filters.DURATIONS],
+            "matched_n": len(matched), "searched_n": len(items), "notes": notes, "note": ""}
 
 
 def session(x: Ctx, args, sid: str = "", **_) -> dict:
@@ -206,10 +248,32 @@ def session(x: Ctx, args, sid: str = "", **_) -> dict:
         "detections_available": "detections" in d,
         "intent": fmt.intent_rows(d.get("intent"), method),
         "techniques": fmt.technique_rows(d.get("detections"), d.get("commands") or []),
+        "technique_groups": attack.session_groups(fmt.technique_rows(d.get("detections"), d.get("commands") or [])),
         "unexplained": fmt.unexplained_rows(d.get("detections"), d.get("commands") or []),
         "unexplained_n": len((d.get("detections") or {}).get("unexplained_commands") or ()),
         "detection_version": (d.get("detections") or {}).get("version"),
     }
+
+
+def statistics(x: Ctx, args, **_) -> dict:
+    c = x.client
+    status, sessions = c.status(), c.sessions("all", WINDOW)
+    predictions, found = c.predictions(1000), _detections(c, WINDOW)
+    out = stats.build(sessions, predictions, found, x.now(sessions), status.get("sessions_total"))
+    return {**out, "subtitle": out["span"]}
+
+
+def techniques(x: Ctx, args, **_) -> dict:
+    c = x.client
+    found = _detections(c, WINDOW)
+    if found is None:
+        return {"available": False}
+    m = attack.matrix(found, c.sessions("all", WINDOW))
+    return {"available": True, "m": m, "sky": attack.skyline(m), "version": found.get("version"),
+            "figures": [("Techniques seen", str(m["technique_count"])), ("Tactics", str(m["tactic_count"])),
+                        ("Sessions with a finding", stats.share(m["sessions_found"], m["sessions_scanned"])),
+                        ("High or critical", stats.share(m["severe_sessions"], m["sessions_scanned"]))],
+            "subtitle": f"The newest {m['sessions_scanned']:,} sessions, grouped by MITRE ATT&CK tactic"}
 
 
 def agent(x: Ctx, args, **_) -> dict:
@@ -260,10 +324,13 @@ PAGES = (
     Page("overview", "Overview", "/", "overview.html", overview, "overview"),
     Page("sessions", "Sessions", "/sessions", "sessions.html", sessions, "sessions"),
     Page("session", "Session", "/sessions/<sid>", "session.html", session, "sessions"),
+    Page("statistics", "Statistics", "/statistics", "statistics.html", statistics, "statistics", refresh=5),
+    Page("techniques", "Techniques", "/techniques", "techniques.html", techniques, "techniques", refresh=5),
     Page("agent", "Agent", "/agent", "agent.html", agent, "agent"),
     Page("guide", "How to read this", "/guide", "guide.html", guide, "guide", live=False),
 )
-NAV = (("overview", "Overview"), ("sessions", "Sessions"), ("agent", "Agent"), ("guide", "How to read this"))
+NAV = (("overview", "Overview"), ("sessions", "Sessions"), ("statistics", "Statistics"), ("techniques", "Techniques"),
+       ("agent", "Agent"), ("guide", "How to read this"), ("admin", "Admin"))
 # The ten Phase 16 addresses keep working (bookmarks, owner guides): each redirects to the screen that now holds its content.
 OLD = {"platform-health": "overview", "ml-intent-results": "overview", "live-sessions": "sessions", "containment": "sessions",
        "reports": "sessions", "session-detail": "session", "rl-decisions": "session", "rl-agent": "agent",

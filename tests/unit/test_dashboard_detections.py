@@ -62,8 +62,8 @@ needs_flask = pytest.mark.skipif(importlib.util.find_spec("flask") is None,
 
 
 def _web(client):
-    from dashboard.app import create_app
-    return create_app(client).test_client()
+    from tests import phase16_helpers as helpers
+    return helpers.signed_in(client)
 
 
 def _richest_session() -> str:

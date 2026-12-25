@@ -192,3 +192,15 @@ The mock also used decision kind `batch`; the real pipeline writes `command`. Fi
 
 BLOCKED
 
+## 11. Front-end additions (2026-12-25, D-430 to D-435)
+
+On the owner's request ("Yes, implement it", 2026-12-25), branch `dashboard-enhancements` adds to the dashboard, and to nothing else (`git diff 1c84737 -- ai_core controller safety_guard cowrie phase0_contracts deploy scripts` is empty):
+
+- **Sign-in and Admin (D-430).** Checked by the dashboard's server before every page, live block and download; one `admin` account with a random one-time first password that must be changed; scrypt hashes in `DASHBOARD_STATE_DIR` (new volume `./data/dashboard`); CSRF tokens, a lockout after failed attempts, and a password change that signs out every other browser. Amends D-359: the only POST routes are `/login`, `/logout` and `/admin/password`, none of which reaches AI Core. Limit: plain HTTP on the management network.
+- **Session filters (D-431):** attack type (model or technique rules), duration, commands, start date, and a technique, combinable, over the newest 1,000 sessions the API returns at once.
+- **Statistics (D-432)** and **Techniques (D-434)** screens; the overview card and the session panel show tactic and severity; three.js 0.187.0 from the project's npm install draws two 3D views, each with a flat twin and a table (D-433).
+
+Tests actually run (2026-12-25): the dashboard tests in `~/.cache/cdp-dashboard-venv` (Flask), and the D-150 regression in `.venv` and `.venv-ml`; the screens were checked by eye in headless Chrome with software WebGL on the mock fixtures [SIM], light, dark and 375 px wide. Not run: the Docker build, the live data and a browser on the host, which are owner task OT-37.
+
+**Verdict for these additions.** Implemented and tested [IMPL]; not built, deployed or seen on live data until OT-37 comes back. The Phase 16 verdict above (§10) is unchanged by this section.
+

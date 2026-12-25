@@ -14,15 +14,16 @@ pytest.importorskip("flask", reason="Flask is installed only in the dashboard im
 
 from dashboard import pages  # noqa: E402
 from dashboard.api_client import AiCoreClient  # noqa: E402
-from dashboard.app import CSP, create_app  # noqa: E402
+from dashboard.app import CSP, POST_ROUTES, THREE_FILES, create_app  # noqa: E402
 from tests import phase16_helpers as helpers  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 TOKEN = "t0ken-" + "x9" * 12
 DEAD = "http://127.0.0.1:1"
 CHIP = re.compile(r'<span class="evidence"[^>]*>(LAB|SIM)</span>')
-URLS = {"overview": "/", "sessions": "/sessions", "session": f"/sessions/{helpers.A}", "agent": "/agent", "guide": "/guide"}
-LIVE = ["/live", "/sessions/live", f"/sessions/{helpers.A}/live", "/agent/live"]
+URLS = {"overview": "/", "sessions": "/sessions", "session": f"/sessions/{helpers.A}", "statistics": "/statistics",
+        "techniques": "/techniques", "agent": "/agent", "guide": "/guide"}
+LIVE = ["/live", "/sessions/live", f"/sessions/{helpers.A}/live", "/statistics/live", "/techniques/live", "/agent/live"]
 
 
 @pytest.fixture(scope="module")
@@ -35,12 +36,12 @@ def lab(tmp_path_factory):
 
 @pytest.fixture
 def web(lab):
-    return create_app(AiCoreClient(lab, token=TOKEN, mock=False)).test_client()
+    return helpers.signed_in(AiCoreClient(lab, token=TOKEN, mock=False))
 
 
 @pytest.fixture
 def mock_web():
-    return create_app(AiCoreClient(DEAD, mock=True)).test_client()
+    return helpers.signed_in(AiCoreClient(DEAD, mock=True))
 
 
 def text(resp) -> str:
@@ -48,9 +49,9 @@ def text(resp) -> str:
 
 
 # ---- every screen, live and in mock mode ---------------------------------------------------------------------------------
-def test_there_are_four_screens_and_a_guide():
-    assert [p.endpoint for p in pages.PAGES] == ["overview", "sessions", "session", "agent", "guide"]
-    assert [e for e, _ in pages.NAV] == ["overview", "sessions", "agent", "guide"]
+def test_the_screens_the_guide_and_the_admin_page_are_in_the_menu():
+    assert [p.endpoint for p in pages.PAGES] == ["overview", "sessions", "session", "statistics", "techniques", "agent", "guide"]
+    assert [e for e, _ in pages.NAV] == ["overview", "sessions", "statistics", "techniques", "agent", "guide", "admin"]
 
 
 @pytest.mark.parametrize("name", URLS)
@@ -77,7 +78,7 @@ def test_every_screen_renders_in_mock_mode_and_says_it_is_simulated(mock_web, na
 
 
 def test_an_unreachable_api_is_a_visible_failure_not_an_empty_page():
-    c = create_app(AiCoreClient(DEAD, token="", mock=False)).test_client()
+    c = helpers.signed_in(AiCoreClient(DEAD, token="", mock=False))
     for name in ("overview", "sessions", "session", "agent"):
         html = text(c.get(URLS[name]))
         assert 'class="notice fail"' in html and "AI Core is not answering" in html and "URLError" not in html and "keynum-value" not in html, name
@@ -191,7 +192,7 @@ def test_attacker_controlled_text_is_escaped():
     c.session = lambda sid: {**real_session(sid), "source_ip": '"><img src=x onerror=alert(1)>'}
     c.events = lambda sid, limit=500: [{**e, "raw_event": {**e["raw_event"], "input": "<script>alert(1)</script>"}}
                                        if e["source_event_type"] == "cowrie.command.input" else e for e in real_events(sid, limit)]
-    html = text(create_app(c).test_client().get(f"/sessions/{helpers.A}"))
+    html = text(helpers.signed_in(c).get(f"/sessions/{helpers.A}"))
     assert "<script>alert(1)</script>" not in html and "&lt;script&gt;alert(1)&lt;/script&gt;" in html and "<img src=x" not in html
 
 
@@ -201,14 +202,17 @@ def test_responses_carry_the_security_headers_and_no_inline_script_or_style(web)
         assert r.headers["Content-Security-Policy"] == CSP and r.headers["X-Content-Type-Options"] == "nosniff", path
         assert r.headers["Referrer-Policy"] == "no-referrer"
     assert web.get("/").headers["Cache-Control"] == "no-store"
-    for url in URLS.values():
+    for url in list(URLS.values()) + ["/admin", "/sessions?type=Discovery&cmin=1"]:
         html = text(web.get(url))
         assert not re.search(r"<script(?![^>]*\bsrc=)", html) and not re.search(r"\sstyle=", html) and not re.search(r"\son[a-z]+=", html), url
 
 
-def test_only_get_routes_exist_and_a_post_is_refused(web):
-    app = create_app(AiCoreClient(DEAD, mock=True))
-    assert all(rule.methods <= {"GET", "HEAD", "OPTIONS"} for rule in app.url_map.iter_rules())
+def test_only_the_sign_in_routes_accept_a_post_and_none_reaches_ai_core(web, tmp_path):
+    """D-430 amends D-359: GET only, except the dashboard's own sign-in, sign-out and password change."""
+    app = create_app(AiCoreClient(DEAD, mock=True), state_dir=tmp_path)
+    posting = {rule.rule for rule in app.url_map.iter_rules() if rule.methods - {"GET", "HEAD", "OPTIONS"}}
+    assert posting == POST_ROUTES == {"/login", "/logout", "/admin/password"}
+    assert all(rule.methods - {"GET", "HEAD", "OPTIONS"} == {"POST"} for rule in app.url_map.iter_rules() if rule.rule in posting)
     assert web.post("/").status_code == 405 and web.delete("/sessions").status_code == 405
 
 
@@ -217,7 +221,7 @@ def test_the_api_token_never_reaches_the_browser(lab, web):
     seen += [web.get(u) for u in list(URLS.values()) + LIVE] + [web.get(f"/reports/{helpers.RID}/download/pdf")]
     for r in seen:
         assert TOKEN not in text(r) and TOKEN not in str(r.headers) and lab not in text(r), r.request.path
-    wrong = create_app(AiCoreClient(lab, token="wrong", mock=False)).test_client()
+    wrong = helpers.signed_in(AiCoreClient(lab, token="wrong", mock=False))
     assert "AI Core answered with an error: AI Core answered 401" in text(wrong.get("/")) and TOKEN not in text(wrong.get("/"))
 
 
@@ -244,7 +248,7 @@ def test_a_report_generated_by_the_phase_17_service_downloads_intact(tmp_path):
     made = ReportService(conn, ctx.report_dir).generate(helpers.B)
     conn.close()
     with helpers.serve(ctx) as url:
-        web = create_app(AiCoreClient(url, token="", mock=False)).test_client()
+        web = helpers.signed_in(AiCoreClient(url, token="", mock=False))
         got_pdf = web.get(f"/reports/{made['report_id']}/download/pdf").data
         got_stix = web.get(f"/reports/{made['report_id']}/download/stix").data
         page = text(web.get(f"/sessions/{helpers.B}"))
@@ -258,7 +262,7 @@ def test_download_refuses_bad_ids_and_formats_and_reports_api_failures(web, lab)
     for path in ("/reports/../../etc/passwd/download/pdf", "/reports/not-a-uuid/download/pdf", f"/reports/{helpers.RID}/download/exe"):
         assert web.get(path).status_code == 404, path
     assert web.get("/reports/00000000-0000-4000-8000-000000000000/download/pdf").status_code == 404     # AI Core's own 404
-    down = create_app(AiCoreClient(DEAD, token="", mock=False)).test_client()
+    down = helpers.signed_in(AiCoreClient(DEAD, token="", mock=False))
     assert down.get(f"/reports/{helpers.RID}/download/pdf").status_code == 502
 
 

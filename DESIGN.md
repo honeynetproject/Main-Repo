@@ -336,6 +336,12 @@ Surface row with a 16px stroke icon and the small shadow. A failure notice uses 
 ### Charts
 Inline SVG reading the same tokens: axes in hairline, labels in muted 11 to 13px Source Serif, activity columns and the key series in accent, other series in chart inks, neutral references dashed in chart ash. In the session timeline, deception bands fill with blood and carry on-blood labels; decision dots are accent with a surface ring; hovering a mark turns it accent.
 
+### Forms and the sign-in (D-430, D-431)
+Inputs are 2.75rem tall, surface-filled, with the button's border (text at 18 %) and an accent focus ring; labels are small bold muted text above the field. The sign-in is one card with the lifted shadow on the tinted ground, the wordmark in the display face and red, and a full-width primary button. The session filters are one row above the list (never inside it, so a live refresh never redraws what is being typed); active filters are red-tinted pills with a remove mark.
+
+### 3D views (D-432 to D-434)
+three.js draws only where two categories meet a count (hours by days; tactics by techniques). Bars take their colour from the tokens: amounts in one red ramp from `tint` to `accent`, severity in the badge colours (`blood`, `warn`, `chart-2`) with a legend; the top face shows the token exactly, the sides are darker shades of it, no lights. Every 3D view has a "3D / Flat" segmented switch, a flat twin, a tooltip with the value first, and a table elsewhere on the page. Tactic cards carry their most severe finding as a 3px top edge; technique rows carry it as a 3px left edge.
+
 ## Do's and Don'ts
 
 ### Do:

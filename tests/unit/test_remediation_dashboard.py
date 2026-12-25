@@ -86,8 +86,8 @@ def test_decision_rows_never_show_accepted_as_applied():
 def test_flask_app_renders_against_the_api(api):
     # Phase 16 (D-356): replaces the Streamlit AppTest (the app is Flask now); it needs Flask, so both project venvs skip it.
     pytest.importorskip("flask", reason="Flask is installed only in the dashboard image and the dedicated test venv (D-356)")
-    from dashboard.app import create_app
+    from tests import phase16_helpers as helpers
     url, _ = api
-    html = create_app(AiCoreClient(url, token="", mock=False)).test_client().get("/").get_data(as_text=True)
+    html = helpers.signed_in(AiCoreClient(url, token="", mock=False)).get("/").get_data(as_text=True)
     # D-400: the overview says it in words: rules only (the 23-rule fallback) and observing only (shadow)
     assert "Rules only (the model is not available)" in html and "Observing only" in html and '>LAB</span>' in html

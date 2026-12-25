@@ -209,7 +209,7 @@ services:
         ipv4_address: 172.29.0.30
 
   dashboard:
-    # D-181, D-356: Flask, read-only client of the AI Core API, management NIC only (D-008).
+    # D-181, D-356: Flask, read-only client of the AI Core API, management NIC only (D-008); sign-in D-430.
     build:
       context: .
       dockerfile: dashboard/Dockerfile
@@ -232,6 +232,12 @@ services:
     environment:
       AI_CORE_API_URL: http://ai-core:8000
       AI_CORE_API_TOKEN: ${AI_CORE_API_TOKEN:-}
+      DASHBOARD_STATE_DIR: /app/state
+      DASHBOARD_COOKIE_SECURE: ${DASHBOARD_COOKIE_SECURE:-0}
+    volumes:
+      # D-430: the administrator account (scrypt hash), the cookie key and the one-time first password; owned by 1000:1000,
+      # mode 700 (owner guide OT-37). Without it the dashboard shows only the sign-in page, which says why.
+      - ./data/dashboard:/app/state
     networks:
       - management_plane
 

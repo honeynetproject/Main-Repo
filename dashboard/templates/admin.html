@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+{% if must_change %}{{ notice("This is the first sign-in: choose your own password before you continue. The one-time password stops working when you save.", "fail") }}{% endif %}
+{% if message %}<div role="{{ 'alert' if message_kind == 'fail' else 'status' }}">{{ notice(message, message_kind) }}</div>{% endif %}
+<div class="grid-12">
+<section class="card span-7"><div class="card-head"><h2>Change the password</h2></div>
+<form class="form" method="post" action="{{ url_for('admin_password') }}">
+<input type="hidden" name="csrf" value="{{ csrf_token() }}">
+<input type="text" name="username" value="admin" autocomplete="username" hidden>
+<label class="field"><span class="field-label">Current password</span><input class="input" type="password" name="current" autocomplete="current-password" required></label>
+<label class="field"><span class="field-label">New password</span><input class="input" type="password" name="new" autocomplete="new-password" minlength="{{ min_length }}" maxlength="256" required aria-describedby="pw-rule"></label>
+<p class="field-help" id="pw-rule">At least {{ min_length }} characters. A phrase of four or more unrelated words is easy to remember and hard to guess.</p>
+<label class="field"><span class="field-label">New password again</span><input class="input" type="password" name="confirm" autocomplete="new-password" minlength="{{ min_length }}" maxlength="256" required></label>
+<p class="actions"><button type="submit" class="btn primary"><span>Save the new password</span></button></p>
+</form>
+</section>
+<section class="card span-5"><div class="card-head"><h2>Account</h2></div>
+{{ facts(info) }}
+<h3>How sign-in works here</h3>
+<ul class="plain-list fine-list">
+<li>The dashboard's server checks the sign-in before every page, live update and download. AI Core, its database and the agent are not involved.</li>
+<li>The password is stored as an scrypt hash in the dashboard's state folder, never as text.</li>
+<li>Saving a new password signs out every other browser.</li>
+<li>Plain HTTP: the password crosses the management network unencrypted.</li>
+<li>Forgotten password: the platform owner resets it on the VM (owner guide OT-37).</li>
+</ul>
+</section>
+</div>
+{% endblock %}

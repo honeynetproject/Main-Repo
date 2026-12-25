@@ -11,6 +11,7 @@ local environment and secrets
 # Application runtime state and database
 /data/app/state/
 /data/app/db/
+/data/dashboard/
 /data/cowrie/etc/userdb.txt
 # Generated reports
 /reports/*

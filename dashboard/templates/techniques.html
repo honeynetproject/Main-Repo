@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block live %}
+{% if not available %}<p class="empty">Technique detection needs the updated AI Core (D-425).</p>{% else %}
+<dl class="sign-row">{% for label, value in figures %}<div class="sign-item"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+{% if m.tactics %}
+<section class="card chart-card"><div class="card-head"><h2>Where the attacks concentrate</h2><p class="card-sub">One column per tactic, one bar per technique</p>{% if three_ready %}{{ view_toggle("skyline") }}{% endif %}</div>
+<div class="chart3d" data-chart3d="skyline" data-chart3d-data='{{ sky|tojson }}' data-chart3d-title="Sessions per technique, grouped by tactic">
+<div class="chart3d-flat">{% for t in m.tactics %}<div class="sky-flat-row"><span class="sky-flat-name">{{ t.tactic }}</span>{{ bars([{"Tactic": t.techniques|length ~ " technique" ~ ("" if t.techniques|length == 1 else "s"), "Sessions": t.sessions}], "Tactic", "Sessions", m.sessions_found or 1) }}</div>{% endfor %}</div>
+</div>
+<ul class="sev-legend" aria-label="Bar colours"><li><span class="sev-swatch sev-crit" aria-hidden="true"></span>Critical or high</li><li><span class="sev-swatch sev-warn" aria-hidden="true"></span>Medium</li><li><span class="sev-swatch sev-neutral" aria-hidden="true"></span>Low</li></ul>
+<p class="fine">Bar height: sessions in which a rule found the technique [{{ evidence }}]. {% if three_ready %}Drag to turn, point at a bar for its name and count, click it for the sessions. "Flat" lists sessions per tactic.{% else %}The 3D view needs the three.js files in the dashboard image; the flat list shows sessions per tactic.{% endif %}</p>
+</section>
+<section class="attack-matrix" aria-label="Techniques by tactic">
+{% for t in m.tactics %}<article class="tactic-col sev-edge-{{ {'critical': 'crit', 'high': 'crit', 'medium': 'warn'}.get(t.severity, 'neutral') }}">
+<header class="tactic-head"><h2>{{ t.tactic }}</h2><p class="card-sub">{{ t.sessions }} session{{ "" if t.sessions == 1 else "s" }} · {{ t.techniques|length }} technique{{ "" if t.techniques|length == 1 else "s" }}</p></header>
+<ul class="tq-list">{% for r in t.techniques %}<li class="tq">
+<a class="tq-link" href="{{ url_for('sessions', technique=r.technique) }}" aria-label="{{ r.technique }} {{ r.name }}: {{ r.sessions }} sessions, {{ r.severity }}. Show these sessions"><span class="tq-top"><span class="mono tq-id">{{ r.technique }}</span><span class="badge badge-{{ r.kind }}">{{ r.severity }}</span></span>
+<span class="tq-name">{{ r.name }}</span>
+<span class="tq-meter"><svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-track" width="100" height="8"/><rect class="bar-fill" width="{{ '%.1f'|format(100 * r.sessions / (m.top or 1)) }}" height="8"/></svg><span class="tq-n">{{ r.sessions }}</span></span></a>
+{% if r.examples %}<ul class="tq-ex">{% for e in r.examples %}<li><a href="{{ url_for('session', sid=e.session_id) }}"><code title="{{ e.text }}">{{ e.text|truncate(54, True, "...") }}</code></a></li>{% endfor %}</ul>{% endif %}
+</li>{% endfor %}</ul>
+</article>{% endfor %}
+</section>
+<p class="fine">Tactics in MITRE ATT&amp;CK order, techniques by sessions. A technique that rules of two tactics detect appears under both. Click a technique for its sessions; under it, up to two commands that matched it, with known password patterns masked. Rules catch what someone thought of: open a session for the commands no rule explains.</p>
+{% else %}<p class="empty">No technique rule has matched a command yet.</p>{% endif %}
+{% if version %}<p class="fine mono">{{ version }}</p>{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if three_ready %}<script type="module" src="{{ url_for('static', filename='charts3d.js') }}"></script>{% endif %}{% endblock %}

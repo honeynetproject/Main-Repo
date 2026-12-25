@@ -8,8 +8,9 @@
 <link rel="stylesheet" href="{{ url_for('tokens_css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
 </head>
-<body>
+<body{% if bare %} class="bare"{% endif %}>
 <a class="skip" href="#main">Skip to content</a>
+{% if bare %}<main id="main" class="bare-main">{% block bare %}{% endblock %}</main>{% else %}
 <div class="app">
 <aside class="sidebar">
 <a class="brand" href="{{ url_for('overview') }}">Autonomous Cyber Deception</a>
@@ -21,6 +22,7 @@
 </ul>
 </nav>
 <div class="sidebar-foot">
+{% if signed_in_user %}<form class="account" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><span class="account-who"><span class="account-label">Signed in as</span> <span class="account-name">{{ signed_in_user }}</span></span><button type="submit" class="btn ghost account-out" title="Sign out"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5H3.5v11H6M10 5l3 3-3 3M13 8H6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sign out</span></button></form>{% endif %}
 <p class="source"><span class="evidence" title="LAB: the live lab. SIM: recorded test data.">{{ evidence }}</span><span class="source-text">{{ "Live lab data" if evidence == "LAB" else "Recorded test data" }}</span></p>
 <div class="theme" role="group" aria-label="Appearance">
 <span class="theme-thumb" aria-hidden="true"></span>
@@ -43,10 +45,13 @@
 <div class="head-side">{% block controls %}{% endblock %}{% if page.live %}<p class="updated"><span class="pulse" aria-hidden="true"></span>Updated <time data-updated>{{ rendered_at }} UTC</time></p>{% endif %}</div>
 </header>
 {% if mock %}{{ notice("Mock data [SIM]: recorded from a seeded test API, not read from the lab.") }}{% endif %}
-{% if live_src %}<div class="live" data-live data-src="{{ live_src }}" data-interval="{{ refresh }}">{{ live_html }}</div>{% else %}{{ live_html }}{% endif %}
+{% block above %}{% endblock %}
+{% if live_src %}<div class="live" data-live data-src="{{ live_src }}" data-interval="{{ page.refresh or refresh }}">{{ live_html }}</div>{% else %}{{ live_html }}{% endif %}
+{% block content %}{% endblock %}
 {% endif %}{% endblock %}
 </main>
-</div>
+</div>{% endif %}
 <script src="{{ url_for('static', filename='live.js') }}" defer></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

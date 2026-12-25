@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block live %}
+<dl class="sign-row">{% for label, value in figures %}<div class="sign-item"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+{% if capped %}<p class="fine stat-scope">Every chart counts the newest {{ n }} sessions the AI Core API returns at once{% if total %}, of {{ total }} in the store{% endif %}; older ones are not included.</p>{% endif %}
+<div class="grid-12">
+<section class="card span-8 chart-card"><div class="card-head"><h2>When sessions started</h2><p class="card-sub">Per hour, last 7 days, UTC</p>{% if three_ready %}{{ view_toggle("activity") }}{% endif %}</div>
+<div class="chart3d" data-chart3d="activity" data-chart3d-data='{{ heat|tojson }}' data-chart3d-title="Sessions started per hour, last 7 days (UTC)">
+<div class="chart3d-flat">{{ heatmap(heat, "Sessions started per hour, last 7 days (UTC)") }}</div>
+</div>
+<p class="fine">{{ heat.total }} session{{ "" if heat.total == 1 else "s" }} started in these 7 days [{{ evidence }}]. Taller and redder means more sessions in that hour. {% if three_ready %}Drag to turn the 3D view, or use the arrow keys when it has focus; point at a bar for its count. "Flat" shows the same grid.{% else %}The 3D view needs the three.js files in the dashboard image; this flat grid shows the same counts.{% endif %}</p>
+</section>
+<section class="card span-4"><div class="card-head"><h2>Sessions per day</h2><p class="card-sub">Last 14 days</p></div>
+{{ columns(per_day, "Sessions started per day, last 14 days", 3, 330, true) }}
+</section>
+</div>
+<div class="grid-12">
+<section class="card span-6"><div class="card-head"><h2>What attackers were after</h2><p class="card-sub">Sessions per attack label, both sides of the hybrid</p></div>
+<div class="pair-charts">
+<div><h3>DistilBERT model</h3>{% if model_labels %}{{ bars(model_labels, "Label", "Sessions", label_top) }}{% else %}<p class="empty">No session in view is classified yet.</p>{% endif %}<p class="fine">Newest classification of {{ classified }} session{{ "" if classified == 1 else "s" }}.</p></div>
+<div><h3>Technique rules</h3>{% if not detections_available %}<p class="empty">Needs the updated AI Core (D-425).</p>{% elif rule_labels %}{{ bars(rule_labels, "Label", "Sessions", label_top) }}{% else %}<p class="empty">No rule matched a command yet.</p>{% endif %}<p class="fine">Labels the rules found in {{ rules_scanned }} session{{ "" if rules_scanned == 1 else "s" }}.</p></div>
+</div>
+<p class="fine">Both lists use the same scale. A session can carry several labels; Harmless is a label, not a verdict, and only the model gives it.</p>
+</section>
+<section class="card span-6"><div class="card-head"><h2>Commands per session</h2><p class="card-sub">How much attackers typed</p></div>
+{{ columns(commands_hist, "Sessions by number of commands", 1, 420) }}
+<p class="fine">The agent first reads a classification at 15 commands; the model reads about the first 15 commands of a session.</p>
+</section>
+</div>
+<div class="grid-12">
+<section class="card span-4"><div class="card-head"><h2>Session length</h2><p class="card-sub">First to last event</p></div>
+{{ columns(duration_hist, "Sessions by length (first to last event)", 1, 340) }}
+<p class="fine">Cowrie ends a session after 3 minutes without input and 20 minutes after login at the latest.</p>
+</section>
+<section class="card span-4"><div class="card-head"><h2>How sessions ended</h2></div>
+{{ bars(outcomes, "Outcome", "Sessions") }}
+<p class="fine">Contained: the Safety Guard blocked or disconnected the source.</p>
+</section>
+<section class="card span-4"><div class="card-head"><h2>Most severe finding</h2><p class="card-sub">Per session, from the technique rules</p></div>
+{% if detections_available %}{% for r in severity %}<div class="sev-row"><span class="badge badge-{{ r.kind }}">{{ r.Severity }}</span>{{ bars([r], "Severity", "Sessions", severity|map(attribute="Sessions")|max or 1) }}</div>{% endfor %}
+{% else %}<p class="empty">Needs the updated AI Core (D-425).</p>{% endif %}
+</section>
+</div>
+<details class="tech"><summary>The numbers behind these charts</summary>
+{% for title, rows in tables %}<h3>{{ title }}</h3>{{ table(rows, num=["Sessions", "Model", "Technique rules"], empty="Nothing counted.") }}{% endfor %}
+<h3>Sessions started per hour, last 7 days (UTC)</h3>
+<div class="cdp-scroll"><table class="cdp-table heat-table"><thead><tr><th scope="col">Day</th>{% for c in heat.cols %}<th scope="col" class="num">{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in heat.rows %}<tr><th scope="row">{{ r }}</th>{% for v in heat["values"][loop.index0] %}<td class="num">{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+</details>
+{% endblock %}
+{% block scripts %}{% if three_ready %}<script type="module" src="{{ url_for('static', filename='charts3d.js') }}"></script>{% endif %}{% endblock %}

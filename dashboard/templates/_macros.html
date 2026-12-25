@@ -46,6 +46,9 @@
 {%- elif name == "sessions" %}<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>
 {%- elif name == "agent" %}<rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01M9 17h6"/>
 {%- elif name == "guide" %}<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>
+{%- elif name == "statistics" %}<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>
+{%- elif name == "techniques" %}<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M17 13.5v7M13.5 17h7"/>
+{%- elif name == "admin" %}<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3Z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/>
 {%- else %}<circle cx="12" cy="12" r="7"/>{% endif -%}
 </svg>
 {%- endmacro %}
@@ -54,7 +57,7 @@
 {% if not rows %}<p class="empty">{{ empty }}</p>{% else %}
 <div class="cdp-scroll"><table class="cdp-table sessions">
 <thead><tr><th scope="col">Started (UTC)</th><th scope="col">Source</th><th scope="col" class="num">Duration</th><th scope="col" class="num">Commands</th><th scope="col">Looks like</th><th scope="col">Status</th></tr></thead>
-<tbody>{% for r in rows %}<tr><td><a class="row-link" href="{{ url_for('session', sid=r.id) }}">{{ r.when }}</a></td><td class="mono">{{ r.source }}</td><td class="num">{{ r.duration }}</td><td class="num">{{ r.commands }}</td><td>{{ r.intent }}</td><td><span class="status status-{{ r.status_key or 'unknown' }}">{{ r.status }}</span></td></tr>{% endfor %}</tbody>
+<tbody>{% for r in rows %}<tr><td><a class="row-link" href="{{ url_for('session', sid=r.id) }}">{{ r.when }}</a></td><td class="mono">{{ r.source }}</td><td class="num">{{ r.duration }}</td><td class="num">{{ r.commands }}</td><td>{{ r.intent }}{% if r.rules_only %}<span class="rules-also">Technique rules also: {{ r.rules_only }}</span>{% endif %}</td><td><span class="status status-{{ r.status_key or 'unknown' }}">{{ r.status }}</span></td></tr>{% endfor %}</tbody>
 </table></div>{% endif %}
 {%- endmacro %}
 
@@ -66,4 +69,11 @@
 {%- elif kind == "deception" %}<path d="M1.8 8S4 4 8 4s6.2 4 6.2 4S12 12 8 12 1.8 8 1.8 8Z"/><circle cx="8" cy="8" r="1.6"/>
 {%- else %}<circle cx="8" cy="8" r="2"/>{% endif -%}
 </svg>
+{%- endmacro %}
+
+
+{% macro view_toggle(key) -%}
+<div class="view-toggle" role="group" aria-label="View" data-view-toggle="{{ key }}">
+<button type="button" data-view="3d" aria-pressed="true">3D</button><button type="button" data-view="flat" aria-pressed="false">Flat</button>
+</div>
 {%- endmacro %}

@@ -202,6 +202,31 @@ def record(url: str) -> dict:
     return f
 
 
+# ---- D-430: a signed-in test client --------------------------------------------------------------------------------
+TEST_PASSWORD = "synthetic-test-passphrase-d430"     # a made-up value for these tests only, never a real credential
+
+
+def signed_in(client=None, state_dir=None, **kw):
+    """A Flask test client of the dashboard, signed in as the administrator through the real sign-in form. The account
+    lives in ``state_dir`` (a new temporary folder, removed at exit, when omitted) with a cheap scrypt cost."""
+    import atexit
+    import re
+    import shutil
+    from dashboard import auth
+    from dashboard.app import create_app
+    d = Path(state_dir) if state_dir else Path(tempfile.mkdtemp(prefix="cdp-dash-"))
+    if not state_dir:
+        atexit.register(shutil.rmtree, d, True)
+    store = auth.AccountStore(d, n=2 ** 10)
+    store.setup()
+    store.set_password(TEST_PASSWORD)
+    web = create_app(client, store=store, **kw).test_client()
+    token = re.search(r'name="csrf" value="([^"]+)"', web.get("/login").get_data(as_text=True)).group(1)
+    resp = web.post("/login", data={"csrf": token, "username": "admin", "password": TEST_PASSWORD})
+    assert resp.status_code == 302, resp.status_code
+    return web
+
+
 def fixtures_text() -> str:
     with tempfile.TemporaryDirectory() as d, serve(seed(Path(d))) as url:
         return json.dumps(record(url), indent=1, sort_keys=True) + "\n"

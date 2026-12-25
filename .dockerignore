@@ -53,5 +53,7 @@ deploy/
 !deploy/policy/
 !deploy/safety/
 
-# JavaScript packages (not used by any image)
+# JavaScript packages: only the two three.js build files go into a context (dashboard image, D-433)
 node_modules/
+!node_modules/three/build/three.module.js
+!node_modules/three/build/three.core.js

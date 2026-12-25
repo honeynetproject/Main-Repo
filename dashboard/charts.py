@@ -45,12 +45,13 @@ def bars(rows: list, label: str, value: str, top=None) -> str:
                    f'<span class="bar-n">{r[value]}</span></div>' for r in rows)
 
 
-def columns(rows: list, evidence: str, title: str) -> str:
-    """Vertical neutral bars, one per (label, count); every sixth label is written, the largest count is marked. The
-    drawing is sized for the 4-column side card (D-407), so its 11px labels stay near 11px on screen."""
+def columns(rows: list, evidence: str, title: str, every: int = 6, width: int = 330, from_end: bool = False) -> str:
+    """Vertical neutral bars, one per (label, count); every ``every``-th label is written (counted from the last one
+    when ``from_end``, else from the first, plus the last), the largest count is marked. The default drawing is sized
+    for the 4-column side card (D-407), so its 11px labels stay near 11px on screen; a wider card passes ``width``."""
     if not rows:
         return ""
-    w, h, pl, pb, pt = 330, 200, 26, 24, 30
+    w, h, pl, pb, pt = width, 200, 26, 24, 30
     top = max(c for _, c in rows) or 1
     slot = (w - pl - 8) / len(rows)
     out = [f'<svg class="cdp-chart columns" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(title)} [{evidence}]">',
@@ -64,10 +65,39 @@ def columns(rows: list, evidence: str, title: str) -> str:
         if c:
             out.append(f'<rect class="col" x="{x:.1f}" y="{h - pb - bh:.1f}" width="{slot * 0.7:.1f}" height="{bh:.1f}">'
                        f'<title>{escape(str(label))}: {c}</title></rect>')
-        if i % 6 == 0 or i == len(rows) - 1:
+        if ((len(rows) - 1 - i) % every == 0) if from_end else (i % every == 0 or (every > 1 and i == len(rows) - 1)):
             out.append(f'<text class="tick" x="{x + slot * 0.35:.1f}" y="{h - 8}" text-anchor="middle">{escape(str(label))}</text>')
     return "".join(out) + "</svg>"
 
+
+
+def heatmap(heat: dict, evidence: str, title: str) -> str:
+    """Counts on a grid (``heat``: ``rows``, ``cols``, ``values``, ``max``), one cell per row and column; the count
+    sets the cell's opacity of the accent (one hue, light to dark), an empty cell is a faint track. Every cell has a
+    tooltip; the flat view of the 3D activity chart (D-432) and its fallback without WebGL."""
+    rows, cols, values = heat.get("rows") or [], heat.get("cols") or [], heat.get("values") or []
+    if not rows or not cols:
+        return ""
+    top = heat.get("max") or 0
+    lab, cw, ch, gap, pt = 58, 26, 22, 2, 30
+    w, h = lab + len(cols) * cw + 8, pt + len(rows) * ch + 28
+    out = [f'<svg class="cdp-chart heat" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(title)} [{evidence}]">',
+           f'<text class="tag" x="0" y="16">{escape(title)} [{evidence}]</text>']
+    for r, name in enumerate(rows):
+        y = pt + r * ch
+        out.append(f'<text class="tick" x="{lab - 8}" y="{y + ch / 2 + 4:.1f}" text-anchor="end">{escape(str(name))}</text>')
+        for c, col in enumerate(cols):
+            n = values[r][c] if r < len(values) and c < len(values[r]) else 0
+            x = lab + c * cw
+            level = 0.18 + 0.82 * n / top if n and top else 0
+            cls = "heat-cell" if n else "heat-empty"
+            out.append(f'<rect class="{cls}" x="{x + gap / 2:.1f}" y="{y + gap / 2:.1f}" width="{cw - gap}" height="{ch - gap}" rx="3"'
+                       + (f' fill-opacity="{level:.2f}"' if n else "")
+                       + f'><title>{escape(str(name))}, {escape(str(col))}:00 UTC: {n} session{"" if n == 1 else "s"}</title></rect>')
+    for c, col in enumerate(cols):
+        if c % 3 == 0:
+            out.append(f'<text class="tick" x="{lab + c * cw + cw / 2:.1f}" y="{h - 8}" text-anchor="middle">{escape(str(col))}:00</text>')
+    return "".join(out) + "</svg>"
 
 TICK_STEPS = (5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400)
 

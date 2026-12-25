@@ -45,10 +45,13 @@
 </section>
 <section class="panel det-panel"><div class="panel-head"><h2>Attack techniques</h2>{% if detection_version %}<p class="card-sub">What each command did, named after MITRE ATT&amp;CK [{{ evidence }}]</p>{% endif %}</div>
 {% if not detections_available %}<p class="empty">Technique detection needs the updated AI Core (D-425).</p>
-{% elif techniques %}<div class="cdp-scroll"><table class="cdp-table det-table"><thead><tr><th scope="col">Technique</th><th scope="col">Tactic</th><th scope="col">Severity</th><th scope="col">Commands</th></tr></thead><tbody>
-{% for t in techniques %}<tr><td data-label="Technique"><span class="mono">{{ t.technique }}</span> {{ t.name }}</td><td data-label="Tactic">{{ t.tactic }}</td><td data-label="Severity"><span class="badge badge-{{ t.kind }}">{{ t.severity }}</span></td>
-<td data-label="Commands">{% for i, c in t.examples %}<div class="det-cmd"><span class="det-n">#{{ i }}</span><code>{{ c }}</code></div>{% endfor %}{% if t.more %}<div class="fine">and {{ t.more }} more</div>{% endif %}</td></tr>{% endfor %}
-</tbody></table></div>
+{% elif techniques %}<ol class="det-chain" aria-label="Tactics in attack order">{% for g in technique_groups %}<li class="sev-dot-{{ {'critical': 'crit', 'high': 'crit', 'medium': 'warn'}.get(g.severity, 'neutral') }}"><span>{{ g.tactic }}</span><span class="det-chain-n">{{ g.rows|length }}</span></li>{% endfor %}</ol>
+<div class="cdp-scroll"><table class="cdp-table det-table"><thead><tr><th scope="col">Technique</th><th scope="col">Tactic</th><th scope="col">Severity</th><th scope="col">Commands</th></tr></thead>
+{% for g in technique_groups %}<tbody class="det-group"><tr class="det-group-head"><th scope="rowgroup" colspan="4">{{ g.tactic }} <span class="det-group-n">{{ g.rows|length }} technique{{ "" if g.rows|length == 1 else "s" }}</span></th></tr>
+{% for t in g.rows %}<tr class="det-row sev-line-{{ t.kind }}"><td data-label="Technique"><span class="mono">{{ t.technique }}</span> {{ t.name }}</td><td data-label="Tactic">{{ t.tactic }}</td><td data-label="Severity"><span class="badge badge-{{ t.kind }}">{{ t.severity }}</span></td>
+<td data-label="Commands">{% for i, c in t.examples %}<div class="det-cmd"><span class="det-n">#{{ i }}</span><code>{{ c }}</code></div>{% endfor %}{% if t.more %}<div class="fine">and {{ t.more }} more</div>{% endif %}</td></tr>{% endfor %}</tbody>{% endfor %}
+</table></div>
+<p class="fine">Grouped by MITRE ATT&amp;CK tactic in attack order, the most severe technique first. <a href="{{ url_for('techniques') }}">All techniques across sessions</a>.</p>
 {% else %}<p class="empty">No technique rule matched a command of this session.</p>{% endif %}
 {% if unexplained_n %}<h3>Commands no rule explains ({{ unexplained_n }})</h3>{% for i, c in unexplained %}<div class="det-cmd"><span class="det-n">#{{ i }}</span><code>{{ c }}</code></div>{% endfor %}{% if unexplained_n > unexplained|length %}<p class="fine">and {{ unexplained_n - unexplained|length }} more.</p>{% endif %}
 <p class="fine">Signatures only catch what someone thought of; these commands are shown so nothing is hidden.</p>{% endif %}
