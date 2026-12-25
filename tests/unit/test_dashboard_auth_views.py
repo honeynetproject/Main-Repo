@@ -180,3 +180,15 @@ def test_the_dashboard_image_copies_the_pinned_three_js_files_and_compose_mounts
     service = compose[compose.index("\n  dashboard:"):compose.index("\nnetworks:")]
     assert "DASHBOARD_STATE_DIR: /app/state" in service and "- ./data/dashboard:/app/state" in service and "read_only: true" in service
     assert "/data/dashboard/" in (ROOT / ".gitignore").read_text("utf-8")
+
+
+def test_the_web_app_uses_no_database_so_its_sign_in_has_no_sql():
+    """The served app (``dashboard/*.py``) has no database; ``dashboard/tools/compare_session.py`` is an owner-run
+    command-line check (OT-22) with parameterised queries, never imported by the app."""
+    for p in sorted((ROOT / "dashboard").glob("*.py")):
+        src = p.read_text("utf-8")
+        assert not re.search(r"^\s*(?:import|from)\s+(?:sqlite3|sqlalchemy|psycopg|pymysql|mysql)\b", src, re.M), p
+        assert "execute(" not in src and "dashboard.tools" not in src and "from dashboard import tools" not in src, p
+    tool = (ROOT / "dashboard/tools/compare_session.py").read_text("utf-8")
+    assert tool.count("execute(") == tool.count("(sid,))") == 4                  # every value is a bound parameter
+    assert "execute(f" not in tool and ".format(" not in tool and not re.search(r'execute\([^)]*"\s*%', tool)

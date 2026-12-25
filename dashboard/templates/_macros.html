@@ -4,12 +4,13 @@
 {%- if kind == "ok" %}<path d="M3 8.5l3.2 3.2L13 4.8"/>
 {%- elif kind == "fail" %}<path d="M4 4l8 8M12 4l-8 8"/>
 {%- elif kind == "wait" %}<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/>
+{%- elif kind == "alert" %}<path d="M8 2.2 14.4 13.4H1.6Z"/><path d="M8 6.5v3.3M8 11.6v.01"/>
 {%- else %}<circle cx="8" cy="8" r="5.5"/><path d="M8 7.2V11M8 5v.01"/>{% endif -%}
 </svg>
 {%- endmacro %}
 
 {% macro notice(text, kind="info") -%}
-<div class="notice{% if kind == 'fail' %} fail{% endif %}">{{ icon("fail" if kind == "fail" else "info") }}<span>{{ text }}</span></div>
+<div class="notice{% if kind == 'fail' %} fail{% endif %}">{{ icon("alert" if kind == "fail" else "info") }}<span>{{ text }}</span></div>
 {%- endmacro %}
 
 {% macro keynum(label, value) -%}

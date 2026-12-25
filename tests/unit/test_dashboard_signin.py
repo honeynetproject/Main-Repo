@@ -311,3 +311,18 @@ def test_attacker_controlled_text_stays_escaped_on_the_new_screens():
     c._fixtures = {**c._fixtures, "detections": det}
     html = text(helpers.signed_in(c).get("/techniques"))
     assert "<script>alert(1)</script>" not in html and "<img src=x" not in html and "&lt;script&gt;" in html
+
+
+INJECTIONS = ["admin' OR '1'='1", "admin'--", "' OR 1=1;--", '" OR ""="', "admin' /*", "admin\x00",
+              "{{7*7}}", "admin; DROP TABLE users;--", "*)(uid=*))(|(uid=*"]
+
+
+@pytest.mark.parametrize("payload", INJECTIONS)
+def test_injection_style_input_signs_nobody_in(tmp_path, payload):
+    """There is no SQL (or shell, LDAP or template evaluation) behind the sign-in: the user name is compared as a string
+    and the password through its scrypt hash, so these are just wrong credentials."""
+    web, store = fresh(tmp_path)
+    for user, pw in ((payload, payload), ("admin", payload), (payload, helpers.TEST_PASSWORD)):
+        r = web.post("/login", data={"csrf": csrf(web), "username": user, "password": pw})
+        assert r.status_code == 401 and "49" not in text(r) and web.get("/").status_code == 302, (user, pw)
+    assert store.verify("admin", helpers.TEST_PASSWORD)          # the account is untouched

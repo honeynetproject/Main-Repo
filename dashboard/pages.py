@@ -57,8 +57,9 @@ def _attention(status: dict, containments: list) -> list:
         out.append("The controller does not answer, so no decision can be applied to the honeypot.")
     for c in containments:
         if c.get("block_status") == "failed":
-            out.append(f"Blocking the source {c.get('source_ip')} failed (session {c.get('session_id')}). The disconnect "
-                       "is a separate result.")
+            when = f" on {fmt.when_text(c.get('created_at'))} UTC" if fmt.parse_time(c.get("created_at")) else ""
+            out.append(f"Blocking the source {c.get('source_ip')} failed{when} (session {c.get('session_id')}). The "
+                       "disconnect is a separate result. This is a stored Safety Guard record, not a live alarm.")
     if (status.get("agent") or {}).get("queue_depth", 0) > 10:
         out.append("Decisions are waiting in the submission queue.")
     return out

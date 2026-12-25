@@ -24,12 +24,18 @@
 {% if intents %}{{ bars(intents, "Label", "Sessions") }}<p class="fine">Labels from each session's newest classification [{{ evidence }}]. A session can carry several labels; Harmless is a label, not a verdict.</p>
 {% else %}<p class="empty">No session is classified yet. A session is classified after 15 commands or when it closes.</p>{% endif %}
 </section>
-<section class="card"><div class="card-head"><h2>Techniques seen</h2><p class="card-sub">Newest {{ detections_scanned }} sessions</p>{% if detections_available %}<a class="more-link head-link" href="{{ url_for('techniques') }}">All techniques</a>{% endif %}</div>
+
+</div>
+</div>
+<section class="card tq-card"><div class="card-head"><h2>Techniques seen</h2><p class="card-sub">Newest {{ detections_scanned }} sessions{% if detections_available %} · {{ severe_sessions }} with a high or critical finding{% endif %}</p>{% if detections_available %}<a class="more-link head-link" href="{{ url_for('techniques') }}">All techniques</a>{% endif %}</div>
 {% if not detections_available %}<p class="empty">Technique detection needs the updated AI Core (D-425).</p>
-{% elif techniques %}{% for t in techniques %}<div class="tech-item sev-line-{{ t.kind }}"><p class="tech-meta">{% if t.severity %}<span class="badge badge-{{ t.kind }}">{{ t.severity }}</span>{% endif %}{% if t.tactic %}<span class="tech-tactic">{{ t.tactic }}</span>{% endif %}</p>{{ bars([t], "Technique", "Sessions", techniques_top) }}{% if t.examples %}<ul class="tech-ex">{% for e in t.examples %}<li><a href="{{ url_for('session', sid=e.session_id) }}"><code title="{{ e.text }}">{{ e.short }}</code></a><span class="tech-sid mono">{{ e.session_id[:8] }}</span></li>{% endfor %}</ul>{% endif %}</div>{% endfor %}
-<p class="fine">{{ severe_sessions }} of these sessions had a high or critical finding [{{ evidence }}]. Under each technique: up to two different commands that matched it, newest sessions first, with known password patterns masked. Open a session for all its commands.</p>
+{% elif techniques %}<ul class="tq-grid">{% for t in techniques %}{% set tid = t.Technique.split(" ", 1)[0] %}<li class="tq-tile sev-edge-{{ t.kind }}">
+<p class="tech-meta">{% if t.severity %}<span class="badge badge-{{ t.kind }}">{{ t.severity }}</span>{% endif %}{% if t.tactic %}<span class="tech-tactic">{{ t.tactic }}</span>{% endif %}</p>
+<a class="tq-title" href="{{ url_for('sessions', technique=tid) }}">{{ t.Technique }}</a>
+<span class="tq-meter"><svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="bar-track" width="100" height="8"/><rect class="bar-fill" width="{{ '%.1f'|format(100 * t.Sessions / techniques_top) }}" height="8"/></svg><span class="tq-n">{{ t.Sessions }} session{{ "" if t.Sessions == 1 else "s" }}</span></span>
+{% if t.examples %}{% set e = t.examples[0] %}<a class="tq-cmd" href="{{ url_for('session', sid=e.session_id) }}"><code title="{{ e.text }}">{{ e.short }}</code></a>{% endif %}
+</li>{% endfor %}</ul>
+<p class="fine">The most frequent techniques [{{ evidence }}]. Click a technique for its sessions, or a command for the session it came from (known password patterns masked). All techniques by tactic are on the Techniques screen.</p>
 {% else %}<p class="empty">No technique rule has matched a command yet.</p>{% endif %}
 </section>
-</div>
-</div>
 {% endblock %}
