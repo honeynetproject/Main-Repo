@@ -1,0 +1,8 @@
+{
+  "name": "cdp-platform",
+  "private": true,
+  "description": "JavaScript dependencies of the cyber deception platform. Python dependencies are in the per-service requirements files.",
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}

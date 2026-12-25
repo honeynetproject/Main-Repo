@@ -52,3 +52,6 @@ tests/
 deploy/
 !deploy/policy/
 !deploy/safety/
+
+# JavaScript packages (not used by any image)
+node_modules/

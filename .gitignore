@@ -47,3 +47,6 @@ graphify-out/
 # full annotation tables, pass outputs and review sheets stay local (D4-B = D-077, 2026-11-09).
 # Regenerate with scripts/prefix_gt/cli.py prepare.
 /data/annotations/*/private/
+
+# JavaScript packages (package.json / package-lock.json are committed; run npm ci to restore)
+node_modules/
